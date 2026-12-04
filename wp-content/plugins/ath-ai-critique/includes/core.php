@@ -613,7 +613,7 @@ function ath_aic_resolve_sheet_row_by_ff41( $entry_id ) {
 		return 0;
 	}
 
-	$cache_key = 'ath_aic_ff41_sheet_map_v1';
+	$cache_key = 'ath_aic_ff41_sheet_map_v2';
 	$map       = get_transient( $cache_key );
 	if ( ! is_array( $map ) ) {
 		$map  = array();
@@ -628,24 +628,35 @@ function ath_aic_resolve_sheet_row_by_ff41( $entry_id ) {
 		if ( ! is_wp_error( $resp ) ) {
 			$code = (int) wp_remote_retrieve_response_code( $resp );
 			$body = (string) wp_remote_retrieve_body( $resp );
+			// Use fgetcsv so quoted cells with newlines still map to one Sheet row.
 			if ( $code >= 200 && $code < 300 && $body !== '' && stripos( $body, '<html' ) === false ) {
-				$lines = preg_split( '/\R/', $body );
-				$found = array(); // entry_id => list of row numbers
-				foreach ( $lines as $i => $line ) {
-					$row_num = $i + 1; // Sheet row = CSV line (header is row 1)
-					if ( preg_match_all( '/ff41-(\d+)/', $line, $mm ) ) {
-						foreach ( $mm[1] as $eid ) {
-							$eid = (int) $eid;
-							if ( $eid > 0 ) {
-								$found[ $eid ][] = $row_num;
+				$fh = fopen( 'php://temp', 'r+' );
+				if ( $fh ) {
+					fwrite( $fh, $body );
+					rewind( $fh );
+					$found   = array(); // entry_id => list of row numbers
+					$row_num = 0;
+					while ( ( $data = fgetcsv( $fh ) ) !== false ) {
+						$row_num++;
+						if ( ! is_array( $data ) ) {
+							continue;
+						}
+						$line = implode( "\n", $data );
+						if ( preg_match_all( '/ff41-(\d+)/', $line, $mm ) ) {
+							foreach ( $mm[1] as $eid ) {
+								$eid = (int) $eid;
+								if ( $eid > 0 ) {
+									$found[ $eid ][] = $row_num;
+								}
 							}
 						}
 					}
-				}
-				foreach ( $found as $eid => $rows ) {
-					$rows = array_values( array_unique( array_map( 'intval', $rows ) ) );
-					if ( count( $rows ) === 1 ) {
-						$map[ (string) $eid ] = (int) $rows[0];
+					fclose( $fh );
+					foreach ( $found as $eid => $rows ) {
+						$rows = array_values( array_unique( array_map( 'intval', $rows ) ) );
+						if ( count( $rows ) === 1 ) {
+							$map[ (string) $eid ] = (int) $rows[0];
+						}
 					}
 				}
 			}
