@@ -81,6 +81,12 @@ Thumbs.db
 !/wp-content/plugins/portfolio-form-fill/
 !/wp-content/plugins/comment-email-notifier-acfV3/
 !/wp-content/plugins/latest-by-comment-plugin-v1.1-fixed-v3/
+!/wp-content/plugins/ath-ai-critique/
+!/wp-content/plugins/ath-ai-critique/**
+
+# MU-plugin custom (otherwise ignored by /wp-content/mu-plugins/)
+!/wp-content/mu-plugins/
+!/wp-content/mu-plugins/ath-art-feedback-v2-ingest.php
 
 # Tài liệu IA
 !/SITE-IA.md
