@@ -29,45 +29,6 @@ add_action(
 			)
 		);
 
-		// POST /wp-json/ath/v1/critique/server-run {id, key} — loopback / ops worker (HMAC of n8n secret).
-		register_rest_route(
-			'ath/v1',
-			'/critique/server-run',
-			array(
-				'methods'             => 'POST',
-				'permission_callback' => '__return_true',
-				'callback'            => static function ( WP_REST_Request $req ) {
-					$id  = absint( $req->get_param( 'id' ) );
-					$key = (string) $req->get_param( 'key' );
-					$json = $req->get_json_params();
-					if ( is_array( $json ) ) {
-						if ( ! $id ) {
-							$id = absint( $json['id'] ?? 0 );
-						}
-						if ( $key === '' ) {
-							$key = (string) ( $json['key'] ?? '' );
-						}
-					}
-					$secret = ath_aic_n8n_secret();
-					$expect = ( $secret !== '' && $id > 0 ) ? hash_hmac( 'sha256', 'run:' . $id, $secret ) : '';
-					if ( $id < 1 || $expect === '' || ! hash_equals( $expect, $key ) ) {
-						return new WP_REST_Response( array( 'ok' => false ), 403 );
-					}
-					ath_aic_cron_run_handler( $id );
-					$row = ath_aic_get_row( $id );
-					return new WP_REST_Response(
-						array(
-							'ok'        => true,
-							'id'        => $id,
-							'ai_status' => is_array( $row ) ? (string) ( $row['ai_status'] ?? '' ) : '',
-							'ai_error'  => is_array( $row ) ? (string) ( $row['ai_error'] ?? '' ) : '',
-						),
-						200
-					);
-				},
-			)
-		);
-
 		// GET|POST /wp-json/ath/v1/critique/free-quota {sid, t} — pool state + free picks used in the rolling 30 days (evaluates the row once if needed).
 		register_rest_route(
 			'ath/v1',
