@@ -587,6 +587,110 @@ function ath_aic_body_has_flag( $json, array $flags ) {
 }
 
 /**
+ * Public CSV export for Feedback_Automator_v2 Sheet1 (gid=0).
+ * Used to resolve the live row for ff41-<entry_id> before n8n AI writes.
+ *
+ * @return string
+ */
+function ath_aic_sheet1_csv_url() {
+	$url = (string) apply_filters(
+		'ath_aic_sheet1_csv_url',
+		'https://docs.google.com/spreadsheets/d/1xosQ7qsTyCZMTNvPr4Q3yIp79vKEZghZHScs10OPvdA/export?format=csv&gid=0'
+	);
+	return $url;
+}
+
+/**
+ * Map Fluent entry_id → current Sheet1 row number by scanning for ff41-<id>.
+ * Returns 0 when missing or ambiguous. Cached briefly to avoid hammering Sheets.
+ *
+ * @param int $entry_id
+ * @return int
+ */
+function ath_aic_resolve_sheet_row_by_ff41( $entry_id ) {
+	$entry_id = (int) $entry_id;
+	if ( $entry_id < 1 ) {
+		return 0;
+	}
+
+	$cache_key = 'ath_aic_ff41_sheet_map_v1';
+	$map       = get_transient( $cache_key );
+	if ( ! is_array( $map ) ) {
+		$map  = array();
+		$resp = wp_remote_get(
+			ath_aic_sheet1_csv_url(),
+			array(
+				'timeout'     => 20,
+				'redirection' => 3,
+				'headers'     => array( 'User-Agent' => 'ATH-AI-Critique/sheet-row-resolve' ),
+			)
+		);
+		if ( ! is_wp_error( $resp ) ) {
+			$code = (int) wp_remote_retrieve_response_code( $resp );
+			$body = (string) wp_remote_retrieve_body( $resp );
+			if ( $code >= 200 && $code < 300 && $body !== '' && stripos( $body, '<html' ) === false ) {
+				$lines = preg_split( '/\R/', $body );
+				$found = array(); // entry_id => list of row numbers
+				foreach ( $lines as $i => $line ) {
+					$row_num = $i + 1; // Sheet row = CSV line (header is row 1)
+					if ( preg_match_all( '/ff41-(\d+)/', $line, $mm ) ) {
+						foreach ( $mm[1] as $eid ) {
+							$eid = (int) $eid;
+							if ( $eid > 0 ) {
+								$found[ $eid ][] = $row_num;
+							}
+						}
+					}
+				}
+				foreach ( $found as $eid => $rows ) {
+					$rows = array_values( array_unique( array_map( 'intval', $rows ) ) );
+					if ( count( $rows ) === 1 ) {
+						$map[ (string) $eid ] = (int) $rows[0];
+					}
+				}
+			}
+		}
+		set_transient( $cache_key, $map, 5 * MINUTE_IN_SECONDS );
+	}
+
+	return isset( $map[ (string) $entry_id ] ) ? (int) $map[ (string) $entry_id ] : 0;
+}
+
+/**
+ * Refresh stored Sheet1 sheet_row from the live ff41-<entry_id> location when unambiguous.
+ *
+ * @param array $row
+ * @return array
+ */
+function ath_aic_refresh_sheet_row( array $row ) {
+	$entry_id = (int) ( $row['entry_id'] ?? 0 );
+	$actual   = ath_aic_resolve_sheet_row_by_ff41( $entry_id );
+	if ( $actual < 2 ) {
+		return $row;
+	}
+	$stored = (int) ( $row['sheet_row'] ?? 0 );
+	if ( $actual === $stored ) {
+		return $row;
+	}
+	$id = (int) ( $row['id'] ?? 0 );
+	if ( $id > 0 ) {
+		global $wpdb;
+		$wpdb->update( ath_aic_table(), array( 'sheet_row' => $actual ), array( 'id' => $id ) );
+		ath_aic_log(
+			'sheet_row refreshed from ff41',
+			array(
+				'plugin_id' => $id,
+				'entry_id'  => $entry_id,
+				'from'      => $stored,
+				'to'        => $actual,
+			)
+		);
+	}
+	$row['sheet_row'] = $actual;
+	return $row;
+}
+
+/**
  * Compact Cloudinary delivery URL for the n8n AI webhook (avoids PROD_IMAGE_TOO_LARGE).
  *
  * @param string $url
@@ -662,6 +766,7 @@ function ath_aic_critique_request_body( array $row ) {
 		'question'         => (string) $row['question'],
 		// Extra context so n8n can write AI columns back to Feedback_Automator_v2.
 		'entry_id'         => $entry_id,
+		'image_code'       => $entry_id > 0 ? ( 'ff41-' . $entry_id ) : '',
 		'sheet_row'        => (int) ( $row['sheet_row'] ?? 0 ),
 		'intake_sheet_row' => (int) ( $row['intake_sheet_row'] ?? 0 ),
 		'is_test'          => (bool) $row['is_test'],
@@ -691,6 +796,9 @@ function ath_aic_call_critique( array $row ) {
 	if ( function_exists( 'set_time_limit' ) ) {
 		@set_time_limit( 120 ); // phpcs:ignore
 	}
+
+	// Always re-resolve Sheet1 row by ff41 code (covers resume/poll paths too).
+	$row = ath_aic_refresh_sheet_row( $row );
 
 	$resp = wp_remote_post(
 		ath_aic_n8n_url(),
@@ -846,6 +954,8 @@ function ath_aic_run( array $row ) {
 	}
 
 	$row = ath_aic_ensure_compact_image_url( $row );
+	// Sheet1 row numbers drift when rows are deleted/inserted; resolve by ff41-<entry_id> before n8n writes.
+	$row = ath_aic_refresh_sheet_row( $row );
 
 	// Atomic lock.
 	$now    = current_time( 'mysql', true );
