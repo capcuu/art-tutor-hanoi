@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: ATH AI Critique (Free Art Feedback)
- * Description: After Fluent Form #41 submit, shows a receipt page (every submission joins the weekly free artist-pick pool unless over the free limit) with the paid artist-review options, and runs a free ATH AI critique (n8n webhook) server-side after intake (results-page JS still works). Ships in mode "off" — no live change until switched on in Settings → ATH AI Critique.
- * Version: 1.2.8
+ * Description: After Fluent Form #41 submit, shows a receipt page (every submission joins the weekly free artist-pick pool unless over the free limit) with the paid artist-review options. The free ATH AI critique (n8n webhook) runs only when the guest clicks the AI button — never automatically after submit. Ships in mode "off" — no live change until switched on in Settings → ATH AI Critique.
+ * Version: 1.2.9
  * Author: Art Tutor Hanoi
  *
  * wp-config.php (set when the n8n webhook is ready — never commit the secret):
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ATH_AIC_VERSION', '1.2.8' );
+define( 'ATH_AIC_VERSION', '1.2.9' );
 define( 'ATH_AIC_DB_VERSION', '4' );
 define( 'ATH_AIC_FILE', __FILE__ );
 define( 'ATH_AIC_DIR', plugin_dir_path( __FILE__ ) );
