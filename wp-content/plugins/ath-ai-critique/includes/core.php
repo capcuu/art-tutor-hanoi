@@ -370,77 +370,11 @@ function ath_aic_on_submission_inserted( $entry_id, $form_data, $form ) {
 		if ( function_exists( 'ath_aic_artist_pool_evaluate' ) ) {
 			ath_aic_artist_pool_evaluate( $row );
 		}
-		// Server-side AI: do not depend on the guest staying on the results page / clicking.
-		ath_aic_schedule_server_run( (int) $row['id'] );
+		// AI critique does NOT start here. It runs only when the guest clicks
+		// "Get my free AI critique" → POST /wp-json/ath/v1/critique (see assets/ai-critique.js).
 	}
 }
 add_action( 'fluentform/submission_inserted', 'ath_aic_on_submission_inserted', 30, 3 );
-
-/**
- * Queue a server-side critique run. Prefer Action Scheduler (Fluent Forms ships it);
- * fall back to a single WP-Cron event + loopback. ath_aic_run() still owns locking / attempt cap.
- *
- * @param int $id Plugin row id.
- */
-function ath_aic_schedule_server_run( $id ) {
-	$id = (int) $id;
-	if ( $id < 1 ) {
-		return;
-	}
-	if ( function_exists( 'as_enqueue_async_action' ) ) {
-		if ( function_exists( 'as_has_scheduled_action' ) && as_has_scheduled_action( 'ath_aic_cron_run', array( 'id' => $id ), 'ath-ai-critique' ) ) {
-			return;
-		}
-		as_enqueue_async_action( 'ath_aic_cron_run', array( 'id' => $id ), 'ath-ai-critique' );
-		return;
-	}
-	$hook = 'ath_aic_cron_run';
-	if ( ! wp_next_scheduled( $hook, array( $id ) ) ) {
-		wp_schedule_single_event( time() + 3, $hook, array( $id ) );
-	}
-	if ( function_exists( 'spawn_cron' ) ) {
-		spawn_cron();
-	}
-	// Belt-and-suspenders when DISABLE_WP_CRON is set: non-blocking loopback.
-	$secret = ath_aic_n8n_secret();
-	$key    = $secret !== '' ? hash_hmac( 'sha256', 'run:' . $id, $secret ) : '';
-	if ( $key !== '' ) {
-		wp_remote_post(
-			rest_url( 'ath/v1/critique/server-run' ),
-			array(
-				'timeout'   => 0.01,
-				'blocking'  => false,
-				'sslverify' => apply_filters( 'https_local_ssl_verify', false ),
-				'headers'   => array( 'Content-Type' => 'application/json' ),
-				'body'      => wp_json_encode(
-					array(
-						'id'  => $id,
-						'key' => $key,
-					)
-				),
-			)
-		);
-	}
-}
-
-/**
- * Cron / Action Scheduler / REST worker: run AI if still pending.
- *
- * @param int $id
- */
-function ath_aic_cron_run_handler( $id ) {
-	$id  = (int) $id;
-	$row = ath_aic_get_row( $id );
-	if ( ! $row ) {
-		return;
-	}
-	if ( (string) ( $row['ai_status'] ?? '' ) !== 'pending' ) {
-		return;
-	}
-	$row = ath_aic_ensure_compact_image_url( $row );
-	ath_aic_run( $row );
-}
-add_action( 'ath_aic_cron_run', 'ath_aic_cron_run_handler', 10, 1 );
 
 /**
  * Point the AJAX redirect at the AI page (only when a row was created in this request).
@@ -910,8 +844,8 @@ function ath_aic_call_critique( array $row ) {
 
 /**
  * Run (or return) the AI critique for a row. Returns public payload array.
- * Called from POST /critique (results-page JS), server-side cron/Action Scheduler after intake,
- * and ops backfill. Atomic lock + ai_attempts prevent double runs.
+ * Production entry point: POST /critique from the results-page button click
+ * (assets/ai-critique.js). Atomic lock + ai_attempts prevent double runs.
  */
 function ath_aic_run( array $row ) {
 	global $wpdb;
