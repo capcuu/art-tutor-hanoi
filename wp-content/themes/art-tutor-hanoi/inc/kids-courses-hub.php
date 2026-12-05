@@ -91,36 +91,9 @@ function ath_kids_pathway_to_gutenberg_block( array $pathway ) {
 }
 
 /**
- * Schedule section — native Table blocks (editable in Gutenberg).
+ * Schedule section — live weekly calendar embed + pricing tables.
  */
 function ath_kids_courses_schedule_block() {
-	$multi_slot = '10:00 AM – 11:30 AM<br>2:00 PM – 3:30 PM<br>5:00 PM – 6:30 PM';
-
-	$schedule_table = ath_gutenberg_table(
-		array(
-			array(
-				array( 'content' => 'Monday', 'tag' => 'th' ),
-				array( 'content' => 'Tuesday', 'tag' => 'th' ),
-				array( 'content' => 'Wednesday', 'tag' => 'th' ),
-				array( 'content' => 'Friday', 'tag' => 'th' ),
-				array( 'content' => 'Saturday', 'tag' => 'th' ),
-				array( 'content' => 'Sunday', 'tag' => 'th' ),
-			),
-		),
-		array(
-			array(
-				array( 'content' => '2:00 PM – 3:30 PM' ),
-				array( 'content' => $multi_slot ),
-				array( 'content' => '2:00 PM – 3:30 PM' ),
-				array( 'content' => $multi_slot ),
-				array( 'content' => '5:00 PM – 6:30 PM' ),
-				array( 'content' => $multi_slot ),
-			),
-		),
-		'courses-schedule__table courses-schedule__table--schedule',
-		'12-session course · 1.5 hours per session · Ages 5–11'
-	);
-
 	$pricing_table = ath_gutenberg_table(
 		array(
 			array(
@@ -144,11 +117,13 @@ function ath_kids_courses_schedule_block() {
 		'courses-schedule__table courses-schedule__table--pricing'
 	);
 
+	$calendar = "<!-- wp:paragraph -->\n<p><strong>Live schedule:</strong> see openings below (Kid class slots are labelled). Book a trial when you find a fit.</p>\n<!-- /wp:paragraph -->\n\n<!-- wp:shortcode -->\n[ath_weekly_calendar]\n<!-- /wp:shortcode -->";
+
 	$inner = implode(
 		"\n\n",
 		array(
 			ath_gutenberg_heading( 'Class Schedule & Price', 2, 'courses-schedule__title' ),
-			ath_gutenberg_group( $schedule_table, 'courses-schedule__table-wrap' ),
+			$calendar,
 			ath_gutenberg_paragraph_html(
 				'<strong>Tuition — 4,800,000 VND / 12 sessions</strong>',
 				'courses-schedule__tuition'

@@ -4182,6 +4182,23 @@ a {
   grid-template-columns: 1fr;
   gap: 20px;
   align-items: stretch;
+  min-width: 0;
+}
+
+.calendar-occupancy {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ath-weekly-calendar__note {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  color: var(--muted, #6b5e52);
+}
+
+.ath-weekly-calendar-embed {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .calendar-panel {
