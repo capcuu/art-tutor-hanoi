@@ -90,5 +90,13 @@ return array(
 			),
 			'book_tab'    => 'adult',
 		),
+		array(
+			'id'          => 'home-tutoring',
+			'num'         => '06',
+			'title'       => 'Home Tutoring',
+			'description' => 'Private art tutor at home in Hanoi — flexible times, personalised instruction.',
+			'price'       => '$28',
+			'book_tab'    => 'kids',
+		),
 	),
 );
