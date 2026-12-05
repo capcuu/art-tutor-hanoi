@@ -36,6 +36,72 @@ function ath_pricing_data() {
 }
 
 /**
+ * USD→VND rate from the /book/ staff setting (option ath_usd2vnd).
+ *
+ * @return int
+ */
+function ath_pricing_usd2vnd_rate() {
+	if ( function_exists( 'ath_usd2vnd_get' ) ) {
+		return ath_usd2vnd_get();
+	}
+
+	return 26500;
+}
+
+/**
+ * Numeric USD from a price label such as "$28" or "from $40".
+ *
+ * @param mixed $price Price label.
+ * @return float|null
+ */
+function ath_pricing_parse_usd( $price ) {
+	if ( is_int( $price ) || is_float( $price ) ) {
+		return (float) $price;
+	}
+
+	if ( ! is_string( $price ) || ! preg_match( '/(\d+(?:\.\d+)?)/', $price, $matches ) ) {
+		return null;
+	}
+
+	return (float) $matches[1];
+}
+
+/**
+ * VND label for a USD price, grouped like VietQR (vi-VN): 742.000.
+ *
+ * @param mixed $price Price label.
+ * @return string Empty when the price has no USD amount.
+ */
+function ath_pricing_vnd_label( $price ) {
+	$usd = ath_pricing_parse_usd( $price );
+	if ( $usd === null ) {
+		return '';
+	}
+
+	$vnd = (int) round( $usd * ath_pricing_usd2vnd_rate() );
+
+	return number_format( $vnd, 0, ',', '.' );
+}
+
+/**
+ * Public URL for a pricing-table path (keeps ?query and #hash).
+ *
+ * @param string $path Site path or absolute URL.
+ */
+function ath_pricing_public_url( $path ) {
+	$path = trim( (string) $path );
+	if ( $path === '' ) {
+		return '';
+	}
+
+	if ( preg_match( '#^https?://#i', $path ) ) {
+		return $path;
+	}
+
+	return home_url( '/' . ltrim( $path, '/' ) );
+}
+
+/**
  * Intro + FAQ blocks for /pricing/ editor seed.
  *
  * @return string[]

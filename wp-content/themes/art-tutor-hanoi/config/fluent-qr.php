@@ -47,7 +47,7 @@ function ath_fluent_qr_config() {
 		'accountName'   => 'Hoang Minh Anh',
 		'accountNumber' => '9971263202',
 		'bankName'      => 'VIETCOMBANK',
-		'usd2vnd'       => 26500,
+		'usd2vnd'       => function_exists( 'ath_usd2vnd_get' ) ? ath_usd2vnd_get() : 26500,
 		'forms'         => array(
 			$adult_form_id => array(
 				'baseNote'   => 'AdultBooking',
