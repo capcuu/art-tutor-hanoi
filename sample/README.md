@@ -47,8 +47,10 @@ You can also open `index.html` directly in a browser. Google Fonts need network;
 - **2026 kids contest prizes** — live kids exhibition winners (US/AU contests)
 - **3 free critiques / email / month** — free-art-feedback product rule (not a invented submission volume; monthly volume is unpublished)
 
-## Intentional motion
+## Intentional motion / image treatment
 
-1. Hero parallax planes
-2. Calendar slot hover + lightbox open
-3. Artwork rail pan + kinetic lines on key headings
+1. Hero: production homepage banner clip + light parallax  
+2. Path cards: soft ken-burns (paused on hover)  
+3. Student rail: pointer tilt + gentle scale as the pan progresses; feedback image reveal  
+4. Stats: IntersectionObserver count-up (once; reduced-motion shows finals)  
+5. Calendar slot lightbox booker

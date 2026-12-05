@@ -27,13 +27,24 @@
 
 <main id="top">
 
-  <!-- 1 · RECOGNITION: pin + parallax hero -->
+  <!-- 1 · RECOGNITION: pin hero with live homepage banner clip -->
   <section data-sc-act="pin" data-sc-span="2.4" data-sc-drift="#0b1416" aria-label="Art Tutor Hanoi">
     <div data-sc-stage class="hero">
       <div class="hero__atmosphere" aria-hidden="true"></div>
-      <img class="hero__bed" data-sc-parallax="-1.5" src="assets/studio-hero-sm.jpg" width="1920" height="1280" alt="">
-      <img class="hero__mid" data-sc-parallax="-0.55" src="assets/studio-mid-sm.jpg" width="1600" height="1067" alt="">
-      <div class="hero__haze" data-sc-parallax="0.35" aria-hidden="true"></div>
+      <video
+        class="hero__video"
+        data-sc-parallax="-0.45"
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        poster="assets/hero2.jpg"
+      >
+        <source src="assets/hero-banner.mp4" type="video/mp4">
+        <source src="https://res.cloudinary.com/dwy4wtjtc/video/upload/q_auto,w_1920,c_limit/f_auto/v1780352977/Banner_tmdhl6.mp4" type="video/mp4">
+      </video>
+      <div class="hero__haze" data-sc-parallax="0.3" aria-hidden="true"></div>
       <div class="sc-scrim sc-scrim--lead" aria-hidden="true"></div>
       <div class="sc-copy sc-copy--lead hero__copy" data-sc-cue="0 0.82 0">
         <p class="hero__brand">Art Tutor Hanoi</p>
@@ -56,17 +67,17 @@
       </div>
       <div class="paths__grid" data-sc-in data-sc-stagger="90">
         <a class="path" href="https://arttutorhanoi.com/workshops/">
-          <img src="assets/path-workshop.jpg" width="800" height="533" alt="Students painting in a workshop">
+          <span class="path__media"><img src="assets/path-workshop.jpg" width="800" height="533" alt="Students painting in a workshop"></span>
           <h3>Workshops</h3>
           <p>One-day sessions for travelers. Local culture, your own Hanoi artwork.</p>
         </a>
         <a class="path" href="https://arttutorhanoi.com/courses/">
-          <img src="assets/path-course.jpg" width="800" height="533" alt="Weekly class in progress">
+          <span class="path__media"><img src="assets/path-course.jpg" width="800" height="533" alt="Weekly class in progress"></span>
           <h3>Courses</h3>
           <p>Weekly classes for adults and kids. Long-term skill, not a souvenir rush.</p>
         </a>
         <a class="path" href="https://arttutorhanoi.com/workshops/trial-art-class/">
-          <img src="assets/path-trial.jpg" width="800" height="533" alt="Trial class at the studio">
+          <span class="path__media"><img src="assets/path-trial.jpg" width="800" height="533" alt="Trial class at the studio"></span>
           <h3>Trial</h3>
           <p>Một buổi thử. Test our teaching before you commit.</p>
         </a>
@@ -126,64 +137,79 @@
   </section>
 
   <!-- 4 · PROOF: pan student art + studio stats lead -->
-  <section id="proof" data-sc-act="pan" data-sc-span="3.5" data-sc-drift="#122226" aria-labelledby="proof-heading">
+  <section id="proof" data-sc-act="pan" data-sc-span="4.6" data-sc-drift="#122226" aria-labelledby="proof-heading">
     <div data-sc-stage>
       <div class="rail" data-sc-pan="0.06">
         <div class="rail__lead sc-stack proof-lead">
           <h2 id="proof-heading" class="sc-display sc-display--md">Student work. Studio numbers.</h2>
           <p class="sc-body">Live marketing figures, shown with student work. Not a hero dashboard.</p>
-          <dl class="proof-stats">
+          <dl class="proof-stats" id="proof-stats">
             <div>
-              <dt><span data-sc-count="0 150">150</span>+</dt>
+              <dt><span class="stat-num" data-count-to="150" data-count-suffix="+">0+</span></dt>
               <dd>artists taught</dd>
             </div>
             <div>
-              <dt><span data-sc-count="0 40">40</span>+</dt>
+              <dt><span class="stat-num" data-count-to="40" data-count-suffix="+">0+</span></dt>
               <dd>countries</dd>
             </div>
             <div>
-              <dt>2021</dt>
+              <dt><span class="stat-num" data-count-to="2021" data-count-from="1995">1995</span></dt>
               <dd>studio since</dd>
             </div>
             <div>
-              <dt>2026</dt>
+              <dt><span class="stat-num" data-count-to="2026" data-count-from="2018">2018</span></dt>
               <dd>kids contest prizes · US &amp; AU</dd>
             </div>
             <div>
-              <dt>3</dt>
+              <dt><span class="stat-num" data-count-to="3">0</span></dt>
               <dd>free critiques / email / month</dd>
             </div>
           </dl>
           <p class="proof-stats__source">Sources: community line on live site; studio since 2021 (v2); kids exhibition 2026; free-art-feedback offer (3 / email / month). Monthly feedback volume is unpublished.</p>
         </div>
         <article class="item">
-          <div data-sc-tilt="5"><img src="assets/art-1-sm.jpg" width="900" height="1260" alt="Student artwork: insect army painting"></div>
+          <div data-sc-tilt="5"><img src="assets/kids-nhaan-sm.jpg" width="900" height="900" alt="Kids student artwork by Nhã An"></div>
+          <h3>Nhã An</h3>
+          <p>Kids · contest winner</p>
+        </article>
+        <article class="item">
+          <div data-sc-tilt="5"><img src="assets/art-1-sm.jpg" width="900" height="1260" alt="Adult student artwork: insect army painting"></div>
           <h3>Aoi</h3>
-          <p>Insect army</p>
+          <p>Adult · insect army</p>
         </article>
         <article class="item">
-          <div data-sc-tilt="5"><img src="assets/art-2-sm.jpg" width="900" height="636" alt="Student artwork: pointillism"></div>
+          <div data-sc-tilt="5"><img src="assets/kids-linhlam-sm.jpg" width="900" height="900" alt="Kids student artwork by Hồ Linh Lam"></div>
+          <h3>Linh Lam</h3>
+          <p>Kids · honorable mention</p>
+        </article>
+        <article class="item">
+          <div data-sc-tilt="5"><img src="assets/art-2-sm.jpg" width="900" height="636" alt="Adult student artwork: pointillism"></div>
           <h3>Choah</h3>
-          <p>Pointillism</p>
+          <p>Adult · pointillism</p>
         </article>
         <article class="item">
-          <div data-sc-tilt="5"><img src="assets/art-3-sm.jpg" width="900" height="1174" alt="Student artwork: hacker portrait"></div>
+          <div data-sc-tilt="5"><img src="assets/kids-hajun-sm.jpg" width="900" height="900" alt="Kids student artwork by Hajune"></div>
           <h3>Hajune</h3>
-          <p>Portrait study</p>
+          <p>Kids · young talent</p>
         </article>
         <article class="item">
-          <div data-sc-tilt="5"><img src="assets/art-4-sm.jpg" width="900" height="900" alt="Student artwork from the studio wall"></div>
+          <div data-sc-tilt="5"><img src="assets/kids-class-sm.jpg" width="900" height="900" alt="Kids class at Art Tutor Hanoi"></div>
+          <h3>Kids class</h3>
+          <p>Studio · young artists</p>
+        </article>
+        <article class="item">
+          <div data-sc-tilt="5"><img src="assets/art-4-sm.jpg" width="900" height="900" alt="Adult student artwork from the studio wall"></div>
           <h3>Studio wall</h3>
-          <p>Life drawing</p>
+          <p>Adult · life drawing</p>
         </article>
         <article class="item">
-          <div data-sc-tilt="5"><img src="assets/art-5-sm.jpg" width="900" height="1200" alt="Student artwork in progress"></div>
-          <h3>In progress</h3>
-          <p>Colour study</p>
+          <div data-sc-tilt="5"><img src="assets/kids-jinseo-sm.jpg" width="900" height="900" alt="Kids student artwork by Jinseo"></div>
+          <h3>Jinseo</h3>
+          <p>Kids · exhibition</p>
         </article>
         <article class="item item--end">
-          <div data-sc-tilt="5"><img src="assets/art-6-sm.jpg" width="900" height="1240" alt="Finished student painting"></div>
-          <h3>Finished</h3>
+          <div data-sc-tilt="5"><img src="assets/kids-saki-sm.jpg" width="900" height="900" alt="Kids student artwork by Saki"></div>
+          <h3>Saki</h3>
           <p><a href="https://arttutorhanoi.com/students-artworks/">See all student artworks</a></p>
         </article>
       </div>

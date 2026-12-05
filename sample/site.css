@@ -97,32 +97,18 @@ html, body {
   pointer-events: none;
 }
 
-.hero__bed,
-.hero__mid {
+.hero__video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  opacity: 0.72;
+  filter: saturate(0.92) contrast(1.04);
 }
 
-.hero__bed {
-  opacity: 0.55;
-  filter: saturate(0.85) contrast(1.05);
-}
-
-.hero__mid {
-  width: min(58vw, 720px);
-  height: auto;
-  max-height: 78%;
-  inset: auto 4% 8% auto;
-  object-fit: cover;
-  border-radius: 2px;
-  opacity: 0.92;
-  box-shadow: var(--sc-e3);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 100%);
-}
+/* Hero clip parallax is via data-sc-parallax on the video. */
 
 .hero__haze {
   position: absolute;
@@ -161,11 +147,8 @@ html, body {
 }
 
 @media (max-width: 700px) {
-  .hero__mid {
-    width: 72vw;
-    inset: auto 0 18% auto;
-    opacity: 0.38;
-    mask-image: linear-gradient(180deg, transparent, #000 30%);
+  .hero__video {
+    opacity: 0.55;
   }
   .hero .sc-scrim--lead {
     background: linear-gradient(105deg,
@@ -203,13 +186,46 @@ html, body {
   text-decoration: none;
 }
 
-.path img {
-  width: 100%;
-  height: auto;
+.path__media {
+  display: block;
+  overflow: hidden;
+  border-radius: 2px;
   aspect-ratio: 4 / 3;
+}
+
+.path__media img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   display: block;
-  border-radius: 2px;
+  transform: scale(1.04);
+  transform-origin: 50% 40%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .path__media img {
+    animation: ath-ken 18s ease-in-out infinite alternate;
+  }
+  .path:nth-child(2) .path__media img {
+    animation-duration: 22s;
+    animation-delay: -4s;
+    transform-origin: 60% 50%;
+  }
+  .path:nth-child(3) .path__media img {
+    animation-duration: 20s;
+    animation-delay: -8s;
+    transform-origin: 40% 55%;
+  }
+  .path:hover .path__media img {
+    animation-play-state: paused;
+    transform: scale(1.08);
+    transition: transform 500ms ease;
+  }
+}
+
+@keyframes ath-ken {
+  from { transform: scale(1.03) translate3d(0, 0, 0); }
+  to   { transform: scale(1.1) translate3d(-1.5%, -1%, 0); }
 }
 
 .path h3 {
@@ -388,6 +404,11 @@ html, body {
   align-content: center;
 }
 
+.item > [data-sc-tilt] {
+  overflow: hidden;
+  border-radius: 2px;
+}
+
 .item img {
   width: 100%;
   height: auto;
@@ -395,6 +416,13 @@ html, body {
   object-fit: cover;
   display: block;
   border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .item img {
+    transform: scale(calc(1.02 + (var(--sc-p, 0) * 0.04)));
+    transition: transform 80ms linear;
+  }
 }
 
 .item h3 {
@@ -433,11 +461,23 @@ html, body {
   align-items: center;
 }
 
+.feedback__figure {
+  overflow: hidden;
+  border-radius: 2px;
+}
+
 .feedback__figure img {
   width: 100%;
   height: auto;
   display: block;
   border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .feedback__figure img {
+    transform: scale(1.06);
+    transform-origin: 30% 40%;
+  }
 }
 
 @media (max-width: 860px) {
