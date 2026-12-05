@@ -10,8 +10,9 @@ defined( 'ABSPATH' ) || exit;
 $student_title = ath_student_post_title();
 $hub_url       = ath_students_artworks_url();
 $category      = ath_learner_artwork_category_link();
-$lead          = ath_student_post_lead_text();
-$body_html     = ath_student_post_body_html();
+$is_locked     = post_password_required();
+$lead          = $is_locked ? '' : ath_student_post_lead_text();
+$body_html     = $is_locked ? get_the_password_form() : ath_student_post_body_html();
 ?>
 <main class="student-artwork-page">
   <nav class="course-breadcrumb" aria-label="Breadcrumb">
@@ -26,7 +27,7 @@ $body_html     = ath_student_post_body_html();
 
   <article class="student-artwork-page__article">
     <header class="student-artwork-page__hero">
-      <?php if ( has_post_thumbnail() ) : ?>
+      <?php if ( ! $is_locked && has_post_thumbnail() ) : ?>
         <div class="student-artwork-page__portrait">
           <?php
           the_post_thumbnail(
@@ -47,6 +48,7 @@ $body_html     = ath_student_post_body_html();
         <?php if ( $lead !== '' ) : ?>
           <p class="student-artwork-page__subtitle"><?php echo esc_html( $lead ); ?></p>
         <?php endif; ?>
+        <?php echo function_exists( 'ath_student_password_picker' ) ? ath_student_password_picker() : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the picker. ?>
       </div>
     </header>
 

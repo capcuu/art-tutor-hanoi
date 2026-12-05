@@ -49,15 +49,22 @@ if ( $community_always_visible ) {
             <div class="news-track" id="community-track">
               <?php foreach ( $community_posts as $student_post ) : ?>
                 <?php
-                $label       = ath_community_student_label( $student_post );
-                $permalink   = get_permalink( $student_post );
-                $image_html  = ath_community_student_image_html( $student_post );
-                $updated_ts  = ath_student_post_last_comment_timestamp( $student_post );
+                $label        = ath_community_student_label( $student_post );
+                $permalink    = get_permalink( $student_post );
+                $card_image   = function_exists( 'ath_student_listing_card_image' )
+                  ? ath_student_listing_card_image( $student_post )
+                  : array(
+                    'html'    => ath_community_student_image_html( $student_post ),
+                    'private' => false,
+                  );
+                $image_html   = $card_image['html'];
+                $is_private   = ! empty( $card_image['private'] );
+                $updated_ts   = ath_student_post_last_comment_timestamp( $student_post );
                 $last_updated = $updated_ts ? wp_date( get_option( 'date_format' ), $updated_ts ) : '';
                 $updated_iso  = $updated_ts ? wp_date( 'c', $updated_ts ) : '';
                 ?>
               <article class="news-card">
-                <a href="<?php echo esc_url( $permalink ); ?>" class="news-card__image">
+                <a href="<?php echo esc_url( $permalink ); ?>" class="news-card__image<?php echo $is_private ? ' ath-card-private' : ''; ?>">
                   <?php if ( $image_html !== '' ) : ?>
                     <?php echo $image_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_get_attachment_image(). ?>
                   <?php else : ?>

@@ -157,11 +157,29 @@ function ath_learner_artwork_posts( $limit = 0 ) {
 /**
  * Learner artwork posts for the community carousel — latest comment first.
  *
+ * Password-protected (private) student profiles are excluded so they never
+ * appear on the homepage / About community carousels. The Students' Artworks
+ * hub still lists them with a locked card via ath_learner_artwork_posts().
+ *
  * @param int $limit Max posts.
  * @return WP_Post[]
  */
 function ath_community_student_posts( $limit = 12 ) {
-	return ath_learner_artwork_posts( max( 1, (int) $limit ) );
+	$limit = max( 1, (int) $limit );
+
+	// Full ordered list, then drop password-protected profiles for public carousels.
+	$public = array();
+	foreach ( ath_learner_artwork_posts( 0 ) as $post ) {
+		if ( function_exists( 'ath_student_artwork_is_password_protected' ) && ath_student_artwork_is_password_protected( $post ) ) {
+			continue;
+		}
+		$public[] = $post;
+		if ( count( $public ) >= $limit ) {
+			break;
+		}
+	}
+
+	return $public;
 }
 
 /**
@@ -505,6 +523,11 @@ function ath_community_student_image_html( $post = null, array $attrs = array() 
 	$post = get_post( $post );
 	if ( ! $post || ! has_post_thumbnail( $post ) ) {
 		return '';
+	}
+
+	// Safety net: never emit a clear featured image when the visitor still needs the password.
+	if ( function_exists( 'ath_student_artwork_requires_password' ) && ath_student_artwork_requires_password( $post ) && function_exists( 'ath_student_private_card_image_html' ) ) {
+		return ath_student_private_card_image_html( $post );
 	}
 
 	$defaults = array(
