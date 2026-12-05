@@ -1,9 +1,7 @@
 <?php
 /**
- * Pricing page — program rows and USD rates.
- *
- * VND is not stored here. Templates compute it from ath_pricing_usd2vnd_rate()
- * (booking VietQR setting, currently 26500).
+ * Pricing page seed — first import / Tools → Reset pricing only.
+ * After migration, edit /pricing/ in the block editor (source of truth).
  */
 return array(
 	'intro' => array(
@@ -17,8 +15,8 @@ return array(
 			'id'          => 'trial-art-class',
 			'num'         => '01',
 			'title'       => 'Trial Art Class',
-			'url'         => 'workshops/trial-art-class',
 			'description' => 'A 2-hour introductory session — try our teaching style before committing to a full course.',
+			'url'         => 'workshops/trial-art-class',
 			'price'       => '$20',
 			'book_tab'    => 'adult',
 		),
@@ -26,8 +24,8 @@ return array(
 			'id'          => 'workshops',
 			'num'         => '02',
 			'title'       => 'Workshops',
-			'url'         => 'workshops',
 			'description' => 'One-off studio sessions with guided instruction — ideal for trying a new medium or skill.',
+			'url'         => 'workshops',
 			'from_price'  => 'from $40',
 			'items'       => array(
 				array(
@@ -52,19 +50,19 @@ return array(
 			'id'          => 'adult-classes',
 			'num'         => '03',
 			'title'       => 'Adult Classes',
-			'url'         => 'courses/',
 			'description' => 'Structured fine-art programs — pencil, charcoal, colour, and oil painting for adults.',
+			'url'         => 'courses',
 			'from_price'  => 'from $115',
 			'items'       => array(
 				array(
 					'title' => '6-session class',
 					'price' => '$115',
-					'url'   => 'courses/',
+					'url'   => 'courses',
 				),
 				array(
 					'title' => '12-session class',
 					'price' => '$183',
-					'url'   => 'courses/',
+					'url'   => 'courses',
 				),
 			),
 			'book_tab'    => 'adult',
@@ -73,23 +71,28 @@ return array(
 			'id'          => 'kids-classes',
 			'num'         => '04',
 			'title'       => 'Kids Classes',
-			'url'         => 'kids-courses/',
 			'description' => 'Creative art programs for children aged 5–12, exploring drawing and painting in a supportive setting.',
+			'url'         => 'kids-courses',
 			'items'       => array(
 				array(
 					'title' => 'Trial class',
 					'price' => '$15',
-					'url'   => 'kids-courses/',
+					'url'   => 'kids-courses',
 				),
 				array(
 					'title' => '6-session class',
 					'price' => '$115',
-					'url'   => 'kids-courses/',
+					'url'   => 'kids-courses',
 				),
 				array(
 					'title' => '12-session class',
 					'price' => '$183',
-					'url'   => 'kids-courses/',
+					'url'   => 'kids-courses',
+				),
+				array(
+					'title' => '12 sessions (Home Tutoring)',
+					'price' => '$318',
+					'url'   => 'kids-courses/#home-tutoring',
 				),
 			),
 			'book_tab'    => 'kids',
@@ -98,8 +101,8 @@ return array(
 			'id'          => 'artist-residency',
 			'num'         => '05',
 			'title'       => 'Artist Residency',
-			'url'         => 'workshops/artist-residency',
 			'description' => 'Dedicated studio time for independent practice, with optional guidance from our tutors.',
+			'url'         => 'workshops/artist-residency',
 			'from_price'  => 'from $135',
 			'items'       => array(
 				array(
@@ -119,15 +122,6 @@ return array(
 				),
 			),
 			'book_tab'    => 'workshops',
-		),
-		array(
-			'id'          => 'home-tutoring',
-			'num'         => '06',
-			'title'       => 'Home Tutoring',
-			'url'         => 'kids-courses/#home-tutoring',
-			'description' => 'Private art tutor at home in Hanoi — flexible times, personalised instruction.',
-			'price'       => '$28',
-			'book_tab'    => 'kids',
 		),
 	),
 );
