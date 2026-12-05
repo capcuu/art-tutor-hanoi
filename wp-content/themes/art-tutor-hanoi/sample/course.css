@@ -290,10 +290,27 @@ a {
   border-radius: 8px;
 }
 
-.lesson--today {
+.lesson--today,
+.lesson--done,
+.lesson--next {
   margin-top: 20px;
+}
+
+.lesson--today {
   border-top: 4px solid var(--teal);
   animation: ath-ring 2.8s ease-out infinite;
+}
+
+.lesson--done {
+  border-top: 4px solid var(--navy);
+}
+
+.lesson--next {
+  border-top: 4px solid var(--section-divider);
+}
+
+.track__item:has(a[aria-current="page"]) {
+  border-color: var(--navy);
 }
 
 @keyframes ath-ring {

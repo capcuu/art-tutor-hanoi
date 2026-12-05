@@ -19,11 +19,13 @@ defined( 'ABSPATH' ) || exit;
  */
 function ath_sample_ui_files() {
 	return array(
-		'index.html'   => 'text/html; charset=UTF-8',
-		'teacher.html' => 'text/html; charset=UTF-8',
-		'parent.html'  => 'text/html; charset=UTF-8',
-		'admin.html'   => 'text/html; charset=UTF-8',
-		'course.css'   => 'text/css; charset=UTF-8',
+		'index.html'          => 'text/html; charset=UTF-8',
+		'teacher.html'        => 'text/html; charset=UTF-8',
+		'teacher-buoi-1.html' => 'text/html; charset=UTF-8',
+		'teacher-buoi-3.html' => 'text/html; charset=UTF-8',
+		'parent.html'         => 'text/html; charset=UTF-8',
+		'admin.html'          => 'text/html; charset=UTF-8',
+		'course.css'          => 'text/css; charset=UTF-8',
 	);
 }
 
