@@ -33,12 +33,43 @@ body.sample {
   background: var(--mint);
 }
 
+body.sample--suki.sample--admin {
+  background: #fff;
+}
+
+.course12 {
+  margin: 0 0 2rem;
+}
+
+.sample--suki .wp-block-columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.sample--suki .wp-block-column {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.sample--suki .student-artwork-page__body .wp-block-comment-template .wp-block-columns > .wp-block-column:first-child {
+  flex: 0 0 80px;
+}
+
 img {
   max-width: 100%;
   height: auto;
 }
 
-a {
+body.sample:not(.sample--suki) a {
+  color: inherit;
+  text-decoration: none;
+}
+
+body.sample--suki .top a,
+body.sample--suki .course12 a,
+body.sample--suki .foot a,
+body.sample--suki .index-card {
   color: inherit;
   text-decoration: none;
 }
