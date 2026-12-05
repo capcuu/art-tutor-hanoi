@@ -2,7 +2,6 @@
 /**
  * @var string $week_range
  * @var string $art_calendar_html
- * @var string $table_html
  */
 ?>
 <main class="courses-page">
@@ -13,7 +12,6 @@
     </div>
   </section>
 
-  <?php if ( $art_calendar_html !== '' || $table_html !== '' ) : ?>
   <section class="calendar-schedule" aria-label="Class schedule">
     <div class="calendar-schedule__inner">
       <div class="calendar-schedule__grid">
@@ -27,17 +25,11 @@
         </article>
         <?php endif; ?>
 
-        <?php if ( $table_html !== '' ) : ?>
-        <article class="calendar-panel">
-          <h2 class="calendar-panel__title">Class schedule</h2>
-          <div class="calendar-panel__body">
-            <?php echo $table_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-          </div>
-        </article>
-        <?php endif; ?>
+        <div class="calendar-occupancy">
+          <?php require ATH_THEME_DIR . '/partials/studio-occupancy.php'; ?>
+        </div>
 
       </div>
     </div>
   </section>
-  <?php endif; ?>
 </main>
