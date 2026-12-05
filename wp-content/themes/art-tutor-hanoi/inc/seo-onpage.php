@@ -48,6 +48,7 @@ function ath_page_seo_h1( $post = null ) {
 function ath_courses_hub_intro_blocks() {
 	$workshops = ath_page_url( 'workshops' );
 	$book      = ath_book_url( 'adult' );
+	$home      = home_url( '/' );
 
 	return array(
 		ath_gutenberg_paragraph(
@@ -56,7 +57,10 @@ function ath_courses_hub_intro_blocks() {
 		),
 		ath_gutenberg_paragraph_html(
 			'New to the studio? <a href="' . esc_url( $book ) . '">Book a trial class</a> or browse our '
-			. '<a href="' . esc_url( $workshops ) . '">one-day art workshops</a> for travelers.',
+			. '<a href="' . esc_url( $workshops ) . '">one-day art workshops</a> for travelers. Exploring by topic: '
+			. '<a href="' . esc_url( $home . 'painting-classes-hanoi/' ) . '">painting classes</a>, '
+			. '<a href="' . esc_url( $home . 'drawing-classes-hanoi/' ) . '">drawing classes</a>, or '
+			. '<a href="' . esc_url( $home . 'art-classes-near-me-hanoi/' ) . '">art classes near me in Hanoi</a>.',
 			'courses-hero__lede'
 		),
 	);
