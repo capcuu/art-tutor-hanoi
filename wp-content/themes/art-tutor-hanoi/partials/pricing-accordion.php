@@ -52,14 +52,26 @@ $pricing = require ATH_THEME_DIR . '/data/pricing-programs.php';
 							<?php foreach ( $items as $item ) : ?>
 								<li class="pricing-item">
 									<span class="pricing-item__title"><?php echo esc_html( $item['title'] ); ?></span>
-									<span class="pricing-item__price"><?php echo esc_html( $item['price'] ); ?></span>
+									<span class="pricing-item__price">
+										<?php echo esc_html( $item['price'] ); ?>
+										<?php $vnd = ath_pricing_vnd_label( $item['price'] ); ?>
+										<?php if ( $vnd !== '' ) : ?>
+											<span class="pricing-item__vnd"><?php echo esc_html( $vnd ); ?> VND</span>
+										<?php endif; ?>
+									</span>
 								</li>
 							<?php endforeach; ?>
 						</ul>
 					<?php elseif ( ! empty( $section['price'] ) ) : ?>
 						<p class="pricing-single">
 							<span class="pricing-single__label">Session fee</span>
-							<span class="pricing-single__price"><?php echo esc_html( $section['price'] ); ?></span>
+							<span class="pricing-single__price">
+								<?php echo esc_html( $section['price'] ); ?>
+								<?php $vnd = ath_pricing_vnd_label( $section['price'] ); ?>
+								<?php if ( $vnd !== '' ) : ?>
+									<span class="pricing-single__vnd"><?php echo esc_html( $vnd ); ?> VND</span>
+								<?php endif; ?>
+							</span>
 						</p>
 					<?php endif; ?>
 

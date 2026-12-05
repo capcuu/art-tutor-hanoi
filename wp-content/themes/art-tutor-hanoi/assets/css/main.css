@@ -3404,6 +3404,17 @@ a {
   font-weight: 700;
   color: var(--text-dark);
   white-space: nowrap;
+  text-align: right;
+}
+
+.pricing-item__vnd,
+.pricing-single__vnd {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .pricing-single {
@@ -3425,6 +3436,7 @@ a {
 .pricing-single__price {
   font-weight: 700;
   color: var(--text-dark);
+  text-align: right;
 }
 
 .pricing-panel__footer {

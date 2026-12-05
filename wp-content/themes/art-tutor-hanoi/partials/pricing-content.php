@@ -17,7 +17,7 @@ $pricing = require __DIR__ . '/../data/pricing-programs.php';
 
   <section class="pricing-programs" aria-label="Pricing options">
     <div class="pricing-programs__inner">
-      <?php require __DIR__ . '/pricing-accordion.php'; ?>
+      <?php require __DIR__ . '/pricing-table.php'; ?>
     </div>
   </section>
 </main>
