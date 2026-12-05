@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Lan — Art Tutor Hanoi · Gán buổi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="course.css">
+</head>
+<body class="sample sample--admin">
+  <a class="skip" href="#content">Tới nội dung</a>
+  <header class="top">
+    <div class="wrap top__inner">
+      <a class="brand" href="index.html">
+        <img src="../assets/images/logo.png" alt="Art Tutor Hanoi" width="96" height="64">
+      </a>
+      <nav class="role-nav" aria-label="Vai trò">
+        <a href="teacher.html">Giáo viên</a>
+        <a href="parent.html">Phụ huynh</a>
+        <a href="admin.html" aria-current="page">Quản trị</a>
+      </nav>
+    </div>
+  </header>
+  <main id="content">
+    <div class="wrap">
+      <section class="hero">
+        <div class="identity">
+          <div class="mono" aria-hidden="true">L</div>
+          <div>
+            <p class="eyebrow">Art Tutor Hanoi · Quản trị</p>
+            <h1>Lan</h1>
+            <p class="hero__course">CT Cơ bản 5–8 · buổi hiện tại: <strong id="current-label">Buổi 2 — Quan sát</strong></p>
+          </div>
+        </div>
+      </section>
+
+      <div class="admin-layout">
+        <form class="panel" id="assign-form">
+          <h2>Gán buổi</h2>
+          <p class="section-label">Cách vào bài</p>
+          <div class="choice">
+            <label><input type="radio" name="mode" value="continue" checked> Tiếp bài cũ</label>
+            <label><input type="radio" name="mode" value="new"> Bài mới</label>
+          </div>
+          <p class="section-label">Chọn buổi</p>
+          <div class="choice choice--three">
+            <label><input type="radio" name="session" value="1"> Buổi 1</label>
+            <label><input type="radio" name="session" value="2" checked> Buổi 2</label>
+            <label><input type="radio" name="session" value="3"> Buổi 3</label>
+          </div>
+          <button class="btn" type="submit">Lưu</button>
+          <p class="save-status" id="save-status" role="status"></p>
+          <p class="hint">Mẫu trên trình duyệt này. Bấm Lưu không ghi vào WordPress.</p>
+        </form>
+
+        <aside class="preview" id="preview" aria-live="polite">
+          <p class="eyebrow">Phụ huynh sẽ thấy «Hôm nay»</p>
+          <div class="preview__body" id="preview-body">
+            <p class="preview__mode" id="preview-mode">Tiếp bài cũ</p>
+            <p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> <span id="preview-signal">Hôm nay buổi 2 — Quan sát</span></p>
+            <h2 id="preview-title">Quan sát</h2>
+            <p id="preview-skill"><strong>O01</strong> Tập trung quan sát · <strong>O02</strong> Phân biệt đặc điểm các vật</p>
+            <p id="preview-purpose">Tập trung quan sát, đọc thông tin. Nhận xét, phân biệt đặc điểm các vật.</p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <footer class="foot">
+    <div class="wrap">
+      <p><a href="index.html">Mẫu buổi học</a> · Màn hình gán buổi cho Lan.</p>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var lessons = {
+        "1": {
+          label: "Buổi 1 — Khảo sát kĩ năng",
+          title: "Khảo sát kĩ năng",
+          signal: "Hôm nay buổi 1 — Khảo sát kĩ năng",
+          skill: "Làm quen, xem cách bé vẽ.",
+          purpose: "Bảng đánh giá 3 mức Tốt / Khá / Chưa tốt, và gợi ý chương trình theo năng lực."
+        },
+        "2": {
+          label: "Buổi 2 — Quan sát",
+          title: "Quan sát",
+          signal: "Hôm nay buổi 2 — Quan sát",
+          skill: "O01 Tập trung quan sát · O02 Phân biệt đặc điểm các vật",
+          purpose: "Tập trung quan sát, đọc thông tin. Nhận xét, phân biệt đặc điểm các vật."
+        },
+        "3": {
+          label: "Buổi 3 — Kiểm soát bút",
+          title: "Kiểm soát bút",
+          signal: "Hôm nay buổi 3 — Kiểm soát bút",
+          skill: "D01 Drawing / Tool handling",
+          purpose: "Làm quen kiểm soát bút."
+        }
+      };
+      var form = document.getElementById("assign-form");
+      var status = document.getElementById("save-status");
+      var current = document.getElementById("current-label");
+      var preview = document.getElementById("preview");
+      var key = "ath-sample-lan-session";
+      var saved = { mode: "continue", session: "2" };
+
+      try {
+        var stored = JSON.parse(localStorage.getItem(key) || "null");
+        if (stored && lessons[stored.session] && (stored.mode === "continue" || stored.mode === "new")) {
+          saved = stored;
+        }
+      } catch (err) {
+        saved = { mode: "continue", session: "2" };
+      }
+
+      function selected() {
+        var mode = form.querySelector('input[name="mode"]:checked').value;
+        var session = form.querySelector('input[name="session"]:checked').value;
+        return { mode: mode, session: session };
+      }
+
+      function paint(state, dirty) {
+        var lesson = lessons[state.session];
+        preview.classList.remove("is-updating");
+        void preview.offsetWidth;
+        preview.classList.add("is-updating");
+        document.getElementById("preview-mode").textContent = state.mode === "new" ? "Bài mới" : "Tiếp bài cũ";
+        document.getElementById("preview-signal").textContent = lesson.signal;
+        document.getElementById("preview-title").textContent = lesson.title;
+        document.getElementById("preview-skill").textContent = lesson.skill;
+        document.getElementById("preview-purpose").textContent = lesson.purpose;
+        status.textContent = dirty ? "Chưa lưu. Xem trước đã đổi theo lựa chọn." : "";
+        current.textContent = lessons[saved.session].label;
+      }
+
+      form.querySelector('input[name="mode"][value="' + saved.mode + '"]').checked = true;
+      form.querySelector('input[name="session"][value="' + saved.session + '"]').checked = true;
+      paint(saved, false);
+
+      form.addEventListener("change", function () {
+        var now = selected();
+        paint(now, now.mode !== saved.mode || now.session !== saved.session);
+      });
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        saved = selected();
+        try {
+          localStorage.setItem(key, JSON.stringify(saved));
+        } catch (err) {
+          /* Mẫu vẫn cập nhật trên trang khi trình duyệt chặn lưu. */
+        }
+        paint(saved, false);
+        status.textContent = "Đã lưu trên trình duyệt này. Buổi hiện tại: " + lessons[saved.session].label + ".";
+      });
+    })();
+  </script>
+</body>
+</html>
