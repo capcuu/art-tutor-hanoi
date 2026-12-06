@@ -103,15 +103,23 @@
     ] }
   ];
 
+  var templates = course1.concat(course2);
   var catalog = {};
-  course1.concat(course2).forEach(function (s) { catalog[s.id] = s; });
+  templates.forEach(function (s) { catalog[s.id] = s; });
 
-  var sessions = course1.slice();
-  var inactive = course2.slice();
-
-  var plans = { "1": "teacher-buoi-1.html?v=pool-1", "2": "teacher.html?v=pool-1", "3": "teacher-buoi-3.html?v=pool-1" };
-  var POOL_KEY = "ath-sample-suki-pools";
+  var POOL_KEY = "ath-sample-suki-pools-v3";
   var ORDER_KEY = "ath-sample-suki-order";
+  var SESSION_KEY = "ath-sample-suki-session";
+  var uid = 0;
+  function nextId(prefix) {
+    uid += 1;
+    return prefix + "-" + Date.now().toString(36) + "-" + uid;
+  }
+
+  // Active slots: { sid, lessonId, artworkId, n }
+  var sessions = [];
+
+  var plans = { "1": "teacher-buoi-1.html?v=rules-1", "2": "teacher.html?v=rules-1", "3": "teacher-buoi-3.html?v=rules-1" };
 
   var reviews = {
     "1": {
@@ -144,140 +152,175 @@
     "v1796065517/suki-2/qvbtl1mfxkiss1qli6n5.jpg"
   ];
 
+  function lessonOf(slot) {
+    if (!slot) return null;
+    var lesson = catalog[slot.lessonId];
+    if (!lesson) return null;
+    return {
+      id: lesson.id,
+      name: lesson.name,
+      nameVi: lesson.nameVi,
+      goal: lesson.goal,
+      done: lesson.done,
+      examples: lesson.examples,
+      n: slot.n,
+      sid: slot.sid,
+      artworkId: slot.artworkId,
+      lessonId: slot.lessonId
+    };
+  }
+
   function find(n) {
-    return sessions.filter(function (s) { return s.n === String(n); })[0];
+    return sessions.filter(function (s) { return s.n === String(n); }).map(lessonOf)[0] || null;
   }
 
-  function findById(id) {
-    return catalog[String(id)] || null;
+  function findSlotBySid(sid) {
+    for (var i = 0; i < sessions.length; i++) {
+      if (sessions[i].sid === String(sid)) return { slot: sessions[i], index: i };
+    }
+    return null;
   }
 
-  function poolOf(id) {
-    var key = String(id);
-    for (var i = 0; i < sessions.length; i++) if (sessions[i].id === key) return "active";
-    for (var j = 0; j < inactive.length; j++) if (inactive[j].id === key) return "inactive";
-    return "";
-  }
-
-  function listFor(pool) {
-    return pool === "inactive" ? inactive : sessions;
+  function makeSlot(lessonId, artworkId) {
+    return {
+      sid: nextId("slot"),
+      lessonId: String(lessonId),
+      artworkId: artworkId || nextId("art")
+    };
   }
 
   function renumber() {
     sessions.forEach(function (s, i) { s.n = String(i + 1); });
-    inactive.forEach(function (s) { s.n = ""; });
   }
 
   function savePools() {
     try {
       localStorage.setItem(POOL_KEY, JSON.stringify({
-        active: sessions.map(function (s) { return s.id; }),
-        inactive: inactive.map(function (s) { return s.id; })
+        v: 3,
+        active: sessions.map(function (s) {
+          return { sid: s.sid, lessonId: s.lessonId, artworkId: s.artworkId };
+        })
       }));
     } catch (err) {}
   }
 
-  function applyIds(activeIds, inactiveIds) {
-    if (!Array.isArray(activeIds) || !Array.isArray(inactiveIds)) return false;
-    if (activeIds.length !== 12 || inactiveIds.length !== 12) return false;
-    var nextActive = [];
-    var nextInactive = [];
-    var seen = {};
-    function take(ids, out) {
-      for (var i = 0; i < ids.length; i++) {
-        var key = String(ids[i]);
-        if (!catalog[key] || seen[key]) return false;
-        seen[key] = true;
-        out.push(catalog[key]);
-      }
-      return true;
+  function defaultActive() {
+    return course1.map(function (lesson) {
+      return makeSlot(lesson.id);
+    });
+  }
+
+  function applyActive(raw) {
+    if (!Array.isArray(raw) || raw.length !== 12) return false;
+    var next = [];
+    for (var i = 0; i < raw.length; i++) {
+      var row = raw[i];
+      var lessonId = row && (row.lessonId || row.id);
+      if (!lessonId || !catalog[String(lessonId)]) return false;
+      next.push({
+        sid: (row && row.sid) ? String(row.sid) : nextId("slot"),
+        lessonId: String(lessonId),
+        artworkId: (row && row.artworkId) ? String(row.artworkId) : nextId("art")
+      });
     }
-    if (!take(activeIds, nextActive) || !take(inactiveIds, nextInactive)) return false;
-    if (Object.keys(seen).length !== 24) return false;
-    sessions = nextActive;
-    inactive = nextInactive;
+    sessions = next;
     return true;
   }
 
   function loadPools() {
     try {
       var stored = JSON.parse(localStorage.getItem(POOL_KEY) || "null");
-      if (stored && applyIds(stored.active, stored.inactive)) return;
-      // Migrate older active-only order if present.
+      if (stored && stored.v === 3 && applyActive(stored.active)) return;
+      // Migrate older unique-id pools / order lists into slots.
+      var legacy = JSON.parse(localStorage.getItem("ath-sample-suki-pools") || "null");
+      if (legacy && Array.isArray(legacy.active) && applyActive(legacy.active.map(function (id) {
+        return { lessonId: id };
+      }))) return;
       var order = JSON.parse(localStorage.getItem(ORDER_KEY) || "null");
-      if (Array.isArray(order) && order.length === 12) {
-        var rest = course2.map(function (s) { return s.id; });
-        var activeIds = [];
-        var used = {};
-        order.forEach(function (id) {
-          var key = String(id);
-          if (catalog[key] && !used[key]) {
-            activeIds.push(key);
-            used[key] = true;
-          }
-        });
-        course1.forEach(function (s) {
-          if (activeIds.length < 12 && !used[s.id]) {
-            activeIds.push(s.id);
-            used[s.id] = true;
-          }
-        });
-        var inactiveIds = [];
-        course1.concat(course2).forEach(function (s) {
-          if (!used[s.id]) inactiveIds.push(s.id);
-        });
-        if (applyIds(activeIds, inactiveIds)) return;
-      }
+      if (Array.isArray(order) && order.length === 12 && applyActive(order.map(function (id) {
+        return { lessonId: id };
+      }))) return;
     } catch (err) {}
-    sessions = course1.slice();
-    inactive = course2.slice();
+    sessions = defaultActive();
   }
 
-  function reorderInPool(pool, fromId, toId, placeAfter) {
-    var list = listFor(pool);
-    var fromIdx = -1;
-    var toIdx = -1;
-    list.forEach(function (s, i) {
-      if (s.id === String(fromId)) fromIdx = i;
-      if (s.id === String(toId)) toIdx = i;
-    });
-    if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return false;
-    var moved = list.splice(fromIdx, 1)[0];
-    if (fromIdx < toIdx) toIdx -= 1;
-    list.splice(placeAfter ? toIdx + 1 : toIdx, 0, moved);
+  function isContinuePair(a, b) {
+    return !!(a && b && a.lessonId === b.lessonId && a.artworkId === b.artworkId);
+  }
+
+  function continueMeta(index) {
+    var slot = sessions[index];
+    var prev = index > 0 ? sessions[index - 1] : null;
+    var next = index < sessions.length - 1 ? sessions[index + 1] : null;
+    var withPrev = isContinuePair(prev, slot);
+    var withNext = isContinuePair(slot, next);
+    return {
+      continuing: withPrev || withNext,
+      start: withNext && !withPrev,
+      mid: withPrev && withNext,
+      end: withPrev && !withNext,
+      laterOfPair: withPrev
+    };
+  }
+
+  // After a drop that moved/replaced `index`, link same-lesson neighbors into continue.
+  function linkWithNeighbors(index) {
+    if (index < 0 || index >= sessions.length) return;
+    var slot = sessions[index];
+    var prev = index > 0 ? sessions[index - 1] : null;
+    var next = index < sessions.length - 1 ? sessions[index + 1] : null;
+    if (prev && prev.lessonId === slot.lessonId) {
+      slot.artworkId = prev.artworkId;
+    } else if (next && next.lessonId === slot.lessonId) {
+      next.artworkId = slot.artworkId;
+    }
+  }
+
+  function reorderActive(fromSid, toSid, placeAfter) {
+    var from = findSlotBySid(fromSid);
+    var to = findSlotBySid(toSid);
+    if (!from || !to || from.index === to.index) return false;
+    var moved = sessions.splice(from.index, 1)[0];
+    var toIndex = to.index;
+    if (from.index < to.index) toIndex -= 1;
+    var insertAt = placeAfter ? toIndex + 1 : toIndex;
+    sessions.splice(insertAt, 0, moved);
     renumber();
+    linkWithNeighbors(insertAt);
     savePools();
     return true;
   }
 
-  // Cross-list: swap dragged card with drop target (keeps active length 12).
-  function swapAcross(fromId, toId) {
-    var fromPool = poolOf(fromId);
-    var toPool = poolOf(toId);
-    if (!fromPool || !toPool || fromPool === toPool) return false;
-    var fromList = listFor(fromPool);
-    var toList = listFor(toPool);
-    var fromIdx = -1;
-    var toIdx = -1;
-    fromList.forEach(function (s, i) { if (s.id === String(fromId)) fromIdx = i; });
-    toList.forEach(function (s, i) { if (s.id === String(toId)) toIdx = i; });
-    if (fromIdx < 0 || toIdx < 0) return false;
-    var a = fromList[fromIdx];
-    var b = toList[toIdx];
-    fromList[fromIdx] = b;
-    toList[toIdx] = a;
+  function replaceFromBank(toSid, lessonId) {
+    var hit = findSlotBySid(toSid);
+    if (!hit || !catalog[String(lessonId)]) return false;
+    hit.slot.lessonId = String(lessonId);
+    hit.slot.artworkId = nextId("art");
     renumber();
+    linkWithNeighbors(hit.index);
     savePools();
     return true;
   }
 
-  function moveCard(fromId, toId, placeAfter) {
-    if (!fromId || !toId || fromId === toId) return false;
-    var fromPool = poolOf(fromId);
-    var toPool = poolOf(toId);
-    if (!fromPool || !toPool) return false;
-    if (fromPool === toPool) return reorderInPool(fromPool, fromId, toId, placeAfter);
-    return swapAcross(fromId, toId);
+  function splitContinue(laterSid) {
+    var hit = findSlotBySid(laterSid);
+    if (!hit) return false;
+    var meta = continueMeta(hit.index);
+    if (!meta.laterOfPair) return false;
+    hit.slot.artworkId = nextId("art");
+    savePools();
+    return true;
+  }
+
+  function setToday(n) {
+    var lesson = find(n);
+    if (!lesson) return false;
+    var prev = Number(n) > 1 ? sessions[Number(n) - 2] : null;
+    var slot = sessions[Number(n) - 1];
+    var continuing = isContinuePair(prev, slot);
+    var saved = { mode: continuing ? "continue" : "new", session: String(n) };
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(saved)); } catch (err) {}
+    return true;
   }
 
   loadPools();
@@ -286,11 +329,20 @@
   function loadState() {
     var saved = { mode: "continue", session: "2" };
     try {
-      var stored = JSON.parse(localStorage.getItem("ath-sample-suki-session") || "null");
-      if (stored && find(stored.session) && (stored.mode === "continue" || stored.mode === "new")) {
-        saved = { mode: stored.mode, session: String(stored.session) };
+      var stored = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (stored && find(stored.session)) {
+        saved = {
+          mode: stored.mode === "new" ? "new" : "continue",
+          session: String(stored.session)
+        };
       }
     } catch (err) { saved = { mode: "continue", session: "2" }; }
+    // Infer finish vs new from continue grouping when today is the later slot.
+    var idx = Number(saved.session) - 1;
+    var slot = sessions[idx];
+    var prev = idx > 0 ? sessions[idx - 1] : null;
+    if (isContinuePair(prev, slot)) saved.mode = "continue";
+    else if (saved.mode !== "continue") saved.mode = "new";
     return saved;
   }
 
@@ -303,24 +355,15 @@
     return s.name;
   }
 
-  function syncAdminSelect() {
-    var select = document.getElementById("session-select");
-    if (!select) return;
-    var keep = select.value;
-    select.innerHTML = "";
-    sessions.forEach(function (s) {
-      var option = document.createElement("option");
-      option.value = s.n;
-      option.textContent = "Session " + s.n + " — " + displayName(s, "admin");
-      select.appendChild(option);
-    });
-    if (find(keep)) select.value = keep;
-  }
-
   function parentSentence(state) {
     var lesson = find(state.session);
     if (!lesson) return "";
-    var lead = state.mode === "continue" ? "Today, finish session " : "Today is session ";
+    var idx = Number(state.session) - 1;
+    var slot = sessions[idx];
+    var prev = idx > 0 ? sessions[idx - 1] : null;
+    // Later slot of a continue pair uses “finish”; otherwise “Today is”.
+    var continuing = isContinuePair(prev, slot);
+    var lead = continuing ? "Today, finish session " : "Today is session ";
     return lead + lesson.n + " — " + lesson.name + ". " + lesson.goal;
   }
 
@@ -346,7 +389,7 @@
   }
 
   function artworkHtml(s) {
-    var seed = parseInt(String(s.id).replace(/\D/g, ""), 10) || 1;
+    var seed = parseInt(String(s.lessonId || s.id).replace(/\D/g, ""), 10) || 1;
     var start = ((seed - 1) * 2) % artwork.length;
     var picks = [artwork[start], artwork[(start + 1) % artwork.length]];
     var html = '<figure class="session-examples">';
@@ -368,7 +411,7 @@
   }
 
   function reviewHtml(s) {
-    var review = reviews[s.id];
+    var review = reviews[s.lessonId || s.id];
     if (!review) return "";
     var html = '<section class="parent-eval" aria-label="Teacher’s marks">';
     html += "<h3>Teacher’s marks</h3><ul class=\"parent-stars\">";
@@ -388,17 +431,38 @@
     if (!s || !s.n) return "";
     var word = statusWord(s, today);
     var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
+    var idx = Number(s.n) - 1;
+    var meta = continueMeta(idx);
     var html = '<article class="roadmap__item ' + cls + '" id="session-detail"><div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span></div><h2>' + esc(displayName(s, role)) + '</h2><p>' + esc(s.goal) + '</p>';
-    var evaluated = role === "parent" && word === "Done" && reviews[s.id];
+    if (meta.continuing) {
+      html += meta.laterOfPair
+        ? '<p class="continue-note">Continue / Làm nốt — same artwork as session ' + (idx) + ".</p>"
+        : '<p class="continue-note">Continue / Làm nốt — continues into the next session.</p>';
+    } else if (idx > 0 && sessions[idx - 1] && sessions[idx - 1].lessonId === s.lessonId && sessions[idx - 1].artworkId !== s.artworkId) {
+      html += '<p class="continue-note continue-note--split">New artwork, same skill / Tác phẩm mới, cùng kỹ năng.</p>';
+    }
+    var evaluated = role === "parent" && word === "Done" && reviews[s.lessonId || s.id];
     html += (role === "parent" && word === "Done") ? artworkHtml(s) : exampleHtml(s);
     if (evaluated) html += reviewHtml(s);
     if (role === "teacher") {
       html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(s.done) + "</p>";
-      var plan = plans[s.id];
+      var plan = plans[s.lessonId || s.id];
       if (plan) {
         var currentAttr = plan.split("?")[0] === here ? ' aria-current="page"' : "";
         html += '<p class="plan-link"><a href="' + plan + '"' + currentAttr + ">Open the written plan</a></p>";
       }
+    }
+    if (role === "admin") {
+      html += '<div class="admin-session-tools">';
+      if (word !== "Today") {
+        html += '<button type="button" class="btn btn--small" data-mark-today="' + s.n + '">Mark as Today / Đặt Hôm nay</button>';
+      } else {
+        html += '<p class="admin-session-tools__now">This is Today / Đây là Hôm nay.</p>';
+      }
+      if (meta.laterOfPair) {
+        html += '<button type="button" class="btn btn--small btn--ghost" data-split-sid="' + esc(s.sid) + '">Split / Tách</button>';
+      }
+      html += "</div>";
     }
     html += "</article>";
     return html;
@@ -406,7 +470,7 @@
 
   function clearDropMarks(root) {
     root.querySelectorAll(".track__item").forEach(function (item) {
-      item.classList.remove("is-drop-before", "is-drop-after", "is-dragging");
+      item.classList.remove("is-drop-before", "is-drop-after", "is-dragging", "is-drop-replace");
     });
   }
 
@@ -420,65 +484,105 @@
 
   function cardInner(s, role, state, openN, bank) {
     var title = esc(displayName(s, role));
-    if (bank) {
-      return '<span class="track__name">' + title + "</span>";
-    }
+    if (bank) return '<span class="track__name">' + title + "</span>";
     var word = statusWord(s, state.session);
     var upcoming = word === "Coming up";
-    // No Done/Today label text — keep number + title (upcoming: title only).
     if (upcoming) return '<span class="track__name">' + title + "</span>";
     return '<span class="track__num">' + s.n + '</span><span class="track__name">' + title + "</span>";
   }
 
-  function cardHtml(s, role, state, openN, bank) {
-    var word = bank ? "" : statusWord(s, state.session);
-    var cls = bank ? "is-bank" : (word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "is-upcoming"));
-    if (!bank && s.n === openN) cls += " is-open";
-    var label = bank
-      ? ' aria-label="' + esc(displayName(s, role)) + ' (inactive)"'
-      : (word === "Coming up" ? ' aria-label="Session ' + s.n + " — " + esc(displayName(s, role)) + '"' : "");
-    var openAttr = bank ? "" : ' data-open-session="' + s.n + '" aria-pressed="' + (s.n === openN ? "true" : "false") + '" aria-controls="session-detail"';
-    return '<li class="track__item ' + cls + '" data-session-id="' + s.id + '" data-pool="' + (bank ? "inactive" : "active") + '"><button type="button"' + openAttr + label + ">" + cardInner(s, role, state, openN, bank) + "</button></li>";
+  function cardHtml(s, role, state, openN, bank, index) {
+    if (bank) {
+      return '<li class="track__item is-bank" data-lesson-id="' + s.id + '" data-pool="bank"><button type="button" aria-label="' + esc(displayName(s, role)) + ' (bank)">' + cardInner(s, role, state, openN, true) + "</button></li>";
+    }
+    var word = statusWord(s, state.session);
+    var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "is-upcoming");
+    if (s.n === openN) cls += " is-open";
+    var meta = continueMeta(index);
+    if (meta.continuing) {
+      cls += " is-continue";
+      if (meta.start) cls += " is-continue-start";
+      if (meta.mid) cls += " is-continue-mid";
+      if (meta.end) cls += " is-continue-end";
+    } else if (index > 0 && sessions[index - 1].lessonId === s.lessonId && sessions[index - 1].artworkId !== s.artworkId) {
+      cls += " is-split-peer";
+    }
+    var label = word === "Coming up" ? ' aria-label="Session ' + s.n + " — " + esc(displayName(s, role)) + '"' : "";
+    var splitBtn = "";
+    if (role === "admin" && meta.laterOfPair) {
+      splitBtn = '<button type="button" class="track__split" data-split-sid="' + esc(s.sid) + '" title="Split / Tách">Split / Tách</button>';
+    }
+    return '<li class="track__item ' + cls + '" data-slot-id="' + esc(s.sid) + '" data-lesson-id="' + esc(s.lessonId) + '" data-pool="active">' +
+      '<button type="button" data-open-session="' + s.n + '" aria-pressed="' + (s.n === openN ? "true" : "false") + '" aria-controls="session-detail"' + label + ">" +
+      cardInner(s, role, state, openN, false) +
+      "</button>" + splitBtn + "</li>";
   }
 
   function openSessionDetail(root, role, state, here, button, openRef) {
     var n = button.getAttribute("data-open-session");
     if (!n) return;
     var openLesson = find(n);
-    if (openLesson) openRef.id = openLesson.id;
+    if (openLesson) openRef.sid = openLesson.sid;
     root.querySelectorAll("[data-open-session]").forEach(function (other) {
       var on = other === button;
       other.setAttribute("aria-pressed", on ? "true" : "false");
       other.parentNode.classList.toggle("is-open", on);
     });
     root.querySelector("[data-session-detail]").innerHTML = detailHtml(find(n), role, state.session, here);
+    bindAdminTools(root);
   }
 
-  function bindAdminSort(root, role, state, here, openId) {
-    var openRef = { id: openId };
+  function bindAdminTools(root) {
+    root.querySelectorAll("[data-mark-today]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (setToday(btn.getAttribute("data-mark-today"))) {
+          render(null);
+          if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
+        }
+      });
+    });
+    root.querySelectorAll("[data-split-sid]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var sid = btn.getAttribute("data-split-sid");
+        if (splitContinue(sid)) {
+          render(sid);
+          if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
+        }
+      });
+    });
+  }
+
+  function bindAdminSort(root, role, state, here, openSid) {
+    var openRef = { sid: openSid };
     var drag = null;
     var suppressClick = false;
 
     function finishDrag(clientX, clientY) {
       if (!drag) return;
-      var fromId = drag.fromId;
       var ghost = drag.ghost;
       var item = drag.item;
       var target = document.elementFromPoint(clientX, clientY);
       var over = target && target.closest ? target.closest(".track__item") : null;
-      var after = false;
-      var toId = null;
-      if (over && root.contains(over) && over.getAttribute("data-session-id") !== fromId) {
-        toId = over.getAttribute("data-session-id");
-        after = placeAfterFromPoint(over, clientX, clientY);
+      var changed = false;
+      if (over && root.contains(over) && over !== item) {
+        if (drag.fromPool === "bank" && over.getAttribute("data-pool") === "active") {
+          changed = replaceFromBank(over.getAttribute("data-slot-id"), drag.lessonId);
+        } else if (drag.fromPool === "active" && over.getAttribute("data-pool") === "active") {
+          var after = placeAfterFromPoint(over, clientX, clientY);
+          changed = reorderActive(drag.fromSid, over.getAttribute("data-slot-id"), after);
+        }
       }
       if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
       clearDropMarks(root);
       document.body.classList.remove("is-sorting-track");
       drag = null;
-      if (toId && moveCard(fromId, toId, after)) {
+      if (changed) {
         suppressClick = true;
-        render(openRef.id);
+        render(openRef.sid);
         if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
         return;
       }
@@ -497,7 +601,8 @@
         document.body.classList.add("is-sorting-track");
         var ghost = drag.item.cloneNode(true);
         ghost.classList.add("track__ghost");
-        ghost.removeAttribute("data-session-id");
+        ghost.removeAttribute("data-slot-id");
+        ghost.removeAttribute("data-lesson-id");
         ghost.querySelectorAll("button").forEach(function (btn) {
           btn.setAttribute("tabindex", "-1");
           btn.setAttribute("disabled", "");
@@ -516,7 +621,11 @@
       var target = document.elementFromPoint(event.clientX, event.clientY);
       var over = target && target.closest ? target.closest(".track__item") : null;
       if (over && root.contains(over) && over !== drag.item) {
-        over.classList.add(placeAfterFromPoint(over, event.clientX, event.clientY) ? "is-drop-after" : "is-drop-before");
+        if (drag.fromPool === "bank" && over.getAttribute("data-pool") === "active") {
+          over.classList.add("is-drop-replace");
+        } else if (drag.fromPool === "active" && over.getAttribute("data-pool") === "active") {
+          over.classList.add(placeAfterFromPoint(over, event.clientX, event.clientY) ? "is-drop-after" : "is-drop-before");
+        }
       }
     }
 
@@ -533,10 +642,12 @@
     root.querySelectorAll(".track__item").forEach(function (item) {
       item.addEventListener("pointerdown", function (event) {
         if (event.button != null && event.button !== 0) return;
-        if (event.target && event.target.closest && event.target.closest("a")) return;
+        if (event.target && event.target.closest && event.target.closest("a,[data-split-sid]")) return;
         drag = {
           item: item,
-          fromId: item.getAttribute("data-session-id"),
+          fromPool: item.getAttribute("data-pool"),
+          fromSid: item.getAttribute("data-slot-id"),
+          lessonId: item.getAttribute("data-lesson-id"),
           startX: event.clientX,
           startY: event.clientY,
           active: false,
@@ -560,10 +671,11 @@
         openSessionDetail(root, role, state, here, button, openRef);
       });
     });
+    bindAdminTools(root);
   }
 
-  function bindTrackClicks(root, role, state, here, openId) {
-    var openRef = { id: openId };
+  function bindTrackClicks(root, role, state, here, openSid) {
+    var openRef = { sid: openSid };
     root.querySelectorAll("[data-open-session]").forEach(function (button) {
       button.addEventListener("click", function () {
         openSessionDetail(root, role, state, here, button, openRef);
@@ -571,7 +683,15 @@
     });
   }
 
-  function render(keepOpenId) {
+  function updateCurrentLabel(state) {
+    var el = document.getElementById("current-label");
+    if (!el) return;
+    var lesson = find(state.session);
+    if (!lesson) return;
+    el.textContent = "Session " + lesson.n + " — " + displayName(lesson, "admin");
+  }
+
+  function render(keepOpenSid) {
     var root = document.getElementById("roadmap-root");
     if (!root) return;
     var role = document.body.classList.contains("sample--teacher") ? "teacher" : (document.body.classList.contains("sample--admin") ? "admin" : "parent");
@@ -580,14 +700,16 @@
     var next = find(Number(state.session) + 1);
     var here = fileName();
     var openLesson = null;
-    if (keepOpenId) {
-      sessions.forEach(function (s) { if (s.id === String(keepOpenId)) openLesson = s; });
+    if (keepOpenSid) {
+      sessions.forEach(function (s) {
+        if (s.sid === String(keepOpenSid)) openLesson = lessonOf(s);
+      });
     }
-    if (!openLesson) openLesson = find(state.session) || sessions[0];
+    if (!openLesson) openLesson = find(state.session) || lessonOf(sessions[0]);
     var openN = openLesson ? openLesson.n : state.session;
-    var openId = openLesson ? openLesson.id : String(state.session);
+    var openSid = openLesson ? openLesson.sid : "";
 
-    if (canSort) syncAdminSelect();
+    updateCurrentLabel(state);
 
     var html = "";
     html += '<p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> ' + esc(parentSentence(state)) + "</p>";
@@ -598,26 +720,26 @@
       html += '<p class="assign-note">Today you teach only the assigned session: session ' + state.session + ". Opening another session shows its note. It does not change today’s lesson.</p>";
     }
     if (canSort) {
-      html += '<p class="track-hint">Drag within Active to reorder. Drag between Active and Inactive to swap (Active always stays 12). Parent and teacher see only Active.</p>';
-      html += '<p class="pool-label">Active · Course 1 (12)</p>';
+      html += '<p class="track-hint">Active always has 12 slots. Drag Active to reorder. Drag a bank lesson onto an Active slot to replace it (duplicates allowed). Same lesson on adjacent slots = Continue / Làm nốt (shared color). Split / Tách breaks that link.</p>';
+      html += '<p class="pool-label">Active (12)</p>';
     }
-    html += '<ol class="track track--twelve' + (canSort ? " track--sortable" : "") + '" data-pool="active" aria-label="' + (canSort ? "Active sessions. Drag to reorder or swap with inactive." : "Sessions 1 to 12") + '">';
-    sessions.forEach(function (s) {
-      html += cardHtml(s, role, state, openN, false);
+    html += '<ol class="track track--twelve' + (canSort ? " track--sortable" : "") + '" data-pool="active" aria-label="' + (canSort ? "Active sessions. Drag to reorder or replace from bank." : "Sessions 1 to 12") + '">';
+    sessions.forEach(function (slot, index) {
+      html += cardHtml(lessonOf(slot), role, state, openN, false, index);
     });
     html += "</ol>";
     if (canSort) {
-      html += '<p class="pool-label">Inactive · Course 2 (12)</p>';
-      html += '<ol class="track track--twelve track--sortable track--inactive" data-pool="inactive" aria-label="Inactive sessions. Drag onto Active to swap in.">';
-      inactive.forEach(function (s) {
-        html += cardHtml(s, role, state, openN, true);
+      html += '<p class="pool-label">Sessions</p>';
+      html += '<ol class="track track--twelve track--sortable track--bank" data-pool="bank" aria-label="Lesson bank. Drag onto Active to replace a slot.">';
+      templates.forEach(function (lesson) {
+        html += cardHtml(lesson, role, state, openN, true, -1);
       });
       html += "</ol>";
     }
     html += '<div data-session-detail>' + detailHtml(find(openN), role, state.session, here) + "</div>";
     root.innerHTML = html;
-    if (canSort) bindAdminSort(root, role, state, here, openId);
-    else bindTrackClicks(root, role, state, here, openId);
+    if (canSort) bindAdminSort(root, role, state, here, openSid);
+    else bindTrackClicks(root, role, state, here, openSid);
   }
 
   function bindAfterClass() {
@@ -658,12 +780,15 @@
   }
 
   Object.defineProperty(window, "ATH_SESSIONS", {
-    get: function () { return sessions; },
+    get: function () {
+      return sessions.map(lessonOf);
+    },
     configurable: true
   });
   window.ATH_parentSentence = parentSentence;
   window.ATH_exampleHtml = function (n) { return exampleHtml(find(n)); };
   window.ATH_renderRoadmap = render;
+  window.ATH_setToday = setToday;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
