@@ -1,4 +1,4 @@
-/* Static sample for CT Cơ bản 5–8. Not enqueued by the theme. */
+/* Static sample for Basic Course 5–8. Not enqueued by the theme. */
 
 :root {
   --teal: #3db8b0;
@@ -602,7 +602,7 @@ details.fold summary::-webkit-details-marker {
 }
 
 details.fold summary::after {
-  content: "Mở";
+  content: "Open";
   position: absolute;
   right: 16px;
   top: 16px;
@@ -614,7 +614,7 @@ details.fold summary::after {
 }
 
 details.fold[open] summary::after {
-  content: "Thu gọn";
+  content: "Close";
 }
 
 .fold__body {

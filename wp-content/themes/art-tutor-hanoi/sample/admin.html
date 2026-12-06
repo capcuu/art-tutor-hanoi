@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Suki — Art Tutor Hanoi · Gán buổi</title>
+  <title>Suki — Art Tutor Hanoi · Assign a session</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
@@ -13,14 +13,14 @@
   <link rel="stylesheet" href="course.css">
 </head>
 <body class="ath-v2 sample sample--suki sample--admin">
-  <a class="skip" href="#content">Tới nội dung</a>
+  <a class="skip" href="#content">Skip to content</a>
   <header class="top">
     <div class="wrap top__inner">
       <a class="brand" href="index.html">
         <img src="https://arttutorhanoi.com/wp-content/themes/art-tutor-hanoi/assets/images/logo.png" alt="Art Tutor Hanoi" width="96" height="64">
       </a>
-      <nav class="role-nav" aria-label="Vai trò">
-        <a href="teacher.html">Giáo viên</a><a href="parent.html">Phụ huynh</a><a href="admin.html" aria-current="page">Quản trị</a>
+      <nav class="role-nav" aria-label="Role">
+        <a href="teacher.html">Teacher</a><a href="parent.html">Parent</a><a href="admin.html" aria-current="page">Admin</a>
       </nav>
     </div>
   </header>
@@ -47,32 +47,32 @@
     </header>
 
           
-    <section class="course12" aria-label="quản trị">
-      <p class="section-label">CT Cơ bản 5–8</p>
-<p>Buổi hiện tại: <strong id="current-label">Buổi 2 — Quan sát</strong></p>
+    <section class="course12" aria-label="admin">
+      <p class="section-label">Basic Course 5–8</p>
+<p>Current session: <strong id="current-label">Session 2 — Observation</strong></p>
 <div class="admin-layout">
   <form class="panel" id="assign-form">
-    <h2>Gán buổi</h2>
-    <p class="section-label">Cách vào bài</p>
+    <h2>Assign a session</h2>
+    <p class="section-label">How to start</p>
     <div class="choice">
-      <label><input type="radio" name="mode" value="continue" checked> Tiếp bài cũ</label>
-      <label><input type="radio" name="mode" value="new"> Bài mới</label>
+      <label><input type="radio" name="mode" value="continue" checked> Continue the same lesson</label>
+      <label><input type="radio" name="mode" value="new"> New lesson</label>
     </div>
-    <p class="section-label">Chọn buổi</p>
+    <p class="section-label">Choose a session</p>
     <div class="choice choice--three">
-      <label><input type="radio" name="session" value="1"> Buổi 1</label>
-      <label><input type="radio" name="session" value="2" checked> Buổi 2</label>
-      <label><input type="radio" name="session" value="3"> Buổi 3</label>
+      <label><input type="radio" name="session" value="1"> Session 1</label>
+      <label><input type="radio" name="session" value="2" checked> Session 2</label>
+      <label><input type="radio" name="session" value="3"> Session 3</label>
     </div>
-    <button class="btn" type="submit">Lưu</button>
+    <button class="btn" type="submit">Save</button>
     <p class="save-status" id="save-status" role="status"></p>
-    <p class="hint">Tiếp bài cũ giữ đúng buổi đã gán và thêm chữ «làm nốt». Bài mới mới đổi số buổi. Dòng xem trước là đúng câu trên trang phụ huynh. Bấm Lưu không ghi vào WordPress.</p>
+    <p class="hint">Continue the same lesson keeps the assigned session and adds “finish.” A new lesson is what changes the session number. The preview is the exact sentence on the parent page. Save does not write to WordPress.</p>
   </form>
   <aside class="preview" id="preview" aria-live="polite">
-    <p class="eyebrow">Phụ huynh sẽ thấy «Hôm nay»</p>
+    <p class="eyebrow">Parents will see “Today”</p>
     <div class="preview__body" id="preview-body">
-      <p class="preview__mode" id="preview-mode">Tiếp bài cũ</p>
-      <p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> <span id="preview-signal">Hôm nay làm nốt buổi 2 — Quan sát. Bé nhìn kỹ từng quả táo rồi vẽ được cả nhóm.</span></p>
+      <p class="preview__mode" id="preview-mode">Continue the same lesson</p>
+      <p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> <span id="preview-signal">Today, finish session 2 — Observation. The child looks closely at each apple, then draws the whole group.</span></p>
     </div>
   </aside>
 </div>
@@ -475,7 +475,7 @@ Next lesson, she will finish this and move on to a new project.</div>
   </main>
   <footer class="foot">
     <div class="wrap">
-      <p><a href="index.html">Mẫu buổi học</a> · Trang quản trị gắn trên hồ sơ Suki. Ảnh, gallery, điểm và nhận xét lấy từ trang học viên đang chạy.</p>
+      <p><a href="index.html">Sample sessions</a> · Admin page on Suki’s profile. Photos, gallery, scores, and comments are from the live student page.</p>
     </div>
   </footer>
       <style>
@@ -625,13 +625,13 @@ Next lesson, she will finish this and move on to a new project.</div>
   <script>
 (function () {
   var lessons = {
-    "1": { label: "Buổi 1 — Khảo sát kĩ năng", name: "Khảo sát kĩ năng", goal: "Cô xem cách bé cầm bút, nhìn và tô, rồi nói chương trình hợp với bé." },
-    "2": { label: "Buổi 2 — Quan sát", name: "Quan sát", goal: "Bé nhìn kỹ từng quả táo rồi vẽ được cả nhóm." },
-    "3": { label: "Buổi 3 — Kiểm soát bút", name: "Kiểm soát bút", goal: "Bé kéo được nét thẳng, nét cong và nét zigzag theo ý mình." }
+    "1": { label: "Session 1 — Skill check", name: "Skill check", goal: "The teacher watches how the child holds the pencil, looks, and colors, then names a program that fits." },
+    "2": { label: "Session 2 — Observation", name: "Observation", goal: "The child looks closely at each apple, then draws the whole group." },
+    "3": { label: "Session 3 — Pencil control", name: "Pencil control", goal: "The child can draw a straight line, a curve, and a zigzag on purpose." }
   };
   function parentSentence(state) {
     var lesson = lessons[state.session];
-    var lead = state.mode === "continue" ? "Hôm nay làm nốt buổi " : "Hôm nay buổi ";
+    var lead = state.mode === "continue" ? "Today, finish session " : "Today is session ";
     return lead + state.session + " — " + lesson.name + ". " + lesson.goal;
   }
   var form = document.getElementById("assign-form");
@@ -656,9 +656,9 @@ Next lesson, she will finish this and move on to a new project.</div>
     preview.classList.remove("is-updating");
     void preview.offsetWidth;
     preview.classList.add("is-updating");
-    document.getElementById("preview-mode").textContent = state.mode === "new" ? "Bài mới" : "Tiếp bài cũ";
+    document.getElementById("preview-mode").textContent = state.mode === "new" ? "New lesson" : "Continue the same lesson";
     document.getElementById("preview-signal").textContent = parentSentence(state);
-    status.textContent = dirty ? "Chưa lưu. Xem trước đã đổi theo lựa chọn." : "";
+    status.textContent = dirty ? "Not saved yet. The preview follows this choice." : "";
     current.textContent = lessons[saved.session].label;
   }
   form.querySelector('input[name="mode"][value="' + saved.mode + '"]').checked = true;
@@ -676,7 +676,7 @@ Next lesson, she will finish this and move on to a new project.</div>
     saved = selected();
     try { localStorage.setItem(key, JSON.stringify(saved)); } catch (err) {}
     paint(saved, false);
-    status.textContent = "Đã lưu trên trình duyệt này. Buổi hiện tại: " + lessons[saved.session].label + ".";
+    status.textContent = "Saved in this browser. Current session: " + lessons[saved.session].label + ".";
   });
 })();
 </script>
