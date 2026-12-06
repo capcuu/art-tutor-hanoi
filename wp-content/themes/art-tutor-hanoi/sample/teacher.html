@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://arttutorhanoi.com/wp-content/themes/art-tutor-hanoi/assets/css/main.css?ver=1796470182">
   <link rel="stylesheet" href="https://arttutorhanoi.com/wp-content/themes/art-tutor-hanoi/assets/css/student-artwork-mark.css?ver=1791873720">
-  <link rel="stylesheet" href="course.css">
+  <link rel="stylesheet" href="course.css?v=after-class">
 </head>
 <body class="ath-v2 sample sample--suki sample--teacher">
   <a class="skip" href="#content">Skip to content</a>
@@ -49,7 +49,7 @@
           
     <section class="course12" aria-label="teacher">
       <div id="roadmap-root"></div>
-      <script src="course-roadmap.js"></script>
+      <script src="course-roadmap.js?v=after-class"></script>
 <article class="lesson lesson--today" id="buoi-2">
   <p class="lesson__kicker">Teaching now</p>
   <h2>Session 2 — Observation</h2>
@@ -126,6 +126,41 @@
     <li>A spot-the-difference pair, only if you need a warm-up</li>
   </ul>
 </article>
+<section class="after-class" aria-labelledby="after-class-title">
+  <h2 id="after-class-title">After class</h2>
+  <p>Write the parent note in four short parts. This sample stays in the browser.</p>
+  <form class="after-class__form">
+    <label>What is done
+      <input type="text" name="done" placeholder="The whole group of apples is drawn">
+    </label>
+    <label>What worked
+      <input type="text" name="strength" placeholder="Each apple has its own place">
+    </label>
+    <label>What to fix
+      <input type="text" name="fix" placeholder="Keep the color inside the outline">
+    </label>
+    <label>Next time
+      <input type="text" name="next" placeholder="Finish the color, or move to Pencil control">
+    </label>
+    <fieldset class="after-class__level">
+      <legend>Level, optional</legend>
+      <div class="choice">
+        <label><input type="radio" name="level" value="" checked> Skip</label>
+        <label><input type="radio" name="level" value="good"> Good</label>
+        <label><input type="radio" name="level" value="growing"> Growing</label>
+        <label><input type="radio" name="level" value="practice"> Needs practice</label>
+      </div>
+    </fieldset>
+    <label class="after-class__file">Photo of the drawing
+      <input type="file" accept="image/*" name="photo">
+    </label>
+    <img class="after-class__preview" alt="" hidden>
+    <p class="hint">This sample only previews the photo here. On the live student page, the teacher uploads the photo with the WordPress comment.</p>
+    <button class="btn" type="submit">Keep this sample note</button>
+    <p class="after-class__status" role="status"></p>
+    <p><a class="after-class__jump" href="#comments">Open the live comments</a></p>
+  </form>
+</section>
     </section>
     <div class="student-artwork-page__body entry-content">
         

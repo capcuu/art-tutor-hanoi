@@ -151,10 +151,47 @@
     });
   }
 
+  function bindAfterClass() {
+    document.querySelectorAll(".after-class").forEach(function (block) {
+      var form = block.querySelector("form");
+      var file = block.querySelector('input[type="file"]');
+      var preview = block.querySelector(".after-class__preview");
+      var status = block.querySelector(".after-class__status");
+      if (file && preview) {
+        file.addEventListener("change", function () {
+          var pic = file.files && file.files[0];
+          if (!pic) {
+            preview.hidden = true;
+            preview.removeAttribute("src");
+            return;
+          }
+          var reader = new FileReader();
+          reader.onload = function () {
+            preview.src = reader.result;
+            preview.alt = "Preview of the photo for this note";
+            preview.hidden = false;
+          };
+          reader.readAsDataURL(pic);
+        });
+      }
+      if (form) {
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          if (status) status.textContent = "Kept in this browser only. Nothing was posted to WordPress.";
+        });
+      }
+    });
+  }
+
+  function start() {
+    render();
+    bindAfterClass();
+  }
+
   window.ATH_SESSIONS = sessions;
   window.ATH_parentSentence = parentSentence;
   window.ATH_exampleHtml = function (n) { return exampleHtml(find(n)); };
   window.ATH_renderRoadmap = render;
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
-  else render();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
 })();
