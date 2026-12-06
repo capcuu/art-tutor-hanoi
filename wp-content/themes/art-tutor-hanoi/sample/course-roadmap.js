@@ -1,17 +1,53 @@
 (function () {
   var sessions = [
-    { n: "1", name: "Skill check", goal: "The teacher watches how the child holds the pencil, looks, and colors, then names a program that fits.", done: "You have seen the pencil grip, the line, and the coloring, and you have named a program that fits." },
-    { n: "2", name: "Observation", goal: "The child looks closely at each apple, then draws the whole group.", done: "The picture shows the whole group of apples, each apple has its own place, and the color is on." },
-    { n: "3", name: "Pencil control", goal: "The child can draw a straight line, a curve, and a zigzag on purpose.", done: "The straight line, the curve, and the zigzag are even, and one line drawing has been copied." },
-    { n: "4", name: "Big shape", goal: "The child draws the largest outline first, so the whole object sits inside one shape.", done: "One object has a closed outline that fits the page, before any small details." },
-    { n: "5", name: "Parts", goal: "The child adds the main parts, such as a stem or a handle, after the big shape.", done: "The big shape is still visible, and at least one part sits in the right place." },
-    { n: "6", name: "Color", goal: "The child fills color inside the outline and leaves the paper around it clear.", done: "The color stays mostly inside the outline." },
-    { n: "7", name: "Light and dark", goal: "The child puts one light area and one dark area on a simple object.", done: "You can point to a light part and a dark part on the same object." },
-    { n: "8", name: "Near and far", goal: "The child makes one object larger and lower, and another smaller and higher.", done: "Two objects read as near and far." },
-    { n: "9", name: "In front", goal: "The child draws one object overlapping another, so you can tell which is in front.", done: "The front object covers part of the one behind it." },
-    { n: "10", name: "Texture", goal: "The child uses a different mark for a rough surface and a smooth surface.", done: "Two surfaces on the page do not look the same." },
-    { n: "11", name: "From memory", goal: "The child looks, covers the object, and draws the main shape from memory.", done: "The drawing still has the main shape after the object is covered." },
-    { n: "12", name: "My picture", goal: "The child makes one picture that uses looking, a clear line, and color.", done: "The picture has a subject, a line you can follow, and color." }
+    { n: "1", name: "Skill check", goal: "The teacher watches how the child holds the pencil, looks, and colors, then names a program that fits.", done: "You have seen the pencil grip, the line, and the coloring, and you have named a program that fits.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Child_engaged_in_drawing_activity_with_adult_guidance_indoors_during_daytime_at_home_-_Flickr_-_nenad53.jpg/500px-Child_engaged_in_drawing_activity_with_adult_guidance_indoors_during_daytime_at_home_-_Flickr_-_nenad53.jpg", alt: "A child drawing while an adult sits beside them" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Pencil.jpg/500px-Pencil.jpg", alt: "Pencil points" }
+    ] },
+    { n: "2", name: "Observation", goal: "The child looks closely at each apple, then draws the whole group.", done: "The picture shows the whole group of apples, each apple has its own place, and the color is on.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg/500px-Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg", alt: "A still life of apples" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Apples.jpg/500px-Apples.jpg", alt: "A group of apples in different colors" }
+    ] },
+    { n: "3", name: "Pencil control", goal: "The child can draw a straight line, a curve, and a zigzag on purpose.", done: "The straight line, the curve, and the zigzag are even, and one line drawing has been copied.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg/500px-Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg", alt: "Straight lines, curves, and loops" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Circle%2C_curves_and_straight_line_diagram.png/500px-Circle%2C_curves_and_straight_line_diagram.png", alt: "A straight line, a curve, and a circle" }
+    ] },
+    { n: "4", name: "Big shape", goal: "The child draws the largest outline first, so the whole object sits inside one shape.", done: "One object has a closed outline that fits the page, before any small details.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Green_apple.jpg/500px-Green_apple.jpg", alt: "One whole apple" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Mug.jpg/500px-Mug.jpg", alt: "One cup" }
+    ] },
+    { n: "5", name: "Parts", goal: "The child adds the main parts, such as a stem or a handle, after the big shape.", done: "The big shape is still visible, and at least one part sits in the right place.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Red_Apple.jpg/500px-Red_Apple.jpg", alt: "An apple with a stem" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Golden_Delicious_apples.jpg/500px-Golden_Delicious_apples.jpg", alt: "An apple and the inside of an apple" }
+    ] },
+    { n: "6", name: "Color", goal: "The child fills color inside the outline and leaves the paper around it clear.", done: "The color stays mostly inside the outline.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Crayons_beside_child_coloring_%28Unsplash%29.jpg/500px-Crayons_beside_child_coloring_%28Unsplash%29.jpg", alt: "Crayons beside a drawing" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "A drawing filled with crayon color" }
+    ] },
+    { n: "7", name: "Light and dark", goal: "The child puts one light area and one dark area on a simple object.", done: "You can point to a light part and a dark part on the same object.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Red_Apple.jpg/500px-Red_Apple.jpg", alt: "A bright apple and its shadow" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Mug.jpg/500px-Mug.jpg", alt: "A cup and a dark shadow" }
+    ] },
+    { n: "8", name: "Near and far", goal: "The child makes one object larger and lower, and another smaller and higher.", done: "Two objects read as near and far.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Amboy_%28California%2C_USA%29%2C_Hist._Route_66_--_2012_--_1.jpg/500px-Amboy_%28California%2C_USA%29%2C_Hist._Route_66_--_2012_--_1.jpg", alt: "A road that looks large nearby and small far away" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Wooden_and_bamboo_facades_of_dwellings_with_sudare_in_a_cobbled_street_of_Gion%2C_perspective_effect_with_vanishing_point%2C_Kyoto%2C_Japan.jpg/500px-Wooden_and_bamboo_facades_of_dwellings_with_sudare_in_a_cobbled_street_of_Gion%2C_perspective_effect_with_vanishing_point%2C_Kyoto%2C_Japan.jpg", alt: "A street that gets smaller as it goes away" }
+    ] },
+    { n: "9", name: "In front", goal: "The child draws one object overlapping another, so you can tell which is in front.", done: "The front object covers part of the one behind it.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Paul_C%C3%A9zanne_-_The_Basket_of_Apples_-_1926.252_-_Art_Institute_of_Chicago.jpg/500px-Paul_C%C3%A9zanne_-_The_Basket_of_Apples_-_1926.252_-_Art_Institute_of_Chicago.jpg", alt: "Apples and a cloth, with some objects in front of others" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Apples.jpg/500px-Apples.jpg", alt: "Apples sitting in front of other apples" }
+    ] },
+    { n: "10", name: "Texture", goal: "The child uses a different mark for a rough surface and a smooth surface.", done: "Two surfaces on the page do not look the same.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Tree_bark.jpg/500px-Tree_bark.jpg", alt: "Rough tree bark" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Smooth_pebbles_on_the_beach.jpg/500px-Smooth_pebbles_on_the_beach.jpg", alt: "Smooth pebbles" }
+    ] },
+    { n: "11", name: "From memory", goal: "The child looks, covers the object, and draws the main shape from memory.", done: "The drawing still has the main shape after the object is covered.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Child_drawing.jpg/500px-Child_drawing.jpg", alt: "A child drawing" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Red_Apple.jpg/500px-Red_Apple.jpg", alt: "An apple to look at and then remember" }
+    ] },
+    { n: "12", name: "My picture", goal: "The child makes one picture that uses looking, a clear line, and color.", done: "The picture has a subject, a line you can follow, and color.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "A finished crayon drawing" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Lao_child_drawing_of_a_village.jpg/500px-Lao_child_drawing_of_a_village.jpg", alt: "A finished picture of a village" }
+    ] }
   ];
 
   var plans = { "1": "teacher-buoi-1.html", "2": "teacher.html", "3": "teacher-buoi-3.html" };
@@ -52,6 +88,13 @@
     var word = statusWord(s, today);
     var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
     var html = '<article class="roadmap__item ' + cls + '" id="session-detail"><div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span><p class="roadmap__state">' + word + "</p></div><h2>" + s.name + "</h2><p>" + s.goal + "</p>";
+    if (role !== "admin" && s.examples && s.examples.length) {
+      html += '<figure class="session-examples">';
+      s.examples.forEach(function (img) {
+        html += '<img src="' + img.src + '" alt="' + img.alt + '" width="500" height="375" loading="lazy">';
+      });
+      html += "<figcaption>Example</figcaption></figure>";
+    }
     if (role === "teacher") {
       html += '<p class="done-cue"><strong>Done when:</strong> ' + s.done + "</p>";
       var plan = plans[s.n];

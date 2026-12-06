@@ -343,6 +343,29 @@ body.sample--suki .index-card {
   margin-top: 16px;
 }
 
+.session-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.session-examples img {
+  width: min(100%, 260px);
+  height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--section-divider);
+}
+
+.session-examples figcaption {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
 .track__item:hover {
   border-color: var(--teal);
 }
