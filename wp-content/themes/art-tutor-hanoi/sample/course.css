@@ -322,8 +322,6 @@ body.sample--suki .index-card {
   border: 1px solid var(--section-divider);
   border-radius: 8px;
   background: var(--white);
-  cursor: grab;
-  touch-action: none;
 }
 
 .track__item a,
@@ -339,26 +337,53 @@ body.sample--suki .index-card {
   color: var(--navy);
   font: inherit;
   text-align: left;
+  cursor: pointer;
+}
+
+.track--sortable .track__item,
+.track--sortable .track__item button {
   cursor: grab;
+  touch-action: none;
+  user-select: none;
 }
 
-.track__item.is-dragging {
-  opacity: 0.45;
+.track--sortable .track__item.is-dragging {
+  opacity: 0.4;
   cursor: grabbing;
 }
 
-.track__item.is-dragging button {
+.track--sortable .track__item.is-dragging button {
   cursor: grabbing;
 }
 
-.track__item.is-drop-before {
+.track--sortable .track__item.is-drop-before {
   box-shadow: inset 4px 0 0 var(--teal);
   border-color: var(--teal);
 }
 
-.track__item.is-drop-after {
+.track--sortable .track__item.is-drop-after {
   box-shadow: inset -4px 0 0 var(--teal);
   border-color: var(--teal);
+}
+
+.track__ghost {
+  position: fixed;
+  z-index: 1000;
+  margin: 0;
+  pointer-events: none;
+  opacity: 0.92;
+  box-shadow: 0 8px 24px rgba(26, 58, 92, 0.18);
+  list-style: none;
+  cursor: grabbing;
+}
+
+body.is-sorting-track {
+  cursor: grabbing;
+  user-select: none;
+}
+
+body.is-sorting-track .track--sortable .track__item button {
+  cursor: grabbing;
 }
 
 .track__item.is-open {

@@ -262,89 +262,146 @@
 
   function clearDropMarks(list) {
     list.querySelectorAll(".track__item").forEach(function (item) {
-      item.classList.remove("is-drop-before", "is-drop-after");
+      item.classList.remove("is-drop-before", "is-drop-after", "is-dragging");
     });
   }
 
-  function placeAfterFromEvent(item, event) {
+  function placeAfterFromPoint(item, clientX, clientY) {
     var rect = item.getBoundingClientRect();
-    var x = event.clientX - rect.left;
-    var y = event.clientY - rect.top;
-    // Prefer left/right in a wide card; fall back to above/below when tall.
+    var x = clientX - rect.left;
+    var y = clientY - rect.top;
     if (rect.width >= rect.height) return x > rect.width / 2;
     return y > rect.height / 2;
   }
 
-  function bindTrack(root, role, state, here, openId) {
+  function openSessionDetail(root, role, state, here, button, openRef) {
+    var n = button.getAttribute("data-open-session");
+    var openLesson = find(n);
+    if (openLesson) openRef.id = openLesson.id;
+    root.querySelectorAll("[data-open-session]").forEach(function (other) {
+      var on = other === button;
+      other.setAttribute("aria-pressed", on ? "true" : "false");
+      other.parentNode.classList.toggle("is-open", on);
+    });
+    root.querySelector("[data-session-detail]").innerHTML = detailHtml(find(n), role, state.session, here);
+  }
+
+  // Pointer drag (not HTML5 DnD): nested <button> cards block native dragstart in Chrome.
+  function bindAdminSort(root, role, state, here, openId) {
     var list = root.querySelector(".track");
     if (!list) return;
-    var dragId = null;
-    var didDrag = false;
+    var openRef = { id: openId };
+    var drag = null;
+    var suppressClick = false;
+
+    function finishDrag(clientX, clientY) {
+      if (!drag) return;
+      var fromId = drag.fromId;
+      var ghost = drag.ghost;
+      var item = drag.item;
+      var target = document.elementFromPoint(clientX, clientY);
+      var over = target && target.closest ? target.closest(".track__item") : null;
+      var after = false;
+      var toId = null;
+      if (over && list.contains(over) && over.getAttribute("data-session-id") !== fromId) {
+        toId = over.getAttribute("data-session-id");
+        after = placeAfterFromPoint(over, clientX, clientY);
+      }
+      if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      clearDropMarks(list);
+      document.body.classList.remove("is-sorting-track");
+      drag = null;
+      if (toId && moveSession(fromId, toId, after)) {
+        suppressClick = true;
+        render(openRef.id);
+        if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
+        return;
+      }
+      if (item) item.classList.remove("is-dragging");
+    }
+
+    function onPointerMove(event) {
+      if (!drag) return;
+      var dx = event.clientX - drag.startX;
+      var dy = event.clientY - drag.startY;
+      if (!drag.active) {
+        if ((dx * dx + dy * dy) < 36) return;
+        drag.active = true;
+        suppressClick = true;
+        drag.item.classList.add("is-dragging");
+        document.body.classList.add("is-sorting-track");
+        var ghost = drag.item.cloneNode(true);
+        ghost.classList.add("track__ghost");
+        ghost.removeAttribute("data-session-id");
+        ghost.querySelectorAll("button").forEach(function (btn) {
+          btn.setAttribute("tabindex", "-1");
+          btn.setAttribute("disabled", "");
+        });
+        document.body.appendChild(ghost);
+        drag.ghost = ghost;
+        drag.offsetX = event.clientX - drag.item.getBoundingClientRect().left;
+        drag.offsetY = event.clientY - drag.item.getBoundingClientRect().top;
+      }
+      event.preventDefault();
+      drag.ghost.style.width = drag.item.offsetWidth + "px";
+      drag.ghost.style.left = (event.clientX - drag.offsetX) + "px";
+      drag.ghost.style.top = (event.clientY - drag.offsetY) + "px";
+      clearDropMarks(list);
+      drag.item.classList.add("is-dragging");
+      var target = document.elementFromPoint(event.clientX, event.clientY);
+      var over = target && target.closest ? target.closest(".track__item") : null;
+      if (over && list.contains(over) && over !== drag.item) {
+        over.classList.add(placeAfterFromPoint(over, event.clientX, event.clientY) ? "is-drop-after" : "is-drop-before");
+      }
+    }
+
+    function onPointerUp(event) {
+      window.removeEventListener("pointermove", onPointerMove, true);
+      window.removeEventListener("pointerup", onPointerUp, true);
+      window.removeEventListener("pointercancel", onPointerUp, true);
+      if (!drag) return;
+      if (drag.active) finishDrag(event.clientX, event.clientY);
+      else drag = null;
+      setTimeout(function () { suppressClick = false; }, 0);
+    }
 
     list.querySelectorAll(".track__item").forEach(function (item) {
-      item.setAttribute("draggable", "true");
-
-      item.addEventListener("dragstart", function (event) {
-        dragId = item.getAttribute("data-session-id");
-        didDrag = true;
-        item.classList.add("is-dragging");
-        if (event.dataTransfer) {
-          event.dataTransfer.effectAllowed = "move";
-          event.dataTransfer.setData("text/plain", dragId);
-        }
-      });
-
-      item.addEventListener("dragend", function () {
-        item.classList.remove("is-dragging");
-        clearDropMarks(list);
-        dragId = null;
-        // Suppress the click that browsers fire after a drag, then clear.
-        setTimeout(function () { didDrag = false; }, 0);
-      });
-
-      item.addEventListener("dragover", function (event) {
-        if (!dragId || dragId === item.getAttribute("data-session-id")) return;
-        event.preventDefault();
-        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
-        clearDropMarks(list);
-        item.classList.add(placeAfterFromEvent(item, event) ? "is-drop-after" : "is-drop-before");
-      });
-
-      item.addEventListener("dragleave", function (event) {
-        if (!item.contains(event.relatedTarget)) {
-          item.classList.remove("is-drop-before", "is-drop-after");
-        }
-      });
-
-      item.addEventListener("drop", function (event) {
-        event.preventDefault();
-        var fromId = (event.dataTransfer && event.dataTransfer.getData("text/plain")) || dragId;
-        var toId = item.getAttribute("data-session-id");
-        var after = placeAfterFromEvent(item, event);
-        clearDropMarks(list);
-        if (!fromId || !toId || fromId === toId) return;
-        if (moveSession(fromId, toId, after)) {
-          render(openId);
-          if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
-        }
+      item.addEventListener("pointerdown", function (event) {
+        if (event.button != null && event.button !== 0) return;
+        if (event.target && event.target.closest && event.target.closest("a")) return;
+        drag = {
+          item: item,
+          fromId: item.getAttribute("data-session-id"),
+          startX: event.clientX,
+          startY: event.clientY,
+          active: false,
+          ghost: null,
+          offsetX: 0,
+          offsetY: 0
+        };
+        window.addEventListener("pointermove", onPointerMove, true);
+        window.addEventListener("pointerup", onPointerUp, true);
+        window.addEventListener("pointercancel", onPointerUp, true);
       });
     });
 
     root.querySelectorAll("[data-open-session]").forEach(function (button) {
       button.addEventListener("click", function (event) {
-        if (didDrag) {
+        if (suppressClick) {
           event.preventDefault();
+          event.stopPropagation();
           return;
         }
-        var n = button.getAttribute("data-open-session");
-        var openLesson = find(n);
-        openId = openLesson ? openLesson.id : openId;
-        root.querySelectorAll("[data-open-session]").forEach(function (other) {
-          var on = other === button;
-          other.setAttribute("aria-pressed", on ? "true" : "false");
-          other.parentNode.classList.toggle("is-open", on);
-        });
-        root.querySelector("[data-session-detail]").innerHTML = detailHtml(find(n), role, state.session, here);
+        openSessionDetail(root, role, state, here, button, openRef);
+      });
+    });
+  }
+
+  function bindTrackClicks(root, role, state, here, openId) {
+    var openRef = { id: openId };
+    root.querySelectorAll("[data-open-session]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        openSessionDetail(root, role, state, here, button, openRef);
       });
     });
   }
@@ -353,6 +410,7 @@
     var root = document.getElementById("roadmap-root");
     if (!root) return;
     var role = document.body.classList.contains("sample--teacher") ? "teacher" : (document.body.classList.contains("sample--admin") ? "admin" : "parent");
+    var canSort = role === "admin";
     var state = loadState();
     var next = find(Number(state.session) + 1);
     var here = fileName();
@@ -360,7 +418,7 @@
     var openN = openLesson ? openLesson.n : state.session;
     var openId = openLesson ? openLesson.id : String(state.session);
 
-    syncAdminSelect();
+    if (canSort) syncAdminSelect();
 
     var html = "";
     html += '<p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> ' + parentSentence(state) + "</p>";
@@ -370,17 +428,20 @@
     if (role === "teacher") {
       html += '<p class="assign-note">Today you teach only the assigned session: session ' + state.session + ". Opening another session shows its note. It does not change today’s lesson.</p>";
     }
-    html += '<p class="track-hint">Drag a session card to change the order.</p>';
-    html += '<ol class="track track--twelve" aria-label="Sessions 1 to 12. Drag to reorder.">';
+    if (canSort) {
+      html += '<p class="track-hint">Drag a session card to change the order. Parent and teacher pages stay in this order.</p>';
+    }
+    html += '<ol class="track track--twelve' + (canSort ? " track--sortable" : "") + '" aria-label="' + (canSort ? "Sessions 1 to 12. Drag to reorder." : "Sessions 1 to 12") + '">';
     sessions.forEach(function (s) {
       var word = statusWord(s, state.session);
       var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
       if (s.n === openN) cls += " is-open";
-      html += '<li class="track__item ' + cls + '" data-session-id="' + s.id + '" draggable="true"><button type="button" data-open-session="' + s.n + '" aria-pressed="' + (s.n === openN ? "true" : "false") + '" aria-controls="session-detail"><span class="track__num">' + s.n + '</span><span><span class="track__state">' + word + '</span><span class="track__name">' + s.name + "</span></span></button></li>";
+      html += '<li class="track__item ' + cls + '" data-session-id="' + s.id + '"><button type="button" data-open-session="' + s.n + '" aria-pressed="' + (s.n === openN ? "true" : "false") + '" aria-controls="session-detail"><span class="track__num">' + s.n + '</span><span><span class="track__state">' + word + '</span><span class="track__name">' + s.name + "</span></span></button></li>";
     });
     html += '</ol><div data-session-detail>' + detailHtml(find(openN), role, state.session, here) + "</div>";
     root.innerHTML = html;
-    bindTrack(root, role, state, here, openId);
+    if (canSort) bindAdminSort(root, role, state, here, openId);
+    else bindTrackClicks(root, role, state, here, openId);
   }
 
   function bindAfterClass() {
