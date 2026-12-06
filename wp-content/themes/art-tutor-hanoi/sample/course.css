@@ -445,21 +445,65 @@ body.sample--suki .index-card {
   font-size: 16px;
 }
 
-.after-class__checks label {
+.star-row {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  margin: 0 0 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0 0 12px;
+}
+
+.star-row p {
+  flex: 1 1 16em;
+  margin: 0;
   font-size: 16px;
   font-weight: 600;
   line-height: 1.45;
 }
 
-.after-class__checks input {
-  width: 1.15em;
-  height: 1.15em;
-  margin-top: 0.2em;
-  accent-color: var(--teal);
+.star-pick {
+  display: flex;
+  gap: 6px;
+}
+
+.star-pick label {
+  position: relative;
+  margin: 0;
+}
+
+.star-pick input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.star-pick span {
+  display: inline-block;
+  min-width: 4.6em;
+  padding: 6px 8px;
+  border: 1px solid var(--section-divider);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--text-muted);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: center;
+  cursor: pointer;
+}
+
+.star-pick input:checked + span {
+  border-color: var(--navy);
+  background: #e7f6f5;
+  color: var(--navy);
+}
+
+.star-pick input:focus-visible + span {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
 }
 
 .after-class__level {

@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://arttutorhanoi.com/wp-content/themes/art-tutor-hanoi/assets/css/main.css?ver=1796470182">
   <link rel="stylesheet" href="https://arttutorhanoi.com/wp-content/themes/art-tutor-hanoi/assets/css/student-artwork-mark.css?ver=1791873720">
-  <link rel="stylesheet" href="course.css?v=eval-checks">
+  <link rel="stylesheet" href="course.css?v=star-marks">
 </head>
 <body class="ath-v2 sample sample--suki sample--teacher">
   <a class="skip" href="#content">Skip to content</a>
@@ -49,7 +49,7 @@
           
     <section class="course12" aria-label="teacher">
       <div id="roadmap-root"></div>
-      <script src="course-roadmap.js?v=eval-checks"></script>
+      <script src="course-roadmap.js?v=star-marks"></script>
 <article class="lesson lesson--today" id="buoi-2">
   <p class="lesson__kicker">Teaching now</p>
   <h2>Session 2 — Observation</h2>
@@ -128,13 +128,34 @@
 </article>
 <section class="after-class" aria-labelledby="after-class-title">
   <h2 id="after-class-title">After class</h2>
-  <p>Tick what is done, then write a short note for the parent. This form is a sample and does not save. Sessions 4–12 will use the same criteria sheet later.</p>
+  <p>Mark 1, 2, or 3 stars for each line, then write a short note for the parent. This form is a sample and does not save. Sessions 4–12 will use the same criteria sheet later.</p>
   <form class="after-class__form">
     <fieldset class="after-class__checks">
-      <legend>Evaluation checklist, 3 stars</legend>
-      <label><input type="checkbox" name="check" value="spot"> 1. Completed spot-the-differences warm-up</label>
-      <label><input type="checkbox" name="check" value="lines"> 2. Finished apple still-life line drawing</label>
-      <label><input type="checkbox" name="check" value="color"> 3. Colored the apple still life</label>
+      <legend>Evaluation</legend>
+      <div class="star-row">
+        <p id="mark-spot">1. Completed spot-the-differences warm-up</p>
+        <div class="star-pick" role="radiogroup" aria-labelledby="mark-spot">
+          <label><input type="radio" name="spot" value="1" aria-label="1 star"><span aria-hidden="true">★☆☆</span></label>
+          <label><input type="radio" name="spot" value="2" aria-label="2 stars"><span aria-hidden="true">★★☆</span></label>
+          <label><input type="radio" name="spot" value="3" aria-label="3 stars"><span aria-hidden="true">★★★</span></label>
+        </div>
+      </div>
+      <div class="star-row">
+        <p id="mark-lines">2. Finished apple still-life line drawing</p>
+        <div class="star-pick" role="radiogroup" aria-labelledby="mark-lines">
+          <label><input type="radio" name="lines" value="1" aria-label="1 star"><span aria-hidden="true">★☆☆</span></label>
+          <label><input type="radio" name="lines" value="2" aria-label="2 stars"><span aria-hidden="true">★★☆</span></label>
+          <label><input type="radio" name="lines" value="3" aria-label="3 stars"><span aria-hidden="true">★★★</span></label>
+        </div>
+      </div>
+      <div class="star-row">
+        <p id="mark-color">3. Colored the apple still life</p>
+        <div class="star-pick" role="radiogroup" aria-labelledby="mark-color">
+          <label><input type="radio" name="color" value="1" aria-label="1 star"><span aria-hidden="true">★☆☆</span></label>
+          <label><input type="radio" name="color" value="2" aria-label="2 stars"><span aria-hidden="true">★★☆</span></label>
+          <label><input type="radio" name="color" value="3" aria-label="3 stars"><span aria-hidden="true">★★★</span></label>
+        </div>
+      </div>
     </fieldset>
     <label>What is done
       <input type="text" name="done" placeholder="What the child finished">

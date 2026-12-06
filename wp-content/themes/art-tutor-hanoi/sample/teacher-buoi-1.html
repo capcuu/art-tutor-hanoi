@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://arttutorhanoi.com/wp-content/themes/art-tutor-hanoi/assets/css/main.css?ver=1796470182">
   <link rel="stylesheet" href="https://arttutorhanoi.com/wp-content/themes/art-tutor-hanoi/assets/css/student-artwork-mark.css?ver=1791873720">
-  <link rel="stylesheet" href="course.css?v=eval-checks">
+  <link rel="stylesheet" href="course.css?v=star-marks">
 </head>
 <body class="ath-v2 sample sample--suki sample--teacher">
   <a class="skip" href="#content">Skip to content</a>
@@ -49,7 +49,7 @@
           
     <section class="course12" aria-label="teacher">
       <div id="roadmap-root"></div>
-      <script src="course-roadmap.js?v=eval-checks"></script>
+      <script src="course-roadmap.js?v=star-marks"></script>
 <article class="lesson lesson--done" id="buoi-1">
   <p class="lesson__kicker">Already taught</p>
   <h2>Session 1 — Skill check</h2>
@@ -141,15 +141,50 @@
 </article>
 <section class="after-class" aria-labelledby="after-class-title">
   <h2 id="after-class-title">After class</h2>
-  <p>Tick what is done, then write a short note for the parent. This form is a sample and does not save. Sessions 4–12 will use the same criteria sheet later.</p>
+  <p>Mark 1, 2, or 3 stars for each line, then write a short note for the parent. This form is a sample and does not save. Sessions 4–12 will use the same criteria sheet later.</p>
   <form class="after-class__form">
     <fieldset class="after-class__checks">
-      <legend>Evaluation checklist</legend>
-      <label><input type="checkbox" name="check" value="grip"> 1. Pencil grip is correct</label>
-      <label><input type="checkbox" name="check" value="line"> 2. The line is confident</label>
-      <label><input type="checkbox" name="check" value="start"> 3. Started without waiting to be told</label>
-      <label><input type="checkbox" name="check" value="look"> 4. Looked, then drew</label>
-      <label><input type="checkbox" name="check" value="color"> 5. Chose the colors</label>
+      <legend>Evaluation</legend>
+      <div class="star-row">
+        <p id="mark-grip">1. Pencil grip is correct</p>
+        <div class="star-pick" role="radiogroup" aria-labelledby="mark-grip">
+          <label><input type="radio" name="grip" value="1" aria-label="1 star"><span aria-hidden="true">★☆☆</span></label>
+          <label><input type="radio" name="grip" value="2" aria-label="2 stars"><span aria-hidden="true">★★☆</span></label>
+          <label><input type="radio" name="grip" value="3" aria-label="3 stars"><span aria-hidden="true">★★★</span></label>
+        </div>
+      </div>
+      <div class="star-row">
+        <p id="mark-line">2. The line is confident</p>
+        <div class="star-pick" role="radiogroup" aria-labelledby="mark-line">
+          <label><input type="radio" name="line" value="1" aria-label="1 star"><span aria-hidden="true">★☆☆</span></label>
+          <label><input type="radio" name="line" value="2" aria-label="2 stars"><span aria-hidden="true">★★☆</span></label>
+          <label><input type="radio" name="line" value="3" aria-label="3 stars"><span aria-hidden="true">★★★</span></label>
+        </div>
+      </div>
+      <div class="star-row">
+        <p id="mark-start">3. Started without waiting to be told</p>
+        <div class="star-pick" role="radiogroup" aria-labelledby="mark-start">
+          <label><input type="radio" name="start" value="1" aria-label="1 star"><span aria-hidden="true">★☆☆</span></label>
+          <label><input type="radio" name="start" value="2" aria-label="2 stars"><span aria-hidden="true">★★☆</span></label>
+          <label><input type="radio" name="start" value="3" aria-label="3 stars"><span aria-hidden="true">★★★</span></label>
+        </div>
+      </div>
+      <div class="star-row">
+        <p id="mark-look">4. Looked, then drew</p>
+        <div class="star-pick" role="radiogroup" aria-labelledby="mark-look">
+          <label><input type="radio" name="look" value="1" aria-label="1 star"><span aria-hidden="true">★☆☆</span></label>
+          <label><input type="radio" name="look" value="2" aria-label="2 stars"><span aria-hidden="true">★★☆</span></label>
+          <label><input type="radio" name="look" value="3" aria-label="3 stars"><span aria-hidden="true">★★★</span></label>
+        </div>
+      </div>
+      <div class="star-row">
+        <p id="mark-color">5. Chose the colors</p>
+        <div class="star-pick" role="radiogroup" aria-labelledby="mark-color">
+          <label><input type="radio" name="color" value="1" aria-label="1 star"><span aria-hidden="true">★☆☆</span></label>
+          <label><input type="radio" name="color" value="2" aria-label="2 stars"><span aria-hidden="true">★★☆</span></label>
+          <label><input type="radio" name="color" value="3" aria-label="3 stars"><span aria-hidden="true">★★★</span></label>
+        </div>
+      </div>
     </fieldset>
     <label>What is done
       <input type="text" name="done" placeholder="What the child finished">
