@@ -302,6 +302,12 @@ body.sample--suki .index-card {
   font-weight: 600;
 }
 
+.track-hint {
+  margin: 10px 0 0;
+  font-size: 16px;
+  color: var(--text-muted);
+}
+
 .done-cue {
   margin-top: 8px;
 }
@@ -316,6 +322,8 @@ body.sample--suki .index-card {
   border: 1px solid var(--section-divider);
   border-radius: 8px;
   background: var(--white);
+  cursor: grab;
+  touch-action: none;
 }
 
 .track__item a,
@@ -331,7 +339,26 @@ body.sample--suki .index-card {
   color: var(--navy);
   font: inherit;
   text-align: left;
-  cursor: pointer;
+  cursor: grab;
+}
+
+.track__item.is-dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+.track__item.is-dragging button {
+  cursor: grabbing;
+}
+
+.track__item.is-drop-before {
+  box-shadow: inset 4px 0 0 var(--teal);
+  border-color: var(--teal);
+}
+
+.track__item.is-drop-after {
+  box-shadow: inset -4px 0 0 var(--teal);
+  border-color: var(--teal);
 }
 
 .track__item.is-open {
