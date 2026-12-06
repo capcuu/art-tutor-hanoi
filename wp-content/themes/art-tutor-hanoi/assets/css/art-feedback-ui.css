@@ -51,11 +51,21 @@ body.ath-v2.page-id-23145 .courses-hero__title {
 	text-transform: none;
 	font-size: clamp(2rem, 4.6vw, 2.85rem);
 	line-height: 1.12;
-	color: var(--af-navy);
+	color: #1a3a5c;
 	max-width: min(920px, 100%);
 	margin-left: auto;
 	margin-right: auto;
 	text-wrap: balance;
+}
+
+body.ath-v2.page-id-23105 .courses-hero,
+body.ath-v2.page-id-23138 .courses-hero {
+	padding-bottom: 28px;
+}
+
+body.ath-v2.page-id-23105 .courses-hero__title,
+body.ath-v2.page-id-23138 .courses-hero__title {
+	font-size: clamp(1.65rem, 3.5vw, 2.1rem);
 }
 
 body.ath-v2 .art-feedback-hero__actions {
@@ -901,6 +911,7 @@ body.ath-v2 .ath-aic__invite .ath-aic__h2 {
 	margin-left: auto;
 	margin-right: auto;
 	margin-bottom: 1.1rem;
+	text-align: center;
 }
 
 body.ath-v2 .ath-aic__artist-sub {
@@ -969,8 +980,9 @@ body.ath-v2 .ath-aic .ath-aic__paid-options .art-feedback-paid-option__line {
 
 body.ath-v2 .ath-aic .ath-aic__paid-options .art-feedback-paid-option__pays {
 	order: 3;
-	display: flex;
-	flex-wrap: wrap;
+	display: flex !important;
+	flex-direction: row !important;
+	flex-wrap: nowrap;
 	justify-content: center;
 	align-items: center;
 	gap: 0.45rem;
