@@ -50,7 +50,7 @@
     ] }
   ];
 
-  var plans = { "1": "teacher-buoi-1.html", "2": "teacher.html", "3": "teacher-buoi-3.html" };
+  var plans = { "1": "teacher-buoi-1.html?v=eval-checks", "2": "teacher.html?v=eval-checks", "3": "teacher-buoi-3.html?v=eval-checks" };
 
   // Sample pairing of pictures already on Suki’s page: gallery first, then class photos from comments.
   var artwork = [
@@ -128,7 +128,7 @@
       html += '<p class="done-cue"><strong>Done when:</strong> ' + s.done + "</p>";
       var plan = plans[s.n];
       if (plan) {
-        var currentAttr = plan === here ? ' aria-current="page"' : "";
+        var currentAttr = plan.split("?")[0] === here ? ' aria-current="page"' : "";
         html += '<p class="plan-link"><a href="' + plan + '"' + currentAttr + ">Open the written plan</a></p>";
       }
     }

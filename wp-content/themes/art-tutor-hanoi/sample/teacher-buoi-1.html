@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://arttutorhanoi.com/wp-content/themes/art-tutor-hanoi/assets/css/main.css?ver=1796470182">
   <link rel="stylesheet" href="https://arttutorhanoi.com/wp-content/themes/art-tutor-hanoi/assets/css/student-artwork-mark.css?ver=1791873720">
-  <link rel="stylesheet" href="course.css?v=after-class">
+  <link rel="stylesheet" href="course.css?v=eval-checks">
 </head>
 <body class="ath-v2 sample sample--suki sample--teacher">
   <a class="skip" href="#content">Skip to content</a>
@@ -49,7 +49,7 @@
           
     <section class="course12" aria-label="teacher">
       <div id="roadmap-root"></div>
-      <script src="course-roadmap.js?v=after-class-mock"></script>
+      <script src="course-roadmap.js?v=eval-checks"></script>
 <article class="lesson lesson--done" id="buoi-1">
   <p class="lesson__kicker">Already taught</p>
   <h2>Session 1 — Skill check</h2>
@@ -141,19 +141,27 @@
 </article>
 <section class="after-class" aria-labelledby="after-class-title">
   <h2 id="after-class-title">After class</h2>
-  <p>Write the parent note in four short parts, using the stars for this session. This form is a sample and does not save. Sessions 4–12 will use the same criteria sheet later.</p>
+  <p>Tick what is done, then write a short note for the parent. This form is a sample and does not save. Sessions 4–12 will use the same criteria sheet later.</p>
   <form class="after-class__form">
+    <fieldset class="after-class__checks">
+      <legend>Evaluation checklist</legend>
+      <label><input type="checkbox" name="check" value="grip"> 1. Pencil grip is correct</label>
+      <label><input type="checkbox" name="check" value="line"> 2. The line is confident</label>
+      <label><input type="checkbox" name="check" value="start"> 3. Started without waiting to be told</label>
+      <label><input type="checkbox" name="check" value="look"> 4. Looked, then drew</label>
+      <label><input type="checkbox" name="check" value="color"> 5. Chose the colors</label>
+    </fieldset>
     <label>What is done
-      <input type="text" name="done" placeholder="Pencil grip, the line, starting alone, looking, and color">
+      <input type="text" name="done" placeholder="What the child finished">
     </label>
     <label>What worked
-      <input type="text" name="strength" placeholder="Started alone, and chose the colors">
+      <input type="text" name="strength" placeholder="What went well">
     </label>
     <label>What to fix
-      <input type="text" name="fix" placeholder="The pencil grip still needs practice">
+      <input type="text" name="fix" placeholder="What to practice">
     </label>
     <label>Next time
-      <input type="text" name="next" placeholder="Practice the line, or move to Observation">
+      <input type="text" name="next" placeholder="What to do next time">
     </label>
     <fieldset class="after-class__level">
       <legend>Level, optional</legend>
