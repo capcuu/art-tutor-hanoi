@@ -34,32 +34,34 @@ $active_data = $tabs[ $active_tab ];
       }
       ?>
 
-      <div class="book-tabs" role="tablist" aria-label="Booking categories">
-        <?php foreach ( $tabs as $slug => $tab ) : ?>
-          <?php $is_active = $slug === $active_tab; ?>
-          <a
-            href="<?php echo esc_url( ath_book_url( $slug ) ); ?>"
-            class="book-tabs__tab<?php echo $is_active ? ' is-active' : ''; ?>"
-            role="tab"
-            id="book-tab-<?php echo esc_attr( $slug ); ?>"
-            aria-selected="<?php echo $is_active ? 'true' : 'false'; ?>"
-            aria-controls="book-panel-<?php echo esc_attr( $slug ); ?>"
-          ><?php echo esc_html( $tab['label'] ); ?></a>
-        <?php endforeach; ?>
-      </div>
+      <div class="book-page__shell">
+        <div class="book-tabs" role="tablist" aria-label="Booking categories">
+          <?php foreach ( $tabs as $slug => $tab ) : ?>
+            <?php $is_active = $slug === $active_tab; ?>
+            <a
+              href="<?php echo esc_url( ath_book_url( $slug ) ); ?>"
+              class="book-tabs__tab<?php echo $is_active ? ' is-active' : ''; ?>"
+              role="tab"
+              id="book-tab-<?php echo esc_attr( $slug ); ?>"
+              aria-selected="<?php echo $is_active ? 'true' : 'false'; ?>"
+              aria-controls="book-panel-<?php echo esc_attr( $slug ); ?>"
+            ><?php echo esc_html( $tab['label'] ); ?></a>
+          <?php endforeach; ?>
+        </div>
 
-      <div
-        class="book-panel"
-        role="tabpanel"
-        id="book-panel-<?php echo esc_attr( $active_tab ); ?>"
-        aria-labelledby="book-tab-<?php echo esc_attr( $active_tab ); ?>"
-      >
-        <?php if ( ! empty( $active_data['intro'] ) ) : ?>
-          <p class="book-panel__intro"><?php echo esc_html( $active_data['intro'] ); ?></p>
-        <?php endif; ?>
+        <div
+          class="book-panel"
+          role="tabpanel"
+          id="book-panel-<?php echo esc_attr( $active_tab ); ?>"
+          aria-labelledby="book-tab-<?php echo esc_attr( $active_tab ); ?>"
+        >
+          <?php if ( ! empty( $active_data['intro'] ) ) : ?>
+            <p class="book-panel__intro"><?php echo esc_html( $active_data['intro'] ); ?></p>
+          <?php endif; ?>
 
-        <div class="book-form-section__inner book-form calendar-wp-content">
-          <?php ath_render_fluent_form( (int) ( $active_data['form_id'] ?? 0 ) ); ?>
+          <div class="book-form-section__inner book-form calendar-wp-content">
+            <?php ath_render_fluent_form( (int) ( $active_data['form_id'] ?? 0 ) ); ?>
+          </div>
         </div>
       </div>
     </div>
