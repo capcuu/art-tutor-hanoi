@@ -318,13 +318,29 @@ body.sample--suki .index-card {
   background: var(--white);
 }
 
-.track__item a {
+.track__item a,
+.track__item button {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
   min-height: 64px;
   padding: 10px 12px;
+  border: 0;
+  background: transparent;
   color: var(--navy);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.track__item.is-open {
+  border-color: var(--navy);
+}
+
+.session-detail,
+[data-session-detail] .roadmap__item {
+  margin-top: 16px;
 }
 
 .track__item:hover {

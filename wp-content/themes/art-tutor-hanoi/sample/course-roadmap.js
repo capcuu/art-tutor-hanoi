@@ -42,62 +42,66 @@
     return path || "index.html";
   }
 
+  function statusWord(s, today) {
+    if (Number(s.n) < Number(today)) return "Done";
+    if (s.n === String(today)) return "Today";
+    return "Coming up";
+  }
+
+  function detailHtml(s, role, today, here) {
+    var word = statusWord(s, today);
+    var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
+    var html = '<article class="roadmap__item ' + cls + '" id="session-detail"><div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span><p class="roadmap__state">' + word + "</p></div><h2>" + s.name + "</h2><p>" + s.goal + "</p>";
+    if (role === "teacher") {
+      html += '<p class="done-cue"><strong>Done when:</strong> ' + s.done + "</p>";
+      var plan = plans[s.n];
+      if (plan) {
+        var currentAttr = plan === here ? ' aria-current="page"' : "";
+        html += '<p class="plan-link"><a href="' + plan + '"' + currentAttr + ">Open the written plan</a></p>";
+      }
+    }
+    html += "</article>";
+    return html;
+  }
+
   function render() {
     var root = document.getElementById("roadmap-root");
     if (!root) return;
     var role = document.body.classList.contains("sample--teacher") ? "teacher" : (document.body.classList.contains("sample--admin") ? "admin" : "parent");
     var state = loadState();
-    var current = Number(state.session);
-    var now = find(state.session);
-    var next = find(current + 1);
-    var achieved = sessions.filter(function (s) { return Number(s.n) < current; });
-    var upcoming = sessions.filter(function (s) { return Number(s.n) > current; });
+    var next = find(Number(state.session) + 1);
     var here = fileName();
-
-    var track = '<ol class="track track--twelve" aria-label="Progress for sessions 1 to 12">';
-    sessions.forEach(function (s) {
-      var cls = Number(s.n) < current ? "is-done" : (s.n === state.session ? "is-now" : "");
-      var word = Number(s.n) < current ? "Done" : (s.n === state.session ? "Today" : "Coming up");
-      var inner = '<span class="track__num">' + s.n + '</span><span><span class="track__state">' + word + '</span><span class="track__name">' + s.name + '</span></span>';
-      var href = role === "teacher" ? plans[s.n] : (role === "parent" ? "#session-" + s.n : "");
-      if (href) {
-        var currentAttr = (role === "teacher" && href === here) || (role === "parent" && s.n === state.session) ? ' aria-current="page"' : "";
-        track += '<li class="track__item ' + cls + '"><a href="' + href + '"' + currentAttr + '>' + inner + '</a></li>';
-      } else {
-        track += '<li class="track__item ' + cls + '"><span class="track__static">' + inner + '</span></li>';
-      }
-    });
-    track += "</ol>";
+    var openN = state.session;
 
     var html = "";
     html += '<p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> ' + parentSentence(state) + "</p>";
     html += next
       ? '<p class="next-session">Next: Session ' + next.n + " — " + next.name + ".</p>"
       : '<p class="next-session">This is the last session in Basic Course 5–8.</p>';
-    html += '<p class="skill-summary"><strong>Achieved:</strong> ' + (achieved.length ? achieved.map(function (s) { return s.name; }).join(", ") : "None yet") + ".</p>";
-    html += '<p class="skill-summary"><strong>In progress:</strong> ' + now.name + ".</p>";
-    html += '<p class="skill-summary"><strong>Coming up:</strong> ' + (upcoming.length ? upcoming.map(function (s) { return s.name; }).join(", ") : "None") + ".</p>";
     if (role === "teacher") {
-      html += '<p class="assign-note">Today you teach only the assigned session: session ' + state.session + ". Sessions 1–3 open the written plans. Sessions 4–12 show the title and the goal. Opening another session does not change today’s lesson.</p>";
+      html += '<p class="assign-note">Today you teach only the assigned session: session ' + state.session + ". Opening another session shows its note. It does not change today’s lesson.</p>";
     }
-    html += track;
-    if (role === "parent") {
-      html += '<ol class="roadmap">';
-      sessions.forEach(function (s) {
-        var cls = Number(s.n) < current ? "is-done" : (s.n === state.session ? "is-now" : "");
-        var word = Number(s.n) < current ? "Done" : (s.n === state.session ? "Today" : "Coming up");
-        html += '<li class="roadmap__item ' + cls + '" id="session-' + s.n + '"><div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span><p class="roadmap__state">' + word + "</p></div><h2>" + s.name + "</h2><p>" + s.goal + "</p></li>";
-      });
-      html += "</ol>";
-    }
-    if (role === "teacher") {
-      html += '<details class="fold"><summary>Done when, for each session</summary><div class="fold__body"><ul class="plain-list">';
-      sessions.forEach(function (s) {
-        html += "<li><strong>Session " + s.n + " — " + s.name + ".</strong> " + s.done + "</li>";
-      });
-      html += "</ul></div></details>";
-    }
+    html += '<ol class="track track--twelve" aria-label="Sessions 1 to 12">';
+    sessions.forEach(function (s) {
+      var word = statusWord(s, state.session);
+      var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
+      if (s.n === openN) cls += " is-open";
+      html += '<li class="track__item ' + cls + '"><button type="button" data-open-session="' + s.n + '" aria-pressed="' + (s.n === openN ? "true" : "false") + '" aria-controls="session-detail"><span class="track__num">' + s.n + '</span><span><span class="track__state">' + word + '</span><span class="track__name">' + s.name + "</span></span></button></li>";
+    });
+    html += '</ol><div data-session-detail>' + detailHtml(find(openN), role, state.session, here) + "</div>";
     root.innerHTML = html;
+
+    root.querySelectorAll("[data-open-session]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        var n = button.getAttribute("data-open-session");
+        root.querySelectorAll("[data-open-session]").forEach(function (other) {
+          var on = other === button;
+          other.setAttribute("aria-pressed", on ? "true" : "false");
+          other.parentNode.classList.toggle("is-open", on);
+        });
+        root.querySelector("[data-session-detail]").innerHTML = detailHtml(find(n), role, state.session, here);
+      });
+    });
   }
 
   window.ATH_SESSIONS = sessions;
