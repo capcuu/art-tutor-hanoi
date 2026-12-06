@@ -66,16 +66,13 @@
     </div>
     <button class="btn" type="submit">Lưu</button>
     <p class="save-status" id="save-status" role="status"></p>
-    <p class="hint">Mẫu trên trình duyệt này. Bấm Lưu không ghi vào WordPress.</p>
+    <p class="hint">Tiếp bài cũ giữ đúng buổi đã gán và thêm chữ «làm nốt». Bài mới mới đổi số buổi. Dòng xem trước là đúng câu trên trang phụ huynh. Bấm Lưu không ghi vào WordPress.</p>
   </form>
   <aside class="preview" id="preview" aria-live="polite">
     <p class="eyebrow">Phụ huynh sẽ thấy «Hôm nay»</p>
     <div class="preview__body" id="preview-body">
       <p class="preview__mode" id="preview-mode">Tiếp bài cũ</p>
-      <p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> <span id="preview-signal">Hôm nay buổi 2 — Quan sát</span></p>
-      <h2 id="preview-title">Quan sát</h2>
-      <p id="preview-skill"><strong>O01</strong> Tập trung quan sát · <strong>O02</strong> Phân biệt đặc điểm các vật</p>
-      <p id="preview-purpose">Tập trung quan sát, đọc thông tin. Nhận xét, phân biệt đặc điểm các vật.</p>
+      <p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> <span id="preview-signal">Hôm nay làm nốt buổi 2 — Quan sát. Bé nhìn kỹ từng quả táo rồi vẽ được cả nhóm.</span></p>
     </div>
   </aside>
 </div>
@@ -628,10 +625,15 @@ Next lesson, she will finish this and move on to a new project.</div>
   <script>
 (function () {
   var lessons = {
-    "1": { label: "Buổi 1 — Khảo sát kĩ năng", title: "Khảo sát kĩ năng", signal: "Hôm nay buổi 1 — Khảo sát kĩ năng", skill: "Làm quen, xem cách bé vẽ.", purpose: "Bảng đánh giá 3 mức Tốt / Khá / Chưa tốt, và gợi ý chương trình theo năng lực." },
-    "2": { label: "Buổi 2 — Quan sát", title: "Quan sát", signal: "Hôm nay buổi 2 — Quan sát", skill: "O01 Tập trung quan sát · O02 Phân biệt đặc điểm các vật", purpose: "Tập trung quan sát, đọc thông tin. Nhận xét, phân biệt đặc điểm các vật." },
-    "3": { label: "Buổi 3 — Kiểm soát bút", title: "Kiểm soát bút", signal: "Hôm nay buổi 3 — Kiểm soát bút", skill: "D01 Drawing / Tool handling", purpose: "Làm quen kiểm soát bút." }
+    "1": { label: "Buổi 1 — Khảo sát kĩ năng", name: "Khảo sát kĩ năng", goal: "Cô xem cách bé cầm bút, nhìn và tô, rồi nói chương trình hợp với bé." },
+    "2": { label: "Buổi 2 — Quan sát", name: "Quan sát", goal: "Bé nhìn kỹ từng quả táo rồi vẽ được cả nhóm." },
+    "3": { label: "Buổi 3 — Kiểm soát bút", name: "Kiểm soát bút", goal: "Bé kéo được nét thẳng, nét cong và nét zigzag theo ý mình." }
   };
+  function parentSentence(state) {
+    var lesson = lessons[state.session];
+    var lead = state.mode === "continue" ? "Hôm nay làm nốt buổi " : "Hôm nay buổi ";
+    return lead + state.session + " — " + lesson.name + ". " + lesson.goal;
+  }
   var form = document.getElementById("assign-form");
   var status = document.getElementById("save-status");
   var current = document.getElementById("current-label");
@@ -645,24 +647,28 @@ Next lesson, she will finish this and move on to a new project.</div>
   function selected() {
     return { mode: form.querySelector('input[name="mode"]:checked').value, session: form.querySelector('input[name="session"]:checked').value };
   }
+  function lockSession(mode) {
+    var keep = mode === "continue";
+    if (keep) form.querySelector('input[name="session"][value="' + saved.session + '"]').checked = true;
+    form.querySelectorAll('input[name="session"]').forEach(function (input) { input.disabled = keep; });
+  }
   function paint(state, dirty) {
-    var lesson = lessons[state.session];
     preview.classList.remove("is-updating");
     void preview.offsetWidth;
     preview.classList.add("is-updating");
     document.getElementById("preview-mode").textContent = state.mode === "new" ? "Bài mới" : "Tiếp bài cũ";
-    document.getElementById("preview-signal").textContent = lesson.signal;
-    document.getElementById("preview-title").textContent = lesson.title;
-    document.getElementById("preview-skill").textContent = lesson.skill;
-    document.getElementById("preview-purpose").textContent = lesson.purpose;
+    document.getElementById("preview-signal").textContent = parentSentence(state);
     status.textContent = dirty ? "Chưa lưu. Xem trước đã đổi theo lựa chọn." : "";
     current.textContent = lessons[saved.session].label;
   }
   form.querySelector('input[name="mode"][value="' + saved.mode + '"]').checked = true;
   form.querySelector('input[name="session"][value="' + saved.session + '"]').checked = true;
+  lockSession(saved.mode);
   paint(saved, false);
   form.addEventListener("change", function () {
     var now = selected();
+    lockSession(now.mode);
+    now = selected();
     paint(now, now.mode !== saved.mode || now.session !== saved.session);
   });
   form.addEventListener("submit", function (event) {

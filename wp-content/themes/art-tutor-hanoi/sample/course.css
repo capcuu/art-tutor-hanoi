@@ -58,6 +58,24 @@ body.sample--suki.sample--admin {
   flex: 0 0 80px;
 }
 
+.sample--suki .student-artwork-page__nav,
+.sample--suki .student-artwork-page__cta,
+.sample--parent .role-nav,
+.sample--parent .course-breadcrumb {
+  display: none;
+}
+
+.assign-note,
+.lesson-goal {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.assign-note {
+  color: var(--text-muted);
+}
+
 img {
   max-width: 100%;
   height: auto;
