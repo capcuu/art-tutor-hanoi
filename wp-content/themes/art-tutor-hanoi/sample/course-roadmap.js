@@ -119,7 +119,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=touch-1", "2": "teacher.html?v=touch-1", "3": "teacher-buoi-3.html?v=touch-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=guide-1", "2": "teacher.html?v=guide-1", "3": "teacher-buoi-3.html?v=guide-1" };
 
   var reviews = {
     "1": {
@@ -427,6 +427,162 @@
     return html;
   }
 
+  // Admin: read-only lesson guide under the strip + non-functional mock edit buttons.
+  var defaultGuides = {
+    "1": {
+      title: "Skill check",
+      goal: "The teacher watches how the child holds the pencil, looks, and colors, then names a program that fits.",
+      done: "You have seen the pencil grip, the line, and the coloring, and you have named a program that fits.",
+      unfinished: "If the color is not done, finish the coloring next time. Do not start Observation while the coloring is still unfinished.",
+      prepare: ["A simple still life", "Drawing paper and a pencil", "Crayons or colored pencils"],
+      examples: [
+        { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Child_engaged_in_drawing_activity_with_adult_guidance_indoors_during_daytime_at_home_-_Flickr_-_nenad53.jpg/500px-Child_engaged_in_drawing_activity_with_adult_guidance_indoors_during_daytime_at_home_-_Flickr_-_nenad53.jpg", alt: "A child drawing while an adult sits beside them" },
+        { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Pencil.jpg/500px-Pencil.jpg", alt: "Pencil points" }
+      ],
+      steps: [
+        { summary: "The student draws a still life: pencil for the shapes, then color.", body: "Before class: open this step, try the drawing once yourself, then demonstrate. Put one simple object in front of the child. The child finishes the pencil drawing before any color.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg/500px-Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg", alt: "Still life subject idea" }], video: "" },
+        { summary: "Bounding shape.", body: "Draw the largest shape first, so the whole group sits inside one outline. No patterns or shadows yet.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Circle%2C_curves_and_straight_line_diagram.png/500px-Circle%2C_curves_and_straight_line_diagram.png", alt: "Bounding shape idea" }], video: "" },
+        { summary: "Details, about 15 minutes.", body: "Set a 15-minute timer. The child adds stems, overlaps, and shadows. When time is up, stop, even if the page is not full.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "Details example" }], video: "" },
+        { summary: "The teacher corrects, then the child chooses crayon or colored pencil.", body: "Correct one or two places, usually proportion or the bounding shape. Then offer crayons or colored pencils.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Crayons_beside_child_coloring_%28Unsplash%29.jpg/500px-Crayons_beside_child_coloring_%28Unsplash%29.jpg", alt: "Crayons" }], video: "https://www.youtube-nocookie.com/embed/RclxBdiuvOM" }
+      ]
+    },
+    "2": {
+      title: "Observation",
+      goal: "The child looks closely at each apple, then draws the whole group.",
+      done: "The picture shows the whole group of apples, each apple has its own place, and the color is on.",
+      unfinished: "Stop at the unfinished step: the bounding shape, each apple, or the color. Next time, finish that step. Do not start session 3.",
+      prepare: ["A still life of several apples", "Drawing paper, a pencil, and crayons or colored pencils"],
+      examples: [
+        { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg/500px-Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg", alt: "A still life of apples" },
+        { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Apples.jpg/500px-Apples.jpg", alt: "A group of apples in different colors" }
+      ],
+      steps: [
+        { summary: "Main lesson: a still life of several apples — draw the shapes, then color.", body: "Before class: try the drawing once yourself, then demonstrate. Draw the bounding shape of the whole group first, then each apple, then the color.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg/500px-Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg", alt: "Apple still life" }], video: "https://www.youtube-nocookie.com/embed/DuMwRO9vQuU" },
+        { summary: "At the end, send a photo and a note to the parent.", body: "Photograph the apple drawing in even light. The note needs four parts: date and session name; what is finished; one thing that worked and one to fix; next time.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Child_drawing.jpg/500px-Child_drawing.jpg", alt: "Photo to send" }], video: "" }
+      ]
+    },
+    "3": {
+      title: "Pencil control",
+      goal: "The child can draw a straight line, a curve, and a zigzag on purpose.",
+      done: "The straight line, the curve, and the zigzag are even, and one line drawing has been copied.",
+      unfinished: "Stop at the unfinished row of lines, or at the copy that is not done. Next time, finish that step.",
+      prepare: ["Drawing paper and a pencil", "A simple line drawing to copy"],
+      examples: [
+        { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg/500px-Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg", alt: "Straight lines, curves, and loops" },
+        { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Circle%2C_curves_and_straight_line_diagram.png/500px-Circle%2C_curves_and_straight_line_diagram.png", alt: "A straight line, a curve, and a circle" }
+      ],
+      steps: [
+        { summary: "Warm-up: straight lines, curves, and zigzags.", body: "Three rows on one sheet. The child draws slowly, with an even line, and does not fill the page with color yet.", images: [], video: "https://www.youtube-nocookie.com/embed/q9Y0eVZC1ow" },
+        { summary: "Copy a simple line drawing.", body: "The child copies one simple line drawing. Keep the line even.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg/500px-Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg", alt: "Line drawing to copy" }], video: "" },
+        { summary: "Color only if time is left at the end.", body: "Color is extra. It is not the main lesson.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "Coloring example" }], video: "" }
+      ]
+    }
+  };
+
+  function getGuide(lesson) {
+    if (!lesson) return null;
+    var id = String(lesson.lessonId || lesson.id);
+    if (defaultGuides[id]) return defaultGuides[id];
+    return {
+      title: lesson.name,
+      goal: lesson.goal,
+      done: lesson.done,
+      unfinished: "",
+      prepare: [],
+      examples: lesson.examples || [],
+      steps: [
+        {
+          summary: "Main lesson: " + lesson.name,
+          body: lesson.goal,
+          images: (lesson.examples || []).slice(0, 1),
+          video: ""
+        }
+      ]
+    };
+  }
+
+  function mockTools(extra) {
+    var html = '<div class="guide-mock-tools" aria-label="Sample edit controls">';
+    html += '<button type="button" class="btn btn--small" disabled>Add</button>';
+    html += '<button type="button" class="btn btn--small btn--ghost" disabled>Edit</button>';
+    html += '<button type="button" class="btn btn--small btn--ghost" disabled>Delete</button>';
+    if (extra) {
+      html += '<button type="button" class="btn btn--small btn--ghost" disabled>Add image</button>';
+      html += '<button type="button" class="btn btn--small btn--ghost" disabled>Embed video</button>';
+    }
+    html += '<span class="guide-mock-note">Sample only — not saved</span>';
+    html += "</div>";
+    return html;
+  }
+
+  function adminGuideHtml(s, role, today) {
+    var guide = getGuide(s);
+    var word = statusWord(s, today);
+    var idx = Number(s.n) - 1;
+    var meta = continueMeta(idx);
+    var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
+    var html = '<article class="roadmap__item lesson guide-view ' + cls + '" id="session-detail">';
+    html += '<div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span></div>';
+    html += '<p class="section-label">Teacher guide / Giáo án</p>';
+    html += "<h2>" + esc(displayName({ name: guide.title || s.name, nameVi: s.nameVi }, "admin")) + "</h2>";
+    html += mockTools(true);
+    html += '<p class="lesson-goal"><strong>Goal.</strong> ' + esc(guide.goal || s.goal) + "</p>";
+    if (guide.done) html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(guide.done) + "</p>";
+    if (guide.unfinished) html += "<p><strong>If it is not finished.</strong> " + esc(guide.unfinished) + "</p>";
+
+    if (guide.examples && guide.examples.length) {
+      html += '<p class="section-label">Example pictures</p><figure class="session-examples">';
+      guide.examples.forEach(function (img) {
+        html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375">';
+      });
+      html += "<figcaption>Example pictures</figcaption></figure>";
+      html += mockTools(false);
+    }
+
+    if (guide.steps && guide.steps.length) {
+      html += '<p class="section-label">In class</p><ol class="steps">';
+      guide.steps.forEach(function (step, i) {
+        html += '<li><span class="steps__n">' + (i + 1) + '</span><details class="explain"' + (i === 0 ? " open" : "") + ">";
+        html += "<summary>" + esc(step.summary || ("Step " + (i + 1))) + "</summary>";
+        html += '<div class="explain__body">';
+        if (step.body) html += "<p>" + esc(step.body) + "</p>";
+        if (step.video) {
+          html += '<div class="explain__video"><iframe src="' + esc(step.video) + '" title="' + esc(step.summary || "Step video") + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
+        }
+        if (step.images && step.images.length) {
+          html += '<figure class="explain__figs">';
+          step.images.forEach(function (img) {
+            html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="800" height="500" loading="lazy">';
+          });
+          html += "</figure>";
+        }
+        html += mockTools(true);
+        html += "</div></details></li>";
+      });
+      html += "</ol>";
+    }
+
+    if (guide.prepare && guide.prepare.length) {
+      html += '<p class="section-label">Prepare</p><ul class="plain-list">';
+      guide.prepare.forEach(function (item) {
+        html += "<li>" + esc(item) + "</li>";
+      });
+      html += "</ul>";
+    }
+
+    html += '<div class="admin-session-tools">';
+    if (word !== "Today") {
+      html += '<button type="button" class="btn btn--small" data-mark-today="' + s.n + '">Mark as Today / Đặt Hôm nay</button>';
+    } else {
+      html += '<p class="admin-session-tools__now">This is Today / Đây là Hôm nay.</p>';
+    }
+    if (meta.laterOfPair) {
+      html += '<button type="button" class="btn btn--small btn--ghost" data-split-sid="' + esc(s.sid) + '">Split / Tách</button>';
+    }
+    html += "</div></article>";
+    return html;
+  }
+
   function detailHtml(s, role, today, here) {
     if (!s || !s.n) return "";
     var word = statusWord(s, today);
@@ -453,16 +609,7 @@
       }
     }
     if (role === "admin") {
-      html += '<div class="admin-session-tools">';
-      if (word !== "Today") {
-        html += '<button type="button" class="btn btn--small" data-mark-today="' + s.n + '">Mark as Today / Đặt Hôm nay</button>';
-      } else {
-        html += '<p class="admin-session-tools__now">This is Today / Đây là Hôm nay.</p>';
-      }
-      if (meta.laterOfPair) {
-        html += '<button type="button" class="btn btn--small btn--ghost" data-split-sid="' + esc(s.sid) + '">Split / Tách</button>';
-      }
-      html += "</div>";
+      return adminGuideHtml(s, role, today);
     }
     html += "</article>";
     return html;

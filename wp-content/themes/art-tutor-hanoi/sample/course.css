@@ -405,6 +405,32 @@ body.sample--suki .index-card {
   margin-top: 14px;
 }
 
+.guide-view {
+  padding-bottom: 8px;
+}
+
+.guide-mock-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 10px 0 14px;
+}
+
+.guide-mock-tools .btn[disabled] {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.guide-mock-note {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.guide-view .explain__body .guide-mock-tools {
+  margin-top: 12px;
+}
+
 .admin-session-tools__now {
   margin: 0;
   font-size: 16px;
