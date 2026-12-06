@@ -308,6 +308,33 @@ body.sample--suki .index-card {
   color: var(--text-muted);
 }
 
+.pool-label {
+  margin: 18px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.track--inactive {
+  margin-top: 10px;
+  opacity: 0.92;
+}
+
+.track--inactive .track__item {
+  background: var(--mint);
+  border-style: dashed;
+}
+
+.track--inactive .track__name {
+  color: var(--text-muted);
+  font-weight: 600;
+  text-align: center;
+}
+
+.track__item.is-bank button {
+  justify-content: center;
+}
+
 .done-cue {
   margin-top: 8px;
 }
