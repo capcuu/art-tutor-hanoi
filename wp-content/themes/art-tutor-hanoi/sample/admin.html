@@ -86,6 +86,7 @@
     <div class="preview__body" id="preview-body">
       <p class="preview__mode" id="preview-mode">Continue the same lesson</p>
       <p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> <span id="preview-signal">Today, finish session 2 — Observation. The child looks closely at each apple, then draws the whole group.</span></p>
+      <div id="preview-examples"></div>
     </div>
   </aside>
 </div>
@@ -669,6 +670,8 @@ Next lesson, she will finish this and move on to a new project.</div>
     preview.classList.add("is-updating");
     document.getElementById("preview-mode").textContent = state.mode === "new" ? "New lesson" : "Continue the same lesson";
     document.getElementById("preview-signal").textContent = parentSentence(state);
+    var examples = document.getElementById("preview-examples");
+    if (examples && window.ATH_exampleHtml) examples.innerHTML = window.ATH_exampleHtml(state.session);
     status.textContent = dirty ? "Not saved yet. The preview follows this choice." : "";
     current.textContent = lessons[saved.session].label;
   }

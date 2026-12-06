@@ -84,17 +84,21 @@
     return "Coming up";
   }
 
+  function exampleHtml(s) {
+    if (!s || !s.examples || !s.examples.length) return "";
+    var html = '<figure class="session-examples">';
+    s.examples.forEach(function (img) {
+      html += '<img src="' + img.src + '" alt="' + img.alt + '" width="500" height="375" loading="lazy">';
+    });
+    html += "<figcaption>Example</figcaption></figure>";
+    return html;
+  }
+
   function detailHtml(s, role, today, here) {
     var word = statusWord(s, today);
     var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
     var html = '<article class="roadmap__item ' + cls + '" id="session-detail"><div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span><p class="roadmap__state">' + word + "</p></div><h2>" + s.name + "</h2><p>" + s.goal + "</p>";
-    if (role !== "admin" && s.examples && s.examples.length) {
-      html += '<figure class="session-examples">';
-      s.examples.forEach(function (img) {
-        html += '<img src="' + img.src + '" alt="' + img.alt + '" width="500" height="375" loading="lazy">';
-      });
-      html += "<figcaption>Example</figcaption></figure>";
-    }
+    html += exampleHtml(s);
     if (role === "teacher") {
       html += '<p class="done-cue"><strong>Done when:</strong> ' + s.done + "</p>";
       var plan = plans[s.n];
@@ -149,6 +153,7 @@
 
   window.ATH_SESSIONS = sessions;
   window.ATH_parentSentence = parentSentence;
+  window.ATH_exampleHtml = function (n) { return exampleHtml(find(n)); };
   window.ATH_renderRoadmap = render;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
   else render();
