@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://arttutorhanoi.com/wp-content/themes/art-tutor-hanoi/assets/css/main.css?ver=1796470182">
   <link rel="stylesheet" href="https://arttutorhanoi.com/wp-content/themes/art-tutor-hanoi/assets/css/student-artwork-mark.css?ver=1791873720">
-  <link rel="stylesheet" href="course.css">
+  <link rel="stylesheet" href="course.css?v=preview-images">
 </head>
 <body class="ath-v2 sample sample--suki sample--admin">
   <a class="skip" href="#content">Skip to content</a>
@@ -50,8 +50,6 @@
     <section class="course12" aria-label="admin">
       <p class="section-label">Basic Course 5–8</p>
 <p>Current session: <strong id="current-label">Session 2 — Observation</strong></p>
-<div id="roadmap-root"></div>
-<script src="course-roadmap.js"></script>
 <div class="admin-layout">
   <form class="panel" id="assign-form">
     <h2>Assign a session</h2>
@@ -86,10 +84,19 @@
     <div class="preview__body" id="preview-body">
       <p class="preview__mode" id="preview-mode">Continue the same lesson</p>
       <p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> <span id="preview-signal">Today, finish session 2 — Observation. The child looks closely at each apple, then draws the whole group.</span></p>
-      <div id="preview-examples"></div>
+      <p class="preview__pics">Example pictures</p>
+      <div id="preview-examples">
+        <figure class="session-examples">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg/500px-Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg" alt="A still life of apples" width="500" height="375">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Apples.jpg/500px-Apples.jpg" alt="A group of apples in different colors" width="500" height="375">
+          <figcaption>Example pictures</figcaption>
+        </figure>
+      </div>
     </div>
   </aside>
 </div>
+<div id="roadmap-root"></div>
+<script src="course-roadmap.js?v=preview-images"></script>
     </section>
     <div class="student-artwork-page__body entry-content">
         

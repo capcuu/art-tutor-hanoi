@@ -88,9 +88,9 @@
     if (!s || !s.examples || !s.examples.length) return "";
     var html = '<figure class="session-examples">';
     s.examples.forEach(function (img) {
-      html += '<img src="' + img.src + '" alt="' + img.alt + '" width="500" height="375" loading="lazy">';
+      html += '<img src="' + img.src + '" alt="' + img.alt + '" width="500" height="375">';
     });
-    html += "<figcaption>Example</figcaption></figure>";
+    html += "<figcaption>Example pictures</figcaption></figure>";
     return html;
   }
 
