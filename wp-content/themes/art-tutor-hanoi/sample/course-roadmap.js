@@ -303,13 +303,6 @@
     return s.name;
   }
 
-  function statusLabel(word, role) {
-    if (!bilingual(role)) return word;
-    if (word === "Done") return "Done / Đã xong";
-    if (word === "Today") return "Today / Hôm nay";
-    return word;
-  }
-
   function syncAdminSelect() {
     var select = document.getElementById("session-select");
     if (!select) return;
@@ -395,7 +388,7 @@
     if (!s || !s.n) return "";
     var word = statusWord(s, today);
     var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
-    var html = '<article class="roadmap__item ' + cls + '" id="session-detail"><div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span><p class="roadmap__state">' + esc(statusLabel(word, role)) + "</p></div><h2>" + esc(displayName(s, role)) + "</h2><p>" + esc(s.goal) + "</p>";
+    var html = '<article class="roadmap__item ' + cls + '" id="session-detail"><div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span></div><h2>' + esc(displayName(s, role)) + '</h2><p>' + esc(s.goal) + '</p>';
     var evaluated = role === "parent" && word === "Done" && reviews[s.id];
     html += (role === "parent" && word === "Done") ? artworkHtml(s) : exampleHtml(s);
     if (evaluated) html += reviewHtml(s);
@@ -432,8 +425,9 @@
     }
     var word = statusWord(s, state.session);
     var upcoming = word === "Coming up";
+    // No Done/Today label text — keep number + title (upcoming: title only).
     if (upcoming) return '<span class="track__name">' + title + "</span>";
-    return '<span class="track__num">' + s.n + '</span><span><span class="track__state">' + esc(statusLabel(word, role)) + '</span><span class="track__name">' + title + "</span></span>";
+    return '<span class="track__num">' + s.n + '</span><span class="track__name">' + title + "</span>";
   }
 
   function cardHtml(s, role, state, openN, bank) {
