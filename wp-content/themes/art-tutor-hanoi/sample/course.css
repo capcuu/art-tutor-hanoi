@@ -666,6 +666,15 @@ body.is-sorting-track .track--sortable .track__item button {
   font-weight: 700;
 }
 
+.track__item.is-upcoming button {
+  justify-content: center;
+}
+
+.track__item.is-upcoming .track__name {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
 .track__item.is-done .track__num,
 .roadmap__item.is-done .roadmap__num {
   background: var(--navy);

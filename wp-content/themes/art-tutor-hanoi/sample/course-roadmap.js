@@ -434,9 +434,14 @@
     html += '<ol class="track track--twelve' + (canSort ? " track--sortable" : "") + '" aria-label="' + (canSort ? "Sessions 1 to 12. Drag to reorder." : "Sessions 1 to 12") + '">';
     sessions.forEach(function (s) {
       var word = statusWord(s, state.session);
-      var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
+      var upcoming = word === "Coming up";
+      var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "is-upcoming");
       if (s.n === openN) cls += " is-open";
-      html += '<li class="track__item ' + cls + '" data-session-id="' + s.id + '"><button type="button" data-open-session="' + s.n + '" aria-pressed="' + (s.n === openN ? "true" : "false") + '" aria-controls="session-detail"><span class="track__num">' + s.n + '</span><span><span class="track__state">' + word + '</span><span class="track__name">' + s.name + "</span></span></button></li>";
+      // Upcoming cards: title only (no number badge, no “Coming up” label).
+      var inner = upcoming
+        ? '<span class="track__name">' + s.name + "</span>"
+        : '<span class="track__num">' + s.n + '</span><span><span class="track__state">' + word + '</span><span class="track__name">' + s.name + "</span></span>";
+      html += '<li class="track__item ' + cls + '" data-session-id="' + s.id + '"><button type="button" data-open-session="' + s.n + '" aria-pressed="' + (s.n === openN ? "true" : "false") + '" aria-controls="session-detail"' + (upcoming ? ' aria-label="Session ' + s.n + " — " + s.name + '"' : "") + ">" + inner + "</button></li>";
     });
     html += '</ol><div data-session-detail>' + detailHtml(find(openN), role, state.session, here) + "</div>";
     root.innerHTML = html;
