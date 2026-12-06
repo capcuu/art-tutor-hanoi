@@ -411,13 +411,6 @@ body.sample--suki .index-card {
   color: var(--navy);
 }
 
-.after-class .choice label {
-  display: flex;
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-}
-
 .after-class input[type="text"],
 .after-class input[type="file"] {
   display: block;
@@ -504,16 +497,6 @@ body.sample--suki .index-card {
 .star-pick input:focus-visible + span {
   outline: 2px solid var(--navy);
   outline-offset: 2px;
-}
-
-.after-class__level {
-  margin: 4px 0 16px;
-  padding: 0;
-  border: 0;
-}
-
-.after-class__level legend {
-  margin-bottom: 8px;
 }
 
 .after-class__preview {

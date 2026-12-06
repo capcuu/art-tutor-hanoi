@@ -50,7 +50,7 @@
     ] }
   ];
 
-  var plans = { "1": "teacher-buoi-1.html?v=star-marks", "2": "teacher.html?v=star-marks", "3": "teacher-buoi-3.html?v=star-marks" };
+  var plans = { "1": "teacher-buoi-1.html?v=no-level", "2": "teacher.html?v=no-level", "3": "teacher-buoi-3.html?v=no-level" };
 
   // Sample pairing of pictures already on Suki’s page: gallery first, then class photos from comments.
   var artwork = [
