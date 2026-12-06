@@ -79,6 +79,8 @@ while ( have_posts() ) {
 			$main_class = 'courses-page courses-page--kids';
 		} elseif ( $slug === 'hanoi-art-supply-map' ) {
 			$main_class = 'generic-page generic-page--art-supplies';
+		} elseif ( function_exists( 'ath_is_kids_exhibition_register_page' ) && ath_is_kids_exhibition_register_page() ) {
+			$main_class = 'generic-page generic-page--kids-register';
 		}
 		?>
 <main class="<?php echo esc_attr( $main_class ); ?>">
@@ -118,7 +120,15 @@ while ( have_posts() ) {
 		break;
 	}
 	?>
-<main class="generic-page<?php echo $slug === 'hanoi-art-supply-map' ? ' generic-page--art-supplies' : ''; ?>">
+<?php
+	$legacy_main_class = 'generic-page';
+	if ( $slug === 'hanoi-art-supply-map' ) {
+		$legacy_main_class .= ' generic-page--art-supplies';
+	} elseif ( function_exists( 'ath_is_kids_exhibition_register_page' ) && ath_is_kids_exhibition_register_page() ) {
+		$legacy_main_class .= ' generic-page--kids-register';
+	}
+	?>
+<main class="<?php echo esc_attr( $legacy_main_class ); ?>">
   <section class="courses-hero" aria-labelledby="generic-page-heading">
     <div class="courses-hero__inner">
       <h1 id="generic-page-heading" class="courses-hero__title"><?php echo esc_html( ath_page_seo_h1() ); ?></h1>

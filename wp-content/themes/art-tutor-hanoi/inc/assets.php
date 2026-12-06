@@ -71,6 +71,94 @@ add_action(
 	100
 );
 
+/**
+ * Art feedback family UI (hub, ATH AI result, thank-you, AI intro).
+ * Guarded — production may already define this in generic-page.php.
+ */
+if ( ! function_exists( 'ath_art_feedback_ui_enqueue' ) ) {
+	/**
+	 * Enqueue art-feedback-ui.css on feedback family pages.
+	 */
+	function ath_art_feedback_ui_enqueue() {
+		if ( ! is_page() ) {
+			return;
+		}
+
+		$post = get_post();
+		if ( ! $post ) {
+			return;
+		}
+
+		$ids       = array( 5944, 23105, 23138, 23145 );
+		$slugs     = array( 'free-art-feedback', 'ai-critique', 'ai-art-critique-trained-by-artists' );
+		$is_thanks = ( $post->post_name === 'thank-you' && (int) $post->post_parent === 5944 );
+
+		if ( ! in_array( (int) $post->ID, $ids, true ) && ! in_array( $post->post_name, $slugs, true ) && ! $is_thanks ) {
+			return;
+		}
+
+		$rel  = '/assets/css/art-feedback-ui.css';
+		$path = ATH_THEME_DIR . $rel;
+		if ( ! is_readable( $path ) ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'ath-art-feedback-ui',
+			ATH_THEME_URI . $rel,
+			array( 'ath-main' ),
+			(string) filemtime( $path )
+		);
+	}
+}
+add_action( 'wp_enqueue_scripts', 'ath_art_feedback_ui_enqueue', 99 );
+
+/**
+ * Book a Class page UI polish (hero / tabs / shell / form chrome).
+ */
+function ath_book_ui_enqueue() {
+	if ( ! function_exists( 'ath_is_book_page' ) || ! ath_is_book_page() ) {
+		return;
+	}
+
+	$rel  = '/assets/css/book-ui.css';
+	$path = ATH_THEME_DIR . $rel;
+	if ( ! is_readable( $path ) ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'ath-book-ui',
+		ATH_THEME_URI . $rel,
+		array( 'ath-main' ),
+		(string) filemtime( $path )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'ath_book_ui_enqueue', 99 );
+
+/**
+ * Kids exhibition register UI polish (EN + VN).
+ */
+function ath_kids_register_ui_enqueue() {
+	if ( ! function_exists( 'ath_is_kids_exhibition_register_page' ) || ! ath_is_kids_exhibition_register_page() ) {
+		return;
+	}
+
+	$rel  = '/assets/css/kids-register-ui.css';
+	$path = ATH_THEME_DIR . $rel;
+	if ( ! is_readable( $path ) ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'ath-kids-register-ui',
+		ATH_THEME_URI . $rel,
+		array( 'ath-main' ),
+		(string) filemtime( $path )
+	);
+}
+add_action( 'wp_enqueue_scripts', 'ath_kids_register_ui_enqueue', 99 );
+
 add_filter(
 	'body_class',
 	function ( $classes ) {
