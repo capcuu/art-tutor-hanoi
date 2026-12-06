@@ -12,23 +12,25 @@ defined( 'ABSPATH' ) || exit;
  * Override in functions.php via ath_adult_booking_form_id / ath_kids_booking_form_id filters.
  */
 if ( ! defined( 'ATH_ADULT_BOOKING_FORM_ID' ) ) {
-	define( 'ATH_ADULT_BOOKING_FORM_ID', 40 );
+	define( 'ATH_ADULT_BOOKING_FORM_ID', 39 );
 }
 if ( ! defined( 'ATH_KIDS_BOOKING_FORM_ID' ) ) {
 	define( 'ATH_KIDS_BOOKING_FORM_ID', 21 );
 }
+if ( ! defined( 'ATH_WORKSHOP_BOOKING_FORM_ID' ) ) {
+	define( 'ATH_WORKSHOP_BOOKING_FORM_ID', 40 );
+}
 
 /**
- * Legacy book tab slugs mapped to the current two-tab layout.
+ * Legacy book tab slugs mapped to the current tab layout.
  *
  * @return array<string, string>
  */
 function ath_book_tab_legacy_map() {
 	return array(
-		'trial'      => 'adult',
-		'workshops'  => 'adult',
-		'adults'     => 'adult',
-		'residency'  => 'adult',
+		'trial'     => 'adult',
+		'adults'    => 'adult',
+		'residency' => 'workshops',
 	);
 }
 
@@ -40,16 +42,22 @@ function ath_book_tab_legacy_map() {
  * }>
  */
 function ath_book_tabs() {
-	$adult_form_id = (int) apply_filters( 'ath_adult_booking_form_id', ATH_ADULT_BOOKING_FORM_ID );
-	$kids_form_id  = (int) apply_filters( 'ath_kids_booking_form_id', ATH_KIDS_BOOKING_FORM_ID );
+	$adult_form_id    = (int) apply_filters( 'ath_adult_booking_form_id', ATH_ADULT_BOOKING_FORM_ID );
+	$kids_form_id     = (int) apply_filters( 'ath_kids_booking_form_id', ATH_KIDS_BOOKING_FORM_ID );
+	$workshop_form_id = (int) apply_filters( 'ath_workshop_booking_form_id', ATH_WORKSHOP_BOOKING_FORM_ID );
 
 	$tabs = array(
-		'adult' => array(
+		'adult'     => array(
 			'label'   => 'Adult',
 			'form_id' => $adult_form_id,
-			'intro'   => 'Book workshops, trial classes, weekly courses, or artist residency for adults.',
+			'intro'   => 'Book a trial class or weekly adult art courses.',
 		),
-		'kids'  => array(
+		'workshops' => array(
+			'label'   => 'Workshops',
+			'form_id' => $workshop_form_id,
+			'intro'   => 'Book life drawing, silk painting, or artist residency workshops.',
+		),
+		'kids'      => array(
 			'label'   => 'Kids',
 			'form_id' => $kids_form_id,
 			'intro'   => 'Enrol children aged 5–12 in drawing or contemporary art programs.',

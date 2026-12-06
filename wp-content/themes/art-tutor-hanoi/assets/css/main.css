@@ -4567,6 +4567,205 @@ a {
   color: var(--color-teal, #1a6b6b);
 }
 
+/* Closure notice above booking tabs */
+.book-closure-notice {
+  margin: 0 0 20px;
+  padding: 12px 16px;
+  background: var(--mint, #f7fafa);
+  border: 1px solid rgba(26, 107, 107, 0.14);
+  border-left: 3px solid var(--color-teal, #1a6b6b);
+  border-radius: 6px;
+}
+
+.book-closure-notice__text {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-muted, #666);
+}
+
+/* Staff-only Booking settings panel on /book/ */
+.book-closed-dates {
+  margin: 0 0 28px;
+}
+
+.book-closed-dates__inner {
+  padding: 22px 24px 24px;
+  background: var(--mint, #f7fafa);
+  border: 1px solid rgba(26, 107, 107, 0.16);
+  border-radius: 10px;
+}
+
+.book-closed-dates__header {
+  margin-bottom: 18px;
+}
+
+.book-closed-dates__heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.book-closed-dates__title {
+  margin: 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--navy, #1a3a5c);
+}
+
+.book-closed-dates__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  font-family: 'Montserrat', Arial, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-teal, #1a6b6b);
+  background: rgba(61, 184, 176, 0.14);
+  border: 1px solid rgba(26, 107, 107, 0.22);
+  border-radius: 999px;
+}
+
+.book-closed-dates__lead {
+  margin: 0;
+  max-width: none;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-muted, #666);
+}
+
+.book-closed-dates__notice {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #1f5c45;
+  background: #e8f6ef;
+  border: 1px solid rgba(31, 92, 69, 0.22);
+  border-radius: 8px;
+}
+
+.book-closed-dates__form {
+  display: grid;
+  gap: 18px;
+}
+
+.book-closed-dates__field {
+  display: grid;
+  gap: 8px;
+}
+
+.book-closed-dates__label {
+  display: block;
+  margin: 0;
+  font-family: 'Montserrat', Arial, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--navy, #1a3a5c);
+}
+
+.book-closed-dates__input,
+.book-closed-dates__textarea {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 11px 14px;
+  font-family: 'Montserrat', Arial, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--text-dark, #2b2b2b);
+  background: #fff;
+  border: 1px solid rgba(26, 58, 92, 0.18);
+  border-radius: 8px;
+  box-shadow: none;
+  appearance: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.book-closed-dates__input {
+  max-width: 220px;
+  min-height: 44px;
+}
+
+.book-closed-dates__textarea {
+  min-height: 140px;
+  resize: vertical;
+}
+
+.book-closed-dates__input:focus,
+.book-closed-dates__textarea:focus {
+  outline: none;
+  border-color: var(--color-teal, #1a6b6b);
+  box-shadow: 0 0 0 3px rgba(61, 184, 176, 0.22);
+}
+
+.book-closed-dates__hint {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-muted, #666);
+}
+
+.book-closed-dates__count {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-teal, #1a6b6b);
+}
+
+.book-closed-dates__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.book-closed-dates__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 11px 20px;
+  font-family: 'Montserrat', Arial, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: var(--teal, #3db8b0);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.book-closed-dates__submit:hover {
+  background: var(--teal-dark, #2fa39c);
+}
+
+.book-closed-dates__submit:focus-visible {
+  outline: 2px solid var(--color-teal, #1a6b6b);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .book-closed-dates__inner {
+    padding: 18px 16px 20px;
+  }
+
+  .book-closed-dates__input {
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 640px) {
   .book-tabs {
     gap: 6px;
@@ -4574,6 +4773,425 @@ a {
 
   .book-tabs__tab {
     padding: 10px 14px;
+    font-size: 0.8125rem;
+  }
+}
+
+/* Book page Fluent Forms — shared Adult / Workshops / Kids polish */
+.book-page .book-form {
+  --book-form-border: rgba(26, 58, 92, 0.16);
+  --book-form-border-focus: var(--color-teal, #1a6b6b);
+  --book-form-surface: #fff;
+  --book-form-muted: var(--mint, #f7fafa);
+  --book-form-radius: 8px;
+  --book-form-control-h: 44px;
+  max-width: 640px;
+}
+
+.book-page .book-panel__intro {
+  margin-bottom: 22px;
+}
+
+.book-page .book-form .fluentform,
+.book-page .book-form .frm-fluent-form {
+  font-family: 'Montserrat', Arial, sans-serif;
+  color: var(--text-dark, #2b2b2b);
+}
+
+.book-page .book-form .ff-el-group {
+  margin-bottom: 18px;
+}
+
+.book-page .book-form .ff-el-input--label {
+  margin-bottom: 6px;
+}
+
+.book-page .book-form .ff-el-input--label label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--navy, #1a3a5c);
+}
+
+.book-page .book-form .ff-el-input--label.ff-el-is-required.asterisk-right label:after {
+  margin-left: 2px;
+}
+
+.book-page .book-form .ff-el-form-control,
+.book-page .book-form select.ff-el-form-control,
+.book-page .book-form textarea.ff-el-form-control,
+.book-page .book-form .ff_input-group .ff-el-form-control {
+  min-height: var(--book-form-control-h);
+  padding: 10px 14px;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--text-dark, #2b2b2b);
+  background: var(--book-form-surface);
+  border: 1px solid var(--book-form-border);
+  border-radius: var(--book-form-radius);
+  box-shadow: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.book-page .book-form select.ff-el-form-control {
+  appearance: none;
+  background-color: var(--book-form-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%231a3a5c' d='M1.4 0.6 6 5.2 10.6.6 12 2 6 8 0 2z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px 8px;
+  padding-right: 40px;
+}
+
+.book-page .book-form .ff-el-form-control:focus,
+.book-page .book-form select.ff-el-form-control:focus,
+.book-page .book-form textarea.ff-el-form-control:focus {
+  outline: none;
+  border-color: var(--book-form-border-focus);
+  box-shadow: 0 0 0 3px rgba(61, 184, 176, 0.22);
+}
+
+.book-page .book-form .ff_input-group {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
+.book-page .book-form .ff_input-group .ff-el-form-control {
+  flex: 1 1 auto;
+  border-radius: var(--book-form-radius) 0 0 var(--book-form-radius);
+}
+
+.book-page .book-form .ff_input-group-prepend .ff_input-group-text,
+.book-page .book-form .ff_input-group-append .ff_input-group-text,
+.book-page .book-form .ff_input-group-append button,
+.book-page .book-form .ff_coupon_wrapper .ff_input-group-append button,
+.book-page .book-form .ff_coupon_wrapper .ff_input-group-append .ff_input-group-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--book-form-control-h);
+  margin: 0;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--navy, #1a3a5c);
+  background: var(--book-form-muted);
+  border: 1px solid var(--book-form-border);
+  box-shadow: none;
+}
+
+.book-page .book-form .ff_input-group-prepend .ff_input-group-text {
+  border-right: 0;
+  border-radius: var(--book-form-radius) 0 0 var(--book-form-radius);
+}
+
+.book-page .book-form .ff_input-group-prepend + .ff-el-form-control,
+.book-page .book-form .ff_input-group-prepend ~ .ff-el-form-control {
+  border-radius: 0 var(--book-form-radius) var(--book-form-radius) 0;
+}
+
+.book-page .book-form .ff_input-group-append .ff_input-group-text,
+.book-page .book-form .ff_input-group-append button {
+  border-left: 0;
+  border-radius: 0 var(--book-form-radius) var(--book-form-radius) 0;
+  cursor: pointer;
+}
+
+.book-page .book-form .ff_coupon_wrapper .ff_input-group-append button:hover,
+.book-page .book-form .ff_coupon_wrapper .ff_input-group-append .ff_input-group-text:hover {
+  background: rgba(61, 184, 176, 0.14);
+  color: var(--color-teal, #1a6b6b);
+}
+
+.book-page .book-form .ff_payment_item[readonly],
+.book-page .book-form input.ff_has_formula[readonly] {
+  background: var(--book-form-muted);
+  color: var(--navy, #1a3a5c);
+  font-weight: 600;
+}
+
+/* Choice lists: time slots, payment, courses */
+.book-page .book-form .ff-el-form-check {
+  display: block;
+  margin: 0 0 8px;
+  padding: 0;
+  background: var(--book-form-surface);
+  border: 1px solid var(--book-form-border);
+  border-radius: var(--book-form-radius);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.book-page .book-form .ff-el-form-check:hover {
+  border-color: rgba(26, 107, 107, 0.35);
+  background: var(--book-form-muted);
+}
+
+.book-page .book-form .ff-el-form-check-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-dark, #2b2b2b);
+  cursor: pointer;
+}
+
+.book-page .book-form .ff-el-form-check-input {
+  flex: 0 0 auto;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--color-teal, #1a6b6b);
+  cursor: pointer;
+}
+
+.book-page .book-form .ff-el-form-check:has(.ff-el-form-check-input:checked) {
+  border-color: var(--color-teal, #1a6b6b);
+  background: rgba(61, 184, 176, 0.1);
+}
+
+@media (min-width: 560px) {
+  .book-page .book-form .ff-el-group:has(input[name="time_slots"]) .ff-el-input--content,
+  .book-page .book-form .ff-el-group:has(input[name="time_slots[]"]) .ff-el-input--content {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .book-page .book-form .ff-el-group:has(input[name="time_slots"]) .ff-el-form-check,
+  .book-page .book-form .ff-el-group:has(input[name="time_slots[]"]) .ff-el-form-check {
+    margin-bottom: 0;
+    height: 100%;
+  }
+}
+
+/* Payment summary */
+.book-page .book-form .ff-payment_summary_component {
+  margin-top: 8px;
+  margin-bottom: 22px;
+}
+
+.book-page .book-form .ff_payment_summary,
+.book-page .book-form .ff_dynamic_payment_summary {
+  overflow: hidden;
+  border: 1px solid var(--book-form-border);
+  border-radius: var(--book-form-radius);
+  background: var(--book-form-surface);
+}
+
+.book-page .book-form .ff_payment_summary_fallback {
+  margin: 0;
+  padding: 14px 16px;
+  font-size: 0.875rem;
+  color: var(--text-muted, #666);
+  background: var(--book-form-muted);
+  border: 1px solid var(--book-form-border);
+  border-radius: var(--book-form-radius);
+}
+
+.book-page .book-form table.ffp_table,
+.book-page .book-form table.input_items_table {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.book-page .book-form table.ffp_table thead,
+.book-page .book-form table.input_items_table thead {
+  background: var(--book-form-muted);
+  color: var(--navy, #1a3a5c);
+}
+
+.book-page .book-form table.ffp_table th,
+.book-page .book-form table.ffp_table td,
+.book-page .book-form table.input_items_table th,
+.book-page .book-form table.input_items_table td {
+  padding: 11px 14px;
+  border: 0;
+  border-bottom: 1px solid rgba(26, 58, 92, 0.08);
+  vertical-align: middle;
+}
+
+.book-page .book-form table.ffp_table th,
+.book-page .book-form table.input_items_table th {
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.book-page .book-form table.ffp_table tfoot,
+.book-page .book-form table.input_items_table tfoot {
+  border-top: 0;
+}
+
+.book-page .book-form table.ffp_table tfoot td,
+.book-page .book-form table.input_items_table tfoot td {
+  border-bottom: 0;
+  font-weight: 700;
+  color: var(--navy, #1a3a5c);
+  background: rgba(61, 184, 176, 0.08);
+}
+
+/* Payment method + Stripe inline */
+.book-page .book-form .ff-el-payment-method-label {
+  font-weight: 500;
+}
+
+.book-page .book-form .stripe-inline-wrapper {
+  margin-top: 10px;
+  padding: 14px 16px;
+  background: var(--book-form-muted);
+  border: 1px solid var(--book-form-border);
+  border-radius: var(--book-form-radius);
+}
+
+.book-page .book-form .stripe-inline-wrapper > .ff-el-input--label {
+  display: none;
+}
+
+.book-page .book-form .ff_stripe_card_element,
+.book-page .book-form .stripe-inline-wrapper .ff-el-form-control {
+  min-height: var(--book-form-control-h);
+  background: #fff;
+}
+
+/* Bank QR block inside booking form */
+.book-page .book-form .ath-vietqr {
+  margin: 4px 0 0;
+  padding: 18px 18px 16px;
+  background: var(--book-form-muted);
+  border: 1px solid rgba(26, 107, 107, 0.18);
+  border-radius: var(--book-form-radius);
+}
+
+.book-page .book-form .ath-vietqr > p {
+  margin: 0 0 8px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--text-dark, #2b2b2b);
+}
+
+.book-page .book-form .ath-vietqr > p:first-child {
+  margin-bottom: 12px;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--navy, #1a3a5c);
+  letter-spacing: 0.02em;
+}
+
+.book-page .book-form .ath-vietqr > p:has(#qr_amount_text) {
+  margin-top: 4px;
+  margin-bottom: 14px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(26, 107, 107, 0.12);
+  font-size: 1rem;
+}
+
+.book-page .book-form .ath-vietqr #qr_amount_text {
+  color: var(--color-teal, #1a6b6b);
+  font-weight: 700;
+}
+
+.book-page .book-form .ath-vietqr img#qr_img {
+  display: block;
+  width: min(240px, 100%);
+  height: auto;
+  margin: 0 auto;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid rgba(26, 107, 107, 0.12);
+  border-radius: 8px;
+}
+
+/* Terms + submit */
+.book-page .book-form .ff-el-group:has(.ff-el-tc) {
+  margin-top: 4px;
+  margin-bottom: 14px;
+}
+
+.book-page .book-form .ff-el-tc,
+.book-page .book-form .ff-el-form-check.ff-el-tc {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.book-page .book-form .ff-el-tc:hover,
+.book-page .book-form .ff-el-form-check.ff-el-tc:hover {
+  background: transparent;
+  border: 0;
+}
+
+.book-page .book-form .ff_tc_label,
+.book-page .book-form .ff-el-tc .ff-el-form-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.book-page .book-form .ff-el-tc .ff-el-form-check-input,
+.book-page .book-form .ff_tc_checkbox input {
+  margin-top: 0.2rem;
+}
+
+.book-page .book-form .ff_submit_btn_wrapper {
+  margin-top: 4px;
+}
+
+.book-page .book-form .ff-btn-submit:not(.ff_btn_no_style),
+.book-page .book-form button.ff-btn-submit {
+  min-height: 48px;
+  padding: 12px 28px;
+  font-family: 'Montserrat', Arial, sans-serif;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #fff !important;
+  background: var(--teal, #3db8b0) !important;
+  border: 0 !important;
+  border-radius: var(--book-form-radius);
+  box-shadow: none;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.book-page .book-form .ff-btn-submit:not(.ff_btn_no_style):hover,
+.book-page .book-form button.ff-btn-submit:hover {
+  background: var(--teal-dark, #2fa39c) !important;
+}
+
+.book-page .book-form .ff-btn-submit:not(.ff_btn_no_style):focus-visible,
+.book-page .book-form button.ff-btn-submit:focus-visible {
+  outline: 2px solid var(--color-teal, #1a6b6b);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .book-page .book-form {
+    max-width: 100%;
+  }
+
+  .book-page .book-form table.ffp_table th,
+  .book-page .book-form table.ffp_table td,
+  .book-page .book-form table.input_items_table th,
+  .book-page .book-form table.input_items_table td {
+    padding: 10px 10px;
     font-size: 0.8125rem;
   }
 }
@@ -5642,6 +6260,33 @@ a {
 
 .student-artwork-page__body .wp-block-comment-reply-link {
   display: none;
+}
+
+/*
+ * "Leave a Reply" inherits global h3 → xx-large from theme.json / parent.
+ * Keep it calm on comment forms (student artwork + general blog comments).
+ */
+.comment-reply-title,
+.wp-block-post-comments-form .comment-reply-title,
+#reply-title.comment-reply-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--navy);
+  margin: 0 0 1rem;
+}
+
+/* Jetpack / Subscribe-to-Comments email notify checkboxes */
+.comment-subscription-form,
+.comment-form-subscriptions,
+p:has(> label > #subscribe_comments),
+p:has(> label > #subscribe_blog),
+p:has(> #subscribe_comments),
+p:has(> #subscribe_blog),
+p:has(#subscribe-reloaded),
+#subscribe-reloaded {
+  display: none !important;
 }
 
 .student-artwork-page__nav {
