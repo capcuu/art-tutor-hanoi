@@ -22,6 +22,18 @@ $active_data = $tabs[ $active_tab ];
 
   <section class="book-page__body" aria-label="Booking options">
     <div class="book-page__inner">
+      <?php
+      if ( function_exists( 'ath_render_booking_closed_dates_admin' ) ) {
+          ath_render_booking_closed_dates_admin();
+      }
+      ?>
+
+      <?php
+      if ( function_exists( 'ath_render_booking_closure_notice' ) ) {
+          ath_render_booking_closure_notice();
+      }
+      ?>
+
       <div class="book-tabs" role="tablist" aria-label="Booking categories">
         <?php foreach ( $tabs as $slug => $tab ) : ?>
           <?php $is_active = $slug === $active_tab; ?>
@@ -46,7 +58,7 @@ $active_data = $tabs[ $active_tab ];
           <p class="book-panel__intro"><?php echo esc_html( $active_data['intro'] ); ?></p>
         <?php endif; ?>
 
-        <div class="book-form-section__inner calendar-wp-content">
+        <div class="book-form-section__inner book-form calendar-wp-content">
           <?php ath_render_fluent_form( (int) ( $active_data['form_id'] ?? 0 ) ); ?>
         </div>
       </div>
