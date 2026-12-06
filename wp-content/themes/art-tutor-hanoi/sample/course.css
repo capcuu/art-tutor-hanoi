@@ -264,6 +264,54 @@ body.sample--suki .index-card {
   padding: 0;
 }
 
+.track--twelve {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.track__static {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 10px 12px;
+  color: var(--navy);
+}
+
+.session-pick select {
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 14px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--navy);
+  background: var(--white);
+  border: 1px solid var(--section-divider);
+  border-radius: 8px;
+}
+
+.skill-summary,
+.next-session {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.next-session {
+  font-weight: 600;
+}
+
+.done-cue {
+  margin-top: 8px;
+}
+
+@media (max-width: 800px) {
+  .track--twelve {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .track__item {
   border: 1px solid var(--section-divider);
   border-radius: 8px;

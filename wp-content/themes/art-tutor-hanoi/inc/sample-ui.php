@@ -26,6 +26,7 @@ function ath_sample_ui_files() {
 		'parent.html'         => 'text/html; charset=UTF-8',
 		'admin.html'          => 'text/html; charset=UTF-8',
 		'course.css'          => 'text/css; charset=UTF-8',
+		'course-roadmap.js'   => 'text/javascript; charset=UTF-8',
 	);
 }
 

@@ -50,6 +50,8 @@
     <section class="course12" aria-label="admin">
       <p class="section-label">Basic Course 5–8</p>
 <p>Current session: <strong id="current-label">Session 2 — Observation</strong></p>
+<div id="roadmap-root"></div>
+<script src="course-roadmap.js"></script>
 <div class="admin-layout">
   <form class="panel" id="assign-form">
     <h2>Assign a session</h2>
@@ -59,11 +61,22 @@
       <label><input type="radio" name="mode" value="new"> New lesson</label>
     </div>
     <p class="section-label">Choose a session</p>
-    <div class="choice choice--three">
-      <label><input type="radio" name="session" value="1"> Session 1</label>
-      <label><input type="radio" name="session" value="2" checked> Session 2</label>
-      <label><input type="radio" name="session" value="3"> Session 3</label>
-    </div>
+    <label class="session-pick">
+      <select name="session" id="session-select">
+        <option value="1">Session 1 — Skill check</option>
+        <option value="2" selected>Session 2 — Observation</option>
+        <option value="3">Session 3 — Pencil control</option>
+        <option value="4">Session 4 — Big shape</option>
+        <option value="5">Session 5 — Parts</option>
+        <option value="6">Session 6 — Color</option>
+        <option value="7">Session 7 — Light and dark</option>
+        <option value="8">Session 8 — Near and far</option>
+        <option value="9">Session 9 — In front</option>
+        <option value="10">Session 10 — Texture</option>
+        <option value="11">Session 11 — From memory</option>
+        <option value="12">Session 12 — My picture</option>
+      </select>
+    </label>
     <button class="btn" type="submit">Save</button>
     <p class="save-status" id="save-status" role="status"></p>
     <p class="hint">Continue the same lesson keeps the assigned session and adds “finish.” A new lesson is what changes the session number. The preview is the exact sentence on the parent page. Save does not write to WordPress.</p>
@@ -624,15 +637,12 @@ Next lesson, she will finish this and move on to a new project.</div>
 </script>
   <script>
 (function () {
-  var lessons = {
-    "1": { label: "Session 1 — Skill check", name: "Skill check", goal: "The teacher watches how the child holds the pencil, looks, and colors, then names a program that fits." },
-    "2": { label: "Session 2 — Observation", name: "Observation", goal: "The child looks closely at each apple, then draws the whole group." },
-    "3": { label: "Session 3 — Pencil control", name: "Pencil control", goal: "The child can draw a straight line, a curve, and a zigzag on purpose." }
-  };
+  var lessons = {};
+  window.ATH_SESSIONS.forEach(function (item) {
+    lessons[item.n] = { label: "Session " + item.n + " — " + item.name, name: item.name, goal: item.goal };
+  });
   function parentSentence(state) {
-    var lesson = lessons[state.session];
-    var lead = state.mode === "continue" ? "Today, finish session " : "Today is session ";
-    return lead + state.session + " — " + lesson.name + ". " + lesson.goal;
+    return window.ATH_parentSentence(state);
   }
   var form = document.getElementById("assign-form");
   var status = document.getElementById("save-status");
@@ -644,13 +654,14 @@ Next lesson, she will finish this and move on to a new project.</div>
     var stored = JSON.parse(localStorage.getItem(key) || "null");
     if (stored && lessons[stored.session] && (stored.mode === "continue" || stored.mode === "new")) saved = stored;
   } catch (err) { saved = { mode: "continue", session: "2" }; }
+  var sessionPick = document.getElementById("session-select");
   function selected() {
-    return { mode: form.querySelector('input[name="mode"]:checked').value, session: form.querySelector('input[name="session"]:checked').value };
+    return { mode: form.querySelector('input[name="mode"]:checked').value, session: sessionPick.value };
   }
   function lockSession(mode) {
     var keep = mode === "continue";
-    if (keep) form.querySelector('input[name="session"][value="' + saved.session + '"]').checked = true;
-    form.querySelectorAll('input[name="session"]').forEach(function (input) { input.disabled = keep; });
+    if (keep) sessionPick.value = saved.session;
+    sessionPick.disabled = keep;
   }
   function paint(state, dirty) {
     preview.classList.remove("is-updating");
@@ -662,7 +673,7 @@ Next lesson, she will finish this and move on to a new project.</div>
     current.textContent = lessons[saved.session].label;
   }
   form.querySelector('input[name="mode"][value="' + saved.mode + '"]').checked = true;
-  form.querySelector('input[name="session"][value="' + saved.session + '"]').checked = true;
+  sessionPick.value = saved.session;
   lockSession(saved.mode);
   paint(saved, false);
   form.addEventListener("change", function () {
@@ -676,6 +687,7 @@ Next lesson, she will finish this and move on to a new project.</div>
     saved = selected();
     try { localStorage.setItem(key, JSON.stringify(saved)); } catch (err) {}
     paint(saved, false);
+    if (window.ATH_renderRoadmap) window.ATH_renderRoadmap();
     status.textContent = "Saved in this browser. Current session: " + lessons[saved.session].label + ".";
   });
 })();
