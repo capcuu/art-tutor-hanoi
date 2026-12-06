@@ -175,7 +175,7 @@ body.sample--suki .index-card {
 
 .eyebrow {
   margin: 0 0 8px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -361,7 +361,7 @@ body.sample--suki .index-card {
 .session-examples figcaption {
   flex-basis: 100%;
   margin: 0;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.4;
   color: var(--text-muted);
 }
@@ -376,7 +376,7 @@ body.sample--suki .index-card {
 
 .parent-eval h3 {
   margin: 0 0 10px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -419,7 +419,7 @@ body.sample--suki .index-card {
 
 .preview__pics {
   margin: 14px 0 8px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -457,7 +457,7 @@ body.sample--suki .index-card {
 .after-class legend {
   display: block;
   margin: 0 0 12px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--navy);
 }
@@ -594,14 +594,14 @@ body.sample--suki .index-card {
   place-items: center;
   border-radius: 50%;
   border: 2px solid var(--section-divider);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text-muted);
 }
 
 .track__state {
   display: block;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -693,7 +693,7 @@ body.sample--suki .index-card {
 .lesson__kicker,
 .roadmap__state {
   margin: 0 0 8px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -734,7 +734,7 @@ body.sample--suki .index-card {
 
 .section-label {
   margin: 18px 0 0;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -829,7 +829,7 @@ body.sample--suki .index-card {
 
 .explain__figs figcaption {
   flex-basis: 100%;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.4;
   color: var(--text-muted);
 }
@@ -909,7 +909,7 @@ details.fold summary::after {
   position: absolute;
   right: 16px;
   top: 16px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -975,7 +975,7 @@ details.fold[open] summary::after {
 
 .note figcaption {
   margin-bottom: 8px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1066,7 +1066,7 @@ details.fold[open] summary::after {
 .hint,
 .save-status,
 .preview__mode {
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text-muted);
 }
 
@@ -1144,7 +1144,7 @@ details.fold[open] summary::after {
 }
 
 .index-card span {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--teal);
 }
@@ -1157,7 +1157,7 @@ details.fold[open] summary::after {
 
 .foot p {
   margin: 0;
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text-muted);
 }
 

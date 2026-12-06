@@ -50,7 +50,7 @@
     ] }
   ];
 
-  var plans = { "1": "teacher-buoi-1.html?v=parent-marks", "2": "teacher.html?v=parent-marks", "3": "teacher-buoi-3.html?v=parent-marks" };
+  var plans = { "1": "teacher-buoi-1.html?v=text-16", "2": "teacher.html?v=text-16", "3": "teacher-buoi-3.html?v=text-16" };
 
   // Mock teacher marks for a finished, evaluated session. Session 1 is the example.
   var reviews = {
