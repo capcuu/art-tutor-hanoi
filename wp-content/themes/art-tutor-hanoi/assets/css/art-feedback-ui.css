@@ -52,9 +52,10 @@ body.ath-v2.page-id-23145 .courses-hero__title {
 	font-size: clamp(2rem, 4.6vw, 2.85rem);
 	line-height: 1.12;
 	color: var(--af-navy);
-	max-width: 16ch;
+	max-width: min(920px, 100%);
 	margin-left: auto;
 	margin-right: auto;
+	text-wrap: balance;
 }
 
 body.ath-v2 .art-feedback-hero__actions {
@@ -396,6 +397,7 @@ body.ath-v2 .generic-page--art-feedback .art-feedback-paid-option {
 	display: flex;
 	flex-direction: column;
 	gap: 0.55rem;
+	min-height: 100%;
 	transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
@@ -478,7 +480,6 @@ body.ath-v2 .generic-page--art-feedback .art-feedback-paid-options__btn--stripe:
 
 body.ath-v2 .generic-page--art-feedback .art-feedback-paid-option__line {
 	margin: 0;
-	order: -1;
 	line-height: 1.45;
 	font-size: 0.86rem;
 	color: var(--af-muted);
