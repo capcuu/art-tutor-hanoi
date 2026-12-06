@@ -4733,11 +4733,9 @@ a {
 
 /* Choice lists: time slots, payment, courses */
 .book-page .book-form .ff-el-form-check {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  display: block;
   margin: 0 0 8px;
-  padding: 10px 12px;
+  padding: 0;
   background: var(--book-form-surface);
   border: 1px solid var(--book-form-border);
   border-radius: var(--book-form-radius);
@@ -4751,13 +4749,14 @@ a {
 
 .book-page .book-form .ff-el-form-check-label {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 10px;
   width: 100%;
   margin: 0;
+  padding: 10px 12px;
   font-size: 0.9375rem;
   font-weight: 500;
-  line-height: 1.45;
+  line-height: 1.35;
   color: var(--text-dark, #2b2b2b);
   cursor: pointer;
 }
@@ -4766,7 +4765,7 @@ a {
   flex: 0 0 auto;
   width: 1.05rem;
   height: 1.05rem;
-  margin: 0.15rem 0 0;
+  margin: 0;
   accent-color: var(--color-teal, #1a6b6b);
   cursor: pointer;
 }
@@ -4934,24 +4933,44 @@ a {
 }
 
 /* Terms + submit */
-.book-page .book-form .ff-el-tc {
-  margin-top: 8px;
-  padding: 12px 14px;
+.book-page .book-form .ff-el-group:has(.ff-el-tc) {
+  margin-top: 4px;
+  margin-bottom: 14px;
+}
+
+.book-page .book-form .ff-el-tc,
+.book-page .book-form .ff-el-form-check.ff-el-tc {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.book-page .book-form .ff-el-tc:hover,
+.book-page .book-form .ff-el-form-check.ff-el-tc:hover {
   background: transparent;
   border: 0;
 }
 
-.book-page .book-form .ff-el-tc:hover {
-  background: transparent;
-  border: 0;
-}
-
-.book-page .book-form .ff_tc_label {
+.book-page .book-form .ff_tc_label,
+.book-page .book-form .ff-el-tc .ff-el-form-check-label {
+  display: flex;
   align-items: flex-start;
+  gap: 10px;
+  padding: 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.book-page .book-form .ff-el-tc .ff-el-form-check-input,
+.book-page .book-form .ff_tc_checkbox input {
+  margin-top: 0.2rem;
 }
 
 .book-page .book-form .ff_submit_btn_wrapper {
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .book-page .book-form .ff-btn-submit:not(.ff_btn_no_style),
