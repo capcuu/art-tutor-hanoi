@@ -177,7 +177,7 @@
       if (form) {
         form.addEventListener("submit", function (event) {
           event.preventDefault();
-          if (status) status.textContent = "Kept in this browser only. Nothing was posted to WordPress.";
+          if (status) status.textContent = "Sample only. Nothing was saved, and the photo was not uploaded.";
         });
       }
     });
