@@ -178,7 +178,7 @@ body.ath-v2 .book-page .book-form {
 	--book-form-muted: var(--bk-teal-soft);
 	--book-form-radius: 10px;
 	--book-form-control-h: 46px;
-	max-width: 640px;
+	max-width: 100%;
 }
 
 body.ath-v2 .book-page .book-form .ff-el-input--label label {
