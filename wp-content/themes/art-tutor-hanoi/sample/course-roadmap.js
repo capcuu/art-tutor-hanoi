@@ -52,6 +52,20 @@
 
   var plans = { "1": "teacher-buoi-1.html", "2": "teacher.html", "3": "teacher-buoi-3.html" };
 
+  // Sample pairing of pictures already on Suki’s page: gallery first, then class photos from comments.
+  var artwork = [
+    "v1789996048/suki-2/nvbib2pln4blg05wjowx.jpg",
+    "v1792396639/suki-2/gzkbwi7kwtzuzeho4edi.jpg",
+    "v1792396638/suki-2/scco8ptquesaijxztj5d.jpg",
+    "v1788090861/suki-2/sgx4v4jj0w6mcapvkvga.jpg",
+    "v1796315155/suki-2/thxlhxaz4zhu9yos2tfs.jpg",
+    "v1796315171/suki-2/gogmi2nmequbpkxm8koz.jpg",
+    "v1796315295/suki-2/elclqnprj4cptetrjujn.jpg",
+    "v1796315310/suki-2/sgpom4dltft1cnhnc1bx.jpg",
+    "v1796116957/suki-2/nwgjkr7fmb13bijpis9t.jpg",
+    "v1796065517/suki-2/qvbtl1mfxkiss1qli6n5.jpg"
+  ];
+
   function find(n) {
     return sessions.filter(function (s) { return s.n === String(n); })[0];
   }
@@ -94,11 +108,22 @@
     return html;
   }
 
+  function artworkHtml(s) {
+    var start = ((Number(s.n) - 1) * 2) % artwork.length;
+    var picks = [artwork[start], artwork[(start + 1) % artwork.length]];
+    var html = '<figure class="session-examples">';
+    picks.forEach(function (id) {
+      html += '<img src="https://res.cloudinary.com/dmmlu0ebu/image/upload/c_limit,w_600/' + id + '" alt="Suki’s artwork" width="500" height="375">';
+    });
+    html += "<figcaption>Suki’s artwork</figcaption></figure>";
+    return html;
+  }
+
   function detailHtml(s, role, today, here) {
     var word = statusWord(s, today);
     var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
     var html = '<article class="roadmap__item ' + cls + '" id="session-detail"><div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span><p class="roadmap__state">' + word + "</p></div><h2>" + s.name + "</h2><p>" + s.goal + "</p>";
-    html += exampleHtml(s);
+    html += (role === "parent" && word === "Done") ? artworkHtml(s) : exampleHtml(s);
     if (role === "teacher") {
       html += '<p class="done-cue"><strong>Done when:</strong> ' + s.done + "</p>";
       var plan = plans[s.n];
