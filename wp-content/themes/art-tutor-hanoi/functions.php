@@ -50,6 +50,7 @@ require_once ATH_THEME_DIR . '/inc/gutenberg-migration.php';
 require_once ATH_THEME_DIR . '/inc/posts.php';
 require_once ATH_THEME_DIR . '/inc/student-page-password.php';
 require_once ATH_THEME_DIR . '/inc/learner-comment-upload.php';
+require_once ATH_THEME_DIR . '/inc/kids-register-ui.php';
 require_once ATH_THEME_DIR . '/inc/assets.php';
 require_once ATH_THEME_DIR . '/inc/layout.php';
 require_once ATH_THEME_DIR . '/inc/rewrites.php';

@@ -15,30 +15,6 @@ function ath_calendar_page_slug() {
 }
 
 /**
- * Kids exhibition registration pages (EN + VN).
- *
- * @param int|WP_Post|null $post Optional post. Defaults to current queried object.
- */
-function ath_is_kids_exhibition_register_page( $post = null ) {
-	$post = get_post( $post );
-	if ( ! ( $post instanceof WP_Post ) || $post->post_type !== 'page' ) {
-		return false;
-	}
-
-	if ( in_array( (int) $post->ID, array( 23001, 23002 ), true ) ) {
-		return true;
-	}
-
-	if ( ! in_array( $post->post_name, array( 'register', 'dang-ky' ), true ) ) {
-		return false;
-	}
-
-	$parent = get_post( (int) $post->post_parent );
-	return $parent instanceof WP_Post
-		&& in_array( $parent->post_name, array( 'kids-art-exhibition-en', 'kids-art-exhibition' ), true );
-}
-
-/**
  * Page slugs rendered via a theme partial (through page.php).
  *
  * @return array<string, string> slug => partial filename under partials/

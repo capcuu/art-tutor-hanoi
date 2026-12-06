@@ -136,29 +136,6 @@ function ath_book_ui_enqueue() {
 }
 add_action( 'wp_enqueue_scripts', 'ath_book_ui_enqueue', 99 );
 
-/**
- * Kids exhibition register UI polish (EN + VN).
- */
-function ath_kids_register_ui_enqueue() {
-	if ( ! function_exists( 'ath_is_kids_exhibition_register_page' ) || ! ath_is_kids_exhibition_register_page() ) {
-		return;
-	}
-
-	$rel  = '/assets/css/kids-register-ui.css';
-	$path = ATH_THEME_DIR . $rel;
-	if ( ! is_readable( $path ) ) {
-		return;
-	}
-
-	wp_enqueue_style(
-		'ath-kids-register-ui',
-		ATH_THEME_URI . $rel,
-		array( 'ath-main' ),
-		(string) filemtime( $path )
-	);
-}
-add_action( 'wp_enqueue_scripts', 'ath_kids_register_ui_enqueue', 99 );
-
 add_filter(
 	'body_class',
 	function ( $classes ) {
