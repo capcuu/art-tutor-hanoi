@@ -366,6 +366,57 @@ body.sample--suki .index-card {
   color: var(--text-muted);
 }
 
+.parent-eval {
+  margin: 8px 0 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--section-divider);
+  border-radius: 8px;
+  background: var(--white);
+}
+
+.parent-eval h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.parent-stars {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+}
+
+.parent-stars li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--section-divider);
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.parent-stars__mark {
+  flex: none;
+  color: var(--navy);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.parent-note p {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.parent-note p:last-child {
+  margin-bottom: 0;
+}
+
 .preview__pics {
   margin: 14px 0 8px;
   font-size: 14px;

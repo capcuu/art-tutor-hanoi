@@ -50,7 +50,26 @@
     ] }
   ];
 
-  var plans = { "1": "teacher-buoi-1.html?v=no-level", "2": "teacher.html?v=no-level", "3": "teacher-buoi-3.html?v=no-level" };
+  var plans = { "1": "teacher-buoi-1.html?v=parent-marks", "2": "teacher.html?v=parent-marks", "3": "teacher-buoi-3.html?v=parent-marks" };
+
+  // Mock teacher marks for a finished, evaluated session. Session 1 is the example.
+  var reviews = {
+    "1": {
+      marks: [
+        { label: "Pencil grip is correct", stars: 2 },
+        { label: "The line is confident", stars: 1 },
+        { label: "Started without waiting to be told", stars: 3 },
+        { label: "Looked, then drew", stars: 2 },
+        { label: "Chose the colors", stars: 3 }
+      ],
+      note: [
+        { label: "Done", text: "We looked at the pencil grip, the line, starting on her own, looking, and the colors." },
+        { label: "Worked", text: "She started without waiting, and she chose the colors." },
+        { label: "To practice", text: "The line still needs a steadier hand." },
+        { label: "Next time", text: "Practice the line, then move to Observation." }
+      ]
+    }
+  };
 
   // Sample pairing of pictures already on Suki’s page: gallery first, then class photos from comments.
   var artwork = [
@@ -119,11 +138,40 @@
     return html;
   }
 
+  function esc(text) {
+    return String(text).replace(/[&<>"]/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch];
+    });
+  }
+
+  function starGlyph(n) {
+    return "★★★".slice(0, n) + "☆☆☆".slice(0, 3 - n);
+  }
+
+  function reviewHtml(s) {
+    var review = reviews[s.n];
+    if (!review) return "";
+    var html = '<section class="parent-eval" aria-label="Teacher’s marks">';
+    html += "<h3>Teacher’s marks</h3><ul class=\"parent-stars\">";
+    review.marks.forEach(function (mark) {
+      var words = mark.stars === 1 ? "1 star" : mark.stars + " stars";
+      html += "<li><span>" + esc(mark.label) + '</span><span class="parent-stars__mark" aria-label="' + words + '">' + starGlyph(mark.stars) + "</span></li>";
+    });
+    html += '</ul><div class="parent-note"><h3>Note for you</h3>';
+    review.note.forEach(function (part) {
+      html += "<p><strong>" + esc(part.label) + ".</strong> " + esc(part.text) + "</p>";
+    });
+    html += "</div></section>";
+    return html;
+  }
+
   function detailHtml(s, role, today, here) {
     var word = statusWord(s, today);
     var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
     var html = '<article class="roadmap__item ' + cls + '" id="session-detail"><div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span><p class="roadmap__state">' + word + "</p></div><h2>" + s.name + "</h2><p>" + s.goal + "</p>";
+    var evaluated = role === "parent" && word === "Done" && reviews[s.n];
     html += (role === "parent" && word === "Done") ? artworkHtml(s) : exampleHtml(s);
+    if (evaluated) html += reviewHtml(s);
     if (role === "teacher") {
       html += '<p class="done-cue"><strong>Done when:</strong> ' + s.done + "</p>";
       var plan = plans[s.n];
