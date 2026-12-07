@@ -72,3 +72,14 @@ ath-course-12/
 ## Iterating
 
 Keep lesson copy in `includes/curriculum.php` (PHP) and the richer guides/examples in `assets/js/course-roadmap.js` until a single curriculum source is chosen. Prefer writing Active order to `_ath_c12_active` next, then wire After class → WP comments.
+
+
+## Cloudinary unsigned upload
+
+Public client config (not API secrets):
+
+- `ATH_C12_CLD_CLOUD` = `duljd9uqm`
+- `ATH_C12_CLD_UPLOAD_PRESET` = `ATH Course`
+- `ATH_C12_CLD_FOLDER` = `ATH Course`
+
+Override via wp-config constants, options `ath_c12_cld_cloud` / `ath_c12_cld_upload_preset` / `ath_c12_cld_folder`, or filter `ath_c12_cloudinary`. Do not put API keys or API secrets in the repo.
