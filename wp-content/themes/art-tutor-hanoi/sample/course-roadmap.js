@@ -103,23 +103,86 @@
     ] }
   ];
 
-  var templates = course1.concat(course2);
+  var DEFAULT_TEMPLATES = course1.concat(course2);
+  var templates = [];
   var catalog = {};
-  templates.forEach(function (s) { catalog[s.id] = s; });
+  var editingBankId = null;
+  var suppressUiClick = false;
 
   var POOL_KEY = "ath-sample-suki-pools-v3";
   var ORDER_KEY = "ath-sample-suki-order";
   var SESSION_KEY = "ath-sample-suki-session";
+  var BANK_KEY = "ath-sample-suki-bank-v1";
+  var GUIDE_KEY = "ath-sample-suki-guides-v1";
   var uid = 0;
   function nextId(prefix) {
     uid += 1;
     return prefix + "-" + Date.now().toString(36) + "-" + uid;
   }
 
+  function cloneLesson(lesson) {
+    return JSON.parse(JSON.stringify(lesson));
+  }
+
+  function rebuildCatalog() {
+    catalog = {};
+    templates.forEach(function (s) { catalog[s.id] = s; });
+  }
+
+  function normalizeLesson(raw) {
+    if (!raw || !raw.id) return null;
+    return {
+      id: String(raw.id),
+      name: String(raw.name || "Untitled"),
+      nameVi: String(raw.nameVi || ""),
+      goal: String(raw.goal || ""),
+      done: String(raw.done || ""),
+      examples: Array.isArray(raw.examples) ? raw.examples : []
+    };
+  }
+
+  function saveBank() {
+    try {
+      localStorage.setItem(BANK_KEY, JSON.stringify({
+        v: 1,
+        templates: templates.map(function (s) {
+          return {
+            id: s.id,
+            name: s.name,
+            nameVi: s.nameVi,
+            goal: s.goal,
+            done: s.done,
+            examples: s.examples || []
+          };
+        })
+      }));
+    } catch (err) {}
+  }
+
+  function loadBank() {
+    try {
+      var stored = JSON.parse(localStorage.getItem(BANK_KEY) || "null");
+      if (stored && stored.v === 1 && Array.isArray(stored.templates) && stored.templates.length) {
+        var next = [];
+        stored.templates.forEach(function (row) {
+          var lesson = normalizeLesson(row);
+          if (lesson) next.push(lesson);
+        });
+        if (next.length) {
+          templates = next;
+          rebuildCatalog();
+          return;
+        }
+      }
+    } catch (err) {}
+    templates = DEFAULT_TEMPLATES.map(cloneLesson);
+    rebuildCatalog();
+  }
+
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=no-add-1", "2": "teacher.html?v=no-add-1", "3": "teacher-buoi-3.html?v=no-add-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=bank-edit-1", "2": "teacher.html?v=bank-edit-1", "3": "teacher-buoi-3.html?v=bank-edit-1" };
 
   var reviews = {
     "1": {
@@ -353,6 +416,8 @@
     return true;
   }
 
+  loadBank();
+  loadGuides();
   loadPools();
   renumber();
 
@@ -509,21 +574,18 @@
     }
   };
 
-  function getGuide(lesson) {
-    if (!lesson) return null;
-    var id = String(lesson.lessonId || lesson.id);
-    if (defaultGuides[id]) return defaultGuides[id];
+  function defaultGuideFor(lesson) {
     return {
       title: lesson.name,
-      goal: lesson.goal,
-      done: lesson.done,
+      goal: lesson.goal || "",
+      done: lesson.done || "",
       unfinished: "",
       prepare: [],
       examples: lesson.examples || [],
       steps: [
         {
-          summary: "Main lesson: " + lesson.name,
-          body: lesson.goal,
+          summary: "Main lesson: " + (lesson.name || "Session"),
+          body: lesson.goal || "",
           images: (lesson.examples || []).slice(0, 1),
           video: ""
         }
@@ -531,18 +593,107 @@
     };
   }
 
-  function mockTools(extra) {
-    var html = '<div class="guide-mock-tools" aria-label="Sample edit controls">';
-    html += '<button type="button" class="btn btn--small" disabled>Add</button>';
-    html += '<button type="button" class="btn btn--small btn--ghost" disabled>Edit</button>';
-    html += '<button type="button" class="btn btn--small btn--ghost" disabled>Delete</button>';
-    if (extra) {
-      html += '<button type="button" class="btn btn--small btn--ghost" disabled>Add image</button>';
-      html += '<button type="button" class="btn btn--small btn--ghost" disabled>Embed video</button>';
+  function getGuide(lesson) {
+    if (!lesson) return null;
+    var id = String(lesson.lessonId || lesson.id);
+    if (defaultGuides[id]) return defaultGuides[id];
+    return defaultGuideFor(lesson);
+  }
+
+  function saveGuides() {
+    try {
+      localStorage.setItem(GUIDE_KEY, JSON.stringify({ v: 1, guides: defaultGuides }));
+    } catch (err) {}
+  }
+
+  function loadGuides() {
+    try {
+      var stored = JSON.parse(localStorage.getItem(GUIDE_KEY) || "null");
+      if (stored && stored.v === 1 && stored.guides && typeof stored.guides === "object") {
+        Object.keys(stored.guides).forEach(function (id) {
+          defaultGuides[id] = stored.guides[id];
+        });
+      }
+    } catch (err) {}
+  }
+
+  function bankInUse(lessonId) {
+    var id = String(lessonId);
+    for (var i = 0; i < sessions.length; i++) {
+      if (sessions[i].lessonId === id) return true;
     }
-    html += '<span class="guide-mock-note">Sample only — not saved</span>';
-    html += "</div>";
-    return html;
+    return false;
+  }
+
+  function addBankTemplate() {
+    var id = nextId("tpl");
+    var lesson = {
+      id: id,
+      name: "New session",
+      nameVi: "Buổi mới",
+      goal: "",
+      done: "",
+      examples: []
+    };
+    templates.push(lesson);
+    catalog[id] = lesson;
+    defaultGuides[id] = defaultGuideFor(lesson);
+    saveBank();
+    saveGuides();
+    editingBankId = id;
+    return id;
+  }
+
+  function deleteBankTemplate(lessonId) {
+    var id = String(lessonId);
+    if (!catalog[id]) return false;
+    if (bankInUse(id)) return false;
+    if (templates.length <= 1) return false;
+    templates = templates.filter(function (s) { return s.id !== id; });
+    delete catalog[id];
+    delete defaultGuides[id];
+    saveBank();
+    saveGuides();
+    if (editingBankId === id) editingBankId = null;
+    return true;
+  }
+
+  function applyBankEdit(lessonId, fields) {
+    var id = String(lessonId);
+    var lesson = catalog[id];
+    if (!lesson || !fields) return false;
+    lesson.name = String(fields.name || "").trim() || "Untitled";
+    lesson.nameVi = String(fields.nameVi || "").trim();
+    lesson.goal = String(fields.goal || "").trim();
+    lesson.done = String(fields.done || "").trim();
+    var guide = getGuide(lesson);
+    guide.title = lesson.name;
+    guide.goal = lesson.goal;
+    guide.done = lesson.done;
+    guide.unfinished = String(fields.unfinished || "").trim();
+    guide.prepare = String(fields.prepare || "").split("\n").map(function (line) {
+      return line.trim();
+    }).filter(Boolean);
+    var stepLines = String(fields.steps || "").split("\n").map(function (line) {
+      return line.trim();
+    }).filter(Boolean);
+    if (stepLines.length) {
+      guide.steps = stepLines.map(function (line, i) {
+        var parts = line.split("|");
+        return {
+          summary: (parts[0] || ("Step " + (i + 1))).trim(),
+          body: (parts[1] || "").trim(),
+          images: [],
+          video: (parts[2] || "").trim()
+        };
+      });
+    } else if (!guide.steps || !guide.steps.length) {
+      guide.steps = defaultGuideFor(lesson).steps;
+    }
+    defaultGuides[id] = guide;
+    saveBank();
+    saveGuides();
+    return true;
   }
 
   function adminGuideHtml(s, role, today) {
@@ -555,7 +706,8 @@
     html += '<div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span></div>';
     html += '<p class="section-label">Teacher guide / Giáo án</p>';
     html += "<h2>" + esc(displayName({ name: guide.title || s.name, nameVi: s.nameVi }, "admin")) + "</h2>";
-    html += mockTools(true);
+    html += '<div class="guide-mock-tools"><button type="button" class="btn btn--small" data-edit-bank="' + esc(s.lessonId || s.id) + '">Edit session</button>';
+    html += '<span class="guide-mock-note">Edits the Sessions bank template (saved in this browser)</span></div>';
     html += '<p class="lesson-goal"><strong>Goal.</strong> ' + esc(guide.goal || s.goal) + "</p>";
     if (guide.done) html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(guide.done) + "</p>";
     if (guide.unfinished) html += "<p><strong>If it is not finished.</strong> " + esc(guide.unfinished) + "</p>";
@@ -566,7 +718,6 @@
         html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375">';
       });
       html += "<figcaption>Example pictures</figcaption></figure>";
-      html += mockTools(false);
     }
 
     if (guide.steps && guide.steps.length) {
@@ -586,7 +737,6 @@
           });
           html += "</figure>";
         }
-        html += mockTools(true);
         html += "</div></details></li>";
       });
       html += "</ol>";
@@ -613,7 +763,45 @@
     return html;
   }
 
+  function bankEditHtml(lesson) {
+    if (!lesson) return "";
+    var guide = getGuide(lesson);
+    var prepareText = (guide.prepare || []).join("\n");
+    var stepsText = (guide.steps || []).map(function (step) {
+      var parts = [step.summary || ""];
+      if (step.body) parts.push(step.body);
+      if (step.video) {
+        while (parts.length < 2) parts.push("");
+        parts.push(step.video);
+      }
+      return parts.join(" | ");
+    }).join("\n");
+    var html = '<article class="roadmap__item lesson guide-view bank-edit" id="session-detail">';
+    html += '<p class="section-label">Edit session template</p>';
+    html += "<h2>" + esc(displayName(lesson, "admin")) + "</h2>";
+    html += '<form class="bank-edit-form" data-bank-edit="' + esc(lesson.id) + '">';
+    html += '<label>Title (EN)<input name="name" type="text" value="' + esc(lesson.name || "") + '" required></label>';
+    html += '<label>Title (VI)<input name="nameVi" type="text" value="' + esc(lesson.nameVi || "") + '"></label>';
+    html += '<label>Goal<textarea name="goal" rows="3">' + esc(lesson.goal || guide.goal || "") + "</textarea></label>";
+    html += '<label>Done when<textarea name="done" rows="2">' + esc(lesson.done || guide.done || "") + "</textarea></label>";
+    html += '<label>If unfinished<textarea name="unfinished" rows="2">' + esc(guide.unfinished || "") + "</textarea></label>";
+    html += '<label>Prepare <span class="bank-edit-hint">(one item per line)</span><textarea name="prepare" rows="3">' + esc(prepareText) + "</textarea></label>";
+    html += '<label>In-class steps <span class="bank-edit-hint">(one per line: summary | body | optional video URL)</span><textarea name="steps" rows="5">' + esc(stepsText) + "</textarea></label>";
+    html += '<div class="admin-session-tools">';
+    html += '<button type="submit" class="btn btn--small">Save</button>';
+    html += '<button type="button" class="btn btn--small btn--ghost" data-bank-cancel="1">Cancel</button>';
+    if (!bankInUse(lesson.id) && templates.length > 1) {
+      html += '<button type="button" class="btn btn--small btn--ghost" data-delete-bank="' + esc(lesson.id) + '">Delete template</button>';
+    } else if (bankInUse(lesson.id)) {
+      html += '<span class="guide-mock-note">In Active — remove from Active before deleting</span>';
+    }
+    html += '<span class="guide-mock-note">Mock — saved in this browser only</span>';
+    html += "</div></form></article>";
+    return html;
+  }
+
   function detailHtml(s, role, today, here) {
+
     if (!s || !s.n) return "";
     var word = statusWord(s, today);
     var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
@@ -813,7 +1001,11 @@
 
   function cardHtml(s, role, state, openN, bank, index) {
     if (bank) {
-      return '<li class="track__item is-bank" data-lesson-id="' + s.id + '" data-pool="bank"><button type="button" aria-label="' + esc(displayName(s, role)) + ' (bank)">' + cardInner(s, role, state, openN, true) + "</button></li>";
+      var del = '<button type="button" class="track__bank-x" data-delete-bank="' + esc(s.id) + '" title="Delete template" aria-label="Delete ' + esc(displayName(s, role)) + '">×</button>';
+      var openCls = editingBankId === s.id ? " is-open" : "";
+      return '<li class="track__item is-bank' + openCls + '" data-lesson-id="' + s.id + '" data-pool="bank">' +
+        '<button type="button" data-edit-bank="' + esc(s.id) + '" aria-pressed="' + (editingBankId === s.id ? "true" : "false") + '" aria-controls="session-detail" aria-label="' + esc(displayName(s, role)) + ' (bank)">' +
+        cardInner(s, role, state, openN, true) + "</button>" + del + "</li>";
     }
     var word = statusWord(s, state.session);
     var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "is-upcoming");
@@ -841,6 +1033,7 @@
   function openSessionDetail(root, role, state, here, button, openRef) {
     var n = button.getAttribute("data-open-session");
     if (!n) return;
+    editingBankId = null;
     var openLesson = find(n);
     if (openLesson) openRef.sid = openLesson.sid;
     root.querySelectorAll("[data-open-session]").forEach(function (other) {
@@ -858,6 +1051,7 @@
         event.preventDefault();
         event.stopPropagation();
         if (setToday(btn.getAttribute("data-mark-today"))) {
+          editingBankId = null;
           render(null);
           if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
         }
@@ -869,7 +1063,69 @@
         event.stopPropagation();
         var sid = btn.getAttribute("data-split-sid");
         if (splitContinue(sid)) {
+          editingBankId = null;
           render(sid);
+          if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
+        }
+      });
+    });
+    root.querySelectorAll("[data-add-bank]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (suppressUiClick) return;
+        if (addBankTemplate()) {
+          render(null);
+          if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
+        }
+      });
+    });
+    root.querySelectorAll("[data-delete-bank]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (suppressUiClick) return;
+        var id = btn.getAttribute("data-delete-bank");
+        if (deleteBankTemplate(id)) {
+          render(null);
+          if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
+        }
+      });
+    });
+    root.querySelectorAll("[data-edit-bank]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (suppressUiClick) return;
+        editingBankId = btn.getAttribute("data-edit-bank");
+        render(null);
+      });
+    });
+    root.querySelectorAll("[data-bank-cancel]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        editingBankId = null;
+        render(null);
+      });
+    });
+    root.querySelectorAll("form[data-bank-edit]").forEach(function (form) {
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var id = form.getAttribute("data-bank-edit");
+        var data = new FormData(form);
+        if (applyBankEdit(id, {
+          name: data.get("name"),
+          nameVi: data.get("nameVi"),
+          goal: data.get("goal"),
+          done: data.get("done"),
+          unfinished: data.get("unfinished"),
+          prepare: data.get("prepare"),
+          steps: data.get("steps")
+        })) {
+          editingBankId = id;
+          render(null);
           if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
         }
       });
@@ -888,8 +1144,12 @@
       var target = document.elementFromPoint(clientX, clientY);
       var over = target && target.closest ? target.closest(".track__item") : null;
       var changed = false;
-      if (drag.fromPool === "bank" && over && root.contains(over) && over.getAttribute("data-pool") === "active") {
-        changed = replaceFromBank(over.getAttribute("data-slot-id"), drag.lessonId);
+      if (drag.fromPool === "bank") {
+        if (over && root.contains(over) && over.getAttribute("data-pool") === "active") {
+          changed = replaceFromBank(over.getAttribute("data-slot-id"), drag.lessonId);
+        } else if (!(over && root.contains(over) && over.getAttribute("data-pool") === "bank")) {
+          changed = deleteBankTemplate(drag.lessonId);
+        }
       } else if (drag.fromPool === "active") {
         var drop = resolveActiveDrop(root, clientX, clientY, item);
         if (drop) {
@@ -906,6 +1166,7 @@
       drag = null;
       if (changed) {
         suppressClick = true;
+        suppressUiClick = true;
         render(openRef.sid);
         if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
         return;
@@ -946,8 +1207,13 @@
       if (drag.ghost) drag.ghost.classList.remove("is-drop-remove");
       var target = document.elementFromPoint(event.clientX, event.clientY);
       var over = target && target.closest ? target.closest(".track__item") : null;
-      if (drag.fromPool === "bank" && over && root.contains(over) && over.getAttribute("data-pool") === "active") {
-        over.classList.add("is-drop-replace");
+      if (drag.fromPool === "bank") {
+        if (over && root.contains(over) && over.getAttribute("data-pool") === "active") {
+          over.classList.add("is-drop-replace");
+        } else if (!(over && root.contains(over) && over.getAttribute("data-pool") === "bank")) {
+          document.body.classList.add("is-drop-remove");
+          if (drag.ghost) drag.ghost.classList.add("is-drop-remove");
+        }
       } else if (drag.fromPool === "active") {
         var drop = resolveActiveDrop(root, event.clientX, event.clientY, drag.item);
         if (drop && drop.el) {
@@ -968,13 +1234,14 @@
       if (!drag) return;
       if (drag.active) finishDrag(event.clientX, event.clientY);
       else drag = null;
-      setTimeout(function () { suppressClick = false; }, 0);
+      setTimeout(function () { suppressClick = false; suppressUiClick = false; }, 0);
     }
 
     root.querySelectorAll(".track__item").forEach(function (item) {
       item.addEventListener("pointerdown", function (event) {
         if (event.button != null && event.button !== 0) return;
-        if (event.target && event.target.closest && event.target.closest("a,[data-split-sid]")) return;
+        if (event.target && event.target.closest && event.target.closest("a,[data-split-sid],[data-delete-bank],[data-add-bank]")) return;
+        if (item.classList.contains("is-bank-add")) return;
         drag = {
           item: item,
           fromPool: item.getAttribute("data-pool"),
@@ -1060,14 +1327,22 @@
     });
     html += "</ol>";
     if (canSort) {
-      html += '<p class="pool-label">Sessions</p>';
-      html += '<ol class="track track--twelve track--sortable track--bank" data-pool="bank" aria-label="Lesson bank. Drag onto Active to replace a slot.">';
+      html += '<p class="pool-label">Sessions (' + templates.length + ')</p>';
+      html += '<p class="pool-actions"><button type="button" class="btn btn--small" data-add-bank="1">Add session</button></p>';
+      html += '<ol class="track track--twelve track--sortable track--bank" data-pool="bank" aria-label="Lesson bank. Click to edit. Drag onto Active to replace. Drag out to delete.">';
       templates.forEach(function (lesson) {
         html += cardHtml(lesson, role, state, openN, true, -1);
       });
+      html += '<li class="track__item is-bank is-bank-add" data-pool="bank"><button type="button" data-add-bank="1" aria-label="Add session">+ Add session</button></li>';
       html += "</ol>";
     }
-    html += '<div data-session-detail>' + detailHtml(find(openN), role, state.session, here) + "</div>";
+    var detail = "";
+    if (canSort && editingBankId && catalog[editingBankId]) {
+      detail = bankEditHtml(catalog[editingBankId]);
+    } else {
+      detail = detailHtml(find(openN), role, state.session, here);
+    }
+    html += '<div data-session-detail>' + detail + "</div>";
     root.innerHTML = html;
     if (canSort) bindAdminSort(root, role, state, here, openSid);
     else bindTrackClicks(root, role, state, here, openSid);

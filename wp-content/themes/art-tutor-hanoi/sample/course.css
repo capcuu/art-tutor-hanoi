@@ -319,6 +319,87 @@ body.is-sorting-track .track--sortable.track--twelve {
   color: var(--navy);
 }
 
+.pool-actions {
+  margin: 6px 0 0;
+}
+
+.track__item.is-bank {
+  position: relative;
+}
+
+.track__item.is-bank .track__bank-x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--navy);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+}
+
+.track__item.is-bank:hover .track__bank-x,
+.track__item.is-bank:focus-within .track__bank-x,
+.track__item.is-bank .track__bank-x:focus {
+  opacity: 1;
+}
+
+.track__item.is-bank-add {
+  border-style: dashed;
+  background: var(--white);
+}
+
+.track__item.is-bank-add button {
+  justify-content: center;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.bank-edit-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.bank-edit-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.bank-edit-form input,
+.bank-edit-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #c5d0db;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--text);
+  background: var(--white);
+}
+
+.bank-edit-hint {
+  font-weight: 400;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.track__item.is-bank.is-open {
+  outline: 2px solid var(--teal);
+}
+
 .track--bank,
 .track--inactive {
   margin-top: 10px;
