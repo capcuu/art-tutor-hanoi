@@ -145,7 +145,7 @@
   function saveBank() {
     try {
       localStorage.setItem(BANK_KEY, JSON.stringify({
-        v: 1,
+        v: 3,
         templates: templates.map(function (s) {
           return {
             id: s.id,
@@ -163,7 +163,7 @@
   function loadBank() {
     try {
       var stored = JSON.parse(localStorage.getItem(BANK_KEY) || "null");
-      if (stored && stored.v === 1 && Array.isArray(stored.templates) && stored.templates.length) {
+      if (stored && stored.v === 3 && Array.isArray(stored.templates) && stored.templates.length) {
         var next = [];
         stored.templates.forEach(function (row) {
           var lesson = normalizeLesson(row);
@@ -183,7 +183,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=cld-by-card-1", "2": "teacher.html?v=cld-by-card-1", "3": "teacher-buoi-3.html?v=cld-by-card-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=cld-by-card-2", "2": "teacher.html?v=cld-by-card-2", "3": "teacher-buoi-3.html?v=cld-by-card-2" };
 
   var reviews = {
     "1": {
@@ -598,14 +598,14 @@
 
   function saveGuides() {
     try {
-      localStorage.setItem(GUIDE_KEY, JSON.stringify({ v: 2, guides: defaultGuides }));
+      localStorage.setItem(GUIDE_KEY, JSON.stringify({ v: 3, guides: defaultGuides }));
     } catch (err) {}
   }
 
   function loadGuides() {
     try {
       var stored = JSON.parse(localStorage.getItem(GUIDE_KEY) || "null");
-      if (stored && (stored.v === 1 || stored.v === 2) && stored.guides && typeof stored.guides === "object") {
+      if (stored && stored.v === 3 && stored.guides && typeof stored.guides === "object") {
         Object.keys(stored.guides).forEach(function (id) {
           var g = stored.guides[id];
           if (!g || typeof g !== "object") return;
