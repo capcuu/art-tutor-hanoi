@@ -44,6 +44,37 @@ function ath_c12_register_rest() {
 
 	register_rest_route(
 		'ath-course-12/v1',
+		'/posts/(?P<id>\d+)/today',
+		array(
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => 'ath_c12_rest_get_today',
+				'permission_callback' => 'ath_c12_rest_can_read_post',
+				'args'                => array(
+					'id' => array(
+						'type'              => 'integer',
+						'required'          => true,
+						'sanitize_callback' => 'absint',
+					),
+				),
+			),
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => 'ath_c12_rest_save_today',
+				'permission_callback' => 'ath_c12_rest_can_edit_post',
+				'args'                => array(
+					'id' => array(
+						'type'              => 'integer',
+						'required'          => true,
+						'sanitize_callback' => 'absint',
+					),
+				),
+			),
+		)
+	);
+
+	register_rest_route(
+		'ath-course-12/v1',
 		'/posts/(?P<id>\d+)/bank',
 		array(
 			array(
@@ -134,6 +165,57 @@ function ath_c12_rest_save_guides( $request ) {
 			'ok'     => true,
 			'postId' => $post_id,
 			'guides' => $clean,
+		)
+	);
+}
+
+/**
+ * @param WP_REST_Request $request Request.
+ * @return WP_REST_Response
+ */
+function ath_c12_rest_get_today( $request ) {
+	$post_id = (int) $request['id'];
+	return rest_ensure_response(
+		array(
+			'postId'     => $post_id,
+			'today'      => ath_c12_get_today( $post_id ),
+			'todaySaved' => ath_c12_has_today_meta( $post_id ),
+			'mode'       => ath_c12_get_mode( $post_id ),
+		)
+	);
+}
+
+/**
+ * Persist Mark as Today into `_ath_c12_today` / `_ath_c12_mode`.
+ *
+ * @param WP_REST_Request $request Request.
+ * @return WP_REST_Response|WP_Error
+ */
+function ath_c12_rest_save_today( $request ) {
+	$post_id = (int) $request['id'];
+	$body    = $request->get_json_params();
+	if ( ! is_array( $body ) ) {
+		$body = array();
+	}
+	$today = isset( $body['today'] ) ? (int) $body['today'] : ( isset( $body['session'] ) ? (int) $body['session'] : 0 );
+	if ( $today < 1 ) {
+		return new WP_Error( 'ath_c12_bad_today', __( 'Invalid today session number.', 'ath-course-12' ), array( 'status' => 400 ) );
+	}
+	$mode = isset( $body['mode'] ) ? sanitize_key( (string) $body['mode'] ) : 'continue';
+	ath_c12_save_student_state(
+		$post_id,
+		array(
+			'today' => $today,
+			'mode'  => $mode,
+		)
+	);
+	return rest_ensure_response(
+		array(
+			'ok'         => true,
+			'postId'     => $post_id,
+			'today'      => ath_c12_get_today( $post_id ),
+			'todaySaved' => true,
+			'mode'       => ath_c12_get_mode( $post_id ),
 		)
 	);
 }

@@ -493,27 +493,67 @@
     return true;
   }
 
+  function persistTodayToServer(saved) {
+    var course = window.ATH_COURSE_12 || {};
+    var postId = parseInt(course.postId, 10) || 0;
+    var root = course.restUrl || "";
+    var nonce = course.restNonce || "";
+    if (!postId || !root || !nonce || course.role !== "admin") return;
+    var url = root.replace(/\/?$/, "/") + "ath-course-12/v1/posts/" + postId + "/today";
+    try {
+      fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-WP-Nonce": nonce
+        },
+        body: JSON.stringify({ today: saved.session, mode: saved.mode })
+      }).then(function (res) {
+        if (!res.ok) throw new Error("today-" + res.status);
+        return res.json();
+      }).then(function (json) {
+        if (!json) return;
+        if (json.today != null) {
+          cfg.today = String(json.today);
+          course.today = String(json.today);
+        }
+        if (json.mode) {
+          cfg.mode = json.mode === "new" ? "new" : "continue";
+          course.mode = cfg.mode;
+        }
+        course.todaySaved = true;
+        cfg.todaySaved = true;
+      }).catch(function () {});
+    } catch (err) {}
+  }
+
   function setToday(n) {
     var lesson = find(n);
     if (!lesson) return false;
     var prev = Number(n) > 1 ? sessions[Number(n) - 2] : null;
     var slot = sessions[Number(n) - 1];
     var continuing = isContinuePair(prev, slot);
-    var saved = { mode: continuing ? "continue" : "new", session: String(n) };
+    var saved = { v: 3, mode: continuing ? "continue" : "new", session: String(n) };
     try { localStorage.setItem(SESSION_KEY, JSON.stringify(saved)); } catch (err) {}
     // Mirror into in-memory config so server-provided today stays in sync for this page view.
     cfg.today = saved.session;
     cfg.mode = saved.mode;
+    cfg.todaySaved = true;
+    persistTodayToServer(saved);
     return true;
   }
 
   function loadState() {
-    var fallbackToday = cfg.today ? String(cfg.today) : "2";
+    var fallbackToday = "2";
     var fallbackMode = cfg.mode === "new" ? "new" : "continue";
     var saved = { mode: fallbackMode, session: fallbackToday };
-    // WordPress post meta (cfg.today / cfg.mode) wins over localStorage when set.
-    if (cfg.today && find(String(cfg.today))) {
-      saved = { mode: fallbackMode, session: String(cfg.today) };
+    var serverToday = (cfg.todaySaved || cfg.today != null) && cfg.today !== "" && cfg.today != null
+      ? String(cfg.today)
+      : null;
+    // Explicit post meta wins; otherwise localStorage; else default session 2.
+    if (serverToday && find(serverToday)) {
+      saved = { mode: fallbackMode, session: serverToday };
     } else {
       try {
         var stored = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");

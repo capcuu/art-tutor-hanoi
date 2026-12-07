@@ -81,6 +81,17 @@ function ath_c12_get_today( $post_id ) {
 }
 
 /**
+ * Whether today session meta is explicitly stored (vs PHP default).
+ *
+ * @param int $post_id Post ID.
+ * @return bool
+ */
+function ath_c12_has_today_meta( $post_id ) {
+	$raw = get_post_meta( (int) $post_id, ATH_C12_META_TODAY, true );
+	return is_string( $raw ) && $raw !== '' && (int) $raw >= 1;
+}
+
+/**
  * Mode: new or continue.
  *
  * @param int $post_id Post ID.
@@ -366,10 +377,14 @@ function ath_c12_front_config( $post_id, $role ) {
 	$guides = ath_c12_get_guides( $post_id );
 	$bank   = ath_c12_get_bank( $post_id );
 
+	$has_today = ath_c12_has_today_meta( $post_id );
+
 	return array(
 		'postId'          => $post_id,
 		'role'            => $role,
-		'today'           => ath_c12_get_today( $post_id ),
+		// Null when unset so front-end can prefer localStorage until Admin saves Today.
+		'today'           => $has_today ? ath_c12_get_today( $post_id ) : null,
+		'todaySaved'      => $has_today,
 		'mode'            => ath_c12_get_mode( $post_id ),
 		'active'          => $active,
 		'guides'          => $guides ? $guides : (object) array(),
