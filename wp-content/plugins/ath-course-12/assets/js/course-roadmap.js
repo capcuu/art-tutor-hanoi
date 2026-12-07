@@ -347,6 +347,18 @@
     return true;
   }
 
+  // Drop BETWEEN from bank: insert a new Active slot (strip can grow).
+  function insertFromBank(toSid, lessonId, placeAfter) {
+    var hit = findSlotBySid(toSid);
+    if (!hit || !catalog[String(lessonId)]) return false;
+    var insertAt = placeAfter ? hit.index + 1 : hit.index;
+    sessions.splice(insertAt, 0, makeSlot(lessonId));
+    renumber();
+    linkWithNeighbors(insertAt);
+    savePools();
+    return true;
+  }
+
   function splitContinue(laterSid) {
     var hit = findSlotBySid(laterSid);
     if (!hit) return false;
@@ -817,8 +829,13 @@
       var target = document.elementFromPoint(clientX, clientY);
       var over = target && target.closest ? target.closest(".track__item") : null;
       var changed = false;
-      if (drag.fromPool === "bank" && over && root.contains(over) && over.getAttribute("data-pool") === "active") {
-        changed = replaceFromBank(over.getAttribute("data-slot-id"), drag.lessonId);
+      if (drag.fromPool === "bank") {
+        var bankDrop = resolveActiveDrop(root, clientX, clientY, item);
+        if (bankDrop) {
+          changed = bankDrop.mode === "swap"
+            ? replaceFromBank(bankDrop.toSid, drag.lessonId)
+            : insertFromBank(bankDrop.toSid, drag.lessonId, bankDrop.mode === "after");
+        }
       } else if (drag.fromPool === "active") {
         var drop = resolveActiveDrop(root, clientX, clientY, item);
         if (drop) {
@@ -870,14 +887,16 @@
       drag.item.classList.add("is-dragging");
       var target = document.elementFromPoint(event.clientX, event.clientY);
       var over = target && target.closest ? target.closest(".track__item") : null;
-      if (drag.fromPool === "bank" && over && root.contains(over) && over.getAttribute("data-pool") === "active") {
-        over.classList.add("is-drop-replace");
-      } else if (drag.fromPool === "active") {
-        var drop = resolveActiveDrop(root, event.clientX, event.clientY, drag.item);
-        if (drop && drop.el) {
-          if (drop.mode === "swap") drop.el.classList.add("is-drop-swap");
-          else if (drop.mode === "after") drop.el.classList.add("is-drop-after");
-          else drop.el.classList.add("is-drop-before");
+      if (drag.fromPool === "bank" || drag.fromPool === "active") {
+        var hint = resolveActiveDrop(root, event.clientX, event.clientY, drag.item);
+        if (hint && hint.el) {
+          if (hint.mode === "swap") {
+            hint.el.classList.add(drag.fromPool === "bank" ? "is-drop-replace" : "is-drop-swap");
+          } else if (hint.mode === "after") {
+            hint.el.classList.add("is-drop-after");
+          } else {
+            hint.el.classList.add("is-drop-before");
+          }
         }
       }
     }
