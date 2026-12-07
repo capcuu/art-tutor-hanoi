@@ -183,7 +183,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=view-default-1", "2": "teacher.html?v=view-default-1", "3": "teacher-buoi-3.html?v=view-default-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=persist-media-1", "2": "teacher.html?v=persist-media-1", "3": "teacher-buoi-3.html?v=persist-media-1" };
 
   var reviews = {
     "1": {
@@ -417,11 +417,6 @@
     return true;
   }
 
-  loadBank();
-  loadGuides();
-  loadPools();
-  renumber();
-
   function loadState() {
     var saved = { mode: "continue", session: "2" };
     try {
@@ -603,19 +598,28 @@
 
   function saveGuides() {
     try {
-      localStorage.setItem(GUIDE_KEY, JSON.stringify({ v: 1, guides: defaultGuides }));
+      localStorage.setItem(GUIDE_KEY, JSON.stringify({ v: 2, guides: defaultGuides }));
     } catch (err) {}
   }
 
   function loadGuides() {
     try {
       var stored = JSON.parse(localStorage.getItem(GUIDE_KEY) || "null");
-      if (stored && stored.v === 1 && stored.guides && typeof stored.guides === "object") {
+      if (stored && (stored.v === 1 || stored.v === 2) && stored.guides && typeof stored.guides === "object") {
         Object.keys(stored.guides).forEach(function (id) {
-          defaultGuides[id] = stored.guides[id];
+          var g = stored.guides[id];
+          if (!g || typeof g !== "object") return;
+          defaultGuides[id] = g;
         });
       }
     } catch (err) {}
+  }
+
+  function bootPoolsAndGuides() {
+    loadBank();
+    loadGuides();
+    loadPools();
+    renumber();
   }
 
   function bankInUse(lessonId) {
@@ -1808,6 +1812,7 @@
   }
 
   function start() {
+    bootPoolsAndGuides();
     render();
     bindAfterClass();
   }
