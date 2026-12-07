@@ -54,7 +54,7 @@ do_action( 'ath_course_12_render', $post_id, $role );
 | Active strip reorder / bank replace / Add slot | **Mock** — `localStorage` keyed per post id |
 | Mark as Today in Admin UI | Updates in-page + localStorage; does **not** yet `update_post_meta` |
 | After class stars, note, photo | **Mock** — no comment write, no upload |
-| Teacher written plans for lessons 1–3 | Guides live in JS; sample HTML plan links still point at theme `/sample/` files |
+| Teacher written plans for lessons 1–3 | Teacher role shows the same In class / Prepare accordion guide as Admin view (read-only). Standalone sample HTML plan pages remain under `/sample/` |
 | Google Sheet | **Not used** at runtime (optional import later only) |
 | Parent marks / reviews | Sample data in JS only |
 
