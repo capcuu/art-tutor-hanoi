@@ -183,7 +183,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=cld-by-card-2", "2": "teacher.html?v=cld-by-card-2", "3": "teacher-buoi-3.html?v=cld-by-card-2" };
+  var plans = { "1": "teacher-buoi-1.html?v=slot-nums-1", "2": "teacher.html?v=slot-nums-1", "3": "teacher-buoi-3.html?v=slot-nums-1" };
 
   var reviews = {
     "1": {
@@ -1248,9 +1248,7 @@
   function cardInner(s, role, state, openN, bank) {
     var title = esc(displayName(s, role));
     if (bank) return '<span class="track__name">' + title + "</span>";
-    var word = statusWord(s, state.session);
-    var upcoming = word === "Coming up";
-    if (upcoming) return '<span class="track__name">' + title + "</span>";
+    // Active strip: always show fixed slot number (position index). Lesson swap/replace keeps the number.
     return '<span class="track__num">' + s.n + '</span><span class="track__name">' + title + "</span>";
   }
 
