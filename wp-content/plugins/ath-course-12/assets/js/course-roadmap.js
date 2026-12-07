@@ -1959,8 +1959,16 @@
       document.body.classList.remove("is-sorting-track", "is-drop-remove");
     }
 
+    function looksLikeBogusPointer(clientX, clientY) {
+      if (!isFinite(clientX) || !isFinite(clientY)) return true;
+      // pointercancel / scroll handoff often reports 0,0 — never treat as a real drop point.
+      if (clientX === 0 && clientY === 0 && (drag.startX > 8 || drag.startY > 8)) return true;
+      return false;
+    }
+
     function canDeleteActiveDrop(clientX, clientY) {
       if (!drag || drag.fromPool !== "active" || !drag.active) return false;
+      if (looksLikeBogusPointer(clientX, clientY)) return false;
       var dx = clientX - drag.startX;
       var dy = clientY - drag.startY;
       var dist2 = dx * dx + dy * dy;
@@ -1972,6 +1980,18 @@
 
     function finishDrag(clientX, clientY) {
       if (!drag) return;
+      if (looksLikeBogusPointer(clientX, clientY)) {
+        if (drag.lastX != null && drag.lastY != null) {
+          clientX = drag.lastX;
+          clientY = drag.lastY;
+        } else {
+          if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+          clearDropMarks(root);
+          clearDragChrome(drag.item);
+          drag = null;
+          return;
+        }
+      }
       var ghost = drag.ghost;
       var item = drag.item;
       var target = document.elementFromPoint(clientX, clientY);
@@ -2017,6 +2037,10 @@
       var dy = event.clientY - drag.startY;
       var dist2 = dx * dx + dy * dy;
       if (!drag.maxDist2 || dist2 > drag.maxDist2) drag.maxDist2 = dist2;
+      if (!looksLikeBogusPointer(event.clientX, event.clientY)) {
+        drag.lastX = event.clientX;
+        drag.lastY = event.clientY;
+      }
       if (!drag.armed) {
         // Touch hold not finished yet — cancel if the finger moves (let the page scroll).
         if (dist2 >= HOLD_CANCEL_PX2) {
@@ -2025,7 +2049,7 @@
           drag = null;
           window.removeEventListener("pointermove", onPointerMove, true);
           window.removeEventListener("pointerup", onPointerUp, true);
-          window.removeEventListener("pointercancel", onPointerUp, true);
+          window.removeEventListener("pointercancel", onPointerCancel, true);
         }
         return;
       }
@@ -2081,10 +2105,19 @@
       }
     }
 
+    function abandonDrag() {
+      if (!drag) return;
+      clearHoldTimer();
+      if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+      clearDropMarks(root);
+      clearDragChrome(drag.item);
+      drag = null;
+    }
+
     function onPointerUp(event) {
       window.removeEventListener("pointermove", onPointerMove, true);
       window.removeEventListener("pointerup", onPointerUp, true);
-      window.removeEventListener("pointercancel", onPointerUp, true);
+      window.removeEventListener("pointercancel", onPointerCancel, true);
       if (!drag) return;
       if (drag.pointerId != null && event.pointerId != null && event.pointerId !== drag.pointerId) return;
       clearHoldTimer();
@@ -2093,6 +2126,17 @@
         clearDragChrome(drag.item);
         drag = null;
       }
+      setTimeout(function () { suppressClick = false; suppressUiClick = false; }, 0);
+    }
+
+    function onPointerCancel(event) {
+      window.removeEventListener("pointermove", onPointerMove, true);
+      window.removeEventListener("pointerup", onPointerUp, true);
+      window.removeEventListener("pointercancel", onPointerCancel, true);
+      if (!drag) return;
+      if (drag.pointerId != null && event.pointerId != null && event.pointerId !== drag.pointerId) return;
+      // Browser took over (often page scroll on touch) — never treat as a delete drop.
+      abandonDrag();
       setTimeout(function () { suppressClick = false; suppressUiClick = false; }, 0);
     }
 
@@ -2114,6 +2158,8 @@
           holdTimer: null,
           active: false,
           maxDist2: 0,
+          lastX: event.clientX,
+          lastY: event.clientY,
           ghost: null,
           offsetX: 0,
           offsetY: 0
@@ -2128,7 +2174,7 @@
         }
         window.addEventListener("pointermove", onPointerMove, true);
         window.addEventListener("pointerup", onPointerUp, true);
-        window.addEventListener("pointercancel", onPointerUp, true);
+        window.addEventListener("pointercancel", onPointerCancel, true);
       });
     });
 
