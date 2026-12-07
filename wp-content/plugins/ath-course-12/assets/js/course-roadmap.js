@@ -451,10 +451,15 @@
     return true;
   }
 
-  function removeActive(sid) {
+  function confirmActiveRemove() {
+    return window.confirm("Xóa thật không?");
+  }
+
+  function removeActive(sid, skipConfirm) {
     var hit = findSlotBySid(sid);
     if (!hit) return false;
     if (sessions.length <= 1) return false;
+    if (!skipConfirm && !confirmActiveRemove()) return false;
     sessions.splice(hit.index, 1);
     renumber();
     savePools();
@@ -1463,12 +1468,35 @@
     return null;
   }
 
+  // How far outside the Active strip still counts as a drop target (not a delete).
+  var ACTIVE_DROP_NEAR_PX = 72;
+  // Must be this far outside Active before a drop can remove the slot.
+  var ACTIVE_DELETE_OUT_PX = 120;
+  // Ignore short mid-drags: require this much travel before delete is allowed.
+  var ACTIVE_DELETE_MIN_DRAG_PX = 72;
+
+  function activeTrackRect(root) {
+    var track = root.querySelector('ol.track[data-pool="active"]');
+    return track ? track.getBoundingClientRect() : null;
+  }
+
+  function isNearActiveTrack(root, clientX, clientY, pad) {
+    var trackRect = activeTrackRect(root);
+    if (!trackRect) return false;
+    return clientX >= trackRect.left - pad && clientX <= trackRect.right + pad &&
+      clientY >= trackRect.top - pad && clientY <= trackRect.bottom + pad;
+  }
+
+  function isClearlyOutsideActive(root, clientX, clientY) {
+    return !isNearActiveTrack(root, clientX, clientY, ACTIVE_DELETE_OUT_PX);
+  }
+
   function resolveActiveDrop(root, clientX, clientY, excludeItem) {
     var track = root.querySelector('ol.track[data-pool="active"]');
     if (!track) return null;
     var trackRect = track.getBoundingClientRect();
-    var nearTrack = clientX >= trackRect.left - 16 && clientX <= trackRect.right + 16 &&
-      clientY >= trackRect.top - 16 && clientY <= trackRect.bottom + 16;
+    var nearTrack = clientX >= trackRect.left - ACTIVE_DROP_NEAR_PX && clientX <= trackRect.right + ACTIVE_DROP_NEAR_PX &&
+      clientY >= trackRect.top - ACTIVE_DROP_NEAR_PX && clientY <= trackRect.bottom + ACTIVE_DROP_NEAR_PX;
     if (!nearTrack) return null;
     var items = activeTrackItems(track, excludeItem);
     if (!items.length) return null;
@@ -1904,6 +1932,7 @@
     var suppressClick = false;
     var TOUCH_HOLD_MS = 220;
     var HOLD_CANCEL_PX2 = 100; // 10px — finger moved while waiting → treat as scroll
+    var ACTIVE_DELETE_MIN_DRAG_PX2 = ACTIVE_DELETE_MIN_DRAG_PX * ACTIVE_DELETE_MIN_DRAG_PX;
 
     function clearHoldTimer() {
       if (!drag || !drag.holdTimer) return;
@@ -1930,6 +1959,17 @@
       document.body.classList.remove("is-sorting-track", "is-drop-remove");
     }
 
+    function canDeleteActiveDrop(clientX, clientY) {
+      if (!drag || drag.fromPool !== "active" || !drag.active) return false;
+      var dx = clientX - drag.startX;
+      var dy = clientY - drag.startY;
+      var dist2 = dx * dx + dy * dy;
+      if (dist2 < ACTIVE_DELETE_MIN_DRAG_PX2 && (!drag.maxDist2 || drag.maxDist2 < ACTIVE_DELETE_MIN_DRAG_PX2)) {
+        return false;
+      }
+      return isClearlyOutsideActive(root, clientX, clientY);
+    }
+
     function finishDrag(clientX, clientY) {
       if (!drag) return;
       var ghost = drag.ghost;
@@ -1951,10 +1991,11 @@
         if (drop) {
           if (drop.mode === "swap") changed = swapActive(drag.fromSid, drop.toSid);
           else changed = reorderActive(drag.fromSid, drop.toSid, drop.mode === "after");
-        } else {
-          // Dropped outside the Active strip → remove that slot.
+        } else if (canDeleteActiveDrop(clientX, clientY)) {
+          // Only remove when clearly outside Active, after a real drag, with confirm.
           changed = removeActive(drag.fromSid);
         }
+        // Else: cancel — short move / still near Active / hold-only → keep the slot.
       }
       if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
       clearDropMarks(root);
@@ -1975,6 +2016,7 @@
       var dx = event.clientX - drag.startX;
       var dy = event.clientY - drag.startY;
       var dist2 = dx * dx + dy * dy;
+      if (!drag.maxDist2 || dist2 > drag.maxDist2) drag.maxDist2 = dist2;
       if (!drag.armed) {
         // Touch hold not finished yet — cancel if the finger moves (let the page scroll).
         if (dist2 >= HOLD_CANCEL_PX2) {
@@ -2028,8 +2070,10 @@
             hint.el.classList.add("is-drop-before");
           }
         } else if (drag.fromPool === "active") {
-          document.body.classList.add("is-drop-remove");
-          if (drag.ghost) drag.ghost.classList.add("is-drop-remove");
+          if (canDeleteActiveDrop(event.clientX, event.clientY)) {
+            document.body.classList.add("is-drop-remove");
+            if (drag.ghost) drag.ghost.classList.add("is-drop-remove");
+          }
         } else if (drag.fromPool === "bank" && !(over && root.contains(over) && over.getAttribute("data-pool") === "bank")) {
           document.body.classList.add("is-drop-remove");
           if (drag.ghost) drag.ghost.classList.add("is-drop-remove");
@@ -2069,6 +2113,7 @@
           armed: !isTouch,
           holdTimer: null,
           active: false,
+          maxDist2: 0,
           ghost: null,
           offsetX: 0,
           offsetY: 0
