@@ -21,7 +21,7 @@ function ath_c12_register_meta_box() {
 function ath_c12_add_meta_box() {
 	add_meta_box(
 		'ath_c12_course',
-		__( 'ATH Course 12', 'ath-course-12' ),
+		__( 'ATH Course', 'ath-course-12' ),
 		'ath_c12_render_meta_box',
 		'post',
 		'side',

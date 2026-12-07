@@ -1,13 +1,15 @@
-# ATH Course 12
+# ATH Course
 
 WordPress plugin scaffold for the Art Tutor Hanoi **Basic Course 5–8** session strip (ported from `wp-content/themes/art-tutor-hanoi/sample/`).
 
+Plugin folder: `ath-course-12/` (stable slug). Display name in WP Admin: **ATH Course**.
+
 ## Activate
 
-1. Deploy this repo (or copy `wp-content/plugins/ath-course-12/`).
-2. WP Admin → Plugins → activate **ATH Course 12**.
+1. Deploy `wp-content/plugins/ath-course-12/` to the live site (SSH/rsync into `…/wp-content/plugins/ath-course-12/`).
+2. WP Admin → Plugins → Installed Plugins → find **ATH Course** → **Activate** (do this manually if it is inactive).
 3. Edit a student profile post (Learner’s artworks category, e.g. Suki).
-4. In the **ATH Course 12** meta box: check **Enable Basic Course 5–8 block**, set **Today session #** and **Standing**, Update.
+4. In the **ATH Course** meta box: check **Enable Basic Course 5–8 block**, set **Today session #** and **Standing**, Update.
 
 There is no student CPT. Profiles are normal `post`s detected via theme `ath_is_learner_artwork_post()` (or the same category slugs).
 
