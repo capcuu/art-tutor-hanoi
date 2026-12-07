@@ -547,6 +547,12 @@ body.is-sorting-track .track--sortable.track--twelve {
   cursor: grabbing;
 }
 
+.track__ghost.is-drop-remove {
+  outline: 2px solid #b33;
+  background: #fdecea;
+  opacity: 0.85;
+}
+
 body.is-sorting-track {
   cursor: grabbing;
   -webkit-user-select: none;

@@ -119,7 +119,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=swap-3", "2": "teacher.html?v=swap-3", "3": "teacher-buoi-3.html?v=swap-3" };
+  var plans = { "1": "teacher-buoi-1.html?v=remove-1", "2": "teacher.html?v=remove-1", "3": "teacher-buoi-3.html?v=remove-1" };
 
   var reviews = {
     "1": {
@@ -211,7 +211,8 @@
   }
 
   function applyActive(raw) {
-    if (!Array.isArray(raw) || raw.length !== 12) return false;
+    // Allow fewer/more than 12 after Admin removes or (later) adds slots.
+    if (!Array.isArray(raw) || raw.length < 1) return false;
     var next = [];
     for (var i = 0; i < raw.length; i++) {
       var row = raw[i];
@@ -306,6 +307,16 @@
     for (var i = Math.max(0, lo - 1); i <= Math.min(sessions.length - 1, hi + 1); i++) {
       linkWithNeighbors(i);
     }
+    savePools();
+    return true;
+  }
+
+  function removeActive(sid) {
+    var hit = findSlotBySid(sid);
+    if (!hit) return false;
+    if (sessions.length <= 1) return false;
+    sessions.splice(hit.index, 1);
+    renumber();
     savePools();
     return true;
   }
@@ -884,11 +895,14 @@
         if (drop) {
           if (drop.mode === "swap") changed = swapActive(drag.fromSid, drop.toSid);
           else changed = reorderActive(drag.fromSid, drop.toSid, drop.mode === "after");
+        } else {
+          // Dropped outside the Active strip → remove that slot.
+          changed = removeActive(drag.fromSid);
         }
       }
       if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
       clearDropMarks(root);
-      document.body.classList.remove("is-sorting-track");
+      document.body.classList.remove("is-sorting-track", "is-drop-remove");
       drag = null;
       if (changed) {
         suppressClick = true;
@@ -928,6 +942,8 @@
       drag.ghost.style.top = (event.clientY - drag.offsetY) + "px";
       clearDropMarks(root);
       drag.item.classList.add("is-dragging");
+      document.body.classList.remove("is-drop-remove");
+      if (drag.ghost) drag.ghost.classList.remove("is-drop-remove");
       var target = document.elementFromPoint(event.clientX, event.clientY);
       var over = target && target.closest ? target.closest(".track__item") : null;
       if (drag.fromPool === "bank" && over && root.contains(over) && over.getAttribute("data-pool") === "active") {
@@ -938,6 +954,9 @@
           if (drop.mode === "swap") drop.el.classList.add("is-drop-swap");
           else if (drop.mode === "after") drop.el.classList.add("is-drop-after");
           else drop.el.classList.add("is-drop-before");
+        } else {
+          document.body.classList.add("is-drop-remove");
+          if (drag.ghost) drag.ghost.classList.add("is-drop-remove");
         }
       }
     }
@@ -1033,9 +1052,9 @@
       html += '<p class="assign-note">Today you teach only the assigned session: session ' + state.session + ". Opening another session shows its note. It does not change today’s lesson.</p>";
     }
     if (canSort) {
-      html += '<p class="pool-label">Active (12)</p>';
+      html += '<p class="pool-label">Active (' + sessions.length + ')</p>';
     }
-    html += '<ol class="track track--twelve' + (canSort ? " track--sortable" : "") + '" data-pool="active" aria-label="' + (canSort ? "Active sessions. Drag to reorder or replace from bank." : "Sessions 1 to 12") + '">';
+    html += '<ol class="track track--twelve' + (canSort ? " track--sortable" : "") + '" data-pool="active" aria-label="' + (canSort ? "Active sessions. Drag to reorder, replace from bank, or drag out to remove." : "Sessions 1 to 12") + '">';
     sessions.forEach(function (slot, index) {
       html += cardHtml(lessonOf(slot), role, state, openN, false, index);
     });
