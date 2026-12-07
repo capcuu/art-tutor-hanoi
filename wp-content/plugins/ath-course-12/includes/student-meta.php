@@ -24,6 +24,12 @@ const ATH_C12_META_MODE = '_ath_c12_mode';
 /** Meta: JSON active slots {sid, lessonId, artworkId}[]. Optional; UI may still use localStorage. */
 const ATH_C12_META_ACTIVE = '_ath_c12_active';
 
+/** Meta: JSON session guides map { lessonId: { steps, video, tip } }. Includes step images. */
+const ATH_C12_META_GUIDES = '_ath_c12_guides';
+
+/** Meta: JSON sessions bank templates [{ id, name, nameVi, goal, done, examples }]. */
+const ATH_C12_META_BANK = '_ath_c12_bank';
+
 /**
  * Whether a post is a student profile the plugin can attach to.
  *
@@ -119,6 +125,187 @@ function ath_c12_get_active_slots( $post_id ) {
 }
 
 /**
+ * Sanitize one media image row.
+ *
+ * @param mixed $img Raw image.
+ * @return array{src:string,alt:string}|null
+ */
+function ath_c12_sanitize_media_image( $img ) {
+	if ( ! is_array( $img ) ) {
+		return null;
+	}
+	$raw_src = isset( $img['src'] ) ? (string) $img['src'] : '';
+	if ( $raw_src === '' && isset( $img['url'] ) ) {
+		$raw_src = (string) $img['url'];
+	}
+	// Prefer https Cloudinary URLs; allow data:image fallback from local FileReader.
+	if ( strpos( $raw_src, 'data:image/' ) === 0 ) {
+		$src = $raw_src;
+	} else {
+		$src = esc_url_raw( $raw_src );
+	}
+	if ( $src === '' ) {
+		return null;
+	}
+	return array(
+		'src' => $src,
+		'alt' => isset( $img['alt'] ) ? sanitize_text_field( (string) $img['alt'] ) : '',
+	);
+}
+
+/**
+ * Sanitize guides map for post meta.
+ *
+ * @param mixed $guides Raw guides.
+ * @return array<string, array<string, mixed>>
+ */
+function ath_c12_sanitize_guides( $guides ) {
+	if ( ! is_array( $guides ) ) {
+		return array();
+	}
+	$out = array();
+	foreach ( $guides as $lesson_id => $guide ) {
+		$id = sanitize_key( (string) $lesson_id );
+		if ( $id === '' || ! is_array( $guide ) ) {
+			continue;
+		}
+		$steps = array();
+		if ( ! empty( $guide['steps'] ) && is_array( $guide['steps'] ) ) {
+			foreach ( $guide['steps'] as $step ) {
+				if ( ! is_array( $step ) ) {
+					continue;
+				}
+				$images = array();
+				if ( ! empty( $step['images'] ) && is_array( $step['images'] ) ) {
+					foreach ( $step['images'] as $img ) {
+						$clean = ath_c12_sanitize_media_image( $img );
+						if ( $clean ) {
+							$images[] = $clean;
+						}
+					}
+				}
+				$steps[] = array(
+					'summary' => isset( $step['summary'] ) ? sanitize_text_field( (string) $step['summary'] ) : '',
+					'body'    => isset( $step['body'] ) ? sanitize_textarea_field( (string) $step['body'] ) : '',
+					'images'  => $images,
+					'video'   => isset( $step['video'] ) ? esc_url_raw( (string) $step['video'] ) : '',
+				);
+			}
+		}
+		$out[ $id ] = array(
+			'steps' => $steps,
+			'video' => isset( $guide['video'] ) ? esc_url_raw( (string) $guide['video'] ) : '',
+			'tip'   => isset( $guide['tip'] ) ? sanitize_textarea_field( (string) $guide['tip'] ) : '',
+		);
+	}
+	return $out;
+}
+
+/**
+ * Sanitize bank templates for post meta.
+ *
+ * @param mixed $templates Raw templates.
+ * @return array<int, array<string, mixed>>
+ */
+function ath_c12_sanitize_bank( $templates ) {
+	if ( ! is_array( $templates ) ) {
+		return array();
+	}
+	$out = array();
+	foreach ( $templates as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$id = isset( $row['id'] ) ? sanitize_key( (string) $row['id'] ) : '';
+		if ( $id === '' ) {
+			continue;
+		}
+		$examples = array();
+		if ( ! empty( $row['examples'] ) && is_array( $row['examples'] ) ) {
+			foreach ( $row['examples'] as $img ) {
+				$clean = ath_c12_sanitize_media_image( $img );
+				if ( $clean ) {
+					$examples[] = $clean;
+				}
+			}
+		}
+		$out[] = array(
+			'id'       => $id,
+			'name'     => isset( $row['name'] ) ? sanitize_text_field( (string) $row['name'] ) : $id,
+			'nameVi'   => isset( $row['nameVi'] ) ? sanitize_text_field( (string) $row['nameVi'] ) : '',
+			'goal'     => isset( $row['goal'] ) ? sanitize_textarea_field( (string) $row['goal'] ) : '',
+			'done'     => isset( $row['done'] ) ? sanitize_textarea_field( (string) $row['done'] ) : '',
+			'examples' => $examples,
+		);
+	}
+	return $out;
+}
+
+/**
+ * Guides from post meta, or empty array.
+ *
+ * @param int $post_id Post ID.
+ * @return array<string, array<string, mixed>>
+ */
+function ath_c12_get_guides( $post_id ) {
+	$raw = get_post_meta( (int) $post_id, ATH_C12_META_GUIDES, true );
+	if ( is_string( $raw ) && $raw !== '' ) {
+		$data = json_decode( $raw, true );
+		return ath_c12_sanitize_guides( $data );
+	}
+	if ( is_array( $raw ) ) {
+		return ath_c12_sanitize_guides( $raw );
+	}
+	return array();
+}
+
+/**
+ * Bank templates from post meta, or empty array.
+ *
+ * @param int $post_id Post ID.
+ * @return array<int, array<string, mixed>>
+ */
+function ath_c12_get_bank( $post_id ) {
+	$raw = get_post_meta( (int) $post_id, ATH_C12_META_BANK, true );
+	if ( is_string( $raw ) && $raw !== '' ) {
+		$data = json_decode( $raw, true );
+		return ath_c12_sanitize_bank( $data );
+	}
+	if ( is_array( $raw ) ) {
+		return ath_c12_sanitize_bank( $raw );
+	}
+	return array();
+}
+
+/**
+ * Persist guides JSON into post meta.
+ *
+ * @param int   $post_id Post ID.
+ * @param mixed $guides  Guides map.
+ * @return array<string, array<string, mixed>> Sanitized guides written.
+ */
+function ath_c12_save_guides( $post_id, $guides ) {
+	$post_id = (int) $post_id;
+	$clean   = ath_c12_sanitize_guides( $guides );
+	update_post_meta( $post_id, ATH_C12_META_GUIDES, wp_json_encode( $clean ) );
+	return $clean;
+}
+
+/**
+ * Persist bank templates JSON into post meta.
+ *
+ * @param int   $post_id    Post ID.
+ * @param mixed $templates  Templates list.
+ * @return array<int, array<string, mixed>> Sanitized bank written.
+ */
+function ath_c12_save_bank( $post_id, $templates ) {
+	$post_id = (int) $post_id;
+	$clean   = ath_c12_sanitize_bank( $templates );
+	update_post_meta( $post_id, ATH_C12_META_BANK, wp_json_encode( $clean ) );
+	return $clean;
+}
+
+/**
  * Persist enabled / today / mode / optional active JSON.
  *
  * @param int                  $post_id Post ID.
@@ -176,15 +363,22 @@ function ath_c12_front_config( $post_id, $role ) {
 		$cld_folder = (string) get_option( 'ath_c12_cld_folder', 'ATH Course' );
 	}
 
+	$guides = ath_c12_get_guides( $post_id );
+	$bank   = ath_c12_get_bank( $post_id );
+
 	return array(
 		'postId'          => $post_id,
 		'role'            => $role,
 		'today'           => ath_c12_get_today( $post_id ),
 		'mode'            => ath_c12_get_mode( $post_id ),
 		'active'          => $active,
+		'guides'          => $guides ? $guides : (object) array(),
+		'bank'            => $bank,
 		'storagePrefix'   => 'ath-c12-' . $post_id . '-',
 		'studentName'     => get_the_title( $post_id ),
 		'courseTitle'     => ath_c12_course_title(),
+		'restUrl'         => esc_url_raw( rest_url() ),
+		'restNonce'       => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
 		// Active strip reorder / bank replace still prefers browser localStorage
 		// until an AJAX save path writes ATH_C12_META_ACTIVE from the admin UI.
 		'mockAssignment'  => true,

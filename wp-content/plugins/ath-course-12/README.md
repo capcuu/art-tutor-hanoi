@@ -64,10 +64,19 @@ do_action( 'ath_course_12_render', $post_id, $role );
 ath-course-12/
   ath-course-12.php
   README.md
-  includes/   curriculum, student-meta, roles, assets, shortcode, hooks, admin-meta-box
+  includes/   curriculum, student-meta, roles, assets, shortcode, hooks, admin-meta-box, rest
   assets/     css/course.css, js/course-roadmap.js
   templates/  course-block.php, after-class.php
 ```
+
+## Session media persistence
+
+Admin Save writes In class / Prepare media into:
+
+- browser `localStorage` (`ath-c12-{postId}-guides-v1` / bank key)
+- post meta `_ath_c12_guides` and `_ath_c12_bank` via REST `ath-course-12/v1/posts/{id}/guides|bank`
+
+Reload prefers post meta from `ATH_COURSE_12.guides` / `.bank`, then localStorage.
 
 ## Iterating
 

@@ -147,7 +147,7 @@
   function saveBank() {
     try {
       localStorage.setItem(BANK_KEY, JSON.stringify({
-        v: 1,
+        v: 2,
         templates: templates.map(function (s) {
           return {
             id: s.id,
@@ -160,22 +160,29 @@
         })
       }));
     } catch (err) {}
+    persistBankToServer();
+  }
+
+  function applyBankTemplates(rows) {
+    if (!Array.isArray(rows) || !rows.length) return false;
+    var next = [];
+    rows.forEach(function (row) {
+      var lesson = normalizeLesson(row);
+      if (lesson) next.push(lesson);
+    });
+    if (!next.length) return false;
+    templates = next;
+    rebuildCatalog();
+    return true;
   }
 
   function loadBank() {
     try {
+      var fromServer = (window.ATH_COURSE_12 && window.ATH_COURSE_12.bank) || null;
+      if (applyBankTemplates(fromServer)) return;
       var stored = JSON.parse(localStorage.getItem(BANK_KEY) || "null");
-      if (stored && stored.v === 1 && Array.isArray(stored.templates) && stored.templates.length) {
-        var next = [];
-        stored.templates.forEach(function (row) {
-          var lesson = normalizeLesson(row);
-          if (lesson) next.push(lesson);
-        });
-        if (next.length) {
-          templates = next;
-          rebuildCatalog();
-          return;
-        }
+      if (stored && (stored.v === 1 || stored.v === 2) && Array.isArray(stored.templates) && stored.templates.length) {
+        if (applyBankTemplates(stored.templates)) return;
       }
     } catch (err) {}
     templates = DEFAULT_TEMPLATES.map(cloneLesson);
@@ -457,11 +464,6 @@
     return true;
   }
 
-  loadBank();
-  loadGuides();
-  loadPools();
-  renumber();
-
   function loadState() {
     var fallbackToday = cfg.today ? String(cfg.today) : "2";
     var fallbackMode = cfg.mode === "new" ? "new" : "continue";
@@ -651,19 +653,93 @@
 
   function saveGuides() {
     try {
-      localStorage.setItem(GUIDE_KEY, JSON.stringify({ v: 1, guides: defaultGuides }));
+      localStorage.setItem(GUIDE_KEY, JSON.stringify({ v: 2, guides: defaultGuides }));
+    } catch (err) {}
+    persistGuidesToServer();
+  }
+
+  function persistGuidesToServer() {
+    var cfg = window.ATH_COURSE_12 || {};
+    var postId = parseInt(cfg.postId, 10) || 0;
+    var root = cfg.restUrl || "";
+    var nonce = cfg.restNonce || "";
+    if (!postId || !root || !nonce || cfg.role !== "admin") return;
+    var url = root.replace(/\/?$/, "/") + "ath-course-12/v1/posts/" + postId + "/guides";
+    try {
+      fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-WP-Nonce": nonce
+        },
+        body: JSON.stringify({ guides: defaultGuides })
+      }).then(function (res) {
+        if (!res.ok) throw new Error("guides-" + res.status);
+        return res.json();
+      }).then(function (json) {
+        if (json && json.guides && typeof json.guides === "object") {
+          window.ATH_COURSE_12.guides = json.guides;
+        }
+      }).catch(function () {});
+    } catch (err) {}
+  }
+
+  function persistBankToServer() {
+    var cfg = window.ATH_COURSE_12 || {};
+    var postId = parseInt(cfg.postId, 10) || 0;
+    var root = cfg.restUrl || "";
+    var nonce = cfg.restNonce || "";
+    if (!postId || !root || !nonce || cfg.role !== "admin") return;
+    var url = root.replace(/\/?$/, "/") + "ath-course-12/v1/posts/" + postId + "/bank";
+    try {
+      fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          "X-WP-Nonce": nonce
+        },
+        body: JSON.stringify({ templates: templates })
+      }).then(function (res) {
+        if (!res.ok) throw new Error("bank-" + res.status);
+        return res.json();
+      }).then(function (json) {
+        if (json && Array.isArray(json.templates)) {
+          window.ATH_COURSE_12.bank = json.templates;
+        }
+      }).catch(function () {});
     } catch (err) {}
   }
 
   function loadGuides() {
     try {
+      // Server meta wins over localStorage so multi-device / hard refresh keep media.
+      var fromServer = (window.ATH_COURSE_12 && window.ATH_COURSE_12.guides) || null;
+      if (fromServer && typeof fromServer === "object") {
+        Object.keys(fromServer).forEach(function (id) {
+          var g = fromServer[id];
+          if (g && typeof g === "object") defaultGuides[id] = g;
+        });
+      }
       var stored = JSON.parse(localStorage.getItem(GUIDE_KEY) || "null");
-      if (stored && stored.v === 1 && stored.guides && typeof stored.guides === "object") {
+      if (stored && (stored.v === 1 || stored.v === 2) && stored.guides && typeof stored.guides === "object") {
+        // Prefer newer local edits when server payload is empty for an id.
         Object.keys(stored.guides).forEach(function (id) {
-          defaultGuides[id] = stored.guides[id];
+          var g = stored.guides[id];
+          if (!g || typeof g !== "object") return;
+          if (fromServer && fromServer[id]) return; // server already applied
+          defaultGuides[id] = g;
         });
       }
     } catch (err) {}
+  }
+
+  function bootPoolsAndGuides() {
+    loadBank();
+    loadGuides();
+    loadPools();
+    renumber();
   }
 
   function bankInUse(lessonId) {
@@ -1855,6 +1931,7 @@
   }
 
   function start() {
+    bootPoolsAndGuides();
     render();
     bindAfterClass();
   }
