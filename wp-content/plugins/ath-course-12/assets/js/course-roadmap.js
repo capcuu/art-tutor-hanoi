@@ -1,0 +1,991 @@
+(function () {
+  // Course 1 — default active pool (12).
+  var course1 = [
+    { id: "1", name: "Skill check", nameVi: "Kiểm tra kỹ năng", goal: "The teacher watches how the child holds the pencil, looks, and colors, then names a program that fits.", done: "You have seen the pencil grip, the line, and the coloring, and you have named a program that fits.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Child_engaged_in_drawing_activity_with_adult_guidance_indoors_during_daytime_at_home_-_Flickr_-_nenad53.jpg/500px-Child_engaged_in_drawing_activity_with_adult_guidance_indoors_during_daytime_at_home_-_Flickr_-_nenad53.jpg", alt: "A child drawing while an adult sits beside them" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Pencil.jpg/500px-Pencil.jpg", alt: "Pencil points" }
+    ] },
+    { id: "2", name: "Observation", nameVi: "Quan sát", goal: "The child looks closely at each apple, then draws the whole group.", done: "The picture shows the whole group of apples, each apple has its own place, and the color is on.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg/500px-Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg", alt: "A still life of apples" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Apples.jpg/500px-Apples.jpg", alt: "A group of apples in different colors" }
+    ] },
+    { id: "3", name: "Pencil control", nameVi: "Kiểm soát bút", goal: "The child can draw a straight line, a curve, and a zigzag on purpose.", done: "The straight line, the curve, and the zigzag are even, and one line drawing has been copied.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg/500px-Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg", alt: "Straight lines, curves, and loops" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Circle%2C_curves_and_straight_line_diagram.png/500px-Circle%2C_curves_and_straight_line_diagram.png", alt: "A straight line, a curve, and a circle" }
+    ] },
+    { id: "4", name: "Big shape", nameVi: "Hình lớn", goal: "The child draws the largest outline first, so the whole object sits inside one shape.", done: "One object has a closed outline that fits the page, before any small details.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Green_apple.jpg/500px-Green_apple.jpg", alt: "One whole apple" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Mug.jpg/500px-Mug.jpg", alt: "One cup" }
+    ] },
+    { id: "5", name: "Parts", nameVi: "Các phần", goal: "The child adds the main parts, such as a stem or a handle, after the big shape.", done: "The big shape is still visible, and at least one part sits in the right place.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Red_Apple.jpg/500px-Red_Apple.jpg", alt: "An apple with a stem" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0f/Golden_Delicious_apples.jpg/500px-Golden_Delicious_apples.jpg", alt: "An apple and the inside of an apple" }
+    ] },
+    { id: "6", name: "Color", nameVi: "Màu sắc", goal: "The child fills color inside the outline and leaves the paper around it clear.", done: "The color stays mostly inside the outline.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Crayons_beside_child_coloring_%28Unsplash%29.jpg/500px-Crayons_beside_child_coloring_%28Unsplash%29.jpg", alt: "Crayons beside a drawing" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "A drawing filled with crayon color" }
+    ] },
+    { id: "7", name: "Light and dark", nameVi: "Sáng tối", goal: "The child puts one light area and one dark area on a simple object.", done: "You can point to a light part and a dark part on the same object.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Red_Apple.jpg/500px-Red_Apple.jpg", alt: "A bright apple and its shadow" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Mug.jpg/500px-Mug.jpg", alt: "A cup and a dark shadow" }
+    ] },
+    { id: "8", name: "Near and far", nameVi: "Gần xa", goal: "The child makes one object larger and lower, and another smaller and higher.", done: "Two objects read as near and far.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Amboy_%28California%2C_USA%29%2C_Hist._Route_66_--_2012_--_1.jpg/500px-Amboy_%28California%2C_USA%29%2C_Hist._Route_66_--_2012_--_1.jpg", alt: "A road that looks large nearby and small far away" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Wooden_and_bamboo_facades_of_dwellings_with_sudare_in_a_cobbled_street_of_Gion%2C_perspective_effect_with_vanishing_point%2C_Kyoto%2C_Japan.jpg/500px-Wooden_and_bamboo_facades_of_dwellings_with_sudare_in_a_cobbled_street_of_Gion%2C_perspective_effect_with_vanishing_point%2C_Kyoto%2C_Japan.jpg", alt: "A street that gets smaller as it goes away" }
+    ] },
+    { id: "9", name: "In front", nameVi: "Phía trước", goal: "The child draws one object overlapping another, so you can tell which is in front.", done: "The front object covers part of the one behind it.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Paul_C%C3%A9zanne_-_The_Basket_of_Apples_-_1926.252_-_Art_Institute_of_Chicago.jpg/500px-Paul_C%C3%A9zanne_-_The_Basket_of_Apples_-_1926.252_-_Art_Institute_of_Chicago.jpg", alt: "Apples and a cloth, with some objects in front of others" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Apples.jpg/500px-Apples.jpg", alt: "Apples sitting in front of other apples" }
+    ] },
+    { id: "10", name: "Texture", nameVi: "Chất liệu", goal: "The child uses a different mark for a rough surface and a smooth surface.", done: "Two surfaces on the page do not look the same.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Tree_bark.jpg/500px-Tree_bark.jpg", alt: "Rough tree bark" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Smooth_pebbles_on_the_beach.jpg/500px-Smooth_pebbles_on_the_beach.jpg", alt: "Smooth pebbles" }
+    ] },
+    { id: "11", name: "From memory", nameVi: "Từ trí nhớ", goal: "The child looks, covers the object, and draws the main shape from memory.", done: "The drawing still has the main shape after the object is covered.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Child_drawing.jpg/500px-Child_drawing.jpg", alt: "A child drawing" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Red_Apple.jpg/500px-Red_Apple.jpg", alt: "An apple to look at and then remember" }
+    ] },
+    { id: "12", name: "My picture", nameVi: "Bức tranh của em", goal: "The child makes one picture that uses looking, a clear line, and color.", done: "The picture has a subject, a line you can follow, and color.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "A finished crayon drawing" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Lao_child_drawing_of_a_village.jpg/500px-Lao_child_drawing_of_a_village.jpg", alt: "A finished picture of a village" }
+    ] }
+  ];
+
+  // Course 2 — default inactive bank (age 5–8).
+  var course2 = [
+    { id: "c2-1", name: "Soft hard", nameVi: "Mềm cứng", goal: "The child makes one soft mark and one hard mark on purpose.", done: "You can point to a soft mark and a hard mark on the page.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Tree_bark.jpg/500px-Tree_bark.jpg", alt: "Rough texture" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Smooth_pebbles_on_the_beach.jpg/500px-Smooth_pebbles_on_the_beach.jpg", alt: "Smooth texture" }
+    ] },
+    { id: "c2-2", name: "Fast sketch", nameVi: "Phác nhanh", goal: "The child sketches the big shape quickly before adding detail.", done: "One quick outline of the whole subject is on the page.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Child_drawing.jpg/500px-Child_drawing.jpg", alt: "A child sketching" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Circle%2C_curves_and_straight_line_diagram.png/500px-Circle%2C_curves_and_straight_line_diagram.png", alt: "Simple lines" }
+    ] },
+    { id: "c2-3", name: "Big small", nameVi: "To nhỏ", goal: "The child draws one large object and one small object on the same page.", done: "One shape is clearly larger than the other.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Green_apple.jpg/500px-Green_apple.jpg", alt: "A large apple" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Apples.jpg/500px-Apples.jpg", alt: "Apples of different sizes" }
+    ] },
+    { id: "c2-4", name: "Behind", nameVi: "Phía sau", goal: "The child draws one object partly hidden behind another.", done: "The back object is partly covered by the front one.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Paul_C%C3%A9zanne_-_The_Basket_of_Apples_-_1926.252_-_Art_Institute_of_Chicago.jpg/500px-Paul_C%C3%A9zanne_-_The_Basket_of_Apples_-_1926.252_-_Art_Institute_of_Chicago.jpg", alt: "Objects overlapping" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Apples.jpg/500px-Apples.jpg", alt: "Apples in a group" }
+    ] },
+    { id: "c2-5", name: "Soft shadow", nameVi: "Bóng mềm", goal: "The child adds a soft shadow next to a simple object.", done: "A soft dark area sits beside the object.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Red_Apple.jpg/500px-Red_Apple.jpg", alt: "An apple with shadow" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Mug.jpg/500px-Mug.jpg", alt: "A cup with shadow" }
+    ] },
+    { id: "c2-6", name: "Happy sad color", nameVi: "Màu vui buồn", goal: "The child chooses warm colors for a happy feeling and cool colors for a quiet feeling.", done: "Two areas use different color feelings.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Crayons_beside_child_coloring_%28Unsplash%29.jpg/500px-Crayons_beside_child_coloring_%28Unsplash%29.jpg", alt: "Crayons" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "A colorful drawing" }
+    ] },
+    { id: "c2-7", name: "Mix two", nameVi: "Trộn hai màu", goal: "The child mixes two colors to make a third on the page.", done: "A mixed color appears between or over the two starting colors.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Crayons_beside_child_coloring_%28Unsplash%29.jpg/500px-Crayons_beside_child_coloring_%28Unsplash%29.jpg", alt: "Crayons for mixing" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "Mixed colors on paper" }
+    ] },
+    { id: "c2-8", name: "Repeat", nameVi: "Lặp lại", goal: "The child repeats one simple mark or shape across the page.", done: "The same mark appears several times in a clear pattern.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg/500px-Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg", alt: "Repeated marks" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Circle%2C_curves_and_straight_line_diagram.png/500px-Circle%2C_curves_and_straight_line_diagram.png", alt: "Simple repeated shapes" }
+    ] },
+    { id: "c2-9", name: "Simple face", nameVi: "Khuôn mặt đơn giản", goal: "The child draws a simple face with eyes, nose, and mouth in place.", done: "A face with the main features is on the page.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Child_drawing.jpg/500px-Child_drawing.jpg", alt: "A child drawing a face" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Lao_child_drawing_of_a_village.jpg/500px-Lao_child_drawing_of_a_village.jpg", alt: "A child’s drawing" }
+    ] },
+    { id: "c2-10", name: "My day", nameVi: "Ngày của em", goal: "The child draws one moment from their day with a clear subject.", done: "The picture shows one moment you can name.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "A child’s day picture" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Lao_child_drawing_of_a_village.jpg/500px-Lao_child_drawing_of_a_village.jpg", alt: "A scene drawing" }
+    ] },
+    { id: "c2-11", name: "Favorite things", nameVi: "Điều yêu thích", goal: "The child draws two favorite things with a clear outline and color.", done: "Two favorite subjects are clear on the page.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Green_apple.jpg/500px-Green_apple.jpg", alt: "A favorite object" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Mug.jpg/500px-Mug.jpg", alt: "Another object" }
+    ] },
+    { id: "c2-12", name: "Show piece", nameVi: "Tác phẩm trưng bày", goal: "The child finishes one careful picture to show the class.", done: "One finished picture is ready to show.", examples: [
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "A finished piece" },
+      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Lao_child_drawing_of_a_village.jpg/500px-Lao_child_drawing_of_a_village.jpg", alt: "A show piece" }
+    ] }
+  ];
+
+  var templates = course1.concat(course2);
+  var catalog = {};
+  templates.forEach(function (s) { catalog[s.id] = s; });
+
+  var cfg = window.ATH_COURSE_12 || {};
+  var storagePrefix = cfg.storagePrefix || "ath-sample-suki-";
+  var POOL_KEY = storagePrefix + "pools-v3";
+  var ORDER_KEY = storagePrefix + "order";
+  var SESSION_KEY = storagePrefix + "session";
+  var uid = 0;
+  function nextId(prefix) {
+    uid += 1;
+    return prefix + "-" + Date.now().toString(36) + "-" + uid;
+  }
+
+  function resolveRole() {
+    if (cfg.role === "teacher" || cfg.role === "admin" || cfg.role === "parent") return cfg.role;
+    var section = document.querySelector(".ath-course-12[data-ath-c12-role]");
+    if (section) {
+      var fromSection = section.getAttribute("data-ath-c12-role");
+      if (fromSection === "teacher" || fromSection === "admin" || fromSection === "parent") return fromSection;
+    }
+    if (document.body.classList.contains("sample--teacher") || document.body.classList.contains("ath-course-12--teacher")) return "teacher";
+    if (document.body.classList.contains("sample--admin") || document.body.classList.contains("ath-course-12--admin")) return "admin";
+    return "parent";
+  }
+
+  // Active slots: { sid, lessonId, artworkId, n }
+  var sessions = [];
+
+  var plans = { "1": "teacher-buoi-1.html?v=nav-2", "2": "teacher.html?v=nav-2", "3": "teacher-buoi-3.html?v=nav-2" };
+
+  var reviews = {
+    "1": {
+      marks: [
+        { label: "Pencil grip is correct", stars: 2 },
+        { label: "The line is confident", stars: 1 },
+        { label: "Started without waiting to be told", stars: 3 },
+        { label: "Looked, then drew", stars: 2 },
+        { label: "Chose the colors", stars: 3 }
+      ],
+      note: [
+        { label: "Done", text: "We looked at the pencil grip, the line, starting on her own, looking, and the colors." },
+        { label: "Worked", text: "She started without waiting, and she chose the colors." },
+        { label: "To practice", text: "The line still needs a steadier hand." },
+        { label: "Next time", text: "Practice the line, then move to Observation." }
+      ]
+    }
+  };
+
+  var artwork = [
+    "v1789996048/suki-2/nvbib2pln4blg05wjowx.jpg",
+    "v1792396639/suki-2/gzkbwi7kwtzuzeho4edi.jpg",
+    "v1792396638/suki-2/scco8ptquesaijxztj5d.jpg",
+    "v1788090861/suki-2/sgx4v4jj0w6mcapvkvga.jpg",
+    "v1796315155/suki-2/thxlhxaz4zhu9yos2tfs.jpg",
+    "v1796315171/suki-2/gogmi2nmequbpkxm8koz.jpg",
+    "v1796315295/suki-2/elclqnprj4cptetrjujn.jpg",
+    "v1796315310/suki-2/sgpom4dltft1cnhnc1bx.jpg",
+    "v1796116957/suki-2/nwgjkr7fmb13bijpis9t.jpg",
+    "v1796065517/suki-2/qvbtl1mfxkiss1qli6n5.jpg"
+  ];
+
+  function lessonOf(slot) {
+    if (!slot) return null;
+    var lesson = catalog[slot.lessonId];
+    if (!lesson) return null;
+    return {
+      id: lesson.id,
+      name: lesson.name,
+      nameVi: lesson.nameVi,
+      goal: lesson.goal,
+      done: lesson.done,
+      examples: lesson.examples,
+      n: slot.n,
+      sid: slot.sid,
+      artworkId: slot.artworkId,
+      lessonId: slot.lessonId
+    };
+  }
+
+  function find(n) {
+    return sessions.filter(function (s) { return s.n === String(n); }).map(lessonOf)[0] || null;
+  }
+
+  function findSlotBySid(sid) {
+    for (var i = 0; i < sessions.length; i++) {
+      if (sessions[i].sid === String(sid)) return { slot: sessions[i], index: i };
+    }
+    return null;
+  }
+
+  function makeSlot(lessonId, artworkId) {
+    return {
+      sid: nextId("slot"),
+      lessonId: String(lessonId),
+      artworkId: artworkId || nextId("art")
+    };
+  }
+
+  function renumber() {
+    sessions.forEach(function (s, i) { s.n = String(i + 1); });
+  }
+
+  function savePools() {
+    try {
+      localStorage.setItem(POOL_KEY, JSON.stringify({
+        v: 3,
+        active: sessions.map(function (s) {
+          return { sid: s.sid, lessonId: s.lessonId, artworkId: s.artworkId };
+        })
+      }));
+    } catch (err) {}
+  }
+
+  function defaultActive() {
+    return course1.map(function (lesson) {
+      return makeSlot(lesson.id);
+    });
+  }
+
+  function applyActive(raw) {
+    // Active strip is not capped at 12 — accept any non-empty list of known lessons.
+    if (!Array.isArray(raw) || raw.length < 1) return false;
+    var next = [];
+    for (var i = 0; i < raw.length; i++) {
+      var row = raw[i];
+      var lessonId = row && (row.lessonId || row.id);
+      if (!lessonId || !catalog[String(lessonId)]) return false;
+      next.push({
+        sid: (row && row.sid) ? String(row.sid) : nextId("slot"),
+        lessonId: String(lessonId),
+        artworkId: (row && row.artworkId) ? String(row.artworkId) : nextId("art")
+      });
+    }
+    sessions = next;
+    return true;
+  }
+
+  function addActiveSlot(lessonId) {
+    var id = lessonId ? String(lessonId) : (course1[0] && course1[0].id);
+    if (!id || !catalog[id]) return false;
+    sessions.push(makeSlot(id));
+    renumber();
+    savePools();
+    return true;
+  }
+
+  function loadPools() {
+    // Prefer WordPress post meta active slots when present.
+    if (cfg.active && applyActive(cfg.active)) return;
+    try {
+      var stored = JSON.parse(localStorage.getItem(POOL_KEY) || "null");
+      if (stored && stored.v === 3 && applyActive(stored.active)) return;
+      // Migrate older unique-id pools / order lists into slots.
+      var legacy = JSON.parse(localStorage.getItem("ath-sample-suki-pools") || "null");
+      if (legacy && Array.isArray(legacy.active) && applyActive(legacy.active.map(function (id) {
+        return { lessonId: id };
+      }))) return;
+      var order = JSON.parse(localStorage.getItem(ORDER_KEY) || "null");
+      if (Array.isArray(order) && order.length >= 1 && applyActive(order.map(function (id) {
+        return { lessonId: id };
+      }))) return;
+    } catch (err) {}
+    sessions = defaultActive();
+  }
+
+  function isContinuePair(a, b) {
+    return !!(a && b && a.lessonId === b.lessonId && a.artworkId === b.artworkId);
+  }
+
+  function continueMeta(index) {
+    var slot = sessions[index];
+    var prev = index > 0 ? sessions[index - 1] : null;
+    var next = index < sessions.length - 1 ? sessions[index + 1] : null;
+    var withPrev = isContinuePair(prev, slot);
+    var withNext = isContinuePair(slot, next);
+    return {
+      continuing: withPrev || withNext,
+      start: withNext && !withPrev,
+      mid: withPrev && withNext,
+      end: withPrev && !withNext,
+      laterOfPair: withPrev
+    };
+  }
+
+  // After a drop that moved/replaced `index`, link same-lesson neighbors into continue.
+  function linkWithNeighbors(index) {
+    if (index < 0 || index >= sessions.length) return;
+    var slot = sessions[index];
+    var prev = index > 0 ? sessions[index - 1] : null;
+    var next = index < sessions.length - 1 ? sessions[index + 1] : null;
+    if (prev && prev.lessonId === slot.lessonId) {
+      slot.artworkId = prev.artworkId;
+    } else if (next && next.lessonId === slot.lessonId) {
+      next.artworkId = slot.artworkId;
+    }
+  }
+
+  function reorderActive(fromSid, toSid, placeAfter) {
+    var from = findSlotBySid(fromSid);
+    var to = findSlotBySid(toSid);
+    if (!from || !to || from.index === to.index) return false;
+    var moved = sessions.splice(from.index, 1)[0];
+    var toIndex = to.index;
+    if (from.index < to.index) toIndex -= 1;
+    var insertAt = placeAfter ? toIndex + 1 : toIndex;
+    sessions.splice(insertAt, 0, moved);
+    renumber();
+    linkWithNeighbors(insertAt);
+    savePools();
+    return true;
+  }
+
+  function replaceFromBank(toSid, lessonId) {
+    var hit = findSlotBySid(toSid);
+    if (!hit || !catalog[String(lessonId)]) return false;
+    hit.slot.lessonId = String(lessonId);
+    hit.slot.artworkId = nextId("art");
+    renumber();
+    linkWithNeighbors(hit.index);
+    savePools();
+    return true;
+  }
+
+  function splitContinue(laterSid) {
+    var hit = findSlotBySid(laterSid);
+    if (!hit) return false;
+    var meta = continueMeta(hit.index);
+    if (!meta.laterOfPair) return false;
+    hit.slot.artworkId = nextId("art");
+    savePools();
+    return true;
+  }
+
+  function setToday(n) {
+    var lesson = find(n);
+    if (!lesson) return false;
+    var prev = Number(n) > 1 ? sessions[Number(n) - 2] : null;
+    var slot = sessions[Number(n) - 1];
+    var continuing = isContinuePair(prev, slot);
+    var saved = { mode: continuing ? "continue" : "new", session: String(n) };
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(saved)); } catch (err) {}
+    // Mirror into in-memory config so server-provided today stays in sync for this page view.
+    cfg.today = saved.session;
+    cfg.mode = saved.mode;
+    return true;
+  }
+
+  loadPools();
+  renumber();
+
+  function loadState() {
+    var fallbackToday = cfg.today ? String(cfg.today) : "2";
+    var fallbackMode = cfg.mode === "new" ? "new" : "continue";
+    var saved = { mode: fallbackMode, session: fallbackToday };
+    // WordPress post meta (cfg.today / cfg.mode) wins over localStorage when set.
+    if (cfg.today && find(String(cfg.today))) {
+      saved = { mode: fallbackMode, session: String(cfg.today) };
+    } else {
+      try {
+        var stored = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        if (stored && find(stored.session)) {
+          saved = {
+            mode: stored.mode === "new" ? "new" : "continue",
+            session: String(stored.session)
+          };
+        }
+      } catch (err) { saved = { mode: fallbackMode, session: fallbackToday }; }
+    }
+    if (!find(saved.session) && sessions[0]) saved.session = String(sessions[0].n || "1");
+    // Infer finish vs new from continue grouping when today is the later slot.
+    var idx = Number(saved.session) - 1;
+    var slot = sessions[idx];
+    var prev = idx > 0 ? sessions[idx - 1] : null;
+    if (isContinuePair(prev, slot)) saved.mode = "continue";
+    else if (saved.mode !== "continue") saved.mode = "new";
+    return saved;
+  }
+
+  function bilingual(role) {
+    return role === "admin" || role === "teacher";
+  }
+
+  function displayName(s, role) {
+    if (bilingual(role) && s.nameVi) return s.name + " / " + s.nameVi;
+    return s.name;
+  }
+
+  function parentSentence(state) {
+    var lesson = find(state.session);
+    if (!lesson) return "";
+    var idx = Number(state.session) - 1;
+    var slot = sessions[idx];
+    var prev = idx > 0 ? sessions[idx - 1] : null;
+    // Later slot of a continue pair uses “finish”; otherwise “Today is”.
+    var continuing = isContinuePair(prev, slot);
+    var lead = continuing ? "Today, finish session " : "Today is session ";
+    return lead + lesson.n + " — " + lesson.name + ". " + lesson.goal;
+  }
+
+  function fileName() {
+    var path = location.pathname.split("/").pop();
+    return path || "index.html";
+  }
+
+  function statusWord(s, today) {
+    if (Number(s.n) < Number(today)) return "Done";
+    if (s.n === String(today)) return "Today";
+    return "Coming up";
+  }
+
+  function exampleHtml(s) {
+    if (!s || !s.examples || !s.examples.length) return "";
+    var html = '<figure class="session-examples">';
+    s.examples.forEach(function (img) {
+      html += '<img src="' + img.src + '" alt="' + img.alt + '" width="500" height="375">';
+    });
+    html += "<figcaption>Example pictures</figcaption></figure>";
+    return html;
+  }
+
+  function artworkHtml(s) {
+    var seed = parseInt(String(s.lessonId || s.id).replace(/\D/g, ""), 10) || 1;
+    var start = ((seed - 1) * 2) % artwork.length;
+    var picks = [artwork[start], artwork[(start + 1) % artwork.length]];
+    var html = '<figure class="session-examples">';
+    picks.forEach(function (id) {
+      html += '<img src="https://res.cloudinary.com/dmmlu0ebu/image/upload/c_limit,w_600/' + id + '" alt="Suki’s artwork" width="500" height="375">';
+    });
+    html += "<figcaption>Suki’s artwork</figcaption></figure>";
+    return html;
+  }
+
+  function esc(text) {
+    return String(text).replace(/[&<>"]/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch];
+    });
+  }
+
+  function starGlyph(n) {
+    return "★★★".slice(0, n) + "☆☆☆".slice(0, 3 - n);
+  }
+
+  function reviewHtml(s) {
+    var review = reviews[s.lessonId || s.id];
+    if (!review) return "";
+    var html = '<section class="parent-eval" aria-label="Teacher’s marks">';
+    html += "<h3>Teacher’s marks</h3><ul class=\"parent-stars\">";
+    review.marks.forEach(function (mark) {
+      var words = mark.stars === 1 ? "1 star" : mark.stars + " stars";
+      html += "<li><span>" + esc(mark.label) + '</span><span class="parent-stars__mark" aria-label="' + words + '">' + starGlyph(mark.stars) + "</span></li>";
+    });
+    html += '</ul><div class="parent-note"><h3>Note for you</h3>';
+    review.note.forEach(function (part) {
+      html += "<p><strong>" + esc(part.label) + ".</strong> " + esc(part.text) + "</p>";
+    });
+    html += "</div></section>";
+    return html;
+  }
+
+  // Admin: read-only lesson guide under the strip + non-functional mock edit buttons.
+  var defaultGuides = {
+    "1": {
+      title: "Skill check",
+      goal: "The teacher watches how the child holds the pencil, looks, and colors, then names a program that fits.",
+      done: "You have seen the pencil grip, the line, and the coloring, and you have named a program that fits.",
+      unfinished: "If the color is not done, finish the coloring next time. Do not start Observation while the coloring is still unfinished.",
+      prepare: ["A simple still life", "Drawing paper and a pencil", "Crayons or colored pencils"],
+      examples: [
+        { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Child_engaged_in_drawing_activity_with_adult_guidance_indoors_during_daytime_at_home_-_Flickr_-_nenad53.jpg/500px-Child_engaged_in_drawing_activity_with_adult_guidance_indoors_during_daytime_at_home_-_Flickr_-_nenad53.jpg", alt: "A child drawing while an adult sits beside them" },
+        { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Pencil.jpg/500px-Pencil.jpg", alt: "Pencil points" }
+      ],
+      steps: [
+        { summary: "The student draws a still life: pencil for the shapes, then color.", body: "Before class: open this step, try the drawing once yourself, then demonstrate. Put one simple object in front of the child. The child finishes the pencil drawing before any color.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg/500px-Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg", alt: "Still life subject idea" }], video: "" },
+        { summary: "Bounding shape.", body: "Draw the largest shape first, so the whole group sits inside one outline. No patterns or shadows yet.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Circle%2C_curves_and_straight_line_diagram.png/500px-Circle%2C_curves_and_straight_line_diagram.png", alt: "Bounding shape idea" }], video: "" },
+        { summary: "Details, about 15 minutes.", body: "Set a 15-minute timer. The child adds stems, overlaps, and shadows. When time is up, stop, even if the page is not full.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "Details example" }], video: "" },
+        { summary: "The teacher corrects, then the child chooses crayon or colored pencil.", body: "Correct one or two places, usually proportion or the bounding shape. Then offer crayons or colored pencils.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Crayons_beside_child_coloring_%28Unsplash%29.jpg/500px-Crayons_beside_child_coloring_%28Unsplash%29.jpg", alt: "Crayons" }], video: "https://www.youtube-nocookie.com/embed/RclxBdiuvOM" }
+      ]
+    },
+    "2": {
+      title: "Observation",
+      goal: "The child looks closely at each apple, then draws the whole group.",
+      done: "The picture shows the whole group of apples, each apple has its own place, and the color is on.",
+      unfinished: "Stop at the unfinished step: the bounding shape, each apple, or the color. Next time, finish that step. Do not start session 3.",
+      prepare: ["A still life of several apples", "Drawing paper, a pencil, and crayons or colored pencils"],
+      examples: [
+        { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg/500px-Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg", alt: "A still life of apples" },
+        { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Apples.jpg/500px-Apples.jpg", alt: "A group of apples in different colors" }
+      ],
+      steps: [
+        { summary: "Main lesson: a still life of several apples — draw the shapes, then color.", body: "Before class: try the drawing once yourself, then demonstrate. Draw the bounding shape of the whole group first, then each apple, then the color.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg/500px-Compotier%2C_verre_et_pommes%2C_par_Paul_C%C3%A9zanne.jpg", alt: "Apple still life" }], video: "https://www.youtube-nocookie.com/embed/DuMwRO9vQuU" },
+        { summary: "At the end, send a photo and a note to the parent.", body: "Photograph the apple drawing in even light. The note needs four parts: date and session name; what is finished; one thing that worked and one to fix; next time.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Child_drawing.jpg/500px-Child_drawing.jpg", alt: "Photo to send" }], video: "" }
+      ]
+    },
+    "3": {
+      title: "Pencil control",
+      goal: "The child can draw a straight line, a curve, and a zigzag on purpose.",
+      done: "The straight line, the curve, and the zigzag are even, and one line drawing has been copied.",
+      unfinished: "Stop at the unfinished row of lines, or at the copy that is not done. Next time, finish that step.",
+      prepare: ["Drawing paper and a pencil", "A simple line drawing to copy"],
+      examples: [
+        { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg/500px-Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg", alt: "Straight lines, curves, and loops" },
+        { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Circle%2C_curves_and_straight_line_diagram.png/500px-Circle%2C_curves_and_straight_line_diagram.png", alt: "A straight line, a curve, and a circle" }
+      ],
+      steps: [
+        { summary: "Warm-up: straight lines, curves, and zigzags.", body: "Three rows on one sheet. The child draws slowly, with an even line, and does not fill the page with color yet.", images: [], video: "https://www.youtube-nocookie.com/embed/q9Y0eVZC1ow" },
+        { summary: "Copy a simple line drawing.", body: "The child copies one simple line drawing. Keep the line even.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg/500px-Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg", alt: "Line drawing to copy" }], video: "" },
+        { summary: "Color only if time is left at the end.", body: "Color is extra. It is not the main lesson.", images: [{ src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "Coloring example" }], video: "" }
+      ]
+    }
+  };
+
+  function getGuide(lesson) {
+    if (!lesson) return null;
+    var id = String(lesson.lessonId || lesson.id);
+    if (defaultGuides[id]) return defaultGuides[id];
+    return {
+      title: lesson.name,
+      goal: lesson.goal,
+      done: lesson.done,
+      unfinished: "",
+      prepare: [],
+      examples: lesson.examples || [],
+      steps: [
+        {
+          summary: "Main lesson: " + lesson.name,
+          body: lesson.goal,
+          images: (lesson.examples || []).slice(0, 1),
+          video: ""
+        }
+      ]
+    };
+  }
+
+  function mockTools(extra) {
+    var html = '<div class="guide-mock-tools" aria-label="Sample edit controls">';
+    html += '<button type="button" class="btn btn--small" disabled>Add</button>';
+    html += '<button type="button" class="btn btn--small btn--ghost" disabled>Edit</button>';
+    html += '<button type="button" class="btn btn--small btn--ghost" disabled>Delete</button>';
+    if (extra) {
+      html += '<button type="button" class="btn btn--small btn--ghost" disabled>Add image</button>';
+      html += '<button type="button" class="btn btn--small btn--ghost" disabled>Embed video</button>';
+    }
+    html += '<span class="guide-mock-note">Sample only — not saved</span>';
+    html += "</div>";
+    return html;
+  }
+
+  function adminGuideHtml(s, role, today) {
+    var guide = getGuide(s);
+    var word = statusWord(s, today);
+    var idx = Number(s.n) - 1;
+    var meta = continueMeta(idx);
+    var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
+    var html = '<article class="roadmap__item lesson guide-view ' + cls + '" id="session-detail">';
+    html += '<div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span></div>';
+    html += '<p class="section-label">Teacher guide / Giáo án</p>';
+    html += "<h2>" + esc(displayName({ name: guide.title || s.name, nameVi: s.nameVi }, "admin")) + "</h2>";
+    html += mockTools(true);
+    html += '<p class="lesson-goal"><strong>Goal.</strong> ' + esc(guide.goal || s.goal) + "</p>";
+    if (guide.done) html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(guide.done) + "</p>";
+    if (guide.unfinished) html += "<p><strong>If it is not finished.</strong> " + esc(guide.unfinished) + "</p>";
+
+    if (guide.examples && guide.examples.length) {
+      html += '<p class="section-label">Example pictures</p><figure class="session-examples">';
+      guide.examples.forEach(function (img) {
+        html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375">';
+      });
+      html += "<figcaption>Example pictures</figcaption></figure>";
+      html += mockTools(false);
+    }
+
+    if (guide.steps && guide.steps.length) {
+      html += '<p class="section-label">In class</p><ol class="steps">';
+      guide.steps.forEach(function (step, i) {
+        html += '<li><span class="steps__n">' + (i + 1) + '</span><details class="explain"' + (i === 0 ? " open" : "") + ">";
+        html += "<summary>" + esc(step.summary || ("Step " + (i + 1))) + "</summary>";
+        html += '<div class="explain__body">';
+        if (step.body) html += "<p>" + esc(step.body) + "</p>";
+        if (step.video) {
+          html += '<div class="explain__video"><iframe src="' + esc(step.video) + '" title="' + esc(step.summary || "Step video") + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
+        }
+        if (step.images && step.images.length) {
+          html += '<figure class="explain__figs">';
+          step.images.forEach(function (img) {
+            html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="800" height="500" loading="lazy">';
+          });
+          html += "</figure>";
+        }
+        html += mockTools(true);
+        html += "</div></details></li>";
+      });
+      html += "</ol>";
+    }
+
+    if (guide.prepare && guide.prepare.length) {
+      html += '<p class="section-label">Prepare</p><ul class="plain-list">';
+      guide.prepare.forEach(function (item) {
+        html += "<li>" + esc(item) + "</li>";
+      });
+      html += "</ul>";
+    }
+
+    html += '<div class="admin-session-tools">';
+    if (word !== "Today") {
+      html += '<button type="button" class="btn btn--small" data-mark-today="' + s.n + '">Mark as Today / Đặt Hôm nay</button>';
+    } else {
+      html += '<p class="admin-session-tools__now">This is Today / Đây là Hôm nay.</p>';
+    }
+    if (meta.laterOfPair) {
+      html += '<button type="button" class="btn btn--small btn--ghost" data-split-sid="' + esc(s.sid) + '">Split / Tách</button>';
+    }
+    html += "</div></article>";
+    return html;
+  }
+
+  function detailHtml(s, role, today, here) {
+    if (!s || !s.n) return "";
+    var word = statusWord(s, today);
+    var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
+    var idx = Number(s.n) - 1;
+    var meta = continueMeta(idx);
+    var html = '<article class="roadmap__item ' + cls + '" id="session-detail"><div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span></div><h2>' + esc(displayName(s, role)) + '</h2><p>' + esc(s.goal) + '</p>';
+    if (meta.continuing) {
+      html += meta.laterOfPair
+        ? '<p class="continue-note">Continue / Làm nốt — same artwork as session ' + (idx) + ".</p>"
+        : '<p class="continue-note">Continue / Làm nốt — continues into the next session.</p>';
+    } else if (idx > 0 && sessions[idx - 1] && sessions[idx - 1].lessonId === s.lessonId && sessions[idx - 1].artworkId !== s.artworkId) {
+      html += '<p class="continue-note continue-note--split">New artwork, same skill / Tác phẩm mới, cùng kỹ năng.</p>';
+    }
+    var evaluated = role === "parent" && word === "Done" && reviews[s.lessonId || s.id];
+    html += (role === "parent" && word === "Done") ? artworkHtml(s) : exampleHtml(s);
+    if (evaluated) html += reviewHtml(s);
+    if (role === "teacher") {
+      html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(s.done) + "</p>";
+      var plan = plans[s.lessonId || s.id];
+      if (plan) {
+        var currentAttr = plan.split("?")[0] === here ? ' aria-current="page"' : "";
+        html += '<p class="plan-link"><a href="' + plan + '"' + currentAttr + ">Open the written plan</a></p>";
+      }
+    }
+    if (role === "admin") {
+      return adminGuideHtml(s, role, today);
+    }
+    html += "</article>";
+    return html;
+  }
+
+  function clearDropMarks(root) {
+    root.querySelectorAll(".track__item").forEach(function (item) {
+      item.classList.remove("is-drop-before", "is-drop-after", "is-dragging", "is-drop-replace");
+    });
+  }
+
+  function placeAfterFromPoint(item, clientX, clientY) {
+    var rect = item.getBoundingClientRect();
+    var x = clientX - rect.left;
+    var y = clientY - rect.top;
+    if (rect.width >= rect.height) return x > rect.width / 2;
+    return y > rect.height / 2;
+  }
+
+  function cardInner(s, role, state, openN, bank) {
+    var title = esc(displayName(s, role));
+    if (bank) return '<span class="track__name">' + title + "</span>";
+    var word = statusWord(s, state.session);
+    var upcoming = word === "Coming up";
+    if (upcoming) return '<span class="track__name">' + title + "</span>";
+    return '<span class="track__num">' + s.n + '</span><span class="track__name">' + title + "</span>";
+  }
+
+  function cardHtml(s, role, state, openN, bank, index) {
+    if (bank) {
+      return '<li class="track__item is-bank" data-lesson-id="' + s.id + '" data-pool="bank"><button type="button" aria-label="' + esc(displayName(s, role)) + ' (bank)">' + cardInner(s, role, state, openN, true) + "</button></li>";
+    }
+    var word = statusWord(s, state.session);
+    var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "is-upcoming");
+    if (s.n === openN) cls += " is-open";
+    var meta = continueMeta(index);
+    if (meta.continuing) {
+      cls += " is-continue";
+      if (meta.start) cls += " is-continue-start";
+      if (meta.mid) cls += " is-continue-mid";
+      if (meta.end) cls += " is-continue-end";
+    } else if (index > 0 && sessions[index - 1].lessonId === s.lessonId && sessions[index - 1].artworkId !== s.artworkId) {
+      cls += " is-split-peer";
+    }
+    var label = word === "Coming up" ? ' aria-label="Session ' + s.n + " — " + esc(displayName(s, role)) + '"' : "";
+    var splitBtn = "";
+    if (role === "admin" && meta.laterOfPair) {
+      splitBtn = '<button type="button" class="track__split" data-split-sid="' + esc(s.sid) + '" title="Split / Tách">Split / Tách</button>';
+    }
+    return '<li class="track__item ' + cls + '" data-slot-id="' + esc(s.sid) + '" data-lesson-id="' + esc(s.lessonId) + '" data-pool="active">' +
+      '<button type="button" data-open-session="' + s.n + '" aria-pressed="' + (s.n === openN ? "true" : "false") + '" aria-controls="session-detail"' + label + ">" +
+      cardInner(s, role, state, openN, false) +
+      "</button>" + splitBtn + "</li>";
+  }
+
+  function openSessionDetail(root, role, state, here, button, openRef) {
+    var n = button.getAttribute("data-open-session");
+    if (!n) return;
+    var openLesson = find(n);
+    if (openLesson) openRef.sid = openLesson.sid;
+    root.querySelectorAll("[data-open-session]").forEach(function (other) {
+      var on = other === button;
+      other.setAttribute("aria-pressed", on ? "true" : "false");
+      other.parentNode.classList.toggle("is-open", on);
+    });
+    root.querySelector("[data-session-detail]").innerHTML = detailHtml(find(n), role, state.session, here);
+    bindAdminTools(root);
+  }
+
+  function bindAdminTools(root) {
+    root.querySelectorAll("[data-mark-today]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (setToday(btn.getAttribute("data-mark-today"))) {
+          render(null);
+          if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
+        }
+      });
+    });
+    root.querySelectorAll("[data-split-sid]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var sid = btn.getAttribute("data-split-sid");
+        if (splitContinue(sid)) {
+          render(sid);
+          if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
+        }
+      });
+    });
+  }
+
+  function bindAdminSort(root, role, state, here, openSid) {
+    var openRef = { sid: openSid };
+    var drag = null;
+    var suppressClick = false;
+
+    function finishDrag(clientX, clientY) {
+      if (!drag) return;
+      var ghost = drag.ghost;
+      var item = drag.item;
+      var target = document.elementFromPoint(clientX, clientY);
+      var over = target && target.closest ? target.closest(".track__item") : null;
+      var changed = false;
+      if (over && root.contains(over) && over !== item) {
+        if (drag.fromPool === "bank" && over.getAttribute("data-pool") === "active") {
+          changed = replaceFromBank(over.getAttribute("data-slot-id"), drag.lessonId);
+        } else if (drag.fromPool === "active" && over.getAttribute("data-pool") === "active") {
+          var after = placeAfterFromPoint(over, clientX, clientY);
+          changed = reorderActive(drag.fromSid, over.getAttribute("data-slot-id"), after);
+        }
+      }
+      if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      clearDropMarks(root);
+      document.body.classList.remove("is-sorting-track");
+      drag = null;
+      if (changed) {
+        suppressClick = true;
+        render(openRef.sid);
+        if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
+        return;
+      }
+      if (item) item.classList.remove("is-dragging");
+    }
+
+    function onPointerMove(event) {
+      if (!drag) return;
+      var dx = event.clientX - drag.startX;
+      var dy = event.clientY - drag.startY;
+      if (!drag.active) {
+        if ((dx * dx + dy * dy) < 36) return;
+        drag.active = true;
+        suppressClick = true;
+        drag.item.classList.add("is-dragging");
+        document.body.classList.add("is-sorting-track");
+        var ghost = drag.item.cloneNode(true);
+        ghost.classList.add("track__ghost");
+        ghost.removeAttribute("data-slot-id");
+        ghost.removeAttribute("data-lesson-id");
+        ghost.querySelectorAll("button").forEach(function (btn) {
+          btn.setAttribute("tabindex", "-1");
+          btn.setAttribute("disabled", "");
+        });
+        document.body.appendChild(ghost);
+        drag.ghost = ghost;
+        drag.offsetX = event.clientX - drag.item.getBoundingClientRect().left;
+        drag.offsetY = event.clientY - drag.item.getBoundingClientRect().top;
+      }
+      event.preventDefault();
+      drag.ghost.style.width = drag.item.offsetWidth + "px";
+      drag.ghost.style.left = (event.clientX - drag.offsetX) + "px";
+      drag.ghost.style.top = (event.clientY - drag.offsetY) + "px";
+      clearDropMarks(root);
+      drag.item.classList.add("is-dragging");
+      var target = document.elementFromPoint(event.clientX, event.clientY);
+      var over = target && target.closest ? target.closest(".track__item") : null;
+      if (over && root.contains(over) && over !== drag.item) {
+        if (drag.fromPool === "bank" && over.getAttribute("data-pool") === "active") {
+          over.classList.add("is-drop-replace");
+        } else if (drag.fromPool === "active" && over.getAttribute("data-pool") === "active") {
+          over.classList.add(placeAfterFromPoint(over, event.clientX, event.clientY) ? "is-drop-after" : "is-drop-before");
+        }
+      }
+    }
+
+    function onPointerUp(event) {
+      window.removeEventListener("pointermove", onPointerMove, true);
+      window.removeEventListener("pointerup", onPointerUp, true);
+      window.removeEventListener("pointercancel", onPointerUp, true);
+      if (!drag) return;
+      if (drag.active) finishDrag(event.clientX, event.clientY);
+      else drag = null;
+      setTimeout(function () { suppressClick = false; }, 0);
+    }
+
+    root.querySelectorAll(".track__item").forEach(function (item) {
+      item.addEventListener("pointerdown", function (event) {
+        if (event.button != null && event.button !== 0) return;
+        if (event.target && event.target.closest && event.target.closest("a,[data-split-sid]")) return;
+        drag = {
+          item: item,
+          fromPool: item.getAttribute("data-pool"),
+          fromSid: item.getAttribute("data-slot-id"),
+          lessonId: item.getAttribute("data-lesson-id"),
+          startX: event.clientX,
+          startY: event.clientY,
+          active: false,
+          ghost: null,
+          offsetX: 0,
+          offsetY: 0
+        };
+        window.addEventListener("pointermove", onPointerMove, true);
+        window.addEventListener("pointerup", onPointerUp, true);
+        window.addEventListener("pointercancel", onPointerUp, true);
+      });
+    });
+
+    root.querySelectorAll("[data-open-session]").forEach(function (button) {
+      button.addEventListener("click", function (event) {
+        if (suppressClick) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        openSessionDetail(root, role, state, here, button, openRef);
+      });
+    });
+    bindAdminTools(root);
+  }
+
+  function bindTrackClicks(root, role, state, here, openSid) {
+    var openRef = { sid: openSid };
+    root.querySelectorAll("[data-open-session]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        openSessionDetail(root, role, state, here, button, openRef);
+      });
+    });
+  }
+
+  function updateCurrentLabel(state) {
+    var el = document.getElementById("current-label");
+    if (!el) return;
+    var lesson = find(state.session);
+    if (!lesson) return;
+    el.textContent = "Session " + lesson.n + " — " + displayName(lesson, "admin");
+  }
+
+  function render(keepOpenSid) {
+    var root = document.getElementById("roadmap-root");
+    if (!root) return;
+    var role = resolveRole();
+    var canSort = role === "admin";
+    var state = loadState();
+    var next = find(Number(state.session) + 1);
+    var here = fileName();
+    var openLesson = null;
+    if (keepOpenSid) {
+      sessions.forEach(function (s) {
+        if (s.sid === String(keepOpenSid)) openLesson = lessonOf(s);
+      });
+    }
+    if (!openLesson) openLesson = find(state.session) || lessonOf(sessions[0]);
+    var openN = openLesson ? openLesson.n : state.session;
+    var openSid = openLesson ? openLesson.sid : "";
+
+    updateCurrentLabel(state);
+
+    var html = "";
+    html += '<p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> ' + esc(parentSentence(state)) + "</p>";
+    html += next
+      ? '<p class="next-session">Next: Session ' + next.n + " — " + esc(displayName(next, role === "parent" ? "parent" : role)) + ".</p>"
+      : '<p class="next-session">This is the last session in the Active strip.</p>';
+    if (role === "teacher") {
+      html += '<p class="assign-note">Today you teach only the assigned session: session ' + state.session + ". Opening another session shows its note. It does not change today’s lesson.</p>";
+    }
+    if (canSort) {
+      html += '<p class="pool-label">Active (' + sessions.length + ')</p>';
+      html += '<p class="pool-actions"><button type="button" class="btn btn--small" data-add-active="1">Add Active slot</button></p>';
+    }
+    html += '<ol class="track track--twelve' + (canSort ? " track--sortable" : "") + '" data-pool="active" aria-label="' + (canSort ? "Active sessions. Drag to reorder or replace from bank. Not capped at 12." : "Active sessions") + '">';
+    sessions.forEach(function (slot, index) {
+      html += cardHtml(lessonOf(slot), role, state, openN, false, index);
+    });
+    html += "</ol>";
+    if (canSort) {
+      html += '<p class="pool-label">Sessions</p>';
+      html += '<ol class="track track--twelve track--sortable track--bank" data-pool="bank" aria-label="Lesson bank. Drag onto Active to replace a slot.">';
+      templates.forEach(function (lesson) {
+        html += cardHtml(lesson, role, state, openN, true, -1);
+      });
+      html += "</ol>";
+    }
+    html += '<div data-session-detail>' + detailHtml(find(openN), role, state.session, here) + "</div>";
+    root.innerHTML = html;
+    if (canSort) {
+      bindAdminSort(root, role, state, here, openSid);
+      var addBtn = root.querySelector("[data-add-active]");
+      if (addBtn) {
+        addBtn.addEventListener("click", function () {
+          if (addActiveSlot(course1[0] && course1[0].id)) {
+            render(openSid);
+            if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
+          }
+        });
+      }
+    } else {
+      bindTrackClicks(root, role, state, here, openSid);
+    }
+  }
+
+  function bindAfterClass() {
+    document.querySelectorAll(".after-class").forEach(function (block) {
+      var form = block.querySelector("form");
+      var file = block.querySelector('input[type="file"]');
+      var preview = block.querySelector(".after-class__preview");
+      var status = block.querySelector(".after-class__status");
+      if (file && preview) {
+        file.addEventListener("change", function () {
+          var pic = file.files && file.files[0];
+          if (!pic) {
+            preview.hidden = true;
+            preview.removeAttribute("src");
+            return;
+          }
+          var reader = new FileReader();
+          reader.onload = function () {
+            preview.src = reader.result;
+            preview.alt = "Preview of the photo for this note";
+            preview.hidden = false;
+          };
+          reader.readAsDataURL(pic);
+        });
+      }
+      if (form) {
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          if (status) status.textContent = "Sample only. Nothing was saved, and the photo was not uploaded.";
+        });
+      }
+    });
+  }
+
+  function start() {
+    render();
+    bindAfterClass();
+  }
+
+  Object.defineProperty(window, "ATH_SESSIONS", {
+    get: function () {
+      return sessions.map(lessonOf);
+    },
+    configurable: true
+  });
+  window.ATH_parentSentence = parentSentence;
+  window.ATH_exampleHtml = function (n) { return exampleHtml(find(n)); };
+  window.ATH_renderRoadmap = render;
+  window.ATH_setToday = setToday;
+  window.ATH_addActiveSlot = addActiveSlot;
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();

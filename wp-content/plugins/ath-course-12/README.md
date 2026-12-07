@@ -1,0 +1,70 @@
+# ATH Course 12
+
+WordPress plugin scaffold for the Art Tutor Hanoi **Basic Course 5–8** session strip (ported from `wp-content/themes/art-tutor-hanoi/sample/`).
+
+## Activate
+
+1. Deploy this repo (or copy `wp-content/plugins/ath-course-12/`).
+2. WP Admin → Plugins → activate **ATH Course 12**.
+3. Edit a student profile post (Learner’s artworks category, e.g. Suki).
+4. In the **ATH Course 12** meta box: check **Enable Basic Course 5–8 block**, set **Today session #** and **Standing**, Update.
+
+There is no student CPT. Profiles are normal `post`s detected via theme `ath_is_learner_artwork_post()` (or the same category slugs).
+
+## Show the block
+
+**Auto (default):** when enabled, the plugin prepends the course block above `the_content` on that student singular page.
+
+**Shortcode:**
+
+```
+[ath_course_12]
+[ath_course_12 role="parent"]
+[ath_course_12 role="teacher"]
+[ath_course_12 role="admin"]
+[ath_course_12 post_id="22129" force="1"]
+```
+
+**Action hook:**
+
+```php
+do_action( 'ath_course_12_render', $post_id, $role );
+```
+
+**Role query arg:** `?ath_c12_role=teacher|parent|admin` on the student URL.
+
+**Filter to turn off auto-inject:** `ath_course_12_auto_inject` (return false).
+
+## Active strip vs Sessions bank
+
+- **Active** = the student’s ordered session instances. **Not capped at 12** — Admin can use **Add Active slot** and grow the strip.
+- **Sessions** = fixed lesson templates (Course 1 + Course 2 bank). Drag a bank lesson onto an Active slot to replace it (duplicates allowed).
+
+## Real vs mock
+
+| Piece | Status |
+| --- | --- |
+| Plugin bootstrap, shortcode, auto-inject, role nav | **Real** |
+| Meta: `_ath_c12_enabled`, `_ath_c12_today`, `_ath_c12_mode` | **Real** (WP post meta) |
+| Meta `_ath_c12_active` JSON | **Ready** (reader/writer exist; Admin drag UI does not AJAX-save yet) |
+| Active strip reorder / bank replace / Add slot | **Mock** — `localStorage` keyed per post id |
+| Mark as Today in Admin UI | Updates in-page + localStorage; does **not** yet `update_post_meta` |
+| After class stars, note, photo | **Mock** — no comment write, no upload |
+| Teacher written plans for lessons 1–3 | Guides live in JS; sample HTML plan links still point at theme `/sample/` files |
+| Google Sheet | **Not used** at runtime (optional import later only) |
+| Parent marks / reviews | Sample data in JS only |
+
+## Structure
+
+```
+ath-course-12/
+  ath-course-12.php
+  README.md
+  includes/   curriculum, student-meta, roles, assets, shortcode, hooks, admin-meta-box
+  assets/     css/course.css, js/course-roadmap.js
+  templates/  course-block.php, after-class.php
+```
+
+## Iterating
+
+Keep lesson copy in `includes/curriculum.php` (PHP) and the richer guides/examples in `assets/js/course-roadmap.js` until a single curriculum source is chosen. Prefer writing Active order to `_ath_c12_active` next, then wire After class → WP comments.
