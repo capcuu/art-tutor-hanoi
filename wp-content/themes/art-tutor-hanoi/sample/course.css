@@ -640,15 +640,33 @@ details.fold.pool-bank .track--bank {
 .track--bank .track__item,
 .track--bank .track__item button {
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
 
+.track--sortable .track__item.is-drag-armed,
+.track--sortable .track__item.is-drag-armed button,
+.track--sortable .track__item.is-dragging,
+.track--sortable .track__item.is-dragging button,
+.track--bank .track__item.is-drag-armed,
+.track--bank .track__item.is-drag-armed button,
+body.is-sorting-track .track--sortable .track__item,
+body.is-sorting-track .track--sortable .track__item button,
+body.is-sorting-track .track--bank .track__item,
+body.is-sorting-track .track--bank .track__item button {
+  touch-action: none;
+}
+
+.track--sortable .track__item.is-drag-armed {
+  outline: 2px solid var(--teal);
+}
+
 .track--sortable .track__item.is-dragging {
   opacity: 0.4;
   cursor: grabbing;
+  outline: 0;
 }
 
 .track--sortable .track__item.is-dragging button {

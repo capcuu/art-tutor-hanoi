@@ -184,7 +184,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=bank-fold-1", "2": "teacher.html?v=bank-fold-1", "3": "teacher-buoi-3.html?v=bank-fold-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=touch-hold-1", "2": "teacher.html?v=touch-hold-1", "3": "teacher-buoi-3.html?v=touch-hold-1" };
 
   var reviews = {
     "1": {
@@ -1110,7 +1110,7 @@
 
   function clearDropMarks(root) {
     root.querySelectorAll(".track__item").forEach(function (item) {
-      item.classList.remove("is-drop-before", "is-drop-after", "is-drop-swap", "is-dragging", "is-drop-replace");
+      item.classList.remove("is-drop-before", "is-drop-after", "is-drop-swap", "is-dragging", "is-drag-armed", "is-drop-replace");
     });
   }
 
@@ -1644,6 +1644,33 @@
     var openRef = { sid: openSid };
     var drag = null;
     var suppressClick = false;
+    var TOUCH_HOLD_MS = 220;
+    var HOLD_CANCEL_PX2 = 100; // 10px — finger moved while waiting → treat as scroll
+
+    function clearHoldTimer() {
+      if (!drag || !drag.holdTimer) return;
+      clearTimeout(drag.holdTimer);
+      drag.holdTimer = null;
+    }
+
+    function armDrag() {
+      if (!drag || drag.armed) return;
+      drag.armed = true;
+      drag.item.classList.add("is-drag-armed");
+      try {
+        if (drag.pointerId != null) drag.item.setPointerCapture(drag.pointerId);
+      } catch (err) {}
+    }
+
+    function clearDragChrome(item) {
+      if (item) {
+        item.classList.remove("is-dragging", "is-drag-armed");
+        try {
+          if (drag && drag.pointerId != null) item.releasePointerCapture(drag.pointerId);
+        } catch (err) {}
+      }
+      document.body.classList.remove("is-sorting-track", "is-drop-remove");
+    }
 
     function finishDrag(clientX, clientY) {
       if (!drag) return;
@@ -1670,7 +1697,7 @@
       }
       if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
       clearDropMarks(root);
-      document.body.classList.remove("is-sorting-track", "is-drop-remove");
+      clearDragChrome(item);
       drag = null;
       if (changed) {
         suppressClick = true;
@@ -1679,17 +1706,31 @@
         if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
         return;
       }
-      if (item) item.classList.remove("is-dragging");
     }
 
     function onPointerMove(event) {
       if (!drag) return;
+      if (drag.pointerId != null && event.pointerId != null && event.pointerId !== drag.pointerId) return;
       var dx = event.clientX - drag.startX;
       var dy = event.clientY - drag.startY;
+      var dist2 = dx * dx + dy * dy;
+      if (!drag.armed) {
+        // Touch hold not finished yet — cancel if the finger moves (let the page scroll).
+        if (dist2 >= HOLD_CANCEL_PX2) {
+          clearHoldTimer();
+          clearDragChrome(drag.item);
+          drag = null;
+          window.removeEventListener("pointermove", onPointerMove, true);
+          window.removeEventListener("pointerup", onPointerUp, true);
+          window.removeEventListener("pointercancel", onPointerUp, true);
+        }
+        return;
+      }
       if (!drag.active) {
-        if ((dx * dx + dy * dy) < 36) return;
+        if (dist2 < 36) return;
         drag.active = true;
         suppressClick = true;
+        drag.item.classList.remove("is-drag-armed");
         drag.item.classList.add("is-dragging");
         document.body.classList.add("is-sorting-track");
         var ghost = drag.item.cloneNode(true);
@@ -1740,8 +1781,13 @@
       window.removeEventListener("pointerup", onPointerUp, true);
       window.removeEventListener("pointercancel", onPointerUp, true);
       if (!drag) return;
+      if (drag.pointerId != null && event.pointerId != null && event.pointerId !== drag.pointerId) return;
+      clearHoldTimer();
       if (drag.active) finishDrag(event.clientX, event.clientY);
-      else drag = null;
+      else {
+        clearDragChrome(drag.item);
+        drag = null;
+      }
       setTimeout(function () { suppressClick = false; suppressUiClick = false; }, 0);
     }
 
@@ -1750,6 +1796,7 @@
         if (event.button != null && event.button !== 0) return;
         if (event.target && event.target.closest && event.target.closest("a,[data-split-sid],[data-delete-bank],[data-add-bank]")) return;
         if (item.classList.contains("is-bank-add")) return;
+        var isTouch = event.pointerType === "touch";
         drag = {
           item: item,
           fromPool: item.getAttribute("data-pool"),
@@ -1757,11 +1804,22 @@
           lessonId: item.getAttribute("data-lesson-id"),
           startX: event.clientX,
           startY: event.clientY,
+          pointerId: event.pointerId,
+          armed: !isTouch,
+          holdTimer: null,
           active: false,
           ghost: null,
           offsetX: 0,
           offsetY: 0
         };
+        if (isTouch) {
+          drag.holdTimer = setTimeout(function () {
+            if (!drag || drag.item !== item) return;
+            armDrag();
+          }, TOUCH_HOLD_MS);
+        } else {
+          armDrag();
+        }
         window.addEventListener("pointermove", onPointerMove, true);
         window.addEventListener("pointerup", onPointerUp, true);
         window.addEventListener("pointercancel", onPointerUp, true);
