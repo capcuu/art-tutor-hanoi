@@ -800,6 +800,26 @@
     return { cloudName: cloudName, uploadPreset: uploadPreset, folder: folder };
   }
 
+  function slugifySessionCard(text) {
+    return String(text || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 48) || "session";
+  }
+
+  function currentSessionCardMeta() {
+    var id = String(editingBankId || viewingBankId || "");
+    var lesson = id && catalog[id] ? catalog[id] : null;
+    var title = lesson ? String(lesson.name || lesson.nameVi || id) : id;
+    var titleSlug = slugifySessionCard(title);
+    var idSlug = slugifySessionCard(id);
+    var folderSlug = id
+      ? (titleSlug && titleSlug !== "session" ? titleSlug + "-" + idSlug : idSlug || "session")
+      : "misc";
+    return { id: id, title: title, folderSlug: folderSlug };
+  }
+
   function readFileAsDataUrl(file) {
     return new Promise(function (resolve, reject) {
       var reader = new FileReader();
@@ -813,10 +833,16 @@
     var cfg = cloudinaryConfig();
     var type = resourceType === "video" ? "video" : "image";
     if (cfg && cfg.uploadPreset) {
+      var card = currentSessionCardMeta();
+      var baseFolder = String(cfg.folder || "ATH Course").replace(/\/+$/, "");
+      var folder = baseFolder + "/" + card.folderSlug;
+      var stem = slugifySessionCard(((file && file.name) || "upload").replace(/\.[^.]+$/, "")) || type;
+      var publicId = stem + "-" + Date.now().toString(36);
       var body = new FormData();
       body.append("file", file);
       body.append("upload_preset", cfg.uploadPreset);
-      if (cfg.folder) body.append("folder", cfg.folder);
+      body.append("folder", folder);
+      body.append("public_id", publicId);
       return fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(cfg.cloudName) + "/" + type + "/upload", {
         method: "POST",
         body: body
@@ -1544,7 +1570,7 @@
               preview.src = url;
               preview.hidden = false;
             }
-            status.textContent = cloudinaryConfig() && cloudinaryConfig().uploadPreset ? "Uploaded to Cloudinary." : "Local preview (paste a Cloudinary URL when ready).";
+            status.textContent = cloudinaryConfig() && cloudinaryConfig().uploadPreset ? ("Uploaded to Cloudinary (“" + currentSessionCardMeta().folderSlug + "”).") : "Local preview (paste a Cloudinary URL when ready).";
           }).catch(function () {
             status.textContent = "Upload failed. Try again.";
           }).then(function () {
@@ -1598,7 +1624,7 @@
                 preview.innerHTML = '<p class="guide-mock-note">Video URL set.</p>';
               }
             }
-            if (note) note.textContent = cloudinaryConfig() && cloudinaryConfig().uploadPreset ? "Uploaded to Cloudinary." : "Local preview URL set.";
+            if (note) note.textContent = cloudinaryConfig() && cloudinaryConfig().uploadPreset ? ("Uploaded to Cloudinary (“" + currentSessionCardMeta().folderSlug + "”).") : "Local preview URL set.";
           }).catch(function () {
             if (note) note.textContent = "Upload failed. Paste a Video URL instead.";
           }).then(function () {

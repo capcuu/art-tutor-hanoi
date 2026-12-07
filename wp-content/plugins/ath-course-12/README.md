@@ -91,4 +91,6 @@ Public client config (not API secrets):
 - `ATH_C12_CLD_UPLOAD_PRESET` = `ATH Course`
 - `ATH_C12_CLD_FOLDER` = `ATH Course`
 
+Uploads go under `{folder}/{card-title-slug}-{card-id}/{filename-stem}-{token}` via unsigned `folder` + `public_id` (session card name/id).
+
 Override via wp-config constants, options `ath_c12_cld_cloud` / `ath_c12_cld_upload_preset` / `ath_c12_cld_folder`, or filter `ath_c12_cloudinary`. Do not put API keys or API secrets in the repo.
