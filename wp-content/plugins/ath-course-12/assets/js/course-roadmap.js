@@ -147,7 +147,7 @@
   function saveBank() {
     try {
       localStorage.setItem(BANK_KEY, JSON.stringify({
-        v: 2,
+        v: 3,
         templates: templates.map(function (s) {
           return {
             id: s.id,
@@ -181,7 +181,7 @@
       var fromServer = (window.ATH_COURSE_12 && window.ATH_COURSE_12.bank) || null;
       if (applyBankTemplates(fromServer)) return;
       var stored = JSON.parse(localStorage.getItem(BANK_KEY) || "null");
-      if (stored && (stored.v === 1 || stored.v === 2) && Array.isArray(stored.templates) && stored.templates.length) {
+      if (stored && (stored.v === 3) && Array.isArray(stored.templates) && stored.templates.length) {
         if (applyBankTemplates(stored.templates)) return;
       }
     } catch (err) {}
@@ -653,7 +653,7 @@
 
   function saveGuides() {
     try {
-      localStorage.setItem(GUIDE_KEY, JSON.stringify({ v: 2, guides: defaultGuides }));
+      localStorage.setItem(GUIDE_KEY, JSON.stringify({ v: 3, guides: defaultGuides }));
     } catch (err) {}
     persistGuidesToServer();
   }
@@ -723,7 +723,7 @@
         });
       }
       var stored = JSON.parse(localStorage.getItem(GUIDE_KEY) || "null");
-      if (stored && (stored.v === 1 || stored.v === 2) && stored.guides && typeof stored.guides === "object") {
+      if (stored && (stored.v === 3) && stored.guides && typeof stored.guides === "object") {
         // Prefer newer local edits when server payload is empty for an id.
         Object.keys(stored.guides).forEach(function (id) {
           var g = stored.guides[id];
