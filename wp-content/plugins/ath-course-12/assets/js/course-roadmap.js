@@ -689,13 +689,13 @@
     });
   }
 
-  // On a card: wide outer bands = insert; only a narrow center = swap.
-  // Edge is max(42% of size, 48px), leaving at least ~16% / 24px for swap.
+  // On a card face: left/right bands = insert; the rest (incl. full height) = swap.
+  // Top/bottom of the face are NOT insert zones — that would break vertical-neighbor swaps
+  // in the 6-column Active grid. Row gaps use insertFromSeam instead.
   function dropModeFromPoint(item, clientX, clientY) {
     var rect = item.getBoundingClientRect();
-    var horizontal = rect.width >= rect.height;
-    var size = Math.max(horizontal ? rect.width : rect.height, 1);
-    var pos = horizontal ? (clientX - rect.left) : (clientY - rect.top);
+    var size = Math.max(rect.width, 1);
+    var pos = clientX - rect.left;
     var minSwap = Math.max(size * 0.16, 24);
     var edgePx = Math.max(size * 0.42, 48);
     if (edgePx * 2 + minSwap > size) edgePx = Math.max(0, (size - minSwap) / 2);
@@ -710,27 +710,87 @@
     });
   }
 
-  // Prefer insert in the opened gap between cards (plus a short pad into each face).
-  // Wider insert-on-edge still comes from dropModeFromPoint when over a card center band.
-  function insertFromSeam(items, clientX, clientY) {
-    if (!items.length) return null;
-    var horizontal = items[0].getBoundingClientRect().width >= items[0].getBoundingClientRect().height;
-    var pos = horizontal ? clientX : clientY;
+  function gridColumnCount(track) {
+    var cols = window.getComputedStyle(track).gridTemplateColumns;
+    if (!cols || cols === "none") return 0;
+    return cols.split(" ").filter(Boolean).length;
+  }
+
+  // Skip the dragged source / ghost: straight-up drops otherwise keep hitting the cell below.
+  function hitActiveCard(root, clientX, clientY, excludeItem) {
+    var stack = document.elementsFromPoint ? document.elementsFromPoint(clientX, clientY) : [];
+    for (var s = 0; s < stack.length; s++) {
+      var node = stack[s];
+      if (!node || !node.closest) continue;
+      var el = node.closest(".track__item");
+      if (el && el.getAttribute("data-pool") === "active" && root.contains(el) && el !== excludeItem) return el;
+    }
+    var track = root.querySelector('ol.track[data-pool="active"]');
+    if (!track) return null;
+    var items = activeTrackItems(track, excludeItem);
+    for (var i = 0; i < items.length; i++) {
+      var r = items[i].getBoundingClientRect();
+      if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) return items[i];
+    }
+    return null;
+  }
+
+  function seamHit(a, b, clientX, clientY, vertical) {
     var pad = 24;
-    for (var i = 0; i < items.length - 1; i++) {
-      var a = items[i].getBoundingClientRect();
-      var b = items[i + 1].getBoundingClientRect();
-      var aEnd = horizontal ? a.right : a.bottom;
-      var bStart = horizontal ? b.left : b.top;
-      var seamStart = aEnd - pad;
-      var seamEnd = bStart + pad;
-      if (pos >= seamStart && pos <= seamEnd) {
-        return {
-          el: items[i],
-          toSid: items[i].getAttribute("data-slot-id"),
-          mode: "after"
-        };
+    var crossPad = 8;
+    if (vertical) {
+      // Same column, gap between rows
+      if (Math.abs(a.left - b.left) > 12 && Math.abs(a.right - b.right) > 12) return false;
+      var seamStart = a.bottom - pad;
+      var seamEnd = b.top + pad;
+      if (seamStart > seamEnd) return false;
+      if (clientY < seamStart || clientY > seamEnd) return false;
+      var left = Math.min(a.left, b.left) - crossPad;
+      var right = Math.max(a.right, b.right) + crossPad;
+      return clientX >= left && clientX <= right;
+    }
+    // Same row, gap between columns
+    if (Math.abs(a.top - b.top) > 12 && Math.abs(a.bottom - b.bottom) > 12) return false;
+    var hStart = a.right - pad;
+    var hEnd = b.left + pad;
+    if (hStart > hEnd) return false;
+    if (clientX < hStart || clientX > hEnd) return false;
+    var top = Math.min(a.top, b.top) - crossPad;
+    var bottom = Math.max(a.bottom, b.bottom) + crossPad;
+    return clientY >= top && clientY <= bottom;
+  }
+
+  // Gaps only (horizontal neighbors + vertical grid neighbors). Requires both-axis alignment.
+  // Use full DOM order (do not drop the dragged card) so i+cols stays column-aligned.
+  function insertFromSeam(track, excludeItem, clientX, clientY) {
+    var items = Array.prototype.filter.call(track.children, function (el) {
+      return el.classList && el.classList.contains("track__item") && el.getAttribute("data-pool") === "active";
+    });
+    if (!items.length) return null;
+    var padPairs = [];
+    var i;
+    for (i = 0; i < items.length - 1; i++) {
+      padPairs.push([items[i], items[i + 1], false]);
+    }
+    var cols = gridColumnCount(track);
+    if (cols > 0) {
+      for (i = 0; i + cols < items.length; i++) {
+        padPairs.push([items[i], items[i + cols], true]);
       }
+    }
+    for (i = 0; i < padPairs.length; i++) {
+      var aEl = padPairs[i][0];
+      var bEl = padPairs[i][1];
+      if (aEl === excludeItem || bEl === excludeItem) continue;
+      var vertical = padPairs[i][2];
+      var a = aEl.getBoundingClientRect();
+      var b = bEl.getBoundingClientRect();
+      if (!seamHit(a, b, clientX, clientY, vertical)) continue;
+      return {
+        el: aEl,
+        toSid: aEl.getAttribute("data-slot-id"),
+        mode: "after"
+      };
     }
     return null;
   }
@@ -745,30 +805,32 @@
     var items = activeTrackItems(track, excludeItem);
     if (!items.length) return null;
 
-    var seam = insertFromSeam(items, clientX, clientY);
-    if (seam) return seam;
-
-    var target = document.elementFromPoint(clientX, clientY);
-    var over = target && target.closest ? target.closest(".track__item") : null;
-    if (over && over.getAttribute("data-pool") === "active" && root.contains(over) && over !== excludeItem) {
+    // On a card first (fixes straight-up onto the cell above → swap).
+    var over = hitActiveCard(root, clientX, clientY, excludeItem);
+    if (over) {
       return {
         el: over,
         toSid: over.getAttribute("data-slot-id"),
         mode: dropModeFromPoint(over, clientX, clientY)
       };
     }
-    // Gap / miss: nearest card edge → insert only.
+
+    var seam = insertFromSeam(track, excludeItem, clientX, clientY);
+    if (seam) return seam;
+
+    // Gap / miss: nearest card edge in 2D → insert only.
     var best = null;
     for (var i = 0; i < items.length; i++) {
       var rect = items[i].getBoundingClientRect();
-      var horizontal = rect.width >= rect.height;
-      var beforeEdge = horizontal ? rect.left : rect.top;
-      var afterEdge = horizontal ? rect.right : rect.bottom;
-      var pos = horizontal ? clientX : clientY;
-      var beforeDist = Math.abs(pos - beforeEdge);
-      var afterDist = Math.abs(pos - afterEdge);
-      if (!best || beforeDist < best.dist) best = { el: items[i], mode: "before", dist: beforeDist };
-      if (afterDist < best.dist) best = { el: items[i], mode: "after", dist: afterDist };
+      var edges = [
+        { mode: "before", dist: Math.hypot(clientX - rect.left, clientY - (rect.top + rect.bottom) / 2) },
+        { mode: "after", dist: Math.hypot(clientX - rect.right, clientY - (rect.top + rect.bottom) / 2) },
+        { mode: "before", dist: Math.hypot(clientX - (rect.left + rect.right) / 2, clientY - rect.top) },
+        { mode: "after", dist: Math.hypot(clientX - (rect.left + rect.right) / 2, clientY - rect.bottom) }
+      ];
+      for (var e = 0; e < edges.length; e++) {
+        if (!best || edges[e].dist < best.dist) best = { el: items[i], mode: edges[e].mode, dist: edges[e].dist };
+      }
     }
     if (!best) return null;
     return {
