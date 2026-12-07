@@ -751,21 +751,28 @@
     return readFileAsDataUrl(file);
   }
 
-  function stepImageRowHtml(img) {
+  function stepImageRowHtml(img, opts) {
     img = img || { src: "", alt: "" };
-    var html = '<div class="bank-edit-step-image" data-step-image-row>';
+    opts = opts || {};
+    var srcName = opts.srcName || "step_image_src";
+    var altName = opts.altName || "step_image_alt";
+    var html = '<div class="bank-edit-step-image" data-step-image-row' + (opts.prepare ? ' data-prepare-image-row' : '') + '>';
     if (img.src) {
       html += '<img class="bank-edit-thumb" src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="160" height="120" loading="lazy" data-step-image-preview>';
     } else {
       html += '<img class="bank-edit-thumb" src="" alt="" width="160" height="120" hidden data-step-image-preview>';
     }
-    html += '<label>Image URL <input name="step_image_src" type="url" value="' + esc(img.src || "") + '" data-step-image-src></label>';
-    html += '<label>Alt text <input name="step_image_alt" type="text" value="' + esc(img.alt || "") + '" data-step-image-alt></label>';
+    html += '<input type="hidden" name="' + srcName + '" value="' + esc(img.src || "") + '" data-step-image-src>';
+    html += '<input type="hidden" name="' + altName + '" value="' + esc(img.alt || "") + '" data-step-image-alt>';
     html += '<div class="bank-edit-media-actions">';
     html += '<label class="btn btn--small btn--ghost bank-edit-file-btn">Upload<input type="file" accept="image/*" data-step-image-file hidden></label>';
     html += '<button type="button" class="btn btn--small btn--ghost" data-remove-step-image="1">Delete</button>';
     html += "</div></div>";
     return html;
+  }
+
+  function prepareImageRowHtml(img) {
+    return stepImageRowHtml(img, { prepare: true, srcName: "example_src", altName: "example_alt" });
   }
 
   function stepEditorHtml(step, index) {
@@ -903,14 +910,6 @@
     if (guide.done) html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(guide.done) + "</p>";
     if (guide.unfinished) html += "<p><strong>If it is not finished.</strong> " + esc(guide.unfinished) + "</p>";
 
-    if (guide.examples && guide.examples.length) {
-      html += '<p class="section-label">Example pictures</p><figure class="session-examples">';
-      guide.examples.forEach(function (img) {
-        html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375">';
-      });
-      html += "<figcaption>Example pictures</figcaption></figure>";
-    }
-
     if (guide.steps && guide.steps.length) {
       html += '<p class="section-label">In class</p><ol class="steps">';
       guide.steps.forEach(function (step, i) {
@@ -933,12 +932,22 @@
       html += "</ol>";
     }
 
-    if (guide.prepare && guide.prepare.length) {
-      html += '<p class="section-label">Prepare</p><ul class="plain-list">';
-      guide.prepare.forEach(function (item) {
-        html += "<li>" + esc(item) + "</li>";
-      });
-      html += "</ul>";
+    if ((guide.prepare && guide.prepare.length) || (guide.examples && guide.examples.length)) {
+      html += '<p class="section-label">Prepare</p>';
+      if (guide.prepare && guide.prepare.length) {
+        html += '<ul class="plain-list">';
+        guide.prepare.forEach(function (item) {
+          html += "<li>" + esc(item) + "</li>";
+        });
+        html += "</ul>";
+      }
+      if (guide.examples && guide.examples.length) {
+        html += '<figure class="session-examples">';
+        guide.examples.forEach(function (img) {
+          html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375">';
+        });
+        html += "<figcaption>Prepare pictures</figcaption></figure>";
+      }
     }
 
     html += '<div class="admin-session-tools">';
@@ -970,28 +979,6 @@
     html += '<label>Done when<textarea name="done" rows="2">' + esc(lesson.done || guide.done || "") + "</textarea></label>";
     html += '<label>If unfinished<textarea name="unfinished" rows="2">' + esc(guide.unfinished || "") + "</textarea></label>";
 
-    html += '<p class="section-label">Prepare</p>';
-    html += '<label class="bank-edit-block">Prepare text <span class="bank-edit-hint">(one item per line)</span>';
-    html += '<textarea name="prepare" rows="4">' + esc(prepareText) + "</textarea></label>";
-
-    html += '<p class="section-label">Example pictures</p>';
-    if (examples.length) {
-      examples.forEach(function (img, i) {
-        html += '<div class="bank-edit-example" data-example-row>';
-        html += '<label>Image URL <input name="example_src" type="url" value="' + esc(img.src || "") + '"></label>';
-        html += '<label>Alt text <input name="example_alt" type="text" value="' + esc(img.alt || "") + '"></label>';
-        if (img.src) html += '<img class="bank-edit-thumb" src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="160" height="120" loading="lazy">';
-        html += "</div>";
-      });
-    } else {
-      html += '<p class="guide-mock-note">No example pictures yet.</p>';
-      html += '<div class="bank-edit-example" data-example-row>';
-      html += '<label>Image URL <input name="example_src" type="url" value=""></label>';
-      html += '<label>Alt text <input name="example_alt" type="text" value=""></label>';
-      html += "</div>";
-    }
-    html += '<button type="button" class="btn btn--small btn--ghost" data-add-example="1">Add image</button>';
-
     html += '<p class="section-label">In class</p>';
     html += '<div class="bank-edit-steps" data-bank-steps>';
     steps.forEach(function (step, i) {
@@ -999,6 +986,19 @@
     });
     html += "</div>";
     html += '<button type="button" class="btn btn--small btn--ghost" data-add-step="1">Add step</button>';
+
+    html += '<p class="section-label">Prepare</p>';
+    html += '<label class="bank-edit-block">Prepare text <span class="bank-edit-hint">(one item per line)</span>';
+    html += '<textarea name="prepare" rows="4">' + esc(prepareText) + "</textarea></label>";
+    html += '<p class="bank-edit-sublabel">Prepare pictures</p>';
+    html += '<div class="bank-edit-prepare-images" data-prepare-images>';
+    if (examples.length) {
+      examples.forEach(function (img) { html += prepareImageRowHtml(img); });
+    } else {
+      html += prepareImageRowHtml({ src: "", alt: "" });
+    }
+    html += "</div>";
+    html += '<button type="button" class="btn btn--small btn--ghost" data-add-prepare-image="1">Add image</button>';
 
     html += '<div class="admin-session-tools">';
     html += '<button type="submit" class="btn btn--small">Save</button>';
@@ -1355,11 +1355,12 @@
           event.preventDefault();
           event.stopPropagation();
           var row = btn.closest("[data-step-image-row]");
-          var box = btn.closest("[data-step-images]");
+          var box = btn.closest("[data-step-images], [data-prepare-images]");
           if (!row || !box) return;
+          var isPrepare = box.hasAttribute("data-prepare-images");
           row.parentNode.removeChild(row);
           if (!box.querySelector("[data-step-image-row]")) {
-            box.insertAdjacentHTML("beforeend", stepImageRowHtml({ src: "", alt: "" }));
+            box.insertAdjacentHTML("beforeend", isPrepare ? prepareImageRowHtml({ src: "", alt: "" }) : stepImageRowHtml({ src: "", alt: "" }));
             bindStepMedia(box);
           }
         });
@@ -1395,7 +1396,7 @@
             }
             status.textContent = cloudinaryConfig() && cloudinaryConfig().uploadPreset ? "Uploaded to Cloudinary." : "Local preview (paste a Cloudinary URL when ready).";
           }).catch(function () {
-            status.textContent = "Upload failed. Paste an Image URL instead.";
+            status.textContent = "Upload failed. Try again.";
           }).then(function () {
             input.value = "";
           });
@@ -1489,16 +1490,14 @@
 
     bindStepMedia(root);
 
-    root.querySelectorAll("[data-add-example]").forEach(function (btn) {
+    root.querySelectorAll("[data-add-prepare-image]").forEach(function (btn) {
       btn.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
-        var row = document.createElement("div");
-        row.className = "bank-edit-example";
-        row.setAttribute("data-example-row", "");
-        row.innerHTML = '<label>Image URL <input name="example_src" type="url" value=""></label>' +
-          '<label>Alt text <input name="example_alt" type="text" value=""></label>';
-        btn.parentNode.insertBefore(row, btn);
+        var box = root.querySelector("[data-prepare-images]");
+        if (!box) return;
+        box.insertAdjacentHTML("beforeend", prepareImageRowHtml({ src: "", alt: "" }));
+        bindStepMedia(box.lastElementChild || box);
       });
     });
 
