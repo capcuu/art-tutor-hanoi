@@ -184,7 +184,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=hold-drag-1", "2": "teacher.html?v=hold-drag-1", "3": "teacher-buoi-3.html?v=hold-drag-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=hold-drag-2", "2": "teacher.html?v=hold-drag-2", "3": "teacher-buoi-3.html?v=hold-drag-2" };
 
   var reviews = {
     "1": {
@@ -1915,11 +1915,16 @@
         document.body.classList.add("is-sorting-track");
         var ghost = drag.item.cloneNode(true);
         ghost.classList.add("track__ghost");
+        ghost.classList.remove("is-drag-armed", "is-dragging", "is-open", "is-bank");
         ghost.removeAttribute("data-slot-id");
         ghost.removeAttribute("data-lesson-id");
+        ghost.removeAttribute("data-pool");
+        ghost.style.position = "fixed";
+        ghost.style.touchAction = "none";
         ghost.querySelectorAll("button").forEach(function (btn) {
           btn.setAttribute("tabindex", "-1");
           btn.setAttribute("disabled", "");
+          btn.style.touchAction = "none";
         });
         document.body.appendChild(ghost);
         drag.ghost = ghost;
