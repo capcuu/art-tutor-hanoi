@@ -1108,7 +1108,6 @@
     }
     if (canSort) {
       html += '<p class="pool-label">Active (' + sessions.length + ')</p>';
-      html += '<p class="pool-actions"><button type="button" class="btn btn--small" data-add-active="1">Add Active slot</button></p>';
     }
     html += '<ol class="track track--twelve' + (canSort ? " track--sortable" : "") + '" data-pool="active" aria-label="' + (canSort ? "Active sessions. Drag to reorder, replace from bank, or drag out to remove. Not capped at 12." : "Active sessions") + '">';
     sessions.forEach(function (slot, index) {
@@ -1125,20 +1124,8 @@
     }
     html += '<div data-session-detail>' + detailHtml(find(openN), role, state.session, here) + "</div>";
     root.innerHTML = html;
-    if (canSort) {
-      bindAdminSort(root, role, state, here, openSid);
-      var addBtn = root.querySelector("[data-add-active]");
-      if (addBtn) {
-        addBtn.addEventListener("click", function () {
-          if (addActiveSlot(course1[0] && course1[0].id)) {
-            render(openSid);
-            if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
-          }
-        });
-      }
-    } else {
-      bindTrackClicks(root, role, state, here, openSid);
-    }
+    if (canSort) bindAdminSort(root, role, state, here, openSid);
+    else bindTrackClicks(root, role, state, here, openSid);
   }
 
   function bindAfterClass() {
