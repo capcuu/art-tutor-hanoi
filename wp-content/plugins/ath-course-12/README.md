@@ -41,6 +41,7 @@ do_action( 'ath_course_12_render', $post_id, $role );
 
 - **Active** = the student’s ordered session instances. **Not capped at 12** — grow via bank edge/gap insert; drag a slot out to remove.
 - **Sessions bank** = lesson templates. Admin can **Add session**, edit EN/VI + guide (localStorage), delete via hover × or drag out (blocked while in Active).
+- Step editors show current images + Image URL/upload/delete and Video URL/optional upload. Cloudinary unsigned upload when `ATH_C12_CLD_CLOUD` + `ATH_C12_CLD_UPLOAD_PRESET` (or `ath_c12_cloudinary` filter) are set; otherwise local file preview fills the URL field.
 - **Sessions** = fixed lesson templates (Course 1 + Course 2 bank). Drag a bank lesson onto an Active slot to replace it (duplicates allowed).
 
 ## Real vs mock
