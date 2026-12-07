@@ -108,6 +108,7 @@
   var catalog = {};
   var editingBankId = null;
   var viewingBankId = null;
+  var bankPoolOpen = false;
   var suppressUiClick = false;
 
   var cfg = window.ATH_COURSE_12 || {};
@@ -2036,14 +2037,17 @@
     });
     html += "</ol>";
     if (canSort) {
-      html += '<p class="pool-label">Sessions (' + templates.length + ')</p>';
+      if (viewingBankId || editingBankId) bankPoolOpen = true;
+      html += '<details class="fold pool-bank"' + (bankPoolOpen ? " open" : "") + '>';
+      html += "<summary>Sessions (" + templates.length + ")</summary>";
+      html += '<div class="fold__body">';
       html += '<p class="pool-actions"><button type="button" class="btn btn--small" data-add-bank="1">Add session</button></p>';
       html += '<ol class="track track--twelve track--sortable track--bank" data-pool="bank" aria-label="Lesson bank. Click to view. Edit opens from Edit session. Drag onto Active to replace. Drag out to delete.">';
       templates.forEach(function (lesson) {
         html += cardHtml(lesson, role, state, openN, true, -1);
       });
       html += '<li class="track__item is-bank is-bank-add" data-pool="bank"><button type="button" data-add-bank="1" aria-label="Add session">+ Add session</button></li>';
-      html += "</ol>";
+      html += "</ol></div></details>";
     }
     var detail = "";
     if (canSort && editingBankId && catalog[editingBankId]) {
@@ -2055,8 +2059,15 @@
     }
     html += '<div data-session-detail>' + detail + "</div>";
     root.innerHTML = html;
-    if (canSort) bindAdminSort(root, role, state, here, openSid);
-    else bindTrackClicks(root, role, state, here, openSid);
+    if (canSort) {
+      var bankFold = root.querySelector("details.pool-bank");
+      if (bankFold) {
+        bankFold.addEventListener("toggle", function () {
+          bankPoolOpen = !!bankFold.open;
+        });
+      }
+      bindAdminSort(root, role, state, here, openSid);
+    } else bindTrackClicks(root, role, state, here, openSid);
   }
 
   function bindAfterClass() {
