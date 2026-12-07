@@ -132,15 +132,58 @@
     templates.forEach(function (s) { catalog[s.id] = s; });
   }
 
+  /**
+   * Fix mojibake caused by corrupted `localStorage` payloads.
+   *
+   * Old data may contain literal sequences like `u00e1`, `u2014`, `u1ec3` where the
+   * backslash was lost. We convert `uXXXX` → the corresponding unicode char.
+   *
+   * @param mixed $v Raw value.
+   * @return string Decoded string.
+   */
+  function decodeMojibakeUnicode($v) {
+    return String($v || "").replace(/u([0-9a-fA-F]{4})/g, function (_, hex) {
+      var code = parseInt(hex, 16);
+      if (!code) return _;
+      try {
+        return String.fromCharCode(code);
+      } catch (e) {
+        return _;
+      }
+    });
+  }
+
+  function decodeGuidePayload(guide) {
+    if (!guide || typeof guide !== "object") return guide;
+    return {
+      steps: Array.isArray(guide.steps)
+        ? guide.steps.map(function (step) {
+          if (!step || typeof step !== "object") return step;
+          return Object.assign({}, step, {
+            summary: decodeMojibakeUnicode(step.summary || ""),
+            body: decodeMojibakeUnicode(step.body || "")
+          });
+        })
+        : guide.steps,
+      video: guide.video || "",
+      tip: decodeMojibakeUnicode(guide.tip || "")
+    };
+  }
+
   function normalizeLesson(raw) {
     if (!raw || !raw.id) return null;
     return {
       id: String(raw.id),
       name: String(raw.name || "Untitled"),
-      nameVi: String(raw.nameVi || ""),
-      goal: String(raw.goal || ""),
-      done: String(raw.done || ""),
-      examples: Array.isArray(raw.examples) ? raw.examples : []
+      nameVi: decodeMojibakeUnicode(String(raw.nameVi || "")),
+      goal: decodeMojibakeUnicode(String(raw.goal || "")),
+      done: decodeMojibakeUnicode(String(raw.done || "")),
+      examples: Array.isArray(raw.examples)
+        ? raw.examples.map(function (ex) {
+          if (!ex || typeof ex !== "object") return ex;
+          return Object.assign({}, ex, { alt: decodeMojibakeUnicode(ex.alt || "") });
+        })
+        : []
     };
   }
 
@@ -719,7 +762,7 @@
       if (fromServer && typeof fromServer === "object") {
         Object.keys(fromServer).forEach(function (id) {
           var g = fromServer[id];
-          if (g && typeof g === "object") defaultGuides[id] = g;
+          if (g && typeof g === "object") defaultGuides[id] = decodeGuidePayload(g);
         });
       }
       var stored = JSON.parse(localStorage.getItem(GUIDE_KEY) || "null");
@@ -729,7 +772,7 @@
           var g = stored.guides[id];
           if (!g || typeof g !== "object") return;
           if (fromServer && fromServer[id]) return; // server already applied
-          defaultGuides[id] = g;
+          defaultGuides[id] = decodeGuidePayload(g);
         });
       }
     } catch (err) {}
