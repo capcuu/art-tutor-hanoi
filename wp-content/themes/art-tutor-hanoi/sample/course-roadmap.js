@@ -119,7 +119,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=swap-1", "2": "teacher.html?v=swap-1", "3": "teacher-buoi-3.html?v=swap-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=swap-2", "2": "teacher.html?v=swap-2", "3": "teacher-buoi-3.html?v=swap-2" };
 
   var reviews = {
     "1": {
@@ -640,21 +640,65 @@
     });
   }
 
-  // On a card: outer ~28% edges = insert before/after; center = swap.
+  // On a card: wide outer bands = insert; only a narrow center = swap.
+  // Edge is max(42% of size, 48px), leaving at least ~16% / 24px for swap.
   function dropModeFromPoint(item, clientX, clientY) {
     var rect = item.getBoundingClientRect();
-    var along = rect.width >= rect.height
-      ? (clientX - rect.left) / Math.max(rect.width, 1)
-      : (clientY - rect.top) / Math.max(rect.height, 1);
-    var edge = 0.28;
-    if (along < edge) return "before";
-    if (along > 1 - edge) return "after";
+    var horizontal = rect.width >= rect.height;
+    var size = Math.max(horizontal ? rect.width : rect.height, 1);
+    var pos = horizontal ? (clientX - rect.left) : (clientY - rect.top);
+    var minSwap = Math.max(size * 0.16, 24);
+    var edgePx = Math.max(size * 0.42, 48);
+    if (edgePx * 2 + minSwap > size) edgePx = Math.max(0, (size - minSwap) / 2);
+    if (pos < edgePx) return "before";
+    if (pos > size - edgePx) return "after";
     return "swap";
+  }
+
+  function activeTrackItems(track, excludeItem) {
+    return Array.prototype.filter.call(track.children, function (el) {
+      return el.classList && el.classList.contains("track__item") && el.getAttribute("data-pool") === "active" && el !== excludeItem;
+    });
+  }
+
+  // Prefer insert in the opened gap between cards (plus a short pad into each face).
+  // Wider insert-on-edge still comes from dropModeFromPoint when over a card center band.
+  function insertFromSeam(items, clientX, clientY) {
+    if (!items.length) return null;
+    var horizontal = items[0].getBoundingClientRect().width >= items[0].getBoundingClientRect().height;
+    var pos = horizontal ? clientX : clientY;
+    var pad = 24;
+    for (var i = 0; i < items.length - 1; i++) {
+      var a = items[i].getBoundingClientRect();
+      var b = items[i + 1].getBoundingClientRect();
+      var aEnd = horizontal ? a.right : a.bottom;
+      var bStart = horizontal ? b.left : b.top;
+      var seamStart = aEnd - pad;
+      var seamEnd = bStart + pad;
+      if (pos >= seamStart && pos <= seamEnd) {
+        return {
+          el: items[i],
+          toSid: items[i].getAttribute("data-slot-id"),
+          mode: "after"
+        };
+      }
+    }
+    return null;
   }
 
   function resolveActiveDrop(root, clientX, clientY, excludeItem) {
     var track = root.querySelector('ol.track[data-pool="active"]');
     if (!track) return null;
+    var trackRect = track.getBoundingClientRect();
+    var nearTrack = clientX >= trackRect.left - 16 && clientX <= trackRect.right + 16 &&
+      clientY >= trackRect.top - 16 && clientY <= trackRect.bottom + 16;
+    if (!nearTrack) return null;
+    var items = activeTrackItems(track, excludeItem);
+    if (!items.length) return null;
+
+    var seam = insertFromSeam(items, clientX, clientY);
+    if (seam) return seam;
+
     var target = document.elementFromPoint(clientX, clientY);
     var over = target && target.closest ? target.closest(".track__item") : null;
     if (over && over.getAttribute("data-pool") === "active" && root.contains(over) && over !== excludeItem) {
@@ -664,16 +708,7 @@
         mode: dropModeFromPoint(over, clientX, clientY)
       };
     }
-    // Gap / edge outside a card: insert relative to the nearest card edge.
-    var trackRect = track.getBoundingClientRect();
-    var onTrack = !!(target && (target === track || track.contains(target)));
-    var nearTrack = clientX >= trackRect.left - 12 && clientX <= trackRect.right + 12 &&
-      clientY >= trackRect.top - 12 && clientY <= trackRect.bottom + 12;
-    if (!onTrack && !nearTrack) return null;
-    var items = Array.prototype.filter.call(track.children, function (el) {
-      return el.classList && el.classList.contains("track__item") && el.getAttribute("data-pool") === "active" && el !== excludeItem;
-    });
-    if (!items.length) return null;
+    // Gap / miss: nearest card edge → insert only.
     var best = null;
     for (var i = 0; i < items.length; i++) {
       var rect = items[i].getBoundingClientRect();
