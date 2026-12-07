@@ -39,7 +39,7 @@ do_action( 'ath_course_12_render', $post_id, $role );
 
 ## Active strip vs Sessions bank
 
-- **Active** = the student’s ordered session instances. **Not capped at 12** — Admin can use **Add Active slot** and grow the strip.
+- **Active** = the student’s ordered session instances. **Not capped at 12** — grow via bank edge/gap insert; drag a slot out to remove.
 - **Sessions** = fixed lesson templates (Course 1 + Course 2 bank). Drag a bank lesson onto an Active slot to replace it (duplicates allowed).
 
 ## Real vs mock
