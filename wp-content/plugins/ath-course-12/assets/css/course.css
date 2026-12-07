@@ -1556,3 +1556,44 @@ summary:focus-visible,
   font-size: 0.875rem;
   opacity: 0.85;
 }
+
+.bank-edit-block {
+  display: grid;
+  gap: 4px;
+}
+
+.bank-edit-example {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px;
+  border: 1px dashed #c5d0db;
+  border-radius: 4px;
+  background: var(--white);
+}
+
+.bank-edit-thumb {
+  max-width: 160px;
+  height: auto;
+  border-radius: 4px;
+}
+
+.bank-edit-steps {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 10px;
+}
+
+.bank-edit-step {
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid #c5d0db;
+  border-radius: 4px;
+  background: var(--white);
+}
+
+.bank-edit-step legend {
+  padding: 0 4px;
+  font-weight: 700;
+  color: var(--navy);
+}

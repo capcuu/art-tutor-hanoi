@@ -727,22 +727,39 @@
     guide.prepare = String(fields.prepare || "").split("\n").map(function (line) {
       return line.trim();
     }).filter(Boolean);
-    var stepLines = String(fields.steps || "").split("\n").map(function (line) {
-      return line.trim();
-    }).filter(Boolean);
-    if (stepLines.length) {
-      guide.steps = stepLines.map(function (line, i) {
-        var parts = line.split("|");
-        return {
-          summary: (parts[0] || ("Step " + (i + 1))).trim(),
-          body: (parts[1] || "").trim(),
-          images: [],
-          video: (parts[2] || "").trim()
-        };
-      });
-    } else if (!guide.steps || !guide.steps.length) {
-      guide.steps = defaultGuideFor(lesson).steps;
+
+    var examples = [];
+    var exSrc = fields.exampleSrc || [];
+    var exAlt = fields.exampleAlt || [];
+    for (var e = 0; e < exSrc.length; e++) {
+      var src = String(exSrc[e] || "").trim();
+      if (!src) continue;
+      examples.push({ src: src, alt: String(exAlt[e] || "").trim() });
     }
+    guide.examples = examples;
+    lesson.examples = examples.slice();
+
+    var steps = [];
+    var summaries = fields.stepSummary || [];
+    var bodies = fields.stepBody || [];
+    var videos = fields.stepVideo || [];
+    var count = Math.max(summaries.length, bodies.length, videos.length);
+    for (var i = 0; i < count; i++) {
+      var summary = String(summaries[i] || "").trim();
+      var body = String(bodies[i] || "").trim();
+      var video = String(videos[i] || "").trim();
+      if (!summary && !body && !video) continue;
+      var prev = (guide.steps && guide.steps[i]) || {};
+      steps.push({
+        summary: summary || ("Step " + (steps.length + 1)),
+        body: body,
+        images: Array.isArray(prev.images) ? prev.images : [],
+        video: video
+      });
+    }
+    if (!steps.length) steps = defaultGuideFor(lesson).steps;
+    guide.steps = steps;
+
     defaultGuides[id] = guide;
     saveBank();
     saveGuides();
@@ -820,15 +837,8 @@
     if (!lesson) return "";
     var guide = getGuide(lesson);
     var prepareText = (guide.prepare || []).join("\n");
-    var stepsText = (guide.steps || []).map(function (step) {
-      var parts = [step.summary || ""];
-      if (step.body) parts.push(step.body);
-      if (step.video) {
-        while (parts.length < 2) parts.push("");
-        parts.push(step.video);
-      }
-      return parts.join(" | ");
-    }).join("\n");
+    var examples = (guide.examples && guide.examples.length) ? guide.examples : (lesson.examples || []);
+    var steps = (guide.steps && guide.steps.length) ? guide.steps : defaultGuideFor(lesson).steps;
     var html = '<article class="roadmap__item lesson guide-view bank-edit" id="session-detail">';
     html += '<p class="section-label">Edit session template</p>';
     html += "<h2>" + esc(displayName(lesson, "admin")) + "</h2>";
@@ -838,8 +848,42 @@
     html += '<label>Goal<textarea name="goal" rows="3">' + esc(lesson.goal || guide.goal || "") + "</textarea></label>";
     html += '<label>Done when<textarea name="done" rows="2">' + esc(lesson.done || guide.done || "") + "</textarea></label>";
     html += '<label>If unfinished<textarea name="unfinished" rows="2">' + esc(guide.unfinished || "") + "</textarea></label>";
-    html += '<label>Prepare <span class="bank-edit-hint">(one item per line)</span><textarea name="prepare" rows="3">' + esc(prepareText) + "</textarea></label>";
-    html += '<label>In-class steps <span class="bank-edit-hint">(one per line: summary | body | optional video URL)</span><textarea name="steps" rows="5">' + esc(stepsText) + "</textarea></label>";
+
+    html += '<p class="section-label">Prepare</p>';
+    html += '<label class="bank-edit-block">Prepare text <span class="bank-edit-hint">(one item per line)</span>';
+    html += '<textarea name="prepare" rows="4">' + esc(prepareText) + "</textarea></label>";
+
+    html += '<p class="section-label">Example pictures</p>';
+    if (examples.length) {
+      examples.forEach(function (img, i) {
+        html += '<div class="bank-edit-example" data-example-row>';
+        html += '<label>Image URL <input name="example_src" type="url" value="' + esc(img.src || "") + '"></label>';
+        html += '<label>Alt text <input name="example_alt" type="text" value="' + esc(img.alt || "") + '"></label>';
+        if (img.src) html += '<img class="bank-edit-thumb" src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="160" height="120" loading="lazy">';
+        html += "</div>";
+      });
+    } else {
+      html += '<p class="guide-mock-note">No example pictures yet.</p>';
+      html += '<div class="bank-edit-example" data-example-row>';
+      html += '<label>Image URL <input name="example_src" type="url" value=""></label>';
+      html += '<label>Alt text <input name="example_alt" type="text" value=""></label>';
+      html += "</div>";
+    }
+    html += '<button type="button" class="btn btn--small btn--ghost" data-add-example="1">Add image</button>';
+
+    html += '<p class="section-label">In class</p>';
+    html += '<div class="bank-edit-steps" data-bank-steps>';
+    steps.forEach(function (step, i) {
+      html += '<fieldset class="bank-edit-step" data-step-row>';
+      html += "<legend>Step " + (i + 1) + "</legend>";
+      html += '<label>Summary <input name="step_summary" type="text" value="' + esc(step.summary || "") + '"></label>';
+      html += '<label>Body <textarea name="step_body" rows="3">' + esc(step.body || "") + "</textarea></label>";
+      html += '<label>Video URL <input name="step_video" type="url" value="' + esc(step.video || "") + '"></label>';
+      html += "</fieldset>";
+    });
+    html += "</div>";
+    html += '<button type="button" class="btn btn--small btn--ghost" data-add-step="1">Add step</button>';
+
     html += '<div class="admin-session-tools">';
     html += '<button type="submit" class="btn btn--small">Save</button>';
     html += '<button type="button" class="btn btn--small btn--ghost" data-bank-cancel="1">Cancel</button>';
@@ -1161,6 +1205,43 @@
         render(null);
       });
     });
+    function allValues(form, name) {
+      return Array.prototype.map.call(form.querySelectorAll('[name="' + name + '"]'), function (el) {
+        return el.value;
+      });
+    }
+
+    root.querySelectorAll("[data-add-step]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var wrap = root.querySelector("[data-bank-steps]");
+        if (!wrap) return;
+        var n = wrap.querySelectorAll("[data-step-row]").length + 1;
+        var fs = document.createElement("fieldset");
+        fs.className = "bank-edit-step";
+        fs.setAttribute("data-step-row", "");
+        fs.innerHTML = "<legend>Step " + n + "</legend>" +
+          '<label>Summary <input name="step_summary" type="text" value=""></label>' +
+          '<label>Body <textarea name="step_body" rows="3"></textarea></label>' +
+          '<label>Video URL <input name="step_video" type="url" value=""></label>';
+        wrap.appendChild(fs);
+      });
+    });
+
+    root.querySelectorAll("[data-add-example]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var row = document.createElement("div");
+        row.className = "bank-edit-example";
+        row.setAttribute("data-example-row", "");
+        row.innerHTML = '<label>Image URL <input name="example_src" type="url" value=""></label>' +
+          '<label>Alt text <input name="example_alt" type="text" value=""></label>';
+        btn.parentNode.insertBefore(row, btn);
+      });
+    });
+
     root.querySelectorAll("form[data-bank-edit]").forEach(function (form) {
       form.addEventListener("submit", function (event) {
         event.preventDefault();
@@ -1174,7 +1255,11 @@
           done: data.get("done"),
           unfinished: data.get("unfinished"),
           prepare: data.get("prepare"),
-          steps: data.get("steps")
+          exampleSrc: allValues(form, "example_src"),
+          exampleAlt: allValues(form, "example_alt"),
+          stepSummary: allValues(form, "step_summary"),
+          stepBody: allValues(form, "step_body"),
+          stepVideo: allValues(form, "step_video")
         })) {
           editingBankId = id;
           render(null);
