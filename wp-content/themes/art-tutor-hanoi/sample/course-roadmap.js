@@ -119,7 +119,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=remove-1", "2": "teacher.html?v=remove-1", "3": "teacher-buoi-3.html?v=remove-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=no-add-1", "2": "teacher.html?v=no-add-1", "3": "teacher-buoi-3.html?v=no-add-1" };
 
   var reviews = {
     "1": {
