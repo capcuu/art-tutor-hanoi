@@ -11,6 +11,8 @@
   --cream: #faf8f4;
   --sky: #dceaf5;
   --mint: #f7fafa;
+  --star-yellow: #f5c518;
+  --star-yellow-soft: #fff3c4;
   --page: 880px;
 }
 
@@ -721,9 +723,11 @@ body.is-sorting-track .track--sortable .track__item button {
 
 .parent-stars__mark {
   flex: none;
-  color: var(--navy);
+  color: var(--star-yellow, #f5c518);
+  font-size: 22px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
+  line-height: 1;
 }
 
 .parent-note p {
@@ -827,7 +831,7 @@ body.is-sorting-track .track--sortable .track__item button {
 
 .star-pick {
   display: flex;
-  gap: 6px;
+  gap: 10px;
 }
 
 .star-pick label {
@@ -843,30 +847,59 @@ body.is-sorting-track .track--sortable .track__item button {
   clip: rect(0 0 0 0);
 }
 
+@keyframes ath-star-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.07);
+    filter: brightness(1.12);
+  }
+}
+
 .star-pick span {
-  display: inline-block;
-  min-width: 4.6em;
-  padding: 6px 8px;
-  border: 1px solid var(--section-divider);
-  border-radius: 8px;
-  background: var(--white);
-  color: var(--text-muted);
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 4.8em;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--star-yellow, #f5c518);
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1;
   text-align: center;
   cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  animation: ath-star-pulse 2.6s ease-in-out infinite;
+}
+
+.star-pick label:hover span {
+  color: #efb700;
 }
 
 .star-pick input:checked + span {
-  border-color: var(--navy);
-  background: #e7f6f5;
-  color: var(--navy);
+  border-color: var(--star-yellow, #f5c518);
+  background: var(--star-yellow-soft, #fff3c4);
+  color: #e0a800;
+  animation: ath-star-pulse 1.5s ease-in-out infinite;
 }
 
 .star-pick input:focus-visible + span {
-  outline: 2px solid var(--navy);
+  outline: 2px solid var(--star-yellow, #f5c518);
   outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-pick span,
+  .star-pick input:checked + span {
+    animation: none;
+  }
 }
 
 .after-class__preview {
