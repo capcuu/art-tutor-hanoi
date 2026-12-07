@@ -183,7 +183,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=today-persist-1", "2": "teacher.html?v=today-persist-1", "3": "teacher-buoi-3.html?v=today-persist-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=teacher-guide-1", "2": "teacher.html?v=teacher-guide-1", "3": "teacher-buoi-3.html?v=teacher-guide-1" };
 
   var reviews = {
     "1": {
@@ -882,18 +882,21 @@
     return true;
   }
 
-  function adminGuideHtml(s, role, today) {
+  function sessionGuideHtml(s, role, today) {
     var guide = getGuide(s);
     var word = statusWord(s, today);
     var idx = Number(s.n) - 1;
     var meta = continueMeta(idx);
+    var isAdmin = role === "admin";
     var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
     var html = '<article class="roadmap__item lesson guide-view ' + cls + '" id="session-detail">';
     html += '<div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span></div>';
     html += '<p class="section-label">Teacher guide / Giáo án</p>';
-    html += "<h2>" + esc(displayName({ name: guide.title || s.name, nameVi: s.nameVi }, "admin")) + "</h2>";
-    html += '<div class="guide-mock-tools"><button type="button" class="btn btn--small" data-edit-bank="' + esc(s.lessonId || s.id) + '">Edit session</button>';
-    html += '<span class="guide-mock-note">Edits the Sessions bank template (saved in this browser)</span></div>';
+    html += "<h2>" + esc(displayName({ name: guide.title || s.name, nameVi: s.nameVi }, isAdmin ? "admin" : role)) + "</h2>";
+    if (isAdmin) {
+      html += '<div class="guide-mock-tools"><button type="button" class="btn btn--small" data-edit-bank="' + esc(s.lessonId || s.id) + '">Edit session</button>';
+      html += '<span class="guide-mock-note">Edits the Sessions bank template (saved in this browser)</span></div>';
+    }
     html += '<p class="lesson-goal"><strong>Goal.</strong> ' + esc(guide.goal || s.goal) + "</p>";
     if (guide.done) html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(guide.done) + "</p>";
     if (guide.unfinished) html += "<p><strong>If it is not finished.</strong> " + esc(guide.unfinished) + "</p>";
@@ -938,17 +941,24 @@
       }
     }
 
-    html += '<div class="admin-session-tools">';
-    if (word !== "Today") {
-      html += '<button type="button" class="btn btn--small" data-mark-today="' + s.n + '">Mark as Today / Đặt Hôm nay</button>';
-    } else {
-      html += '<p class="admin-session-tools__now">This is Today / Đây là Hôm nay.</p>';
+    if (isAdmin) {
+      html += '<div class="admin-session-tools">';
+      if (word !== "Today") {
+        html += '<button type="button" class="btn btn--small" data-mark-today="' + s.n + '">Mark as Today / Đặt Hôm nay</button>';
+      } else {
+        html += '<p class="admin-session-tools__now">This is Today / Đây là Hôm nay.</p>';
+      }
+      if (meta.laterOfPair) {
+        html += '<button type="button" class="btn btn--small btn--ghost" data-split-sid="' + esc(s.sid) + '">Split / Tách</button>';
+      }
+      html += "</div>";
     }
-    if (meta.laterOfPair) {
-      html += '<button type="button" class="btn btn--small btn--ghost" data-split-sid="' + esc(s.sid) + '">Split / Tách</button>';
-    }
-    html += "</div></article>";
+    html += "</article>";
     return html;
+  }
+
+  function adminGuideHtml(s, role, today) {
+    return sessionGuideHtml(s, role || "admin", today);
   }
 
   function templateGuideHtml(lesson) {
@@ -1057,9 +1067,10 @@
   }
 
   function detailHtml(s, role, today, here) {
-
-
     if (!s || !s.n) return "";
+    if (role === "admin" || role === "teacher") {
+      return sessionGuideHtml(s, role, today);
+    }
     var word = statusWord(s, today);
     var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
     var idx = Number(s.n) - 1;
@@ -1075,17 +1086,6 @@
     var evaluated = role === "parent" && word === "Done" && reviews[s.lessonId || s.id];
     html += (role === "parent" && word === "Done") ? artworkHtml(s) : exampleHtml(s);
     if (evaluated) html += reviewHtml(s);
-    if (role === "teacher") {
-      html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(s.done) + "</p>";
-      var plan = plans[s.lessonId || s.id];
-      if (plan) {
-        var currentAttr = plan.split("?")[0] === here ? ' aria-current="page"' : "";
-        html += '<p class="plan-link"><a href="' + plan + '"' + currentAttr + ">Open the written plan</a></p>";
-      }
-    }
-    if (role === "admin") {
-      return adminGuideHtml(s, role, today);
-    }
     html += "</article>";
     return html;
   }
@@ -1771,7 +1771,7 @@
       ? '<p class="next-session">Next: Session ' + next.n + " — " + esc(displayName(next, role === "parent" ? "parent" : role)) + ".</p>"
       : '<p class="next-session">This is the last session in Basic Course 5–8.</p>';
     if (role === "teacher") {
-      html += '<p class="assign-note">Today you teach only the assigned session: session ' + state.session + ". Opening another session shows its note. It does not change today’s lesson.</p>";
+      html += '<p class="assign-note">Today you teach only the assigned session: session ' + state.session + ". Opening another session shows its full teacher guide. It does not change today’s lesson.</p>";
     }
     if (canSort) {
       html += '<p class="pool-label">Active (' + sessions.length + ')</p>';
