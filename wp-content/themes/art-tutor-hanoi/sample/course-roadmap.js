@@ -183,7 +183,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=per-step-delete-1", "2": "teacher.html?v=per-step-delete-1", "3": "teacher-buoi-3.html?v=per-step-delete-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=prepare-first-1", "2": "teacher.html?v=prepare-first-1", "3": "teacher-buoi-3.html?v=prepare-first-1" };
 
   var reviews = {
     "1": {
@@ -905,8 +905,27 @@
     if (guide.done) html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(guide.done) + "</p>";
     if (guide.unfinished) html += "<p><strong>If it is not finished.</strong> " + esc(guide.unfinished) + "</p>";
 
+    if ((guide.prepare && guide.prepare.length) || (guide.examples && guide.examples.length)) {
+      html += '<section class="guide-section"><p class="section-label">Prepare</p>';
+      if (guide.prepare && guide.prepare.length) {
+        html += '<ul class="plain-list">';
+        guide.prepare.forEach(function (item) {
+          html += "<li>" + esc(item) + "</li>";
+        });
+        html += "</ul>";
+      }
+      if (guide.examples && guide.examples.length) {
+        html += '<figure class="session-examples">';
+        guide.examples.forEach(function (img) {
+          html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375">';
+        });
+        html += "<figcaption>Prepare pictures</figcaption></figure>";
+      }
+      html += "</section>";
+    }
+
     if (guide.steps && guide.steps.length) {
-      html += '<p class="section-label">In class</p><ol class="steps">';
+      html += '<section class="guide-section"><p class="section-label">In class</p><ol class="steps">';
       guide.steps.forEach(function (step, i) {
         html += '<li><span class="steps__n">' + (i + 1) + '</span><details class="explain"' + (i === 0 ? " open" : "") + ">";
         html += "<summary>" + esc(step.summary || ("Step " + (i + 1))) + "</summary>";
@@ -924,25 +943,7 @@
         }
         html += "</div></details></li>";
       });
-      html += "</ol>";
-    }
-
-    if ((guide.prepare && guide.prepare.length) || (guide.examples && guide.examples.length)) {
-      html += '<p class="section-label">Prepare</p>';
-      if (guide.prepare && guide.prepare.length) {
-        html += '<ul class="plain-list">';
-        guide.prepare.forEach(function (item) {
-          html += "<li>" + esc(item) + "</li>";
-        });
-        html += "</ul>";
-      }
-      if (guide.examples && guide.examples.length) {
-        html += '<figure class="session-examples">';
-        guide.examples.forEach(function (img) {
-          html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375">';
-        });
-        html += "<figcaption>Prepare pictures</figcaption></figure>";
-      }
+      html += "</ol></section>";
     }
 
     if (isAdmin) {
@@ -977,8 +978,26 @@
     if (guide.done || lesson.done) html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(guide.done || lesson.done) + "</p>";
     if (guide.unfinished) html += "<p><strong>If it is not finished.</strong> " + esc(guide.unfinished) + "</p>";
 
+    if ((guide.prepare && guide.prepare.length) || (guide.examples && guide.examples.length) || (lesson.examples && lesson.examples.length)) {
+      html += '<section class="guide-section"><p class="section-label">Prepare</p>';
+      if (guide.prepare && guide.prepare.length) {
+        html += '<ul class="plain-list">';
+        guide.prepare.forEach(function (item) { html += "<li>" + esc(item) + "</li>"; });
+        html += "</ul>";
+      }
+      var pics = (guide.examples && guide.examples.length) ? guide.examples : (lesson.examples || []);
+      if (pics.length) {
+        html += '<figure class="session-examples">';
+        pics.forEach(function (img) {
+          html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375">';
+        });
+        html += "<figcaption>Prepare pictures</figcaption></figure>";
+      }
+      html += "</section>";
+    }
+
     if (guide.steps && guide.steps.length) {
-      html += '<p class="section-label">In class</p><ol class="steps">';
+      html += '<section class="guide-section"><p class="section-label">In class</p><ol class="steps">';
       guide.steps.forEach(function (step, i) {
         html += '<li><span class="steps__n">' + (i + 1) + '</span><details class="explain"' + (i === 0 ? " open" : "") + ">";
         html += "<summary>" + esc(step.summary || ("Step " + (i + 1))) + "</summary>";
@@ -996,24 +1015,7 @@
         }
         html += "</div></details></li>";
       });
-      html += "</ol>";
-    }
-
-    if ((guide.prepare && guide.prepare.length) || (guide.examples && guide.examples.length) || (lesson.examples && lesson.examples.length)) {
-      html += '<p class="section-label">Prepare</p>';
-      if (guide.prepare && guide.prepare.length) {
-        html += '<ul class="plain-list">';
-        guide.prepare.forEach(function (item) { html += "<li>" + esc(item) + "</li>"; });
-        html += "</ul>";
-      }
-      var pics = (guide.examples && guide.examples.length) ? guide.examples : (lesson.examples || []);
-      if (pics.length) {
-        html += '<figure class="session-examples">';
-        pics.forEach(function (img) {
-          html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375">';
-        });
-        html += "<figcaption>Prepare pictures</figcaption></figure>";
-      }
+      html += "</ol></section>";
     }
     html += "</article>";
     return html;
@@ -1030,21 +1032,20 @@
     html += '<p class="section-label">Edit session template</p>';
     html += "<h2>" + esc(displayName(lesson, "admin")) + "</h2>";
     html += '<form class="bank-edit-form" data-bank-edit="' + esc(lesson.id) + '">';
+
+    html += '<section class="bank-edit-section">';
+    html += '<h3 class="bank-edit-section__title">Title &amp; goal</h3>';
+    html += '<div class="bank-edit-section__body">';
     html += '<label>Title (EN)<input name="name" type="text" value="' + esc(lesson.name || "") + '" required></label>';
     html += '<label>Title (VI)<input name="nameVi" type="text" value="' + esc(lesson.nameVi || "") + '"></label>';
-    html += '<label>Goal<textarea name="goal" rows="3">' + esc(lesson.goal || guide.goal || "") + "</textarea></label>";
-    html += '<label>Done when<textarea name="done" rows="2">' + esc(lesson.done || guide.done || "") + "</textarea></label>";
-    html += '<label>If unfinished<textarea name="unfinished" rows="2">' + esc(guide.unfinished || "") + "</textarea></label>";
+    html += '<label>Goal<textarea name="goal" rows="3">' + esc(lesson.goal || guide.goal || "") + "</textarea></label>';
+    html += '<label>Done when<textarea name="done" rows="2">' + esc(lesson.done || guide.done || "") + "</textarea></label>';
+    html += '<label>If unfinished<textarea name="unfinished" rows="2">' + esc(guide.unfinished || "") + "</textarea></label>';
+    html += "</div></section>";
 
-    html += '<p class="section-label">In class</p>';
-    html += '<div class="bank-edit-steps" data-bank-steps>';
-    steps.forEach(function (step, i) {
-      html += stepEditorHtml(step, i);
-    });
-    html += "</div>";
-    html += '<button type="button" class="btn btn--small btn--ghost" data-add-step="1">Add step</button>';
-
-    html += '<p class="section-label">Prepare</p>';
+    html += '<section class="bank-edit-section">';
+    html += '<h3 class="bank-edit-section__title">Prepare</h3>';
+    html += '<div class="bank-edit-section__body">';
     html += '<label class="bank-edit-block">Prepare text <span class="bank-edit-hint">(one item per line)</span>';
     html += '<textarea name="prepare" rows="4">' + esc(prepareText) + "</textarea></label>";
     html += '<p class="bank-edit-sublabel">Prepare pictures</p>';
@@ -1056,8 +1057,20 @@
     }
     html += "</div>";
     html += '<button type="button" class="btn btn--small btn--ghost" data-add-prepare-image="1">Add image</button>';
+    html += "</div></section>";
 
-    html += '<div class="admin-session-tools">';
+    html += '<section class="bank-edit-section">';
+    html += '<h3 class="bank-edit-section__title">In class</h3>';
+    html += '<div class="bank-edit-section__body">';
+    html += '<div class="bank-edit-steps" data-bank-steps>';
+    steps.forEach(function (step, i) {
+      html += stepEditorHtml(step, i);
+    });
+    html += "</div>";
+    html += '<button type="button" class="btn btn--small btn--ghost" data-add-step="1">Add step</button>';
+    html += "</div></section>";
+
+    html += '<div class="admin-session-tools bank-edit-actions">';
     html += '<button type="submit" class="btn btn--small">Save</button>';
     html += '<button type="button" class="btn btn--small btn--ghost" data-bank-cancel="1">Cancel</button>';
     if (!bankInUse(lesson.id) && templates.length > 1) {

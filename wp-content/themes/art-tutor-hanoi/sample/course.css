@@ -367,8 +367,37 @@ body.is-sorting-track .track--sortable.track--twelve {
 
 .bank-edit-form {
   display: grid;
-  gap: 12px;
+  gap: 16px;
   margin-top: 12px;
+}
+
+.bank-edit-section,
+.guide-section {
+  margin: 0;
+  padding: 14px 14px 16px;
+  border: 1px solid #c5d0db;
+  border-radius: 6px;
+  background: #f7f9fb;
+}
+
+.guide-section {
+  margin-top: 14px;
+}
+
+.bank-edit-section__title {
+  margin: 0 0 10px;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.bank-edit-section__body {
+  display: grid;
+  gap: 12px;
+}
+
+.bank-edit-actions {
+  margin-top: 4px;
 }
 
 .bank-edit-form label {
