@@ -183,7 +183,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=prepare-first-1", "2": "teacher.html?v=prepare-first-1", "3": "teacher-buoi-3.html?v=prepare-first-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=js-fix-1", "2": "teacher.html?v=js-fix-1", "3": "teacher-buoi-3.html?v=js-fix-1" };
 
   var reviews = {
     "1": {
@@ -1038,9 +1038,9 @@
     html += '<div class="bank-edit-section__body">';
     html += '<label>Title (EN)<input name="name" type="text" value="' + esc(lesson.name || "") + '" required></label>';
     html += '<label>Title (VI)<input name="nameVi" type="text" value="' + esc(lesson.nameVi || "") + '"></label>';
-    html += '<label>Goal<textarea name="goal" rows="3">' + esc(lesson.goal || guide.goal || "") + "</textarea></label>';
-    html += '<label>Done when<textarea name="done" rows="2">' + esc(lesson.done || guide.done || "") + "</textarea></label>';
-    html += '<label>If unfinished<textarea name="unfinished" rows="2">' + esc(guide.unfinished || "") + "</textarea></label>';
+    html += '<label>Goal<textarea name="goal" rows="3">' + esc(lesson.goal || guide.goal || "") + "</textarea></label>";
+    html += '<label>Done when<textarea name="done" rows="2">' + esc(lesson.done || guide.done || "") + "</textarea></label>";
+    html += '<label>If unfinished<textarea name="unfinished" rows="2">' + esc(guide.unfinished || "") + "</textarea></label>";
     html += "</div></section>";
 
     html += '<section class="bank-edit-section">';
