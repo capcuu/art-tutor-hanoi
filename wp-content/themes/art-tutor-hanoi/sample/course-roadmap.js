@@ -107,6 +107,7 @@
   var templates = [];
   var catalog = {};
   var editingBankId = null;
+  var viewingBankId = null;
   var suppressUiClick = false;
 
   var POOL_KEY = "ath-sample-suki-pools-v3";
@@ -182,7 +183,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=edit-order-1", "2": "teacher.html?v=edit-order-1", "3": "teacher-buoi-3.html?v=edit-order-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=view-default-1", "2": "teacher.html?v=view-default-1", "3": "teacher-buoi-3.html?v=view-default-1" };
 
   var reviews = {
     "1": {
@@ -640,7 +641,8 @@
     defaultGuides[id] = defaultGuideFor(lesson);
     saveBank();
     saveGuides();
-    editingBankId = id;
+    editingBankId = null;
+    viewingBankId = id;
     return id;
   }
 
@@ -660,6 +662,7 @@
     saveBank();
     saveGuides();
     if (editingBankId === id) editingBankId = null;
+    if (viewingBankId === id) viewingBankId = null;
     return true;
   }
 
@@ -916,7 +919,62 @@
     return html;
   }
 
+  function templateGuideHtml(lesson) {
+    if (!lesson) return "";
+    var guide = getGuide(lesson);
+    var html = '<article class="roadmap__item lesson guide-view bank-view" id="session-detail">';
+    html += '<p class="section-label">Teacher guide / Giáo án</p>';
+    html += "<h2>" + esc(displayName(lesson, "admin")) + "</h2>";
+    html += '<div class="guide-mock-tools"><button type="button" class="btn btn--small" data-edit-bank="' + esc(lesson.id) + '">Edit session</button>';
+    html += '<span class="guide-mock-note">Viewing Sessions bank template</span></div>';
+    if (guide.goal || lesson.goal) html += '<p class="lesson-goal"><strong>Goal.</strong> ' + esc(guide.goal || lesson.goal) + "</p>";
+    if (guide.done || lesson.done) html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(guide.done || lesson.done) + "</p>";
+    if (guide.unfinished) html += "<p><strong>If it is not finished.</strong> " + esc(guide.unfinished) + "</p>";
+
+    if (guide.steps && guide.steps.length) {
+      html += '<p class="section-label">In class</p><ol class="steps">';
+      guide.steps.forEach(function (step, i) {
+        html += '<li><span class="steps__n">' + (i + 1) + '</span><details class="explain"' + (i === 0 ? " open" : "") + ">";
+        html += "<summary>" + esc(step.summary || ("Step " + (i + 1))) + "</summary>";
+        html += '<div class="explain__body">';
+        if (step.body) html += "<p>" + esc(step.body) + "</p>";
+        if (step.video) {
+          html += '<div class="explain__video"><iframe src="' + esc(step.video) + '" title="' + esc(step.summary || "Step video") + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
+        }
+        if (step.images && step.images.length) {
+          html += '<figure class="explain__figs">';
+          step.images.forEach(function (img) {
+            html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="800" height="500" loading="lazy">';
+          });
+          html += "</figure>";
+        }
+        html += "</div></details></li>";
+      });
+      html += "</ol>";
+    }
+
+    if ((guide.prepare && guide.prepare.length) || (guide.examples && guide.examples.length) || (lesson.examples && lesson.examples.length)) {
+      html += '<p class="section-label">Prepare</p>';
+      if (guide.prepare && guide.prepare.length) {
+        html += '<ul class="plain-list">';
+        guide.prepare.forEach(function (item) { html += "<li>" + esc(item) + "</li>"; });
+        html += "</ul>";
+      }
+      var pics = (guide.examples && guide.examples.length) ? guide.examples : (lesson.examples || []);
+      if (pics.length) {
+        html += '<figure class="session-examples">';
+        pics.forEach(function (img) {
+          html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375">';
+        });
+        html += "<figcaption>Prepare pictures</figcaption></figure>";
+      }
+    }
+    html += "</article>";
+    return html;
+  }
+
   function bankEditHtml(lesson) {
+
     if (!lesson) return "";
     var guide = getGuide(lesson);
     var prepareText = (guide.prepare || []).join("\n");
@@ -1169,9 +1227,10 @@
   function cardHtml(s, role, state, openN, bank, index) {
     if (bank) {
       var del = '<button type="button" class="track__bank-x" data-delete-bank="' + esc(s.id) + '" title="Delete template" aria-label="Delete ' + esc(displayName(s, role)) + '">×</button>';
-      var openCls = editingBankId === s.id ? " is-open" : "";
+      var selected = viewingBankId === s.id || editingBankId === s.id;
+      var openCls = selected ? " is-open" : "";
       return '<li class="track__item is-bank' + openCls + '" data-lesson-id="' + s.id + '" data-pool="bank">' +
-        '<button type="button" data-edit-bank="' + esc(s.id) + '" aria-pressed="' + (editingBankId === s.id ? "true" : "false") + '" aria-controls="session-detail" aria-label="' + esc(displayName(s, role)) + ' (bank)">' +
+        '<button type="button" data-view-bank="' + esc(s.id) + '" aria-pressed="' + (selected ? "true" : "false") + '" aria-controls="session-detail" aria-label="' + esc(displayName(s, role)) + ' (bank)">' +
         cardInner(s, role, state, openN, true) + "</button>" + del + "</li>";
     }
     var word = statusWord(s, state.session);
@@ -1201,6 +1260,7 @@
     var n = button.getAttribute("data-open-session");
     if (!n) return;
     editingBankId = null;
+    viewingBankId = null;
     var openLesson = find(n);
     if (openLesson) openRef.sid = openLesson.sid;
     root.querySelectorAll("[data-open-session]").forEach(function (other) {
@@ -1219,6 +1279,7 @@
         event.stopPropagation();
         if (setToday(btn.getAttribute("data-mark-today"))) {
           editingBankId = null;
+          viewingBankId = null;
           render(null);
           if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
         }
@@ -1231,6 +1292,7 @@
         var sid = btn.getAttribute("data-split-sid");
         if (splitContinue(sid)) {
           editingBankId = null;
+          viewingBankId = null;
           render(sid);
           if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
         }
@@ -1259,12 +1321,24 @@
         }
       });
     });
+    root.querySelectorAll("[data-view-bank]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (suppressUiClick) return;
+        editingBankId = null;
+        viewingBankId = btn.getAttribute("data-view-bank");
+        render(null);
+      });
+    });
     root.querySelectorAll("[data-edit-bank]").forEach(function (btn) {
       btn.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
         if (suppressUiClick) return;
-        editingBankId = btn.getAttribute("data-edit-bank");
+        var id = btn.getAttribute("data-edit-bank");
+        viewingBankId = id;
+        editingBankId = id;
         render(null);
       });
     });
@@ -1273,6 +1347,7 @@
         event.preventDefault();
         event.stopPropagation();
         editingBankId = null;
+        // Stay on the viewed template (content), do not keep the edit form open.
         render(null);
       });
     });
@@ -1473,7 +1548,8 @@
           exampleAlt: allValues(form, "example_alt"),
           steps: collectStepsFromForm(form)
         })) {
-          editingBankId = id;
+          editingBankId = null;
+          viewingBankId = id;
           render(null);
           if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
         }
@@ -1678,7 +1754,7 @@
     if (canSort) {
       html += '<p class="pool-label">Sessions (' + templates.length + ')</p>';
       html += '<p class="pool-actions"><button type="button" class="btn btn--small" data-add-bank="1">Add session</button></p>';
-      html += '<ol class="track track--twelve track--sortable track--bank" data-pool="bank" aria-label="Lesson bank. Click to edit. Drag onto Active to replace. Drag out to delete.">';
+      html += '<ol class="track track--twelve track--sortable track--bank" data-pool="bank" aria-label="Lesson bank. Click to view. Edit opens from Edit session. Drag onto Active to replace. Drag out to delete.">';
       templates.forEach(function (lesson) {
         html += cardHtml(lesson, role, state, openN, true, -1);
       });
@@ -1688,6 +1764,8 @@
     var detail = "";
     if (canSort && editingBankId && catalog[editingBankId]) {
       detail = bankEditHtml(catalog[editingBankId]);
+    } else if (canSort && viewingBankId && catalog[viewingBankId]) {
+      detail = templateGuideHtml(catalog[viewingBankId]);
     } else {
       detail = detailHtml(find(openN), role, state.session, here);
     }
