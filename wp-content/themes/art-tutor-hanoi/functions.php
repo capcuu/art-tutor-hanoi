@@ -54,6 +54,7 @@ require_once ATH_THEME_DIR . '/inc/assets.php';
 require_once ATH_THEME_DIR . '/inc/layout.php';
 require_once ATH_THEME_DIR . '/inc/rewrites.php';
 require_once ATH_THEME_DIR . '/inc/legacy-redirects.php';
+require_once ATH_THEME_DIR . '/inc/ath-ai-public-off.php';
 require_once ATH_THEME_DIR . '/inc/seo.php';
 require_once ATH_THEME_DIR . '/inc/seo-schema.php';
 require_once ATH_THEME_DIR . '/inc/seo-onpage.php';

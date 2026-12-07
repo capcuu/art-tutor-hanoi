@@ -29,6 +29,7 @@ function ath_legacy_redirect_paths() {
 		'1-day-creative-workshops-in-hanoi'        => ath_page_url( 'workshops' ),
 		'top-5-art-workshops-in-hanoi-for-expats-travelers' => ath_page_url( 'workshops' ),
 		'art-workshops-in-hanoi-for-travelers-2025' => ath_page_url( 'workshops' ),
+		'ai-art-critique-trained-by-artists'    => ath_page_url( 'art-feedback' ),
 	);
 
 	return apply_filters( 'ath_legacy_redirect_paths', $map );
