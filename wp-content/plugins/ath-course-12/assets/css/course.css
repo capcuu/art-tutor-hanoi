@@ -725,6 +725,12 @@ body.is-sorting-track {
   -webkit-touch-callout: none;
 }
 
+html.is-drag-scroll-lock,
+body.is-drag-scroll-lock {
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
 body.is-sorting-track,
 body.is-sorting-track * {
   -webkit-user-select: none !important;

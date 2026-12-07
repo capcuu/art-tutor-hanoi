@@ -1940,10 +1940,58 @@
       drag.holdTimer = null;
     }
 
+    function onTouchMoveBlock(event) {
+      // Non-passive touchmove: once armed, block page scroll for this gesture.
+      if (!drag || !drag.armed) return;
+      if (event.cancelable) event.preventDefault();
+    }
+
+    function lockScrollForDrag() {
+      if (!drag || drag.scrollLocked) return;
+      drag.scrollLocked = true;
+      drag.scrollY = window.scrollY || window.pageYOffset || 0;
+      document.documentElement.classList.add("is-drag-scroll-lock");
+      document.body.classList.add("is-sorting-track", "is-drag-scroll-lock");
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+      document.body.style.position = "fixed";
+      document.body.style.top = (-drag.scrollY) + "px";
+      document.body.style.left = "0";
+      document.body.style.right = "0";
+      document.body.style.width = "100%";
+      window.addEventListener("touchmove", onTouchMoveBlock, { capture: true, passive: false });
+    }
+
+    function unlockScrollForDrag() {
+      var y = 0;
+      if (drag && drag.scrollLocked) {
+        y = drag.scrollY || 0;
+        drag.scrollLocked = false;
+      } else if (!document.body.classList.contains("is-drag-scroll-lock")) {
+        return;
+      }
+      window.removeEventListener("touchmove", onTouchMoveBlock, { capture: true });
+      document.documentElement.classList.remove("is-drag-scroll-lock");
+      document.body.classList.remove("is-drag-scroll-lock");
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.left = "";
+      document.body.style.right = "";
+      document.body.style.width = "";
+      window.scrollTo(0, y);
+    }
+
     function armDrag() {
       if (!drag || drag.armed) return;
       drag.armed = true;
       drag.item.classList.add("is-drag-armed");
+      drag.item.style.touchAction = "none";
+      drag.item.querySelectorAll("button").forEach(function (btn) {
+        btn.style.touchAction = "none";
+      });
+      lockScrollForDrag();
       try {
         if (drag.pointerId != null) drag.item.setPointerCapture(drag.pointerId);
       } catch (err) {}
@@ -1952,10 +2000,15 @@
     function clearDragChrome(item) {
       if (item) {
         item.classList.remove("is-dragging", "is-drag-armed");
+        item.style.touchAction = "";
+        item.querySelectorAll("button").forEach(function (btn) {
+          btn.style.touchAction = "";
+        });
         try {
           if (drag && drag.pointerId != null) item.releasePointerCapture(drag.pointerId);
         } catch (err) {}
       }
+      unlockScrollForDrag();
       document.body.classList.remove("is-sorting-track", "is-drop-remove");
     }
 
@@ -2053,6 +2106,8 @@
         }
         return;
       }
+      // Armed: claim the gesture so iOS cannot start page scroll mid-drag.
+      if (event.cancelable) event.preventDefault();
       if (!drag.active) {
         if (dist2 < 36) return;
         drag.active = true;
@@ -2073,7 +2128,6 @@
         drag.offsetX = event.clientX - drag.item.getBoundingClientRect().left;
         drag.offsetY = event.clientY - drag.item.getBoundingClientRect().top;
       }
-      event.preventDefault();
       drag.ghost.style.width = drag.item.offsetWidth + "px";
       drag.ghost.style.left = (event.clientX - drag.offsetX) + "px";
       drag.ghost.style.top = (event.clientY - drag.offsetY) + "px";
@@ -2160,6 +2214,8 @@
           maxDist2: 0,
           lastX: event.clientX,
           lastY: event.clientY,
+          scrollLocked: false,
+          scrollY: 0,
           ghost: null,
           offsetX: 0,
           offsetY: 0
@@ -2172,7 +2228,7 @@
         } else {
           armDrag();
         }
-        window.addEventListener("pointermove", onPointerMove, true);
+        window.addEventListener("pointermove", onPointerMove, { capture: true, passive: false });
         window.addEventListener("pointerup", onPointerUp, true);
         window.addEventListener("pointercancel", onPointerCancel, true);
       });
