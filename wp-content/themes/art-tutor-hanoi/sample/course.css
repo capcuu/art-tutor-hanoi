@@ -1574,3 +1574,56 @@ summary:focus-visible,
   font-weight: 700;
   color: var(--navy);
 }
+
+.bank-edit-sublabel {
+  margin: 10px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.bank-edit-step-media,
+.bank-edit-step-video {
+  margin-top: 10px;
+}
+
+.bank-edit-step-image {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 10px;
+  border: 1px dashed #c5d0db;
+  border-radius: 4px;
+  background: #fafbfc;
+}
+
+.bank-edit-media-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.bank-edit-file-btn {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.bank-edit-file-btn input[type="file"] {
+  display: none;
+}
+
+.bank-edit-video-preview {
+  margin: 8px 0;
+}
+
+.bank-edit-video-preview iframe,
+.bank-edit-video-preview video {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #111;
+}

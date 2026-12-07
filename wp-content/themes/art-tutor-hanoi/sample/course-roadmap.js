@@ -182,7 +182,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=bank-fields-1", "2": "teacher.html?v=bank-fields-1", "3": "teacher-buoi-3.html?v=bank-fields-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=step-media-1", "2": "teacher.html?v=step-media-1", "3": "teacher-buoi-3.html?v=step-media-1" };
 
   var reviews = {
     "1": {
@@ -663,6 +663,138 @@
     return true;
   }
 
+
+  function cloudinaryConfig() {
+    var fromCourse = (window.ATH_COURSE_12 && window.ATH_COURSE_12.cloudinary) || {};
+    var fromGlobal = window.ATH_CLOUDINARY || {};
+    var cloudName = String(fromCourse.cloudName || fromGlobal.cloudName || "").trim();
+    var uploadPreset = String(fromCourse.uploadPreset || fromGlobal.uploadPreset || "").trim();
+    var folder = String(fromCourse.folder || fromGlobal.folder || "ath-course-guides").trim();
+    if (!cloudName) return null;
+    return { cloudName: cloudName, uploadPreset: uploadPreset, folder: folder };
+  }
+
+  function readFileAsDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () { resolve(String(reader.result || "")); };
+      reader.onerror = function () { reject(reader.error || new Error("read-failed")); };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function uploadMediaFile(file, resourceType) {
+    var cfg = cloudinaryConfig();
+    var type = resourceType === "video" ? "video" : "image";
+    if (cfg && cfg.uploadPreset) {
+      var body = new FormData();
+      body.append("file", file);
+      body.append("upload_preset", cfg.uploadPreset);
+      if (cfg.folder) body.append("folder", cfg.folder);
+      return fetch("https://api.cloudinary.com/v1_1/" + encodeURIComponent(cfg.cloudName) + "/" + type + "/upload", {
+        method: "POST",
+        body: body
+      }).then(function (res) {
+        if (!res.ok) throw new Error("cloudinary-" + res.status);
+        return res.json();
+      }).then(function (json) {
+        return String(json.secure_url || json.url || "");
+      });
+    }
+    return readFileAsDataUrl(file);
+  }
+
+  function stepImageRowHtml(img) {
+    img = img || { src: "", alt: "" };
+    var html = '<div class="bank-edit-step-image" data-step-image-row>';
+    if (img.src) {
+      html += '<img class="bank-edit-thumb" src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="160" height="120" loading="lazy" data-step-image-preview>';
+    } else {
+      html += '<img class="bank-edit-thumb" src="" alt="" width="160" height="120" hidden data-step-image-preview>';
+    }
+    html += '<label>Image URL <input name="step_image_src" type="url" value="' + esc(img.src || "") + '" data-step-image-src></label>';
+    html += '<label>Alt text <input name="step_image_alt" type="text" value="' + esc(img.alt || "") + '" data-step-image-alt></label>';
+    html += '<div class="bank-edit-media-actions">';
+    html += '<label class="btn btn--small btn--ghost bank-edit-file-btn">Upload<input type="file" accept="image/*" data-step-image-file hidden></label>';
+    html += '<button type="button" class="btn btn--small btn--ghost" data-remove-step-image="1">Delete</button>';
+    html += "</div></div>";
+    return html;
+  }
+
+  function stepEditorHtml(step, index) {
+    step = step || { summary: "", body: "", images: [], video: "" };
+    var images = Array.isArray(step.images) ? step.images : [];
+    var html = '<fieldset class="bank-edit-step" data-step-row>';
+    html += "<legend>Step " + (index + 1) + "</legend>";
+    html += '<label>Summary <input name="step_summary" type="text" value="' + esc(step.summary || "") + '"></label>';
+    html += '<label>Body <textarea name="step_body" rows="3">' + esc(step.body || "") + "</textarea></label>";
+
+    html += '<div class="bank-edit-step-media">';
+    html += '<p class="bank-edit-sublabel">Images</p>';
+    html += '<div data-step-images>';
+    if (images.length) {
+      images.forEach(function (img) { html += stepImageRowHtml(img); });
+    } else {
+      html += stepImageRowHtml({ src: "", alt: "" });
+    }
+    html += "</div>";
+    html += '<button type="button" class="btn btn--small btn--ghost" data-add-step-image="1">Add image</button>';
+    html += "</div>";
+
+    html += '<div class="bank-edit-step-video">';
+    html += '<p class="bank-edit-sublabel">Video</p>';
+    html += '<label>Video URL <input name="step_video" type="url" value="' + esc(step.video || "") + '" data-step-video-url></label>';
+    if (step.video && /youtube|youtu\.be|vimeo|nocookie/i.test(step.video)) {
+      html += '<div class="bank-edit-video-preview"><iframe src="' + esc(step.video) + '" title="Step video" loading="lazy" allowfullscreen></iframe></div>';
+    } else if (step.video && /\.(mp4|webm|ogg)(\?|$)/i.test(step.video)) {
+      html += '<div class="bank-edit-video-preview"><video src="' + esc(step.video) + '" controls preload="metadata"></video></div>';
+    } else {
+      html += '<div class="bank-edit-video-preview" hidden></div>';
+    }
+    html += '<div class="bank-edit-media-actions">';
+    html += '<label class="btn btn--small btn--ghost bank-edit-file-btn">Upload video<input type="file" accept="video/*" data-step-video-file hidden></label>';
+    html += '<button type="button" class="btn btn--small btn--ghost" data-clear-step-video="1">Clear video</button>';
+    html += "</div>";
+    if (!cloudinaryConfig() || !cloudinaryConfig().uploadPreset) {
+      html += '<p class="guide-mock-note">Upload uses local preview until Cloudinary uploadPreset is set (ATH_CLOUDINARY / ATH_COURSE_12.cloudinary).</p>';
+    }
+    html += "</div>";
+
+    html += "</fieldset>";
+    return html;
+  }
+
+  function collectStepsFromForm(form) {
+    var steps = [];
+    form.querySelectorAll("[data-step-row]").forEach(function (row) {
+      var summaryEl = row.querySelector('[name="step_summary"]');
+      var bodyEl = row.querySelector('[name="step_body"]');
+      var videoEl = row.querySelector('[name="step_video"]');
+      var summary = summaryEl ? String(summaryEl.value || "").trim() : "";
+      var body = bodyEl ? String(bodyEl.value || "").trim() : "";
+      var video = videoEl ? String(videoEl.value || "").trim() : "";
+      var images = [];
+      row.querySelectorAll("[data-step-image-row]").forEach(function (imgRow) {
+        var srcEl = imgRow.querySelector("[data-step-image-src]");
+        var altEl = imgRow.querySelector("[data-step-image-alt]");
+        var src = srcEl ? String(srcEl.value || "").trim() : "";
+        if (!src) return;
+        images.push({
+          src: src,
+          alt: altEl ? String(altEl.value || "").trim() : ""
+        });
+      });
+      if (!summary && !body && !video && !images.length) return;
+      steps.push({
+        summary: summary || ("Step " + (steps.length + 1)),
+        body: body,
+        images: images,
+        video: video
+      });
+    });
+    return steps;
+  }
+
   function applyBankEdit(lessonId, fields) {
     var id = String(lessonId);
     var lesson = catalog[id];
@@ -691,26 +823,16 @@
     guide.examples = examples;
     lesson.examples = examples.slice();
 
-    var steps = [];
-    var summaries = fields.stepSummary || [];
-    var bodies = fields.stepBody || [];
-    var videos = fields.stepVideo || [];
-    var count = Math.max(summaries.length, bodies.length, videos.length);
-    for (var i = 0; i < count; i++) {
-      var summary = String(summaries[i] || "").trim();
-      var body = String(bodies[i] || "").trim();
-      var video = String(videos[i] || "").trim();
-      if (!summary && !body && !video) continue;
-      var prev = (guide.steps && guide.steps[i]) || {};
-      steps.push({
-        summary: summary || ("Step " + (steps.length + 1)),
-        body: body,
-        images: Array.isArray(prev.images) ? prev.images : [],
-        video: video
-      });
-    }
+    var steps = Array.isArray(fields.steps) ? fields.steps : [];
     if (!steps.length) steps = defaultGuideFor(lesson).steps;
-    guide.steps = steps;
+    guide.steps = steps.map(function (step, i) {
+      return {
+        summary: String((step && step.summary) || ("Step " + (i + 1))),
+        body: String((step && step.body) || ""),
+        images: Array.isArray(step && step.images) ? step.images.filter(function (img) { return img && img.src; }) : [],
+        video: String((step && step.video) || "")
+      };
+    });
 
     defaultGuides[id] = guide;
     saveBank();
@@ -826,12 +948,7 @@
     html += '<p class="section-label">In class</p>';
     html += '<div class="bank-edit-steps" data-bank-steps>';
     steps.forEach(function (step, i) {
-      html += '<fieldset class="bank-edit-step" data-step-row>';
-      html += "<legend>Step " + (i + 1) + "</legend>";
-      html += '<label>Summary <input name="step_summary" type="text" value="' + esc(step.summary || "") + '"></label>';
-      html += '<label>Body <textarea name="step_body" rows="3">' + esc(step.body || "") + "</textarea></label>";
-      html += '<label>Video URL <input name="step_video" type="url" value="' + esc(step.video || "") + '"></label>';
-      html += "</fieldset>";
+      html += stepEditorHtml(step, i);
     });
     html += "</div>";
     html += '<button type="button" class="btn btn--small btn--ghost" data-add-step="1">Add step</button>';
@@ -1165,23 +1282,167 @@
       });
     }
 
+    function renumberStepLegends(wrap) {
+      wrap.querySelectorAll("[data-step-row]").forEach(function (row, i) {
+        var legend = row.querySelector("legend");
+        if (legend) legend.textContent = "Step " + (i + 1);
+      });
+    }
+
+    function bindStepMedia(scope) {
+      scope.querySelectorAll("[data-add-step-image]").forEach(function (btn) {
+        if (btn.getAttribute("data-bound") === "1") return;
+        btn.setAttribute("data-bound", "1");
+        btn.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          var box = btn.parentNode && btn.parentNode.querySelector("[data-step-images]");
+          if (!box) return;
+          box.insertAdjacentHTML("beforeend", stepImageRowHtml({ src: "", alt: "" }));
+          bindStepMedia(box.lastElementChild || box);
+        });
+      });
+
+      scope.querySelectorAll("[data-remove-step-image]").forEach(function (btn) {
+        if (btn.getAttribute("data-bound") === "1") return;
+        btn.setAttribute("data-bound", "1");
+        btn.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          var row = btn.closest("[data-step-image-row]");
+          var box = btn.closest("[data-step-images]");
+          if (!row || !box) return;
+          row.parentNode.removeChild(row);
+          if (!box.querySelector("[data-step-image-row]")) {
+            box.insertAdjacentHTML("beforeend", stepImageRowHtml({ src: "", alt: "" }));
+            bindStepMedia(box);
+          }
+        });
+      });
+
+      scope.querySelectorAll("[data-step-image-file]").forEach(function (input) {
+        if (input.getAttribute("data-bound") === "1") return;
+        input.setAttribute("data-bound", "1");
+        input.addEventListener("change", function () {
+          var file = input.files && input.files[0];
+          if (!file) return;
+          var row = input.closest("[data-step-image-row]");
+          if (!row) return;
+          var srcInput = row.querySelector("[data-step-image-src]");
+          var preview = row.querySelector("[data-step-image-preview]");
+          var status = row.querySelector("[data-upload-status]");
+          if (!status) {
+            status = document.createElement("p");
+            status.className = "guide-mock-note";
+            status.setAttribute("data-upload-status", "");
+            row.appendChild(status);
+          }
+          status.textContent = "Uploading…";
+          uploadMediaFile(file, "image").then(function (url) {
+            if (!url) throw new Error("empty-url");
+            if (srcInput) {
+              srcInput.value = url;
+              srcInput.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+            if (preview) {
+              preview.src = url;
+              preview.hidden = false;
+            }
+            status.textContent = cloudinaryConfig() && cloudinaryConfig().uploadPreset ? "Uploaded to Cloudinary." : "Local preview (paste a Cloudinary URL when ready).";
+          }).catch(function () {
+            status.textContent = "Upload failed. Paste an Image URL instead.";
+          }).then(function () {
+            input.value = "";
+          });
+        });
+      });
+
+      scope.querySelectorAll("[data-step-image-src]").forEach(function (input) {
+        if (input.getAttribute("data-bound") === "1") return;
+        input.setAttribute("data-bound", "1");
+        input.addEventListener("input", function () {
+          var row = input.closest("[data-step-image-row]");
+          var preview = row && row.querySelector("[data-step-image-preview]");
+          if (!preview) return;
+          if (input.value.trim()) {
+            preview.src = input.value.trim();
+            preview.hidden = false;
+          } else {
+            preview.removeAttribute("src");
+            preview.hidden = true;
+          }
+        });
+      });
+
+      scope.querySelectorAll("[data-step-video-file]").forEach(function (input) {
+        if (input.getAttribute("data-bound") === "1") return;
+        input.setAttribute("data-bound", "1");
+        input.addEventListener("change", function () {
+          var file = input.files && input.files[0];
+          if (!file) return;
+          var block = input.closest(".bank-edit-step-video");
+          var urlInput = block && block.querySelector("[data-step-video-url]");
+          var preview = block && block.querySelector(".bank-edit-video-preview");
+          var note = block && block.querySelector("[data-video-upload-status]");
+          if (!note && block) {
+            note = document.createElement("p");
+            note.className = "guide-mock-note";
+            note.setAttribute("data-video-upload-status", "");
+            block.appendChild(note);
+          }
+          if (note) note.textContent = "Uploading…";
+          uploadMediaFile(file, "video").then(function (url) {
+            if (!url) throw new Error("empty-url");
+            if (urlInput) urlInput.value = url;
+            if (preview) {
+              preview.hidden = false;
+              if (/^data:video\//i.test(url) || /\.(mp4|webm|ogg)(\?|$)/i.test(url)) {
+                preview.innerHTML = '<video src="' + esc(url) + '" controls preload="metadata"></video>';
+              } else {
+                preview.innerHTML = '<p class="guide-mock-note">Video URL set.</p>';
+              }
+            }
+            if (note) note.textContent = cloudinaryConfig() && cloudinaryConfig().uploadPreset ? "Uploaded to Cloudinary." : "Local preview URL set.";
+          }).catch(function () {
+            if (note) note.textContent = "Upload failed. Paste a Video URL instead.";
+          }).then(function () {
+            input.value = "";
+          });
+        });
+      });
+
+      scope.querySelectorAll("[data-clear-step-video]").forEach(function (btn) {
+        if (btn.getAttribute("data-bound") === "1") return;
+        btn.setAttribute("data-bound", "1");
+        btn.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          var block = btn.closest(".bank-edit-step-video");
+          var urlInput = block && block.querySelector("[data-step-video-url]");
+          var preview = block && block.querySelector(".bank-edit-video-preview");
+          if (urlInput) urlInput.value = "";
+          if (preview) {
+            preview.innerHTML = "";
+            preview.hidden = true;
+          }
+        });
+      });
+    }
+
     root.querySelectorAll("[data-add-step]").forEach(function (btn) {
       btn.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
         var wrap = root.querySelector("[data-bank-steps]");
         if (!wrap) return;
-        var n = wrap.querySelectorAll("[data-step-row]").length + 1;
-        var fs = document.createElement("fieldset");
-        fs.className = "bank-edit-step";
-        fs.setAttribute("data-step-row", "");
-        fs.innerHTML = "<legend>Step " + n + "</legend>" +
-          '<label>Summary <input name="step_summary" type="text" value=""></label>' +
-          '<label>Body <textarea name="step_body" rows="3"></textarea></label>' +
-          '<label>Video URL <input name="step_video" type="url" value=""></label>';
-        wrap.appendChild(fs);
+        var n = wrap.querySelectorAll("[data-step-row]").length;
+        wrap.insertAdjacentHTML("beforeend", stepEditorHtml({ summary: "", body: "", images: [], video: "" }, n));
+        renumberStepLegends(wrap);
+        bindStepMedia(wrap.lastElementChild || wrap);
       });
     });
+
+    bindStepMedia(root);
 
     root.querySelectorAll("[data-add-example]").forEach(function (btn) {
       btn.addEventListener("click", function (event) {
@@ -1211,9 +1472,7 @@
           prepare: data.get("prepare"),
           exampleSrc: allValues(form, "example_src"),
           exampleAlt: allValues(form, "example_alt"),
-          stepSummary: allValues(form, "step_summary"),
-          stepBody: allValues(form, "step_body"),
-          stepVideo: allValues(form, "step_video")
+          steps: collectStepsFromForm(form)
         })) {
           editingBankId = id;
           render(null);
