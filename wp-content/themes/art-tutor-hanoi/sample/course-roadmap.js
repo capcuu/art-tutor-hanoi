@@ -108,6 +108,7 @@
   var catalog = {};
   var editingBankId = null;
   var viewingBankId = null;
+  var bankPoolOpen = false;
   var suppressUiClick = false;
 
   var POOL_KEY = "ath-sample-suki-pools-v3";
@@ -183,7 +184,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=js-fix-1", "2": "teacher.html?v=js-fix-1", "3": "teacher-buoi-3.html?v=js-fix-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=bank-fold-1", "2": "teacher.html?v=bank-fold-1", "3": "teacher-buoi-3.html?v=bank-fold-1" };
 
   var reviews = {
     "1": {
@@ -1834,14 +1835,17 @@
     });
     html += "</ol>";
     if (canSort) {
-      html += '<p class="pool-label">Sessions (' + templates.length + ')</p>';
+      if (viewingBankId || editingBankId) bankPoolOpen = true;
+      html += '<details class="fold pool-bank"' + (bankPoolOpen ? " open" : "") + '>';
+      html += "<summary>Sessions (" + templates.length + ")</summary>";
+      html += '<div class="fold__body">';
       html += '<p class="pool-actions"><button type="button" class="btn btn--small" data-add-bank="1">Add session</button></p>';
       html += '<ol class="track track--twelve track--sortable track--bank" data-pool="bank" aria-label="Lesson bank. Click to view. Edit opens from Edit session. Drag onto Active to replace. Drag out to delete.">';
       templates.forEach(function (lesson) {
         html += cardHtml(lesson, role, state, openN, true, -1);
       });
       html += '<li class="track__item is-bank is-bank-add" data-pool="bank"><button type="button" data-add-bank="1" aria-label="Add session">+ Add session</button></li>';
-      html += "</ol>";
+      html += "</ol></div></details>";
     }
     var detail = "";
     if (canSort && editingBankId && catalog[editingBankId]) {
@@ -1853,8 +1857,15 @@
     }
     html += '<div data-session-detail>' + detail + "</div>";
     root.innerHTML = html;
-    if (canSort) bindAdminSort(root, role, state, here, openSid);
-    else bindTrackClicks(root, role, state, here, openSid);
+    if (canSort) {
+      var bankFold = root.querySelector("details.pool-bank");
+      if (bankFold) {
+        bankFold.addEventListener("toggle", function () {
+          bankPoolOpen = !!bankFold.open;
+        });
+      }
+      bindAdminSort(root, role, state, here, openSid);
+    } else bindTrackClicks(root, role, state, here, openSid);
   }
 
   function bindAfterClass() {
