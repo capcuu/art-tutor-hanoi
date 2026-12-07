@@ -692,11 +692,16 @@
     return id;
   }
 
-  function deleteBankTemplate(lessonId) {
+  function confirmBankDelete() {
+    return window.confirm("Xóa thật không?");
+  }
+
+  function deleteBankTemplate(lessonId, skipConfirm) {
     var id = String(lessonId);
     if (!catalog[id]) return false;
     if (bankInUse(id)) return false;
     if (templates.length <= 1) return false;
+    if (!skipConfirm && !confirmBankDelete()) return false;
     templates = templates.filter(function (s) { return s.id !== id; });
     delete catalog[id];
     delete defaultGuides[id];
