@@ -13,6 +13,11 @@ $category      = ath_learner_artwork_category_link();
 $is_locked     = post_password_required();
 $lead          = $is_locked ? '' : ath_student_post_lead_text();
 $body_html     = $is_locked ? get_the_password_form() : ath_student_post_body_html();
+
+$crm_picker      = function_exists( 'ath_student_crm_picker' ) ? ath_student_crm_picker() : '';
+$calendar_picker = function_exists( 'ath_student_calendar_picker' ) ? ath_student_calendar_picker() : '';
+$password_picker = function_exists( 'ath_student_password_picker' ) ? ath_student_password_picker() : '';
+$admin_controls  = $crm_picker . $calendar_picker . $password_picker;
 ?>
 <main class="student-artwork-page">
   <nav class="course-breadcrumb" aria-label="Breadcrumb">
@@ -44,11 +49,17 @@ $body_html     = $is_locked ? get_the_password_form() : ath_student_post_body_ht
       <?php endif; ?>
 
       <div class="student-artwork-page__intro">
+        <p class="student-artwork-page__eyebrow">Student artwork</p>
         <h1 class="student-artwork-page__title"><?php echo esc_html( $student_title ); ?></h1>
         <?php if ( $lead !== '' ) : ?>
           <p class="student-artwork-page__subtitle"><?php echo esc_html( $lead ); ?></p>
         <?php endif; ?>
-        <?php echo function_exists( 'ath_student_password_picker' ) ? ath_student_password_picker() : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in the picker. ?>
+        <?php if ( $admin_controls !== '' ) : ?>
+          <div class="student-artwork-page__admin" aria-label="<?php echo esc_attr__( 'Student page admin', 'art-tutor-hanoi' ); ?>">
+            <p class="student-artwork-page__admin-title"><?php echo esc_html__( 'Page settings', 'art-tutor-hanoi' ); ?></p>
+            <?php echo $admin_controls; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in each picker. ?>
+          </div>
+        <?php endif; ?>
       </div>
     </header>
 
