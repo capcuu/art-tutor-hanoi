@@ -317,6 +317,25 @@
     return true;
   }
 
+  function swapActive(fromSid, toSid) {
+    var from = findSlotBySid(fromSid);
+    var to = findSlotBySid(toSid);
+    if (!from || !to || from.index === to.index) return false;
+    var a = from.index;
+    var b = to.index;
+    var tmp = sessions[a];
+    sessions[a] = sessions[b];
+    sessions[b] = tmp;
+    renumber();
+    var lo = Math.min(a, b);
+    var hi = Math.max(a, b);
+    for (var i = Math.max(0, lo - 1); i <= Math.min(sessions.length - 1, hi + 1); i++) {
+      linkWithNeighbors(i);
+    }
+    savePools();
+    return true;
+  }
+
   function replaceFromBank(toSid, lessonId) {
     var hit = findSlotBySid(toSid);
     if (!hit || !catalog[String(lessonId)]) return false;
@@ -654,16 +673,62 @@
 
   function clearDropMarks(root) {
     root.querySelectorAll(".track__item").forEach(function (item) {
-      item.classList.remove("is-drop-before", "is-drop-after", "is-dragging", "is-drop-replace");
+      item.classList.remove("is-drop-before", "is-drop-after", "is-drop-swap", "is-dragging", "is-drop-replace");
     });
   }
 
-  function placeAfterFromPoint(item, clientX, clientY) {
+  // On a card: outer ~28% edges = insert before/after; center = swap.
+  function dropModeFromPoint(item, clientX, clientY) {
     var rect = item.getBoundingClientRect();
-    var x = clientX - rect.left;
-    var y = clientY - rect.top;
-    if (rect.width >= rect.height) return x > rect.width / 2;
-    return y > rect.height / 2;
+    var along = rect.width >= rect.height
+      ? (clientX - rect.left) / Math.max(rect.width, 1)
+      : (clientY - rect.top) / Math.max(rect.height, 1);
+    var edge = 0.28;
+    if (along < edge) return "before";
+    if (along > 1 - edge) return "after";
+    return "swap";
+  }
+
+  function resolveActiveDrop(root, clientX, clientY, excludeItem) {
+    var track = root.querySelector('ol.track[data-pool="active"]');
+    if (!track) return null;
+    var target = document.elementFromPoint(clientX, clientY);
+    var over = target && target.closest ? target.closest(".track__item") : null;
+    if (over && over.getAttribute("data-pool") === "active" && root.contains(over) && over !== excludeItem) {
+      return {
+        el: over,
+        toSid: over.getAttribute("data-slot-id"),
+        mode: dropModeFromPoint(over, clientX, clientY)
+      };
+    }
+    // Gap / edge outside a card: insert relative to the nearest card edge.
+    var trackRect = track.getBoundingClientRect();
+    var onTrack = !!(target && (target === track || track.contains(target)));
+    var nearTrack = clientX >= trackRect.left - 12 && clientX <= trackRect.right + 12 &&
+      clientY >= trackRect.top - 12 && clientY <= trackRect.bottom + 12;
+    if (!onTrack && !nearTrack) return null;
+    var items = Array.prototype.filter.call(track.children, function (el) {
+      return el.classList && el.classList.contains("track__item") && el.getAttribute("data-pool") === "active" && el !== excludeItem;
+    });
+    if (!items.length) return null;
+    var best = null;
+    for (var i = 0; i < items.length; i++) {
+      var rect = items[i].getBoundingClientRect();
+      var horizontal = rect.width >= rect.height;
+      var beforeEdge = horizontal ? rect.left : rect.top;
+      var afterEdge = horizontal ? rect.right : rect.bottom;
+      var pos = horizontal ? clientX : clientY;
+      var beforeDist = Math.abs(pos - beforeEdge);
+      var afterDist = Math.abs(pos - afterEdge);
+      if (!best || beforeDist < best.dist) best = { el: items[i], mode: "before", dist: beforeDist };
+      if (afterDist < best.dist) best = { el: items[i], mode: "after", dist: afterDist };
+    }
+    if (!best) return null;
+    return {
+      el: best.el,
+      toSid: best.el.getAttribute("data-slot-id"),
+      mode: best.mode
+    };
   }
 
   function cardInner(s, role, state, openN, bank) {
@@ -752,12 +817,13 @@
       var target = document.elementFromPoint(clientX, clientY);
       var over = target && target.closest ? target.closest(".track__item") : null;
       var changed = false;
-      if (over && root.contains(over) && over !== item) {
-        if (drag.fromPool === "bank" && over.getAttribute("data-pool") === "active") {
-          changed = replaceFromBank(over.getAttribute("data-slot-id"), drag.lessonId);
-        } else if (drag.fromPool === "active" && over.getAttribute("data-pool") === "active") {
-          var after = placeAfterFromPoint(over, clientX, clientY);
-          changed = reorderActive(drag.fromSid, over.getAttribute("data-slot-id"), after);
+      if (drag.fromPool === "bank" && over && root.contains(over) && over.getAttribute("data-pool") === "active") {
+        changed = replaceFromBank(over.getAttribute("data-slot-id"), drag.lessonId);
+      } else if (drag.fromPool === "active") {
+        var drop = resolveActiveDrop(root, clientX, clientY, item);
+        if (drop) {
+          if (drop.mode === "swap") changed = swapActive(drag.fromSid, drop.toSid);
+          else changed = reorderActive(drag.fromSid, drop.toSid, drop.mode === "after");
         }
       }
       if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
@@ -804,11 +870,14 @@
       drag.item.classList.add("is-dragging");
       var target = document.elementFromPoint(event.clientX, event.clientY);
       var over = target && target.closest ? target.closest(".track__item") : null;
-      if (over && root.contains(over) && over !== drag.item) {
-        if (drag.fromPool === "bank" && over.getAttribute("data-pool") === "active") {
-          over.classList.add("is-drop-replace");
-        } else if (drag.fromPool === "active" && over.getAttribute("data-pool") === "active") {
-          over.classList.add(placeAfterFromPoint(over, event.clientX, event.clientY) ? "is-drop-after" : "is-drop-before");
+      if (drag.fromPool === "bank" && over && root.contains(over) && over.getAttribute("data-pool") === "active") {
+        over.classList.add("is-drop-replace");
+      } else if (drag.fromPool === "active") {
+        var drop = resolveActiveDrop(root, event.clientX, event.clientY, drag.item);
+        if (drop && drop.el) {
+          if (drop.mode === "swap") drop.el.classList.add("is-drop-swap");
+          else if (drop.mode === "after") drop.el.classList.add("is-drop-after");
+          else drop.el.classList.add("is-drop-before");
         }
       }
     }
