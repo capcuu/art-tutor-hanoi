@@ -380,7 +380,8 @@ body.sample--suki .index-card {
   background: var(--sky);
 }
 
-.track--sortable .track__item.is-drop-replace {
+.track--sortable .track__item.is-drop-replace,
+.track--sortable .track__item.is-drop-swap {
   outline: 2px solid var(--teal);
   background: var(--sky);
 }
