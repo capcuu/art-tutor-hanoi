@@ -119,7 +119,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=guide-1", "2": "teacher.html?v=guide-1", "3": "teacher-buoi-3.html?v=guide-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=header-1", "2": "teacher.html?v=header-1", "3": "teacher-buoi-3.html?v=header-1" };
 
   var reviews = {
     "1": {
@@ -867,7 +867,6 @@
       html += '<p class="assign-note">Today you teach only the assigned session: session ' + state.session + ". Opening another session shows its note. It does not change today’s lesson.</p>";
     }
     if (canSort) {
-      html += '<p class="track-hint">Active always has 12 slots. Drag Active to reorder. Drag a bank lesson onto an Active slot to replace it (duplicates allowed). Same lesson on adjacent slots = Continue / Làm nốt (shared color). Split / Tách breaks that link.</p>';
       html += '<p class="pool-label">Active (12)</p>';
     }
     html += '<ol class="track track--twelve' + (canSort ? " track--sortable" : "") + '" data-pool="active" aria-label="' + (canSort ? "Active sessions. Drag to reorder or replace from bank." : "Sessions 1 to 12") + '">';
