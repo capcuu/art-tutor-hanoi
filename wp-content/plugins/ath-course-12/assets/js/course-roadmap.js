@@ -1407,9 +1407,7 @@
   function cardInner(s, role, state, openN, bank) {
     var title = esc(displayName(s, role));
     if (bank) return '<span class="track__name">' + title + "</span>";
-    var word = statusWord(s, state.session);
-    var upcoming = word === "Coming up";
-    if (upcoming) return '<span class="track__name">' + title + "</span>";
+    // Active strip: always show fixed slot number (position index). Lesson swap/replace keeps the number.
     return '<span class="track__num">' + s.n + '</span><span class="track__name">' + title + "</span>";
   }
 
