@@ -854,6 +854,50 @@
     return id;
   }
 
+  function stripCopySuffix(name) {
+    return String(name || "").replace(/\s*\(copy(?:\s+\d+)?\)\s*$/i, "").trim();
+  }
+
+  function uniqueBankTitle(base, field) {
+    var used = {};
+    templates.forEach(function (t) {
+      used[String(t[field] || "").trim()] = true;
+    });
+    var root = stripCopySuffix(base) || String(base || "").trim() || (field === "nameVi" ? "Buổi mới" : "Untitled");
+    var candidate = root + " (copy)";
+    if (!used[candidate]) return candidate;
+    var n = 2;
+    while (used[root + " (copy " + n + ")"]) n += 1;
+    return root + " (copy " + n + ")";
+  }
+
+  function duplicateBankTemplate(lessonId) {
+    var id = String(lessonId);
+    var source = catalog[id];
+    if (!source) return null;
+    var newId = nextId("tpl");
+    var lesson = cloneLesson(source);
+    lesson.id = newId;
+    lesson.name = uniqueBankTitle(source.name, "name");
+    lesson.nameVi = source.nameVi
+      ? uniqueBankTitle(source.nameVi, "nameVi")
+      : "";
+    var guideSrc = getGuide(source) || defaultGuideFor(source);
+    var guide = JSON.parse(JSON.stringify(guideSrc));
+    guide.title = lesson.name;
+    var insertAt = templates.findIndex(function (t) { return t.id === id; });
+    if (insertAt < 0) templates.push(lesson);
+    else templates.splice(insertAt + 1, 0, lesson);
+    catalog[newId] = lesson;
+    defaultGuides[newId] = guide;
+    saveBank();
+    saveGuides();
+    editingBankId = null;
+    viewingBankId = newId;
+    bankPoolOpen = true;
+    return newId;
+  }
+
   function confirmBankDelete() {
     return window.confirm("Xóa thật không?");
   }
@@ -1473,12 +1517,15 @@
 
   function cardHtml(s, role, state, openN, bank, index) {
     if (bank) {
-      var del = '<button type="button" class="track__bank-x" data-delete-bank="' + esc(s.id) + '" title="Delete template" aria-label="Delete ' + esc(displayName(s, role)) + '">×</button>';
+      var tools = '<div class="track__bank-tools">' +
+        '<button type="button" class="track__bank-dup" data-duplicate-bank="' + esc(s.id) + '" title="Duplicate template" aria-label="Duplicate ' + esc(displayName(s, role)) + '">⧉</button>' +
+        '<button type="button" class="track__bank-x" data-delete-bank="' + esc(s.id) + '" title="Delete template" aria-label="Delete ' + esc(displayName(s, role)) + '">×</button>' +
+        "</div>";
       var selected = viewingBankId === s.id || editingBankId === s.id;
       var openCls = selected ? " is-open" : "";
       return '<li class="track__item is-bank' + openCls + '" data-lesson-id="' + s.id + '" data-pool="bank">' +
         '<button type="button" data-view-bank="' + esc(s.id) + '" aria-pressed="' + (selected ? "true" : "false") + '" aria-controls="session-detail" aria-label="' + esc(displayName(s, role)) + ' (bank)">' +
-        cardInner(s, role, state, openN, true) + "</button>" + del + "</li>";
+        cardInner(s, role, state, openN, true) + "</button>" + tools + "</li>";
     }
     var word = statusWord(s, state.session);
     var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "is-upcoming");
@@ -1551,6 +1598,18 @@
         event.stopPropagation();
         if (suppressUiClick) return;
         if (addBankTemplate()) {
+          render(null);
+          if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
+        }
+      });
+    });
+    root.querySelectorAll("[data-duplicate-bank]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (suppressUiClick) return;
+        var id = btn.getAttribute("data-duplicate-bank");
+        if (duplicateBankTemplate(id)) {
           render(null);
           if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
         }
@@ -1996,7 +2055,7 @@
     root.querySelectorAll(".track__item").forEach(function (item) {
       item.addEventListener("pointerdown", function (event) {
         if (event.button != null && event.button !== 0) return;
-        if (event.target && event.target.closest && event.target.closest("a,[data-split-sid],[data-delete-bank],[data-add-bank]")) return;
+        if (event.target && event.target.closest && event.target.closest("a,[data-split-sid],[data-delete-bank],[data-duplicate-bank],[data-add-bank]")) return;
         if (item.classList.contains("is-bank-add")) return;
         var isTouch = event.pointerType === "touch";
         drag = {

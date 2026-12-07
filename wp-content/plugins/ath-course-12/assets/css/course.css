@@ -346,11 +346,18 @@ details.fold.pool-bank .track--bank {
   position: relative;
 }
 
-.track__item.is-bank .track__bank-x {
+.track__item.is-bank .track__bank-tools {
   position: absolute;
   top: 4px;
   right: 4px;
   z-index: 2;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+}
+
+.track__item.is-bank .track__bank-dup,
+.track__item.is-bank .track__bank-x {
   width: 24px;
   height: 24px;
   padding: 0;
@@ -359,16 +366,26 @@ details.fold.pool-bank .track--bank {
   background: rgba(255, 255, 255, 0.92);
   color: var(--navy);
   font: inherit;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1;
   cursor: pointer;
-  opacity: 0;
 }
 
-.track__item.is-bank:hover .track__bank-x,
-.track__item.is-bank:focus-within .track__bank-x,
+.track__item.is-bank .track__bank-x {
+  font-size: 18px;
+}
+
+.track__item.is-bank:hover .track__bank-tools,
+.track__item.is-bank:focus-within .track__bank-tools,
+.track__item.is-bank .track__bank-dup:focus,
 .track__item.is-bank .track__bank-x:focus {
   opacity: 1;
+}
+
+.track__item.is-bank .track__bank-dup:focus,
+.track__item.is-bank .track__bank-x:focus {
+  outline: 2px solid var(--teal);
+  outline-offset: 1px;
 }
 
 .track__item.is-bank-add {
