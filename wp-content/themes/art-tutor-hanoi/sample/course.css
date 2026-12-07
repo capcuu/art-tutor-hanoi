@@ -1596,6 +1596,13 @@ summary:focus-visible,
   margin: 0 0 10px;
 }
 
+.bank-edit-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
 .bank-edit-step {
   margin: 0;
   padding: 10px 12px 12px;

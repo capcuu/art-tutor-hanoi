@@ -183,7 +183,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=teacher-guide-1", "2": "teacher.html?v=teacher-guide-1", "3": "teacher-buoi-3.html?v=teacher-guide-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=delete-step-1", "2": "teacher.html?v=delete-step-1", "3": "teacher-buoi-3.html?v=delete-step-1" };
 
   var reviews = {
     "1": {
@@ -1038,7 +1038,10 @@
       html += stepEditorHtml(step, i);
     });
     html += "</div>";
+    html += '<div class="bank-edit-step-actions">';
     html += '<button type="button" class="btn btn--small btn--ghost" data-add-step="1">Add step</button>';
+    html += '<button type="button" class="btn btn--small btn--ghost" data-delete-step="1">Delete step</button>';
+    html += "</div>";
 
     html += '<p class="section-label">Prepare</p>';
     html += '<label class="bank-edit-block">Prepare text <span class="bank-edit-hint">(one item per line)</span>';
@@ -1545,6 +1548,20 @@
         wrap.insertAdjacentHTML("beforeend", stepEditorHtml({ summary: "", body: "", images: [], video: "" }, n));
         renumberStepLegends(wrap);
         bindStepMedia(wrap.lastElementChild || wrap);
+      });
+    });
+
+    root.querySelectorAll("[data-delete-step]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        var wrap = root.querySelector("[data-bank-steps]");
+        if (!wrap) return;
+        var rows = wrap.querySelectorAll("[data-step-row]");
+        if (rows.length <= 1) return;
+        var last = rows[rows.length - 1];
+        if (last && last.parentNode) last.parentNode.removeChild(last);
+        renumberStepLegends(wrap);
       });
     });
 
