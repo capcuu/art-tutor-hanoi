@@ -336,6 +336,16 @@
     return true;
   }
 
+  function removeActive(sid) {
+    var hit = findSlotBySid(sid);
+    if (!hit) return false;
+    if (sessions.length <= 1) return false;
+    sessions.splice(hit.index, 1);
+    renumber();
+    savePools();
+    return true;
+  }
+
   function replaceFromBank(toSid, lessonId) {
     var hit = findSlotBySid(toSid);
     if (!hit || !catalog[String(lessonId)]) return false;
@@ -938,11 +948,14 @@
         if (drop) {
           if (drop.mode === "swap") changed = swapActive(drag.fromSid, drop.toSid);
           else changed = reorderActive(drag.fromSid, drop.toSid, drop.mode === "after");
+        } else {
+          // Dropped outside the Active strip → remove that slot.
+          changed = removeActive(drag.fromSid);
         }
       }
       if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
       clearDropMarks(root);
-      document.body.classList.remove("is-sorting-track");
+      document.body.classList.remove("is-sorting-track", "is-drop-remove");
       drag = null;
       if (changed) {
         suppressClick = true;
@@ -982,6 +995,8 @@
       drag.ghost.style.top = (event.clientY - drag.offsetY) + "px";
       clearDropMarks(root);
       drag.item.classList.add("is-dragging");
+      document.body.classList.remove("is-drop-remove");
+      if (drag.ghost) drag.ghost.classList.remove("is-drop-remove");
       var target = document.elementFromPoint(event.clientX, event.clientY);
       var over = target && target.closest ? target.closest(".track__item") : null;
       if (drag.fromPool === "bank" || drag.fromPool === "active") {
@@ -994,6 +1009,9 @@
           } else {
             hint.el.classList.add("is-drop-before");
           }
+        } else if (drag.fromPool === "active") {
+          document.body.classList.add("is-drop-remove");
+          if (drag.ghost) drag.ghost.classList.add("is-drop-remove");
         }
       }
     }
@@ -1092,7 +1110,7 @@
       html += '<p class="pool-label">Active (' + sessions.length + ')</p>';
       html += '<p class="pool-actions"><button type="button" class="btn btn--small" data-add-active="1">Add Active slot</button></p>';
     }
-    html += '<ol class="track track--twelve' + (canSort ? " track--sortable" : "") + '" data-pool="active" aria-label="' + (canSort ? "Active sessions. Drag to reorder or replace from bank. Not capped at 12." : "Active sessions") + '">';
+    html += '<ol class="track track--twelve' + (canSort ? " track--sortable" : "") + '" data-pool="active" aria-label="' + (canSort ? "Active sessions. Drag to reorder, replace from bank, or drag out to remove. Not capped at 12." : "Active sessions") + '">';
     sessions.forEach(function (slot, index) {
       html += cardHtml(lessonOf(slot), role, state, openN, false, index);
     });
