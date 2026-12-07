@@ -183,7 +183,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=star-pulse-1", "2": "teacher.html?v=star-pulse-1", "3": "teacher-buoi-3.html?v=star-pulse-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=today-persist-1", "2": "teacher.html?v=today-persist-1", "3": "teacher-buoi-3.html?v=today-persist-1" };
 
   var reviews = {
     "1": {
@@ -412,7 +412,7 @@
     var prev = Number(n) > 1 ? sessions[Number(n) - 2] : null;
     var slot = sessions[Number(n) - 1];
     var continuing = isContinuePair(prev, slot);
-    var saved = { mode: continuing ? "continue" : "new", session: String(n) };
+    var saved = { v: 3, mode: continuing ? "continue" : "new", session: String(n) };
     try { localStorage.setItem(SESSION_KEY, JSON.stringify(saved)); } catch (err) {}
     return true;
   }
@@ -421,13 +421,15 @@
     var saved = { mode: "continue", session: "2" };
     try {
       var stored = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-      if (stored && find(stored.session)) {
+      // Accept legacy unversioned payloads and v3+.
+      if (stored && find(stored.session) && (stored.v == null || stored.v === 3)) {
         saved = {
           mode: stored.mode === "new" ? "new" : "continue",
           session: String(stored.session)
         };
       }
     } catch (err) { saved = { mode: "continue", session: "2" }; }
+    if (!find(saved.session) && sessions[0]) saved.session = String(sessions[0].n || "1");
     // Infer finish vs new from continue grouping when today is the later slot.
     var idx = Number(saved.session) - 1;
     var slot = sessions[idx];
