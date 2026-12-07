@@ -183,7 +183,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=delete-step-1", "2": "teacher.html?v=delete-step-1", "3": "teacher-buoi-3.html?v=delete-step-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=per-step-delete-1", "2": "teacher.html?v=per-step-delete-1", "3": "teacher-buoi-3.html?v=per-step-delete-1" };
 
   var reviews = {
     "1": {
@@ -802,6 +802,10 @@
     }
     html += "</div>";
 
+    html += '<div class="bank-edit-step-tools">';
+    html += '<button type="button" class="btn btn--small btn--ghost" data-delete-step="1">Delete</button>';
+    html += "</div>";
+
     html += "</fieldset>";
     return html;
   }
@@ -1038,10 +1042,7 @@
       html += stepEditorHtml(step, i);
     });
     html += "</div>";
-    html += '<div class="bank-edit-step-actions">';
     html += '<button type="button" class="btn btn--small btn--ghost" data-add-step="1">Add step</button>';
-    html += '<button type="button" class="btn btn--small btn--ghost" data-delete-step="1">Delete step</button>';
-    html += "</div>";
 
     html += '<p class="section-label">Prepare</p>';
     html += '<label class="bank-edit-block">Prepare text <span class="bank-edit-hint">(one item per line)</span>';
@@ -1538,6 +1539,37 @@
       });
     }
 
+    function syncStepDeleteButtons(wrap) {
+      if (!wrap) return;
+      var rows = wrap.querySelectorAll("[data-step-row]");
+      var alone = rows.length <= 1;
+      rows.forEach(function (row) {
+        var btn = row.querySelector("[data-delete-step]");
+        if (!btn) return;
+        btn.disabled = alone;
+        btn.hidden = alone;
+      });
+    }
+
+    function bindDeleteStepButtons(scope) {
+      if (!scope || !scope.querySelectorAll) return;
+      scope.querySelectorAll("[data-delete-step]").forEach(function (btn) {
+        if (btn.getAttribute("data-bound-delete-step") === "1") return;
+        btn.setAttribute("data-bound-delete-step", "1");
+        btn.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          var row = btn.closest("[data-step-row]");
+          var wrap = root.querySelector("[data-bank-steps]");
+          if (!row || !wrap) return;
+          if (wrap.querySelectorAll("[data-step-row]").length <= 1) return;
+          if (row.parentNode) row.parentNode.removeChild(row);
+          renumberStepLegends(wrap);
+          syncStepDeleteButtons(wrap);
+        });
+      });
+    }
+
     root.querySelectorAll("[data-add-step]").forEach(function (btn) {
       btn.addEventListener("click", function (event) {
         event.preventDefault();
@@ -1548,23 +1580,13 @@
         wrap.insertAdjacentHTML("beforeend", stepEditorHtml({ summary: "", body: "", images: [], video: "" }, n));
         renumberStepLegends(wrap);
         bindStepMedia(wrap.lastElementChild || wrap);
+        bindDeleteStepButtons(wrap.lastElementChild || wrap);
+        syncStepDeleteButtons(wrap);
       });
     });
 
-    root.querySelectorAll("[data-delete-step]").forEach(function (btn) {
-      btn.addEventListener("click", function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        var wrap = root.querySelector("[data-bank-steps]");
-        if (!wrap) return;
-        var rows = wrap.querySelectorAll("[data-step-row]");
-        if (rows.length <= 1) return;
-        var last = rows[rows.length - 1];
-        if (last && last.parentNode) last.parentNode.removeChild(last);
-        renumberStepLegends(wrap);
-      });
-    });
-
+    bindDeleteStepButtons(root);
+    syncStepDeleteButtons(root.querySelector("[data-bank-steps]"));
     bindStepMedia(root);
 
     root.querySelectorAll("[data-add-prepare-image]").forEach(function (btn) {

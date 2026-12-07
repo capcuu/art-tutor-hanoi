@@ -1596,11 +1596,11 @@ summary:focus-visible,
   margin: 0 0 10px;
 }
 
-.bank-edit-step-actions {
+.bank-edit-step-tools {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0 0 14px;
+  margin-top: 10px;
 }
 
 .bank-edit-step {
