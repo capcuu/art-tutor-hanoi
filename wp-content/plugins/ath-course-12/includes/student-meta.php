@@ -163,9 +163,18 @@ function ath_c12_front_config( $post_id, $role ) {
 	$post_id = (int) $post_id;
 	$active  = ath_c12_get_active_slots( $post_id );
 
-	$cld_cloud  = defined( 'ATH_C12_CLD_CLOUD' ) ? (string) ATH_C12_CLD_CLOUD : ( defined( 'CLD_CLOUD' ) ? (string) CLD_CLOUD : '' );
+	$cld_cloud = defined( 'ATH_C12_CLD_CLOUD' ) ? (string) ATH_C12_CLD_CLOUD : '';
+	if ( $cld_cloud === '' ) {
+		$cld_cloud = (string) get_option( 'ath_c12_cld_cloud', defined( 'CLD_CLOUD' ) ? (string) CLD_CLOUD : '' );
+	}
 	$cld_preset = defined( 'ATH_C12_CLD_UPLOAD_PRESET' ) ? (string) ATH_C12_CLD_UPLOAD_PRESET : '';
-	$cld_folder = defined( 'ATH_C12_CLD_FOLDER' ) ? (string) ATH_C12_CLD_FOLDER : 'ath-course-guides';
+	if ( $cld_preset === '' ) {
+		$cld_preset = (string) get_option( 'ath_c12_cld_upload_preset', '' );
+	}
+	$cld_folder = defined( 'ATH_C12_CLD_FOLDER' ) ? (string) ATH_C12_CLD_FOLDER : '';
+	if ( $cld_folder === '' ) {
+		$cld_folder = (string) get_option( 'ath_c12_cld_folder', 'ATH Course' );
+	}
 
 	return array(
 		'postId'          => $post_id,

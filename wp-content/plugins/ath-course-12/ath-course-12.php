@@ -16,6 +16,21 @@ define( 'ATH_C12_FILE', __FILE__ );
 define( 'ATH_C12_DIR', plugin_dir_path( __FILE__ ) );
 define( 'ATH_C12_URL', plugin_dir_url( __FILE__ ) );
 
+/**
+ * Cloudinary unsigned upload (public client config — not API secrets).
+ * Override in wp-config.php before this file loads, or via options / ath_c12_cloudinary filter.
+ */
+if ( ! defined( 'ATH_C12_CLD_CLOUD' ) ) {
+	define( 'ATH_C12_CLD_CLOUD', 'duljd9uqm' );
+}
+if ( ! defined( 'ATH_C12_CLD_UPLOAD_PRESET' ) ) {
+	define( 'ATH_C12_CLD_UPLOAD_PRESET', 'ATH Course' );
+}
+if ( ! defined( 'ATH_C12_CLD_FOLDER' ) ) {
+	define( 'ATH_C12_CLD_FOLDER', 'ATH Course' );
+}
+
+
 require_once ATH_C12_DIR . 'includes/curriculum.php';
 require_once ATH_C12_DIR . 'includes/student-meta.php';
 require_once ATH_C12_DIR . 'includes/roles.php';
