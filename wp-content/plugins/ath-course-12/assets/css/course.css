@@ -268,6 +268,11 @@ body.sample--suki .index-card {
   gap: 8px;
 }
 
+/* While dragging Active cards, open the seams so “drop between” is easy to hit. */
+body.is-sorting-track .track--sortable.track--twelve {
+  gap: 18px;
+}
+
 .track__static {
   display: flex;
   align-items: center;
