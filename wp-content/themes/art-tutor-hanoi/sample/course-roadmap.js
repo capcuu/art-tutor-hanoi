@@ -264,7 +264,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=course-sort-3", "2": "teacher.html?v=course-sort-3", "3": "teacher-buoi-3.html?v=course-sort-3" };
+  var plans = { "1": "teacher-buoi-1.html?v=course-sort-4", "2": "teacher.html?v=course-sort-4", "3": "teacher-buoi-3.html?v=course-sort-4" };
 
   var reviews = {
     "1": {
@@ -698,7 +698,9 @@
         Object.keys(stored.guides).forEach(function (id) {
           var g = stored.guides[id];
           if (!g || typeof g !== "object") return;
-          defaultGuides[id] = g;
+          // Keep built-in Prepare when an older save omitted it.
+          if (defaultGuides[id]) defaultGuides[id] = Object.assign({}, defaultGuides[id], g);
+          else defaultGuides[id] = g;
         });
       }
     } catch (err) {}
@@ -1045,7 +1047,8 @@
     if (guide.done) html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(guide.done) + "</p>";
     if (guide.unfinished) html += "<p><strong>If it is not finished.</strong> " + esc(guide.unfinished) + "</p>";
 
-    if ((guide.prepare && guide.prepare.length) || (guide.examples && guide.examples.length)) {
+    var pics = (guide.examples && guide.examples.length) ? guide.examples : (s.examples || []);
+    if ((guide.prepare && guide.prepare.length) || pics.length) {
       html += '<section class="guide-section"><p class="section-label">Prepare</p>';
       if (guide.prepare && guide.prepare.length) {
         html += '<ul class="plain-list">';
@@ -1054,9 +1057,9 @@
         });
         html += "</ul>";
       }
-      if (guide.examples && guide.examples.length) {
+      if (pics.length) {
         html += '<figure class="session-examples">';
-        guide.examples.forEach(function (img) {
+        pics.forEach(function (img) {
           html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375">';
         });
         html += "<figcaption>Prepare pictures</figcaption></figure>";
