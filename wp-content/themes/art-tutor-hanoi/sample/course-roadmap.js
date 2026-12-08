@@ -51,60 +51,381 @@
     ] }
   ];
 
-  // Course 2 — default inactive bank (age 5–8).
-  var course2 = [
-    { id: "c2-1", name: "Soft hard", nameVi: "Mềm cứng", goal: "The child makes one soft mark and one hard mark on purpose.", done: "You can point to a soft mark and a hard mark on the page.", examples: [
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Tree_bark.jpg/500px-Tree_bark.jpg", alt: "Rough texture" },
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/Smooth_pebbles_on_the_beach.jpg/500px-Smooth_pebbles_on_the_beach.jpg", alt: "Smooth texture" }
-    ] },
-    { id: "c2-2", name: "Fast sketch", nameVi: "Phác nhanh", goal: "The child sketches the big shape quickly before adding detail.", done: "One quick outline of the whole subject is on the page.", examples: [
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Child_drawing.jpg/500px-Child_drawing.jpg", alt: "A child sketching" },
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Circle%2C_curves_and_straight_line_diagram.png/500px-Circle%2C_curves_and_straight_line_diagram.png", alt: "Simple lines" }
-    ] },
-    { id: "c2-3", name: "Big small", nameVi: "To nhỏ", goal: "The child draws one large object and one small object on the same page.", done: "One shape is clearly larger than the other.", examples: [
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Green_apple.jpg/500px-Green_apple.jpg", alt: "A large apple" },
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Apples.jpg/500px-Apples.jpg", alt: "Apples of different sizes" }
-    ] },
-    { id: "c2-4", name: "Behind", nameVi: "Phía sau", goal: "The child draws one object partly hidden behind another.", done: "The back object is partly covered by the front one.", examples: [
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Paul_C%C3%A9zanne_-_The_Basket_of_Apples_-_1926.252_-_Art_Institute_of_Chicago.jpg/500px-Paul_C%C3%A9zanne_-_The_Basket_of_Apples_-_1926.252_-_Art_Institute_of_Chicago.jpg", alt: "Objects overlapping" },
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Apples.jpg/500px-Apples.jpg", alt: "Apples in a group" }
-    ] },
-    { id: "c2-5", name: "Soft shadow", nameVi: "Bóng mềm", goal: "The child adds a soft shadow next to a simple object.", done: "A soft dark area sits beside the object.", examples: [
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/15/Red_Apple.jpg/500px-Red_Apple.jpg", alt: "An apple with shadow" },
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Mug.jpg/500px-Mug.jpg", alt: "A cup with shadow" }
-    ] },
-    { id: "c2-6", name: "Happy sad color", nameVi: "Màu vui buồn", goal: "The child chooses warm colors for a happy feeling and cool colors for a quiet feeling.", done: "Two areas use different color feelings.", examples: [
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Crayons_beside_child_coloring_%28Unsplash%29.jpg/500px-Crayons_beside_child_coloring_%28Unsplash%29.jpg", alt: "Crayons" },
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "A colorful drawing" }
-    ] },
-    { id: "c2-7", name: "Mix two", nameVi: "Trộn hai màu", goal: "The child mixes two colors to make a third on the page.", done: "A mixed color appears between or over the two starting colors.", examples: [
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Crayons_beside_child_coloring_%28Unsplash%29.jpg/500px-Crayons_beside_child_coloring_%28Unsplash%29.jpg", alt: "Crayons for mixing" },
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "Mixed colors on paper" }
-    ] },
-    { id: "c2-8", name: "Repeat", nameVi: "Lặp lại", goal: "The child repeats one simple mark or shape across the page.", done: "The same mark appears several times in a clear pattern.", examples: [
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg/500px-Ia_geometric_line_drawing_composed_of_straight_lines%2C_curves%2C_and_loops%2C_drawn_around_a_grid_pattern_of_dots.jpg", alt: "Repeated marks" },
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Circle%2C_curves_and_straight_line_diagram.png/500px-Circle%2C_curves_and_straight_line_diagram.png", alt: "Simple repeated shapes" }
-    ] },
-    { id: "c2-9", name: "Simple face", nameVi: "Khuôn mặt đơn giản", goal: "The child draws a simple face with eyes, nose, and mouth in place.", done: "A face with the main features is on the page.", examples: [
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Child_drawing.jpg/500px-Child_drawing.jpg", alt: "A child drawing a face" },
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Lao_child_drawing_of_a_village.jpg/500px-Lao_child_drawing_of_a_village.jpg", alt: "A child’s drawing" }
-    ] },
-    { id: "c2-10", name: "My day", nameVi: "Ngày của em", goal: "The child draws one moment from their day with a clear subject.", done: "The picture shows one moment you can name.", examples: [
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "A child’s day picture" },
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Lao_child_drawing_of_a_village.jpg/500px-Lao_child_drawing_of_a_village.jpg", alt: "A scene drawing" }
-    ] },
-    { id: "c2-11", name: "Favorite things", nameVi: "Điều yêu thích", goal: "The child draws two favorite things with a clear outline and color.", done: "Two favorite subjects are clear on the page.", examples: [
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Green_apple.jpg/500px-Green_apple.jpg", alt: "A favorite object" },
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Mug.jpg/500px-Mug.jpg", alt: "Another object" }
-    ] },
-    { id: "c2-12", name: "Show piece", nameVi: "Tác phẩm trưng bày", goal: "The child finishes one careful picture to show the class.", done: "One finished picture is ready to show.", examples: [
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Child_drawing_age_3_crayon_on_paper.jpg/500px-Child_drawing_age_3_crayon_on_paper.jpg", alt: "A finished piece" },
-      { src: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Lao_child_drawing_of_a_village.jpg/500px-Lao_child_drawing_of_a_village.jpg", alt: "A show piece" }
-    ] }
+  // Kids course A1–A12, from the 5–8 curriculum. Pencil basic 1 stays in course1.
+  var KIDS_LESSONS =   [
+    {
+      "id": "a1",
+      "name": "A1 Skill check",
+      "nameVi": "Kiểm tra kỹ năng",
+      "goal": "Bảng đánh giá dựa theo kĩ năng: 3 sao / Tốt- khá- chưa tốt.",
+      "done": "Chấm theo PhieuDanhGia; Gửi phụ huynh; Gợi ý chương trình theo năng lực",
+      "prepare": [
+        "Cho HV vẽ tĩnh vật (Dựng hình bằng chì và tô màu): GV hướng dẫn bố cục cơ bản; vẽ hình bao; từ hình bao vẽ chi tiết ~15p rồi GV sửa; HV chọn sáp hoặc chì màu tô tự do.",
+        "Cuối buổi nhận xét: cầm bút, nét, chủ động, quan sát, sáng tạo màu."
+      ],
+      "steps": [
+        {
+          "summary": "Cho HV vẽ tĩnh vật (Dựng hình bằng chì và tô màu): GV hướng dẫn bố cục cơ bản; vẽ hình bao; từ hình bao vẽ chi tiết ~15p rồi GV sửa; HV chọn sáp hoặc chì màu tô tự do.",
+          "body": "Cho HV vẽ tĩnh vật (Dựng hình bằng chì và tô màu): GV hướng dẫn bố cục cơ bản; vẽ hình bao; từ hình bao vẽ chi tiết ~15p rồi GV sửa; HV chọn sáp hoặc chì màu tô tự do."
+        },
+        {
+          "summary": "Cuối buổi nhận xét: cầm bút, nét, chủ động, quan sát, sáng tạo màu.",
+          "body": "Cuối buổi nhận xét: cầm bút, nét, chủ động, quan sát, sáng tạo màu."
+        }
+      ],
+      "evalLines": [
+        "Chấm theo PhieuDanhGia",
+        "Gửi phụ huynh",
+        "Gợi ý chương trình theo năng lực"
+      ]
+    },
+    {
+      "id": "a2",
+      "name": "A2 Observation",
+      "nameVi": "Quan sát",
+      "goal": "1. Tập trung quan sát để đọc thông tin. 2. Nhận xét phân biệt đặc điểm các vật.",
+      "done": "Bổ trợ; Nét tĩnh vật táo; Lên màu",
+      "prepare": [
+        "Bài bổ trợ tìm điểm khác nhau (Spot12Differences).",
+        "Hoàn thành tĩnh vật nhiều quả táo; sau đó có thể vẽ tự do.",
+        "Note: 2 HV thì 1 táo / 1 cà chua."
+      ],
+      "steps": [
+        {
+          "summary": "Bài bổ trợ tìm điểm khác nhau (Spot12Differences).",
+          "body": "Bài bổ trợ tìm điểm khác nhau (Spot12Differences)."
+        },
+        {
+          "summary": "Hoàn thành tĩnh vật nhiều quả táo; sau đó có thể vẽ tự do.",
+          "body": "Hoàn thành tĩnh vật nhiều quả táo; sau đó có thể vẽ tự do."
+        },
+        {
+          "summary": "Note: 2 HV thì 1 táo / 1 cà chua.",
+          "body": "Note: 2 HV thì 1 táo / 1 cà chua."
+        }
+      ],
+      "evalLines": [
+        "Bổ trợ",
+        "Nét tĩnh vật táo",
+        "Lên màu"
+      ]
+    },
+    {
+      "id": "a3",
+      "name": "A3 Tool handling",
+      "nameVi": "Kiểm soát bút",
+      "goal": "Làm quen cách kiểm soát bút",
+      "done": "Bổ trợ; Nét chép hình; Lên màu",
+      "prepare": [
+        "Bổ trợ đường thẳng/cong/zigzag (03_01.png).",
+        "Chép hình line cơ bản (nhân vật hoặc theo PH).",
+        "Cuối buổi tô màu; HV yếu có thể trace."
+      ],
+      "steps": [
+        {
+          "summary": "Bổ trợ đường thẳng/cong/zigzag (03_01.png).",
+          "body": "Bổ trợ đường thẳng/cong/zigzag (03_01.png)."
+        },
+        {
+          "summary": "Chép hình line cơ bản (nhân vật hoặc theo PH).",
+          "body": "Chép hình line cơ bản (nhân vật hoặc theo PH)."
+        },
+        {
+          "summary": "Cuối buổi tô màu; HV yếu có thể trace.",
+          "body": "Cuối buổi tô màu; HV yếu có thể trace."
+        }
+      ],
+      "evalLines": [
+        "Bổ trợ",
+        "Nét chép hình",
+        "Lên màu"
+      ]
+    },
+    {
+      "id": "a4",
+      "name": "A4 Construction",
+      "nameVi": "Dựng hình",
+      "goal": "Làm quen quan sát dựng hình từ đường bao / hình cơ bản.",
+      "done": "Bổ trợ; Dựng hình; Tô ≥50%",
+      "prepare": [
+        "Giới thiệu tổng thể→chi tiết.",
+        "Step-by-step hoạt hình khối cơ bản hoặc tĩnh vật (04_1/04_2/04_3).",
+        "Dựng hình rồi tô tự do.",
+        "Chụp các bước đường bao→hoàn thiện."
+      ],
+      "steps": [
+        {
+          "summary": "Giới thiệu tổng thể→chi tiết.",
+          "body": "Giới thiệu tổng thể→chi tiết."
+        },
+        {
+          "summary": "Step-by-step hoạt hình khối cơ bản hoặc tĩnh vật (04_1/04_2/04_3).",
+          "body": "Step-by-step hoạt hình khối cơ bản hoặc tĩnh vật (04_1/04_2/04_3)."
+        },
+        {
+          "summary": "Dựng hình rồi tô tự do.",
+          "body": "Dựng hình rồi tô tự do."
+        },
+        {
+          "summary": "Chụp các bước đường bao→hoàn thiện.",
+          "body": "Chụp các bước đường bao→hoàn thiện."
+        }
+      ],
+      "evalLines": [
+        "Bổ trợ",
+        "Dựng hình",
+        "Tô ≥50%"
+      ]
+    },
+    {
+      "id": "a5",
+      "name": "A5 Value scale",
+      "nameVi": "Sáng tối",
+      "goal": "Làm quen phân tích và kiểm soát sáng tối",
+      "done": "Bổ trợ đúng; Tĩnh vật đúng; Đủ 3 khối",
+      "prepare": [
+        "Bổ trợ value 1 màu tăng mật độ (05_01.png).",
+        "Tĩnh vật sáng tối rõ với 3 khối (05_02.png); có thể B&W mẫu.",
+        "Xong nhanh → vẽ tự do vẫn giữ value."
+      ],
+      "steps": [
+        {
+          "summary": "Bổ trợ value 1 màu tăng mật độ (05_01.png).",
+          "body": "Bổ trợ value 1 màu tăng mật độ (05_01.png)."
+        },
+        {
+          "summary": "Tĩnh vật sáng tối rõ với 3 khối (05_02.png); có thể B&W mẫu.",
+          "body": "Tĩnh vật sáng tối rõ với 3 khối (05_02.png); có thể B&W mẫu."
+        },
+        {
+          "summary": "Xong nhanh → vẽ tự do vẫn giữ value.",
+          "body": "Xong nhanh → vẽ tự do vẫn giữ value."
+        }
+      ],
+      "evalLines": [
+        "Bổ trợ đúng",
+        "Tĩnh vật đúng",
+        "Đủ 3 khối"
+      ]
+    },
+    {
+      "id": "a6",
+      "name": "A6 Color wheel",
+      "nameVi": "Vòng tròn màu",
+      "goal": "Làm quen vòng tròn màu và quan hệ màu sắc.",
+      "done": "Bổ trợ đúng thứ tự; Vòng tròn màu; Photo of the drawing",
+      "prepare": [
+        "Sắp xếp 12 mảnh màu (06.png → 06_0.png).",
+        "Trộn/tô vòng 12 màu; nhanh thì colorwheel 3 lớp (06_01/06_02)."
+      ],
+      "steps": [
+        {
+          "summary": "Sắp xếp 12 mảnh màu (06.png → 06_0.png).",
+          "body": "Sắp xếp 12 mảnh màu (06.png → 06_0.png)."
+        },
+        {
+          "summary": "Trộn/tô vòng 12 màu; nhanh thì colorwheel 3 lớp (06_01/06_02).",
+          "body": "Trộn/tô vòng 12 màu; nhanh thì colorwheel 3 lớp (06_01/06_02)."
+        }
+      ],
+      "evalLines": [
+        "Bổ trợ đúng thứ tự",
+        "Vòng tròn màu",
+        "Photo of the drawing"
+      ]
+    },
+    {
+      "id": "a7",
+      "name": "A7 Warm and cool",
+      "nameVi": "Màu nóng lạnh",
+      "goal": "Làm quen khái niệm màu nóng lạnh.",
+      "done": "Phân loại đúng; 1 bài nóng/lạnh; Đủ 2 bài",
+      "prepare": [
+        "Phân loại phiếu màu nóng/lạnh (7_1.png).",
+        "Vẽ/tô tĩnh vật hoặc tự do chỉ nóng hoặc chỉ lạnh; nhanh làm đủ 2 bài."
+      ],
+      "steps": [
+        {
+          "summary": "Phân loại phiếu màu nóng/lạnh (7_1.png).",
+          "body": "Phân loại phiếu màu nóng/lạnh (7_1.png)."
+        },
+        {
+          "summary": "Vẽ/tô tĩnh vật hoặc tự do chỉ nóng hoặc chỉ lạnh; nhanh làm đủ 2 bài.",
+          "body": "Vẽ/tô tĩnh vật hoặc tự do chỉ nóng hoặc chỉ lạnh; nhanh làm đủ 2 bài."
+        }
+      ],
+      "evalLines": [
+        "Phân loại đúng",
+        "1 bài nóng/lạnh",
+        "Đủ 2 bài"
+      ]
+    },
+    {
+      "id": "a8",
+      "name": "A8 Colour schemes",
+      "nameVi": "Phối màu",
+      "goal": "Làm quen phương pháp phối màu",
+      "done": "Chọn đúng bộ màu; Chọn màu tranh đúng; Hoàn thành tranh",
+      "prepare": [
+        "Bổ trợ bộ màu bổ túc / đồng tông / bộ 3 (8_1.png).",
+        "1 tranh với 1 bộ màu; có thể chép Paul Klee."
+      ],
+      "steps": [
+        {
+          "summary": "Bổ trợ bộ màu bổ túc / đồng tông / bộ 3 (8_1.png).",
+          "body": "Bổ trợ bộ màu bổ túc / đồng tông / bộ 3 (8_1.png)."
+        },
+        {
+          "summary": "1 tranh với 1 bộ màu; có thể chép Paul Klee.",
+          "body": "1 tranh với 1 bộ màu; có thể chép Paul Klee."
+        }
+      ],
+      "evalLines": [
+        "Chọn đúng bộ màu",
+        "Chọn màu tranh đúng",
+        "Hoàn thành tranh"
+      ]
+    },
+    {
+      "id": "a9",
+      "name": "A9 Colour blocks",
+      "nameVi": "Block màu",
+      "goal": "Làm quen tổ chức hình và đặt mảng màu.",
+      "done": "Tô đúng màu bổ trợ; Chia block; Tô kín",
+      "prepare": [
+        "Bổ trợ tô block theo mẫu (9_1.png, 9.png).",
+        "Tranh: chia block → tô block → chi tiết."
+      ],
+      "steps": [
+        {
+          "summary": "Bổ trợ tô block theo mẫu (9_1.png, 9.png).",
+          "body": "Bổ trợ tô block theo mẫu (9_1.png, 9.png)."
+        },
+        {
+          "summary": "Tranh: chia block → tô block → chi tiết.",
+          "body": "Tranh: chia block → tô block → chi tiết."
+        }
+      ],
+      "evalLines": [
+        "Tô đúng màu bổ trợ",
+        "Chia block",
+        "Tô kín"
+      ]
+    },
+    {
+      "id": "a10",
+      "name": "A10 Focal point",
+      "nameVi": "Điểm nhấn",
+      "goal": "Làm quen tạo điểm thu hút bằng nhấn tương phản",
+      "done": "Có focal point; Nhiều loại tương phản; Hoàn thành",
+      "prepare": [
+        "Ví dụ contrast / isolation / detail (10_1.png).",
+        "HV vẽ bố cục; GV sửa tăng điểm nhấn; chụp trước/sau.",
+        "Tự do cũng được.",
+        "Không quá nhiều điểm thu hút."
+      ],
+      "steps": [
+        {
+          "summary": "Ví dụ contrast / isolation / detail (10_1.png).",
+          "body": "Ví dụ contrast / isolation / detail (10_1.png)."
+        },
+        {
+          "summary": "HV vẽ bố cục; GV sửa tăng điểm nhấn; chụp trước/sau.",
+          "body": "HV vẽ bố cục; GV sửa tăng điểm nhấn; chụp trước/sau."
+        },
+        {
+          "summary": "Tự do cũng được.",
+          "body": "Tự do cũng được."
+        },
+        {
+          "summary": "Không quá nhiều điểm thu hút.",
+          "body": "Không quá nhiều điểm thu hút."
+        }
+      ],
+      "evalLines": [
+        "Có focal point",
+        "Nhiều loại tương phản",
+        "Hoàn thành"
+      ]
+    },
+    {
+      "id": "a11",
+      "name": "A11 Mini project",
+      "nameVi": "Mini project",
+      "goal": "Ôn tất cả kĩ năng đã học và làm tác phẩm",
+      "done": "PhieuDanhGia so với buổi 1; Chụp quá trình; Trao đổi PH",
+      "prepare": [
+        "Sáng tạo A3: môi trường / văn hóa / kỷ niệm / hòa bình.",
+        "Hỏi HV → gợi ý bố cục → phác thảo → chép → hoàn thiện.",
+        "Chụp phác thảo → block → hoàn thiện.",
+        "Có thể 1–2 buổi."
+      ],
+      "steps": [
+        {
+          "summary": "Sáng tạo A3: môi trường / văn hóa / kỷ niệm / hòa bình.",
+          "body": "Sáng tạo A3: môi trường / văn hóa / kỷ niệm / hòa bình."
+        },
+        {
+          "summary": "Hỏi HV → gợi ý bố cục → phác thảo → chép → hoàn thiện.",
+          "body": "Hỏi HV → gợi ý bố cục → phác thảo → chép → hoàn thiện."
+        },
+        {
+          "summary": "Chụp phác thảo → block → hoàn thiện.",
+          "body": "Chụp phác thảo → block → hoàn thiện."
+        },
+        {
+          "summary": "Có thể 1–2 buổi.",
+          "body": "Có thể 1–2 buổi."
+        }
+      ],
+      "evalLines": [
+        "PhieuDanhGia so với buổi 1",
+        "Chụp quá trình",
+        "Trao đổi PH"
+      ]
+    },
+    {
+      "id": "a12",
+      "name": "A12 Free theme drawing",
+      "nameVi": "Vẽ chủ đề tự do",
+      "goal": "HV chọn chủ đề tự do và hoàn thành một bài vẽ.",
+      "done": "Hoàn thành bài chủ đề tự do; Chụp + gửi nhận xét PH; Note for the parent",
+      "prepare": [
+        "HV chọn chủ đề tự do.",
+        "GV hỗ trợ bố cục, chất liệu và hoàn thiện trong buổi."
+      ],
+      "steps": [
+        {
+          "summary": "HV chọn chủ đề tự do.",
+          "body": "HV chọn chủ đề tự do."
+        },
+        {
+          "summary": "GV hỗ trợ bố cục, chất liệu và hoàn thiện trong buổi.",
+          "body": "GV hỗ trợ bố cục, chất liệu và hoàn thiện trong buổi."
+        }
+      ],
+      "evalLines": [
+        "Hoàn thành bài chủ đề tự do",
+        "Chụp + gửi nhận xét PH",
+        "Note for the parent"
+      ]
+    }
   ];
+  var KIDS_BY_ID = {};
+  KIDS_LESSONS.forEach(function (row) { KIDS_BY_ID[row.id] = row; });
+  var course2 = KIDS_LESSONS.map(function (row) {
+    return {
+      id: row.id,
+      name: row.name,
+      nameVi: row.nameVi,
+      goal: row.goal,
+      done: row.done,
+      examples: []
+    };
+  });
 
-  // Demo cards belong to exactly one course. Course 1 (ids 1–12) is the pencil sequence.
-  // Course 2 (ids c2-*) is the younger bank.
+  // Demo cards belong to exactly one course. Course 1 (ids 1–12) is pencil basic 1.
+  // Course 2 (ids a1–a12) is the kids bank.
   course1.forEach(function (lesson) { lesson.course = "pencil-basic-1"; });
   course2.forEach(function (lesson) { lesson.course = "kids"; });
 
@@ -161,7 +482,7 @@
       if (value === COURSES[i].id || lower === COURSES[i].name) return COURSES[i].id;
     }
     var id = String(lessonId || "");
-    if (id.indexOf("c2-") === 0) return "kids";
+    if (id.indexOf("c2-") === 0 || /^a\d+$/.test(id)) return "kids";
     if (/^\d+$/.test(id)) return "pencil-basic-1";
     return "kids";
   }
@@ -238,6 +559,48 @@
     } catch (err) {}
   }
 
+  function isKidsBankCard(lesson) {
+    var id = String(lesson && lesson.id || "");
+    if (id.indexOf("c2-") === 0 || /^a\d+$/.test(id)) return true;
+    return normalizeCourse(lesson && lesson.course, id) === "kids";
+  }
+
+  function kidsBankMatchesCurriculum(list) {
+    var kids = [];
+    list.forEach(function (lesson) {
+      if (isKidsBankCard(lesson)) kids.push(lesson);
+    });
+    if (kids.length !== KIDS_LESSONS.length) return false;
+    var i;
+    for (i = 0; i < KIDS_LESSONS.length; i++) {
+      if (kids[i].id !== KIDS_LESSONS[i].id || kids[i].name !== KIDS_LESSONS[i].name) return false;
+    }
+    return true;
+  }
+
+  function ensureKidsCurriculum() {
+    if (kidsBankMatchesCurriculum(templates)) return false;
+    var kept = [];
+    templates.forEach(function (lesson) {
+      if (!isKidsBankCard(lesson)) kept.push(lesson);
+    });
+    course2.forEach(function (lesson) { kept.push(cloneLesson(lesson)); });
+    templates = kept;
+    rebuildCatalog();
+    return true;
+  }
+
+  function remapRetiredKidsSlots() {
+    var changed = false;
+    sessions.forEach(function (slot) {
+      var match = /^c2-(\d+)$/.exec(String(slot.lessonId || ""));
+      if (!match) return;
+      slot.lessonId = "a" + String(parseInt(match[1], 10));
+      changed = true;
+    });
+    if (changed) savePools();
+  }
+
   function loadBank() {
     try {
       var stored = JSON.parse(localStorage.getItem(BANK_KEY) || "null");
@@ -252,7 +615,7 @@
         if (next.length) {
           templates = next;
           rebuildCatalog();
-          if (needsSave) saveBank();
+          if (needsSave || ensureKidsCurriculum()) saveBank();
           return;
         }
       }
@@ -264,7 +627,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=course-sort-5", "2": "teacher.html?v=course-sort-5", "3": "teacher-buoi-3.html?v=course-sort-5" };
+  var plans = { "1": "teacher-buoi-1.html?v=course-sort-6", "2": "teacher.html?v=course-sort-6", "3": "teacher-buoi-3.html?v=course-sort-6" };
 
   var reviews = {
     "1": {
@@ -642,6 +1005,12 @@
   }
 
   function afterClassCriteria(lesson) {
+    var kid = KIDS_BY_ID[String(lesson && (lesson.lessonId || lesson.id) || "")];
+    if (kid && kid.evalLines && kid.evalLines.length >= 3) {
+      return kid.evalLines.slice(0, 3).map(function (line, i) {
+        return (i + 1) + ". " + line;
+      });
+    }
     var name = (lesson && lesson.name) || "this session";
     return [
       "1. Looked at " + name,
@@ -782,6 +1151,20 @@
   };
 
   function defaultGuideFor(lesson) {
+    var kid = KIDS_BY_ID[String(lesson && (lesson.lessonId || lesson.id) || "")];
+    if (kid) {
+      return {
+        title: kid.name,
+        goal: kid.goal,
+        done: kid.done,
+        unfinished: "",
+        prepare: kid.prepare.slice(),
+        examples: (lesson && lesson.examples) ? lesson.examples.slice() : [],
+        steps: kid.steps.map(function (step) {
+          return { summary: step.summary, body: step.body, images: [], video: "" };
+        })
+      };
+    }
     var name = (lesson && lesson.name) || "this session";
     var goal = (lesson && lesson.goal) || ("Draw " + name + ".");
     var done = (lesson && lesson.done) || "";
@@ -899,6 +1282,7 @@
     loadGuides();
     loadAfterClass();
     loadPools();
+    remapRetiredKidsSlots();
     renumber();
   }
 
