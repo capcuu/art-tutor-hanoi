@@ -2002,7 +2002,9 @@
       if (!drag || drag.ghost) return;
       var rect = drag.item.getBoundingClientRect();
       var ghost = drag.item.cloneNode(true);
-      ghost.className = "track__ghost";
+      // Keep track__item card chrome; drop bank/open/armed state that breaks fixed positioning.
+      ghost.classList.add("track__ghost");
+      ghost.classList.remove("is-bank", "is-bank-add", "is-open", "is-drag-armed", "is-dragging");
       ghost.removeAttribute("data-slot-id");
       ghost.removeAttribute("data-lesson-id");
       ghost.removeAttribute("data-pool");
