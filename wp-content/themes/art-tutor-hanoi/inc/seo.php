@@ -78,7 +78,8 @@ function ath_local_business_opening_hours() {
 		'Monday'    => array( 'opens' => '09:30', 'closes' => '18:30' ),
 		'Tuesday'   => array( 'opens' => '09:30', 'closes' => '20:30' ),
 		'Wednesday' => array( 'opens' => '09:30', 'closes' => '18:30' ),
-		'Friday'    => array( 'opens' => '09:30', 'closes' => '18:30' ),
+		// Friday includes 18:30–20:30 Life model drawing (owner 8 Dec 2026).
+		'Friday'    => array( 'opens' => '09:30', 'closes' => '20:30' ),
 		'Saturday'  => array( 'opens' => '09:30', 'closes' => '16:00' ),
 		'Sunday'    => array( 'opens' => '09:30', 'closes' => '17:30' ),
 	);
