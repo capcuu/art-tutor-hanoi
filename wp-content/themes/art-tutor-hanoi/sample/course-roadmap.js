@@ -184,7 +184,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=hold-drag-3", "2": "teacher.html?v=hold-drag-3", "3": "teacher-buoi-3.html?v=hold-drag-3" };
+  var plans = { "1": "teacher-buoi-1.html?v=hold-drag-4", "2": "teacher.html?v=hold-drag-4", "3": "teacher-buoi-3.html?v=hold-drag-4" };
 
   var reviews = {
     "1": {
@@ -1803,7 +1803,9 @@
       if (!drag || drag.ghost) return;
       var rect = drag.item.getBoundingClientRect();
       var ghost = drag.item.cloneNode(true);
-      ghost.className = "track__ghost";
+      // Keep track__item card chrome; drop bank/open/armed state that breaks fixed positioning.
+      ghost.classList.add("track__ghost");
+      ghost.classList.remove("is-bank", "is-bank-add", "is-open", "is-drag-armed", "is-dragging");
       ghost.removeAttribute("data-slot-id");
       ghost.removeAttribute("data-lesson-id");
       ghost.removeAttribute("data-pool");
