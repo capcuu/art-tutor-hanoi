@@ -121,6 +121,7 @@
   var SESSION_KEY = "ath-sample-suki-session";
   var BANK_KEY = "ath-sample-suki-bank-v1";
   var BANK_SORT_KEY = "ath-sample-suki-bank-sort";
+  var BANK_FILTER_KEY = "ath-sample-suki-bank-filter";
   var GUIDE_KEY = "ath-sample-suki-guides-v1";
   var uid = 0;
   function nextId(prefix) {
@@ -142,6 +143,7 @@
     { id: "pencil-basic-1", name: "pencil basic 1" }
   ];
   var bankSort = "course";
+  var bankCourseFilter = "";
 
   function courseName(courseId) {
     var i;
@@ -174,6 +176,26 @@
   function saveBankSort(next) {
     bankSort = next === "abc" ? "abc" : "course";
     try { localStorage.setItem(BANK_SORT_KEY, bankSort); } catch (err) {}
+  }
+
+  function loadBankCourseFilter() {
+    bankCourseFilter = "";
+    try {
+      var saved = localStorage.getItem(BANK_FILTER_KEY) || "";
+      var i;
+      for (i = 0; i < COURSES.length; i++) {
+        if (COURSES[i].id === saved) bankCourseFilter = saved;
+      }
+    } catch (err) {}
+  }
+
+  function saveBankCourseFilter(next) {
+    bankCourseFilter = "";
+    var i;
+    for (i = 0; i < COURSES.length; i++) {
+      if (COURSES[i].id === next) bankCourseFilter = next;
+    }
+    try { localStorage.setItem(BANK_FILTER_KEY, bankCourseFilter); } catch (err) {}
   }
 
   function courseOptionsHtml(selected) {
@@ -242,7 +264,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=course-sort-1", "2": "teacher.html?v=course-sort-1", "3": "teacher-buoi-3.html?v=course-sort-1" };
+  var plans = { "1": "teacher-buoi-1.html?v=course-sort-2", "2": "teacher.html?v=course-sort-2", "3": "teacher-buoi-3.html?v=course-sort-2" };
 
   var reviews = {
     "1": {
@@ -683,6 +705,7 @@
 
   function bootPoolsAndGuides() {
     loadBankSort();
+    loadBankCourseFilter();
     loadBank();
     loadGuides();
     loadPools();
@@ -761,6 +784,10 @@
     viewingBankId = newId;
     bankPoolOpen = true;
     return newId;
+  }
+
+  function confirmBankDuplicate() {
+    return window.confirm("Duplicate this session?");
   }
 
   function confirmBankDelete() {
@@ -1490,6 +1517,13 @@
         }
       });
     });
+    root.querySelectorAll("[data-bank-course-filter]").forEach(function (sel) {
+      sel.addEventListener("change", function (event) {
+        event.stopPropagation();
+        saveBankCourseFilter(sel.value);
+        render(null);
+      });
+    });
     root.querySelectorAll("[data-bank-sort]").forEach(function (btn) {
       btn.addEventListener("click", function (event) {
         event.preventDefault();
@@ -1515,6 +1549,7 @@
         event.stopPropagation();
         if (suppressUiClick) return;
         var id = btn.getAttribute("data-duplicate-bank");
+        if (!confirmBankDuplicate()) return;
         if (duplicateBankTemplate(id)) {
           render(null);
           if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
@@ -2202,6 +2237,16 @@
     return html;
   }
 
+  function courseFilterHtml() {
+    var html = '<label class="pool-course-filter">Course <select data-bank-course-filter aria-label="Show course">';
+    html += '<option value=""' + (bankCourseFilter ? "" : " selected") + ">All courses</option>";
+    COURSES.forEach(function (course) {
+      html += '<option value="' + esc(course.id) + '"' + (bankCourseFilter === course.id ? " selected" : "") + ">" + esc(course.name) + "</option>";
+    });
+    html += "</select></label>";
+    return html;
+  }
+
   function bankTrackHtml(list, role, state, openN, courseId, label) {
     var html = '<ol class="track track--twelve track--sortable track--bank" data-pool="bank" aria-label="' + esc(label) + '">';
     list.forEach(function (lesson) {
@@ -2216,8 +2261,9 @@
 
   function bankPoolBodyHtml(role, state, openN) {
     var aria = "Lesson bank. Click to view. Edit opens from Edit session. Drag onto Active to replace. Drag out to delete.";
+    var addCourse = bankCourseFilter || "kids";
     var html = '<div class="pool-actions">';
-    html += '<button type="button" class="btn btn--small" data-add-bank="kids">Add session</button>';
+    html += '<button type="button" class="btn btn--small" data-add-bank="' + esc(addCourse) + '">Add session</button>';
     html += bankSortToolbarHtml();
     html += "</div>";
     if (bankSort === "abc") {
@@ -2227,7 +2273,9 @@
       html += bankTrackHtml(named, role, state, openN, "kids", aria);
       return html;
     }
+    html += courseFilterHtml();
     COURSES.forEach(function (course) {
+      if (bankCourseFilter && bankCourseFilter !== course.id) return;
       var list = templates.filter(function (lesson) { return lesson.course === course.id; });
       html += '<section class="bank-course" data-course="' + esc(course.id) + '">';
       html += '<h3 class="bank-course__title">' + esc(course.name) + ' <span class="bank-course__count">' + list.length + "</span></h3>";
