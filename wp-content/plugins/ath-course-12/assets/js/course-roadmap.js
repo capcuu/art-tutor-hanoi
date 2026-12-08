@@ -163,19 +163,42 @@
 
   function decodeGuidePayload(guide) {
     if (!guide || typeof guide !== "object") return guide;
-    return {
-      steps: Array.isArray(guide.steps)
-        ? guide.steps.map(function (step) {
-          if (!step || typeof step !== "object") return step;
-          return Object.assign({}, step, {
-            summary: decodeMojibakeUnicode(step.summary || ""),
-            body: decodeMojibakeUnicode(step.body || "")
-          });
-        })
-        : guide.steps,
-      video: guide.video || "",
-      tip: decodeMojibakeUnicode(guide.tip || "")
-    };
+    var out = {};
+    if (guide.title != null) out.title = decodeMojibakeUnicode(guide.title);
+    if (guide.goal != null) out.goal = decodeMojibakeUnicode(guide.goal);
+    if (guide.done != null) out.done = decodeMojibakeUnicode(guide.done);
+    if (guide.unfinished != null) out.unfinished = decodeMojibakeUnicode(guide.unfinished);
+    if (Array.isArray(guide.prepare)) {
+      out.prepare = guide.prepare.map(function (item) {
+        return decodeMojibakeUnicode(item);
+      }).filter(Boolean);
+    }
+    if (Array.isArray(guide.examples)) {
+      out.examples = guide.examples.filter(function (img) { return img && img.src; });
+    }
+    if (Array.isArray(guide.steps)) {
+      out.steps = guide.steps.map(function (step) {
+        if (!step || typeof step !== "object") return step;
+        return Object.assign({}, step, {
+          summary: decodeMojibakeUnicode(step.summary || ""),
+          body: decodeMojibakeUnicode(step.body || "")
+        });
+      });
+    }
+    if (guide.video != null) out.video = guide.video || "";
+    if (guide.tip != null) out.tip = decodeMojibakeUnicode(guide.tip || "");
+    return out;
+  }
+
+  function overlayGuide(id, raw) {
+    if (!raw || typeof raw !== "object") return;
+    var decoded = decodeGuidePayload(raw);
+    var base = defaultGuides[id];
+    if (!base) {
+      defaultGuides[id] = decoded;
+      return;
+    }
+    defaultGuides[id] = Object.assign({}, base, decoded);
   }
 
   var COURSES = [
@@ -891,22 +914,18 @@
 
   function loadGuides() {
     try {
-      // Server meta wins over localStorage so multi-device / hard refresh keep media.
+      // Older saves stored only steps/video/tip. Overlay those keys onto the
+      // built-in guide so a missing Prepare list stays visible for teacher and admin.
+      var stored = JSON.parse(localStorage.getItem(GUIDE_KEY) || "null");
+      if (stored && (stored.v === 3) && stored.guides && typeof stored.guides === "object") {
+        Object.keys(stored.guides).forEach(function (id) {
+          overlayGuide(id, stored.guides[id]);
+        });
+      }
       var fromServer = (window.ATH_COURSE_12 && window.ATH_COURSE_12.guides) || null;
       if (fromServer && typeof fromServer === "object") {
         Object.keys(fromServer).forEach(function (id) {
-          var g = fromServer[id];
-          if (g && typeof g === "object") defaultGuides[id] = decodeGuidePayload(g);
-        });
-      }
-      var stored = JSON.parse(localStorage.getItem(GUIDE_KEY) || "null");
-      if (stored && (stored.v === 3) && stored.guides && typeof stored.guides === "object") {
-        // Prefer newer local edits when server payload is empty for an id.
-        Object.keys(stored.guides).forEach(function (id) {
-          var g = stored.guides[id];
-          if (!g || typeof g !== "object") return;
-          if (fromServer && fromServer[id]) return; // server already applied
-          defaultGuides[id] = decodeGuidePayload(g);
+          overlayGuide(id, fromServer[id]);
         });
       }
     } catch (err) {}
@@ -1252,7 +1271,8 @@
     if (guide.done) html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(guide.done) + "</p>";
     if (guide.unfinished) html += "<p><strong>If it is not finished.</strong> " + esc(guide.unfinished) + "</p>";
 
-    if ((guide.prepare && guide.prepare.length) || (guide.examples && guide.examples.length)) {
+    var pics = (guide.examples && guide.examples.length) ? guide.examples : (s.examples || []);
+    if ((guide.prepare && guide.prepare.length) || pics.length) {
       html += '<section class="guide-section"><p class="section-label">Prepare</p>';
       if (guide.prepare && guide.prepare.length) {
         html += '<ul class="plain-list">';
@@ -1261,9 +1281,9 @@
         });
         html += "</ul>";
       }
-      if (guide.examples && guide.examples.length) {
+      if (pics.length) {
         html += '<figure class="session-examples">';
-        guide.examples.forEach(function (img) {
+        pics.forEach(function (img) {
           html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375">';
         });
         html += "<figcaption>Prepare pictures</figcaption></figure>";

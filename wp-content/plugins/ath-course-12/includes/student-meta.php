@@ -24,7 +24,7 @@ const ATH_C12_META_MODE = '_ath_c12_mode';
 /** Meta: JSON active slots {sid, lessonId, artworkId}[]. Optional; UI may still use localStorage. */
 const ATH_C12_META_ACTIVE = '_ath_c12_active';
 
-/** Meta: JSON session guides map { lessonId: { steps, video, tip } }. Includes step images. */
+/** Meta: JSON session guides map { lessonId: { title, goal, done, unfinished, prepare, examples, steps, video, tip } }. */
 const ATH_C12_META_GUIDES = '_ath_c12_guides';
 
 /** Meta: JSON sessions bank templates [{ id, name, nameVi, goal, done, examples, course }]. */
@@ -203,11 +203,44 @@ function ath_c12_sanitize_guides( $guides ) {
 				);
 			}
 		}
-		$out[ $id ] = array(
+		$row = array(
 			'steps' => $steps,
 			'video' => isset( $guide['video'] ) ? esc_url_raw( (string) $guide['video'] ) : '',
 			'tip'   => isset( $guide['tip'] ) ? sanitize_textarea_field( (string) $guide['tip'] ) : '',
 		);
+		// Only write keys the payload actually has. Older saves omitted Prepare;
+		// leaving the key off lets the front end keep the built-in teacher list.
+		foreach ( array( 'title' ) as $text_key ) {
+			if ( array_key_exists( $text_key, $guide ) ) {
+				$row[ $text_key ] = sanitize_text_field( (string) $guide[ $text_key ] );
+			}
+		}
+		foreach ( array( 'goal', 'done', 'unfinished' ) as $area_key ) {
+			if ( array_key_exists( $area_key, $guide ) ) {
+				$row[ $area_key ] = sanitize_textarea_field( (string) $guide[ $area_key ] );
+			}
+		}
+		if ( array_key_exists( 'prepare', $guide ) && is_array( $guide['prepare'] ) ) {
+			$prepare = array();
+			foreach ( $guide['prepare'] as $item ) {
+				$line = sanitize_text_field( (string) $item );
+				if ( $line !== '' ) {
+					$prepare[] = $line;
+				}
+			}
+			$row['prepare'] = $prepare;
+		}
+		if ( array_key_exists( 'examples', $guide ) && is_array( $guide['examples'] ) ) {
+			$examples = array();
+			foreach ( $guide['examples'] as $img ) {
+				$clean = ath_c12_sanitize_media_image( $img );
+				if ( $clean ) {
+					$examples[] = $clean;
+				}
+			}
+			$row['examples'] = $examples;
+		}
+		$out[ $id ] = $row;
 	}
 	return $out;
 }
