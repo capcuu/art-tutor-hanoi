@@ -45,7 +45,7 @@ function ath_c12_stamp_course( $lessons, $course ) {
 }
 
 /**
- * Allowed course id for a bank card. Demo ids 1–12 are pencil basic 1; c2-* are kids.
+ * Allowed course id for a bank card. Demo ids 1–12 are pencil basic 1; a1–a12 are kids.
  *
  * @param string $course   Raw course.
  * @param string $lesson_id Lesson id.
@@ -59,7 +59,7 @@ function ath_c12_normalize_course( $course, $lesson_id ) {
 		}
 	}
 	$id = (string) $lesson_id;
-	if ( strpos( $id, 'c2-' ) === 0 ) {
+	if ( strpos( $id, 'c2-' ) === 0 || preg_match( '/^a\d+$/', $id ) ) {
 		return 'kids';
 	}
 	if ( preg_match( '/^\d+$/', $id ) ) {
@@ -166,7 +166,7 @@ function ath_c12_course1_lessons() {
 }
 
 /**
- * Course 2 bank lessons (extra templates). Kids.
+ * Kids bank lessons A1–A12.
  *
  * @return array<int, array<string, mixed>>
  */
@@ -174,88 +174,88 @@ function ath_c12_course2_lessons() {
 	return ath_c12_stamp_course(
 		array(
 		array(
-			'id'     => 'c2-1',
-			'name'   => 'Soft hard',
-			'nameVi' => 'Mềm cứng',
-			'goal'   => 'The child makes one soft mark and one hard mark on purpose.',
-			'done'   => 'You can point to a soft mark and a hard mark on the page.',
+			'id'     => 'a1',
+			'name'   => 'A1 Skill check',
+			'nameVi' => 'Kiểm tra kỹ năng',
+			'goal'   => 'Bảng đánh giá dựa theo kĩ năng: 3 sao / Tốt- khá- chưa tốt.',
+			'done'   => 'Chấm theo PhieuDanhGia; Gửi phụ huynh; Gợi ý chương trình theo năng lực',
 		),
 		array(
-			'id'     => 'c2-2',
-			'name'   => 'Fast sketch',
-			'nameVi' => 'Phác nhanh',
-			'goal'   => 'The child sketches the big shape quickly before adding detail.',
-			'done'   => 'One quick outline of the whole subject is on the page.',
+			'id'     => 'a2',
+			'name'   => 'A2 Observation',
+			'nameVi' => 'Quan sát',
+			'goal'   => '1. Tập trung quan sát để đọc thông tin. 2. Nhận xét phân biệt đặc điểm các vật.',
+			'done'   => 'Bổ trợ; Nét tĩnh vật táo; Lên màu',
 		),
 		array(
-			'id'     => 'c2-3',
-			'name'   => 'Big small',
-			'nameVi' => 'To nhỏ',
-			'goal'   => 'The child draws one large object and one small object on the same page.',
-			'done'   => 'One shape is clearly larger than the other.',
+			'id'     => 'a3',
+			'name'   => 'A3 Tool handling',
+			'nameVi' => 'Kiểm soát bút',
+			'goal'   => 'Làm quen cách kiểm soát bút',
+			'done'   => 'Bổ trợ; Nét chép hình; Lên màu',
 		),
 		array(
-			'id'     => 'c2-4',
-			'name'   => 'Behind',
-			'nameVi' => 'Phía sau',
-			'goal'   => 'The child draws one object partly hidden behind another.',
-			'done'   => 'The back object is partly covered by the front one.',
+			'id'     => 'a4',
+			'name'   => 'A4 Construction',
+			'nameVi' => 'Dựng hình',
+			'goal'   => 'Làm quen quan sát dựng hình từ đường bao / hình cơ bản.',
+			'done'   => 'Bổ trợ; Dựng hình; Tô ≥50%',
 		),
 		array(
-			'id'     => 'c2-5',
-			'name'   => 'Soft shadow',
-			'nameVi' => 'Bóng mềm',
-			'goal'   => 'The child adds a soft shadow next to a simple object.',
-			'done'   => 'A soft dark area sits beside the object.',
+			'id'     => 'a5',
+			'name'   => 'A5 Value scale',
+			'nameVi' => 'Sáng tối',
+			'goal'   => 'Làm quen phân tích và kiểm soát sáng tối',
+			'done'   => 'Bổ trợ đúng; Tĩnh vật đúng; Đủ 3 khối',
 		),
 		array(
-			'id'     => 'c2-6',
-			'name'   => 'Happy sad color',
-			'nameVi' => 'Màu vui buồn',
-			'goal'   => 'The child chooses warm colors for a happy feeling and cool colors for a quiet feeling.',
-			'done'   => 'Two areas use different color feelings.',
+			'id'     => 'a6',
+			'name'   => 'A6 Color wheel',
+			'nameVi' => 'Vòng tròn màu',
+			'goal'   => 'Làm quen vòng tròn màu và quan hệ màu sắc.',
+			'done'   => 'Bổ trợ đúng thứ tự; Vòng tròn màu; Photo of the drawing',
 		),
 		array(
-			'id'     => 'c2-7',
-			'name'   => 'Mix two',
-			'nameVi' => 'Trộn hai màu',
-			'goal'   => 'The child mixes two colors to make a third on the page.',
-			'done'   => 'A mixed color appears between or over the two starting colors.',
+			'id'     => 'a7',
+			'name'   => 'A7 Warm and cool',
+			'nameVi' => 'Màu nóng lạnh',
+			'goal'   => 'Làm quen khái niệm màu nóng lạnh.',
+			'done'   => 'Phân loại đúng; 1 bài nóng/lạnh; Đủ 2 bài',
 		),
 		array(
-			'id'     => 'c2-8',
-			'name'   => 'Repeat',
-			'nameVi' => 'Lặp lại',
-			'goal'   => 'The child repeats one simple mark or shape across the page.',
-			'done'   => 'The same mark appears several times in a clear pattern.',
+			'id'     => 'a8',
+			'name'   => 'A8 Colour schemes',
+			'nameVi' => 'Phối màu',
+			'goal'   => 'Làm quen phương pháp phối màu',
+			'done'   => 'Chọn đúng bộ màu; Chọn màu tranh đúng; Hoàn thành tranh',
 		),
 		array(
-			'id'     => 'c2-9',
-			'name'   => 'Simple face',
-			'nameVi' => 'Khuôn mặt đơn giản',
-			'goal'   => 'The child draws a simple face with eyes, nose, and mouth in place.',
-			'done'   => 'A face with the main features is on the page.',
+			'id'     => 'a9',
+			'name'   => 'A9 Colour blocks',
+			'nameVi' => 'Block màu',
+			'goal'   => 'Làm quen tổ chức hình và đặt mảng màu.',
+			'done'   => 'Tô đúng màu bổ trợ; Chia block; Tô kín',
 		),
 		array(
-			'id'     => 'c2-10',
-			'name'   => 'My day',
-			'nameVi' => 'Ngày của em',
-			'goal'   => 'The child draws one moment from their day with a clear subject.',
-			'done'   => 'The picture shows one moment you can name.',
+			'id'     => 'a10',
+			'name'   => 'A10 Focal point',
+			'nameVi' => 'Điểm nhấn',
+			'goal'   => 'Làm quen tạo điểm thu hút bằng nhấn tương phản',
+			'done'   => 'Có focal point; Nhiều loại tương phản; Hoàn thành',
 		),
 		array(
-			'id'     => 'c2-11',
-			'name'   => 'Favorite things',
-			'nameVi' => 'Điều yêu thích',
-			'goal'   => 'The child draws two favorite things with a clear outline and color.',
-			'done'   => 'Two favorite subjects are clear on the page.',
+			'id'     => 'a11',
+			'name'   => 'A11 Mini project',
+			'nameVi' => 'Mini project',
+			'goal'   => 'Ôn tất cả kĩ năng đã học và làm tác phẩm',
+			'done'   => 'PhieuDanhGia so với buổi 1; Chụp quá trình; Trao đổi PH',
 		),
 		array(
-			'id'     => 'c2-12',
-			'name'   => 'Show piece',
-			'nameVi' => 'Tác phẩm trưng bày',
-			'goal'   => 'The child finishes one careful picture to show the class.',
-			'done'   => 'One finished picture is ready to show.',
+			'id'     => 'a12',
+			'name'   => 'A12 Free theme drawing',
+			'nameVi' => 'Vẽ chủ đề tự do',
+			'goal'   => 'HV chọn chủ đề tự do và hoàn thành một bài vẽ.',
+			'done'   => 'Hoàn thành bài chủ đề tự do; Chụp + gửi nhận xét PH; Note for the parent',
 		),
 		),
 		'kids'

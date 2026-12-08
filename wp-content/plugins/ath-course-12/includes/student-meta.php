@@ -308,21 +308,78 @@ function ath_c12_get_guides( $post_id ) {
 }
 
 /**
- * Bank templates from post meta, or empty array.
+ * Whether the saved bank already has kids cards A1–A12 in order.
  *
- * @param int $post_id Post ID.
+ * @param array<int, array<string, mixed>> $templates Templates.
+ * @return bool
+ */
+function ath_c12_bank_kids_current( $templates ) {
+	$kids = array();
+	foreach ( $templates as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$id     = isset( $row['id'] ) ? (string) $row['id'] : '';
+		$course = isset( $row['course'] ) ? (string) $row['course'] : '';
+		if ( 'kids' === $course || strpos( $id, 'c2-' ) === 0 || preg_match( '/^a\d+$/', $id ) ) {
+			$kids[] = $row;
+		}
+	}
+	$want = ath_c12_course2_lessons();
+	if ( count( $kids ) !== count( $want ) ) {
+		return false;
+	}
+	foreach ( $want as $i => $lesson ) {
+		$kid_id   = isset( $kids[ $i ]['id'] ) ? (string) $kids[ $i ]['id'] : '';
+		$kid_name = isset( $kids[ $i ]['name'] ) ? (string) $kids[ $i ]['name'] : '';
+		if ( $kid_id !== $lesson['id'] || $kid_name !== $lesson['name'] ) {
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
+ * Drop saved kids cards and append the A1–A12 curriculum. Pencil basic 1 stays.
+ *
+ * @param array<int, array<string, mixed>> $templates Templates.
  * @return array<int, array<string, mixed>>
  */
+function ath_c12_replace_kids_bank( $templates ) {
+	$kept = array();
+	foreach ( $templates as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$id     = isset( $row['id'] ) ? (string) $row['id'] : '';
+		$course = isset( $row['course'] ) ? (string) $row['course'] : '';
+		if ( 'kids' === $course || strpos( $id, 'c2-' ) === 0 || preg_match( '/^a\d+$/', $id ) ) {
+			continue;
+		}
+		$kept[] = $row;
+	}
+	return array_merge( $kept, ath_c12_course2_lessons() );
+}
+
 function ath_c12_get_bank( $post_id ) {
-	$raw = get_post_meta( (int) $post_id, ATH_C12_META_BANK, true );
+	$post_id = (int) $post_id;
+	$raw     = get_post_meta( $post_id, ATH_C12_META_BANK, true );
+	$data    = array();
 	if ( is_string( $raw ) && $raw !== '' ) {
-		$data = json_decode( $raw, true );
-		return ath_c12_sanitize_bank( $data );
+		$decoded = json_decode( $raw, true );
+		$data    = is_array( $decoded ) ? $decoded : array();
+	} elseif ( is_array( $raw ) ) {
+		$data = $raw;
 	}
-	if ( is_array( $raw ) ) {
-		return ath_c12_sanitize_bank( $raw );
+	if ( ! $data ) {
+		return array();
 	}
-	return array();
+	$clean = ath_c12_sanitize_bank( $data );
+	if ( $clean && ! ath_c12_bank_kids_current( $clean ) ) {
+		$clean = ath_c12_sanitize_bank( ath_c12_replace_kids_bank( $clean ) );
+		update_post_meta( $post_id, ATH_C12_META_BANK, wp_json_encode( $clean ) );
+	}
+	return $clean;
 }
 
 /**
