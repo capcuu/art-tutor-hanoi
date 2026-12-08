@@ -11,12 +11,71 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Course 1 default active lessons (12 templates).
+ * Courses a Sessions card can belong to. One card, one course.
+ *
+ * @return array<int, array{id: string, name: string}>
+ */
+function ath_c12_courses() {
+	return array(
+		array(
+			'id'   => 'kids',
+			'name' => 'kids',
+		),
+		array(
+			'id'   => 'pencil-basic-1',
+			'name' => 'pencil basic 1',
+		),
+	);
+}
+
+/**
+ * Stamp one course id onto each lesson row.
+ *
+ * @param array<int, array<string, mixed>> $lessons Lessons.
+ * @param string                            $course  Course id.
+ * @return array<int, array<string, mixed>>
+ */
+function ath_c12_stamp_course( $lessons, $course ) {
+	$out = array();
+	foreach ( $lessons as $lesson ) {
+		$lesson['course'] = $course;
+		$out[]            = $lesson;
+	}
+	return $out;
+}
+
+/**
+ * Allowed course id for a bank card. Demo ids 1–12 are pencil basic 1; c2-* are kids.
+ *
+ * @param string $course   Raw course.
+ * @param string $lesson_id Lesson id.
+ * @return string
+ */
+function ath_c12_normalize_course( $course, $lesson_id ) {
+	$raw = strtolower( trim( (string) $course ) );
+	foreach ( ath_c12_courses() as $row ) {
+		if ( $raw === $row['id'] || $raw === $row['name'] ) {
+			return $row['id'];
+		}
+	}
+	$id = (string) $lesson_id;
+	if ( strpos( $id, 'c2-' ) === 0 ) {
+		return 'kids';
+	}
+	if ( preg_match( '/^\d+$/', $id ) ) {
+		return 'pencil-basic-1';
+	}
+	return 'kids';
+}
+
+/**
+ * Course 1 default active lessons (12 templates). Pencil basic 1.
  *
  * @return array<int, array<string, mixed>>
  */
 function ath_c12_course1_lessons() {
-	return array(
+	return ath_c12_stamp_course(
+		array(
 		array(
 			'id'     => '1',
 			'name'   => 'Skill check',
@@ -101,16 +160,19 @@ function ath_c12_course1_lessons() {
 			'goal'   => 'The child makes one picture that uses looking, a clear line, and color.',
 			'done'   => 'The picture has a subject, a line you can follow, and color.',
 		),
+		),
+		'pencil-basic-1'
 	);
 }
 
 /**
- * Course 2 bank lessons (extra templates).
+ * Course 2 bank lessons (extra templates). Kids.
  *
  * @return array<int, array<string, mixed>>
  */
 function ath_c12_course2_lessons() {
-	return array(
+	return ath_c12_stamp_course(
+		array(
 		array(
 			'id'     => 'c2-1',
 			'name'   => 'Soft hard',
@@ -195,6 +257,8 @@ function ath_c12_course2_lessons() {
 			'goal'   => 'The child finishes one careful picture to show the class.',
 			'done'   => 'One finished picture is ready to show.',
 		),
+		),
+		'kids'
 	);
 }
 

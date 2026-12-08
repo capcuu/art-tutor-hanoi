@@ -322,7 +322,64 @@ body.is-sorting-track .track--sortable.track--twelve {
 }
 
 .pool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
   margin: 6px 0 0;
+}
+
+.pool-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pool-sort__label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.bank-course {
+  margin: 4px 0 12px;
+}
+
+.bank-course__title {
+  margin: 8px 0 6px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.bank-course__count {
+  display: inline-block;
+  min-width: 1.25em;
+  margin-left: 4px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--mint);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.track__course {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--teal);
+  text-align: center;
+}
+
+.guide-course {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
 }
 
 details.fold.pool-bank {

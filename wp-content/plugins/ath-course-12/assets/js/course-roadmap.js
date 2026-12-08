@@ -103,6 +103,11 @@
     ] }
   ];
 
+  // Demo cards belong to exactly one course. Course 1 (ids 1–12) is the pencil sequence.
+  // Course 2 (ids c2-*) is the younger bank.
+  course1.forEach(function (lesson) { lesson.course = "pencil-basic-1"; });
+  course2.forEach(function (lesson) { lesson.course = "kids"; });
+
   var DEFAULT_TEMPLATES = course1.concat(course2);
   var templates = [];
   var catalog = {};
@@ -117,6 +122,7 @@
   var ORDER_KEY = storagePrefix + "order";
   var SESSION_KEY = storagePrefix + "session";
   var BANK_KEY = storagePrefix + "bank-v1";
+  var BANK_SORT_KEY = storagePrefix + "bank-sort";
   var GUIDE_KEY = storagePrefix + "guides-v1";
   var uid = 0;
   function nextId(prefix) {
@@ -171,6 +177,53 @@
     };
   }
 
+  var COURSES = [
+    { id: "kids", name: "kids" },
+    { id: "pencil-basic-1", name: "pencil basic 1" }
+  ];
+  var bankSort = "course";
+
+  function courseName(courseId) {
+    var i;
+    for (i = 0; i < COURSES.length; i++) {
+      if (COURSES[i].id === courseId) return COURSES[i].name;
+    }
+    return "kids";
+  }
+
+  function normalizeCourse(raw, lessonId) {
+    var value = String(raw || "").trim();
+    var lower = value.toLowerCase();
+    var i;
+    for (i = 0; i < COURSES.length; i++) {
+      if (value === COURSES[i].id || lower === COURSES[i].name) return COURSES[i].id;
+    }
+    var id = String(lessonId || "");
+    if (id.indexOf("c2-") === 0) return "kids";
+    if (/^\d+$/.test(id)) return "pencil-basic-1";
+    return "kids";
+  }
+
+  function loadBankSort() {
+    try {
+      var saved = localStorage.getItem(BANK_SORT_KEY);
+      if (saved === "abc" || saved === "course") bankSort = saved;
+    } catch (err) {}
+  }
+
+  function saveBankSort(next) {
+    bankSort = next === "abc" ? "abc" : "course";
+    try { localStorage.setItem(BANK_SORT_KEY, bankSort); } catch (err) {}
+  }
+
+  function courseOptionsHtml(selected) {
+    var html = "";
+    COURSES.forEach(function (course) {
+      html += '<option value="' + esc(course.id) + '"' + (course.id === selected ? " selected" : "") + ">" + esc(course.name) + "</option>";
+    });
+    return html;
+  }
+
   function normalizeLesson(raw) {
     if (!raw || !raw.id) return null;
     return {
@@ -184,14 +237,15 @@
           if (!ex || typeof ex !== "object") return ex;
           return Object.assign({}, ex, { alt: decodeMojibakeUnicode(ex.alt || "") });
         })
-        : []
+        : [],
+      course: normalizeCourse(raw.course, raw.id)
     };
   }
 
   function saveBank() {
     try {
       localStorage.setItem(BANK_KEY, JSON.stringify({
-        v: 3,
+        v: 4,
         templates: templates.map(function (s) {
           return {
             id: s.id,
@@ -199,7 +253,8 @@
             nameVi: s.nameVi,
             goal: s.goal,
             done: s.done,
-            examples: s.examples || []
+            examples: s.examples || [],
+            course: normalizeCourse(s.course, s.id)
           };
         })
       }));
@@ -210,23 +265,33 @@
   function applyBankTemplates(rows) {
     if (!Array.isArray(rows) || !rows.length) return false;
     var next = [];
+    var needsSave = false;
     rows.forEach(function (row) {
+      if (row && normalizeCourse(row.course, row.id) !== String(row.course || "")) needsSave = true;
       var lesson = normalizeLesson(row);
       if (lesson) next.push(lesson);
     });
     if (!next.length) return false;
     templates = next;
     rebuildCatalog();
-    return true;
+    return needsSave ? "stamp" : true;
   }
 
   function loadBank() {
     try {
       var fromServer = (window.ATH_COURSE_12 && window.ATH_COURSE_12.bank) || null;
-      if (applyBankTemplates(fromServer)) return;
+      var applied = applyBankTemplates(fromServer);
+      if (applied) {
+        if (applied === "stamp") saveBank();
+        return;
+      }
       var stored = JSON.parse(localStorage.getItem(BANK_KEY) || "null");
-      if (stored && (stored.v === 3) && Array.isArray(stored.templates) && stored.templates.length) {
-        if (applyBankTemplates(stored.templates)) return;
+      if (stored && (stored.v === 3 || stored.v === 4) && Array.isArray(stored.templates) && stored.templates.length) {
+        var localApplied = applyBankTemplates(stored.templates);
+        if (localApplied) {
+          if (localApplied === "stamp" || stored.v !== 4) saveBank();
+          return;
+        }
       }
     } catch (err) {}
     templates = DEFAULT_TEMPLATES.map(cloneLesson);
@@ -825,6 +890,7 @@
   }
 
   function bootPoolsAndGuides() {
+    loadBankSort();
     loadBank();
     loadGuides();
     loadPools();
@@ -839,15 +905,17 @@
     return false;
   }
 
-  function addBankTemplate() {
+  function addBankTemplate(courseId) {
     var id = nextId("tpl");
+    var requested = courseId === "1" ? "" : courseId;
     var lesson = {
       id: id,
       name: "New session",
       nameVi: "Buổi mới",
       goal: "",
       done: "",
-      examples: []
+      examples: [],
+      course: normalizeCourse(requested, id)
     };
     templates.push(lesson);
     catalog[id] = lesson;
@@ -1099,6 +1167,7 @@
     lesson.nameVi = String(fields.nameVi || "").trim();
     lesson.goal = String(fields.goal || "").trim();
     lesson.done = String(fields.done || "").trim();
+    lesson.course = normalizeCourse(fields.course, id);
     var guide = getGuide(lesson);
     guide.title = lesson.name;
     guide.goal = lesson.goal;
@@ -1222,6 +1291,7 @@
     var html = '<article class="roadmap__item lesson guide-view bank-view" id="session-detail">';
     html += '<p class="section-label">Teacher guide / Giáo án</p>';
     html += "<h2>" + esc(displayName(lesson, "admin")) + "</h2>";
+    html += '<p class="guide-course">Course: ' + esc(courseName(lesson.course)) + "</p>";
     html += '<div class="guide-mock-tools"><button type="button" class="btn btn--small" data-edit-bank="' + esc(lesson.id) + '">Edit session</button>';
     html += '<span class="guide-mock-note">Viewing Sessions bank template</span></div>';
     if (guide.goal || lesson.goal) html += '<p class="lesson-goal"><strong>Goal.</strong> ' + esc(guide.goal || lesson.goal) + "</p>";
@@ -1285,6 +1355,7 @@
     html += '<section class="bank-edit-section">';
     html += '<h3 class="bank-edit-section__title">Title &amp; goal</h3>';
     html += '<div class="bank-edit-section__body">';
+    html += '<label>Course<select name="course">' + courseOptionsHtml(normalizeCourse(lesson.course, lesson.id)) + "</select></label>";
     html += '<label>Title (EN)<input name="name" type="text" value="' + esc(lesson.name || "") + '" required></label>';
     html += '<label>Title (VI)<input name="nameVi" type="text" value="' + esc(lesson.nameVi || "") + '"></label>';
     html += '<label>Goal<textarea name="goal" rows="3">' + esc(lesson.goal || guide.goal || "") + "</textarea></label>";
@@ -1538,7 +1609,12 @@
 
   function cardInner(s, role, state, openN, bank) {
     var title = esc(displayName(s, role));
-    if (bank) return '<span class="track__name">' + title + "</span>";
+    if (bank) {
+      var chip = bankSort === "abc"
+        ? '<span class="track__course">' + esc(courseName(normalizeCourse(s.course, s.id))) + "</span>"
+        : "";
+      return chip + '<span class="track__name">' + title + "</span>";
+    }
     // Active strip: always show fixed slot number (position index). Lesson swap/replace keeps the number.
     return '<span class="track__num">' + s.n + '</span><span class="track__name">' + title + "</span>";
   }
@@ -1620,12 +1696,20 @@
         }
       });
     });
+    root.querySelectorAll("[data-bank-sort]").forEach(function (btn) {
+      btn.addEventListener("click", function (event) {
+        event.preventDefault();
+        event.stopPropagation();
+        saveBankSort(btn.getAttribute("data-bank-sort"));
+        render(null);
+      });
+    });
     root.querySelectorAll("[data-add-bank]").forEach(function (btn) {
       btn.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
         if (suppressUiClick) return;
-        if (addBankTemplate()) {
+        if (addBankTemplate(btn.getAttribute("data-add-bank"))) {
           render(null);
           if (typeof window.ATH_onRoadmapReorder === "function") window.ATH_onRoadmapReorder();
         }
@@ -1909,6 +1993,7 @@
         if (applyBankEdit(id, {
           name: data.get("name"),
           nameVi: data.get("nameVi"),
+          course: data.get("course"),
           goal: data.get("goal"),
           done: data.get("done"),
           unfinished: data.get("unfinished"),
@@ -2319,6 +2404,50 @@
     el.textContent = "Session " + lesson.n + " — " + displayName(lesson, "admin");
   }
 
+  function bankSortToolbarHtml() {
+    var html = '<div class="pool-sort" role="group" aria-label="Sort sessions">';
+    html += '<span class="pool-sort__label">Sort</span>';
+    html += '<button type="button" class="btn btn--small' + (bankSort === "course" ? "" : " btn--ghost") + '" data-bank-sort="course" aria-pressed="' + (bankSort === "course" ? "true" : "false") + '">By course</button>';
+    html += '<button type="button" class="btn btn--small' + (bankSort === "abc" ? "" : " btn--ghost") + '" data-bank-sort="abc" aria-pressed="' + (bankSort === "abc" ? "true" : "false") + '">A–Z</button>';
+    html += "</div>";
+    return html;
+  }
+
+  function bankTrackHtml(list, role, state, openN, courseId, label) {
+    var html = '<ol class="track track--twelve track--sortable track--bank" data-pool="bank" aria-label="' + esc(label) + '">';
+    list.forEach(function (lesson) {
+      html += cardHtml(lesson, role, state, openN, true, -1);
+    });
+    if (courseId) {
+      html += '<li class="track__item is-bank is-bank-add" data-pool="bank"><button type="button" data-add-bank="' + esc(courseId) + '" aria-label="Add session">+ Add session</button></li>';
+    }
+    html += "</ol>";
+    return html;
+  }
+
+  function bankPoolBodyHtml(role, state, openN) {
+    var aria = "Lesson bank. Click to view. Edit opens from Edit session. Drag onto Active to replace. Drag out to delete.";
+    var html = '<div class="pool-actions">';
+    html += '<button type="button" class="btn btn--small" data-add-bank="kids">Add session</button>';
+    html += bankSortToolbarHtml();
+    html += "</div>";
+    if (bankSort === "abc") {
+      var named = templates.slice().sort(function (a, b) {
+        return String(a.name || "").localeCompare(String(b.name || ""), "en", { sensitivity: "base" });
+      });
+      html += bankTrackHtml(named, role, state, openN, "kids", aria);
+      return html;
+    }
+    COURSES.forEach(function (course) {
+      var list = templates.filter(function (lesson) { return lesson.course === course.id; });
+      html += '<section class="bank-course" data-course="' + esc(course.id) + '">';
+      html += '<h3 class="bank-course__title">' + esc(course.name) + ' <span class="bank-course__count">' + list.length + "</span></h3>";
+      html += bankTrackHtml(list, role, state, openN, course.id, course.name + ". " + aria);
+      html += "</section>";
+    });
+    return html;
+  }
+
   function render(keepOpenSid) {
     var root = document.getElementById("roadmap-root");
     if (!root) return;
@@ -2360,13 +2489,8 @@
       html += '<details class="fold pool-bank"' + (bankPoolOpen ? " open" : "") + '>';
       html += "<summary>Sessions (" + templates.length + ")</summary>";
       html += '<div class="fold__body">';
-      html += '<p class="pool-actions"><button type="button" class="btn btn--small" data-add-bank="1">Add session</button></p>';
-      html += '<ol class="track track--twelve track--sortable track--bank" data-pool="bank" aria-label="Lesson bank. Click to view. Edit opens from Edit session. Drag onto Active to replace. Drag out to delete.">';
-      templates.forEach(function (lesson) {
-        html += cardHtml(lesson, role, state, openN, true, -1);
-      });
-      html += '<li class="track__item is-bank is-bank-add" data-pool="bank"><button type="button" data-add-bank="1" aria-label="Add session">+ Add session</button></li>';
-      html += "</ol></div></details>";
+      html += bankPoolBodyHtml(role, state, openN);
+      html += "</div></details>";
     }
     var detail = "";
     if (canSort && editingBankId && catalog[editingBankId]) {

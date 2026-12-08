@@ -27,7 +27,7 @@ const ATH_C12_META_ACTIVE = '_ath_c12_active';
 /** Meta: JSON session guides map { lessonId: { steps, video, tip } }. Includes step images. */
 const ATH_C12_META_GUIDES = '_ath_c12_guides';
 
-/** Meta: JSON sessions bank templates [{ id, name, nameVi, goal, done, examples }]. */
+/** Meta: JSON sessions bank templates [{ id, name, nameVi, goal, done, examples, course }]. */
 const ATH_C12_META_BANK = '_ath_c12_bank';
 
 /**
@@ -247,6 +247,7 @@ function ath_c12_sanitize_bank( $templates ) {
 			'goal'     => isset( $row['goal'] ) ? sanitize_textarea_field( (string) $row['goal'] ) : '',
 			'done'     => isset( $row['done'] ) ? sanitize_textarea_field( (string) $row['done'] ) : '',
 			'examples' => $examples,
+			'course'   => ath_c12_normalize_course( isset( $row['course'] ) ? (string) $row['course'] : '', $id ),
 		);
 	}
 	return $out;
