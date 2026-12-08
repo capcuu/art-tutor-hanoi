@@ -11,7 +11,6 @@ defined( 'ABSPATH' ) || exit;
 
 $post_id = isset( $post_id ) ? (int) $post_id : 0;
 $role    = isset( $role ) ? ath_c12_normalize_role( $role ) : 'parent';
-$title   = ath_c12_course_title();
 $base    = get_permalink( $post_id );
 $q_role  = function ( $r ) use ( $base ) {
 	return esc_url( add_query_arg( 'ath_c12_role', $r, $base ) );
@@ -30,7 +29,7 @@ $body_role_class = 'sample--' . $role;
 		<a href="<?php echo $q_role( 'admin' ); ?>"<?php echo $role === 'admin' ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Admin', 'ath-course-12' ); ?></a>
 	</nav>
 
-	<p class="section-label"><?php echo esc_html( $title ); ?></p>
+	<p class="section-label" data-course-title></p>
 	<?php if ( $role === 'admin' ) : ?>
 		<p><?php esc_html_e( 'Current session:', 'ath-course-12' ); ?> <strong id="current-label"><?php esc_html_e( '…', 'ath-course-12' ); ?></strong></p>
 	<?php endif; ?>
