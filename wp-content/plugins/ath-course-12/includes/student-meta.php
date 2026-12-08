@@ -30,6 +30,9 @@ const ATH_C12_META_GUIDES = '_ath_c12_guides';
 /** Meta: JSON sessions bank templates [{ id, name, nameVi, goal, done, examples, course }]. */
 const ATH_C12_META_BANK = '_ath_c12_bank';
 
+/** Meta: JSON After class evaluations { lessonId: { marks, note } }. Parent sees a lesson only after it is complete. */
+const ATH_C12_META_REVIEWS = '_ath_c12_reviews';
+
 /**
  * Whether a post is a student profile the plugin can attach to.
  *
@@ -329,6 +332,106 @@ function ath_c12_get_bank( $post_id ) {
  * @param mixed $guides  Guides map.
  * @return array<string, array<string, mixed>> Sanitized guides written.
  */
+/**
+ * Keep only complete After class evaluations (at least 3 starred lines).
+ *
+ * @param mixed $reviews Raw reviews map.
+ * @return array<string, array<string, mixed>>
+ */
+function ath_c12_sanitize_reviews( $reviews ) {
+	if ( ! is_array( $reviews ) ) {
+		return array();
+	}
+	$out = array();
+	foreach ( $reviews as $lesson_id => $review ) {
+		$id = sanitize_key( (string) $lesson_id );
+		if ( $id === '' || ! is_array( $review ) ) {
+			continue;
+		}
+		$marks = array();
+		if ( ! empty( $review['marks'] ) && is_array( $review['marks'] ) ) {
+			foreach ( $review['marks'] as $mark ) {
+				if ( ! is_array( $mark ) ) {
+					continue;
+				}
+				$stars = isset( $mark['stars'] ) ? (int) $mark['stars'] : 0;
+				$label = isset( $mark['label'] ) ? sanitize_text_field( (string) $mark['label'] ) : '';
+				if ( $label === '' || $stars < 1 || $stars > 3 ) {
+					continue;
+				}
+				$marks[] = array(
+					'label' => $label,
+					'stars' => $stars,
+				);
+			}
+		}
+		if ( count( $marks ) < 3 ) {
+			continue;
+		}
+		$note = array();
+		if ( ! empty( $review['note'] ) && is_array( $review['note'] ) ) {
+			foreach ( $review['note'] as $part ) {
+				if ( ! is_array( $part ) ) {
+					continue;
+				}
+				$label = isset( $part['label'] ) ? sanitize_text_field( (string) $part['label'] ) : '';
+				$text  = isset( $part['text'] ) ? sanitize_text_field( (string) $part['text'] ) : '';
+				if ( $label === '' || $text === '' ) {
+					continue;
+				}
+				$note[] = array(
+					'label' => $label,
+					'text'  => $text,
+				);
+			}
+		}
+		$out[ $id ] = array(
+			'marks' => $marks,
+			'note'  => $note,
+		);
+	}
+	return $out;
+}
+
+/**
+ * After class evaluations from post meta.
+ *
+ * @param int $post_id Post ID.
+ * @return array<string, array<string, mixed>>
+ */
+function ath_c12_get_reviews( $post_id ) {
+	$raw = get_post_meta( (int) $post_id, ATH_C12_META_REVIEWS, true );
+	if ( is_string( $raw ) && $raw !== '' ) {
+		$data = json_decode( $raw, true );
+		return ath_c12_sanitize_reviews( $data );
+	}
+	if ( is_array( $raw ) ) {
+		return ath_c12_sanitize_reviews( $raw );
+	}
+	return array();
+}
+
+/**
+ * Persist After class evaluations.
+ *
+ * @param int   $post_id Post ID.
+ * @param mixed $reviews Reviews map.
+ * @return array<string, array<string, mixed>>
+ */
+function ath_c12_save_reviews( $post_id, $reviews ) {
+	$post_id = (int) $post_id;
+	$clean   = ath_c12_sanitize_reviews( $reviews );
+	update_post_meta( $post_id, ATH_C12_META_REVIEWS, wp_json_encode( $clean ) );
+	return $clean;
+}
+
+/**
+ * Persist guides JSON into post meta.
+ *
+ * @param int   $post_id Post ID.
+ * @param mixed $guides  Guides map.
+ * @return array<string, array<string, mixed>> Sanitized guides written.
+ */
 function ath_c12_save_guides( $post_id, $guides ) {
 	$post_id = (int) $post_id;
 	$clean   = ath_c12_sanitize_guides( $guides );
@@ -408,8 +511,9 @@ function ath_c12_front_config( $post_id, $role ) {
 		$cld_folder = (string) get_option( 'ath_c12_cld_folder', 'ATH Course' );
 	}
 
-	$guides = ath_c12_get_guides( $post_id );
-	$bank   = ath_c12_get_bank( $post_id );
+	$guides  = ath_c12_get_guides( $post_id );
+	$bank    = ath_c12_get_bank( $post_id );
+	$reviews = ath_c12_get_reviews( $post_id );
 
 	$has_today = ath_c12_has_today_meta( $post_id );
 
@@ -422,6 +526,7 @@ function ath_c12_front_config( $post_id, $role ) {
 		'mode'            => ath_c12_get_mode( $post_id ),
 		'active'          => $active,
 		'guides'          => $guides ? $guides : (object) array(),
+		'reviews'         => $reviews ? $reviews : (object) array(),
 		'bank'            => $bank,
 		'storagePrefix'   => 'ath-c12-' . $post_id . '-',
 		'studentName'     => get_the_title( $post_id ),

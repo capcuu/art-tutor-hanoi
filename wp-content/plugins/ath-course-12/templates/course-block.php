@@ -42,7 +42,7 @@ $body_role_class = 'sample--' . $role;
 
 	<p class="ath-course-12__mock-note" role="note">
 		<?php if ( ! empty( $config['mockAssignment'] ) ) : ?>
-			<?php esc_html_e( 'Mock: Active strip order and bank replace stay in this browser’s localStorage. Real: course enabled, Today #, and Standing are WordPress post meta. Star marks and After class Save do not write comments yet.', 'ath-course-12' ); ?>
+			<?php esc_html_e( 'Active strip order and bank replace stay in this browser until an editor saves them. A logged-in editor’s After class save is stored on this student. The parent sees that note after the evaluation is complete. The photo is not uploaded.', 'ath-course-12' ); ?>
 		<?php endif; ?>
 	</p>
 </section>

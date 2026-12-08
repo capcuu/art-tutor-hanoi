@@ -938,6 +938,10 @@ body.is-sorting-track .track--sortable .track__item button {
   height: 170px;
 }
 
+.course12 > .after-class {
+  display: none;
+}
+
 .after-class {
   margin: 22px 0 8px;
   padding: 22px;

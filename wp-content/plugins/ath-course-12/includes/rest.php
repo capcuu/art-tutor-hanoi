@@ -75,6 +75,37 @@ function ath_c12_register_rest() {
 
 	register_rest_route(
 		'ath-course-12/v1',
+		'/posts/(?P<id>\d+)/reviews',
+		array(
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => 'ath_c12_rest_get_reviews',
+				'permission_callback' => 'ath_c12_rest_can_read_post',
+				'args'                => array(
+					'id' => array(
+						'type'              => 'integer',
+						'required'          => true,
+						'sanitize_callback' => 'absint',
+					),
+				),
+			),
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => 'ath_c12_rest_save_reviews',
+				'permission_callback' => 'ath_c12_rest_can_edit_post',
+				'args'                => array(
+					'id' => array(
+						'type'              => 'integer',
+						'required'          => true,
+						'sanitize_callback' => 'absint',
+					),
+				),
+			),
+		)
+	);
+
+	register_rest_route(
+		'ath-course-12/v1',
 		'/posts/(?P<id>\d+)/bank',
 		array(
 			array(
@@ -138,6 +169,37 @@ function ath_c12_rest_can_edit_post( $request ) {
  * @param WP_REST_Request $request Request.
  * @return WP_REST_Response
  */
+function ath_c12_rest_get_reviews( $request ) {
+	$post_id = (int) $request['id'];
+	return rest_ensure_response(
+		array(
+			'postId'  => $post_id,
+			'reviews' => ath_c12_get_reviews( $post_id ),
+		)
+	);
+}
+
+/**
+ * @param WP_REST_Request $request Request.
+ * @return WP_REST_Response|WP_Error
+ */
+function ath_c12_rest_save_reviews( $request ) {
+	$post_id = (int) $request['id'];
+	$body    = $request->get_json_params();
+	if ( ! is_array( $body ) ) {
+		$body = array();
+	}
+	$reviews = isset( $body['reviews'] ) ? $body['reviews'] : $body;
+	$clean   = ath_c12_save_reviews( $post_id, $reviews );
+	return rest_ensure_response(
+		array(
+			'ok'      => true,
+			'postId'  => $post_id,
+			'reviews' => $clean,
+		)
+	);
+}
+
 function ath_c12_rest_get_guides( $request ) {
 	$post_id = (int) $request['id'];
 	return rest_ensure_response(
