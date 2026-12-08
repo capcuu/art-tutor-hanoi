@@ -703,19 +703,30 @@ body.is-sorting-track .track--bank .track__item button {
 
 .track__ghost,
 .track__item.track__ghost,
-.track__item.is-bank.track__ghost {
+.track__item.is-bank.track__ghost,
+html > .track__ghost {
   position: fixed !important;
-  z-index: 1000;
-  margin: 0;
-  pointer-events: none;
+  left: 0;
+  top: 0;
+  z-index: 2147483000;
+  margin: 0 !important;
+  transform: none !important;
+  pointer-events: none !important;
   opacity: 0.92;
   box-shadow: 0 8px 24px rgba(26, 58, 92, 0.18);
   list-style: none;
   cursor: grabbing;
+  touch-action: none !important;
 }
 
 .track__ghost .track__bank-tools {
   display: none !important;
+}
+
+details.fold.pool-bank.is-drag-armed,
+body.is-drag-scroll-lock details.fold.pool-bank {
+  touch-action: none;
+  overflow: visible;
 }
 
 .track__ghost.is-drop-remove {

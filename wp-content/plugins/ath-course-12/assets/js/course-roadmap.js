@@ -1950,22 +1950,18 @@
       if (!drag || drag.scrollLocked) return;
       drag.scrollLocked = true;
       drag.scrollY = window.scrollY || window.pageYOffset || 0;
+      // Overflow-only lock — avoid body position:fixed (layout jump cancels iPad bank drags).
       document.documentElement.classList.add("is-drag-scroll-lock");
       document.body.classList.add("is-sorting-track", "is-drag-scroll-lock");
       document.documentElement.style.overflow = "hidden";
       document.body.style.overflow = "hidden";
-      document.body.style.position = "fixed";
-      document.body.style.top = (-drag.scrollY) + "px";
-      document.body.style.left = "0";
-      document.body.style.right = "0";
-      document.body.style.width = "100%";
+      document.documentElement.style.touchAction = "none";
+      document.body.style.touchAction = "none";
       window.addEventListener("touchmove", onTouchMoveBlock, { capture: true, passive: false });
     }
 
     function unlockScrollForDrag() {
-      var y = 0;
       if (drag && drag.scrollLocked) {
-        y = drag.scrollY || 0;
         drag.scrollLocked = false;
       } else if (!document.body.classList.contains("is-drag-scroll-lock")) {
         return;
@@ -1975,12 +1971,55 @@
       document.body.classList.remove("is-drag-scroll-lock");
       document.documentElement.style.overflow = "";
       document.body.style.overflow = "";
-      document.body.style.position = "";
-      document.body.style.top = "";
-      document.body.style.left = "";
-      document.body.style.right = "";
-      document.body.style.width = "";
-      window.scrollTo(0, y);
+      document.documentElement.style.touchAction = "";
+      document.body.style.touchAction = "";
+    }
+
+    function forceGhostStyles(ghost, widthPx) {
+      ghost.style.setProperty("position", "fixed", "important");
+      ghost.style.setProperty("left", "0px", "important");
+      ghost.style.setProperty("top", "0px", "important");
+      ghost.style.setProperty("right", "auto", "important");
+      ghost.style.setProperty("bottom", "auto", "important");
+      ghost.style.setProperty("margin", "0", "important");
+      ghost.style.setProperty("transform", "none", "important");
+      ghost.style.setProperty("z-index", "2147483000", "important");
+      ghost.style.setProperty("pointer-events", "none", "important");
+      ghost.style.setProperty("touch-action", "none", "important");
+      ghost.style.setProperty("opacity", "0.92", "important");
+      ghost.style.setProperty("list-style", "none", "important");
+      if (widthPx) ghost.style.setProperty("width", widthPx + "px", "important");
+    }
+
+    function placeGhost(clientX, clientY) {
+      if (!drag || !drag.ghost) return;
+      forceGhostStyles(drag.ghost, drag.item ? drag.item.offsetWidth : null);
+      drag.ghost.style.setProperty("left", (clientX - drag.offsetX) + "px", "important");
+      drag.ghost.style.setProperty("top", (clientY - drag.offsetY) + "px", "important");
+    }
+
+    function createDragGhost(clientX, clientY) {
+      if (!drag || drag.ghost) return;
+      var rect = drag.item.getBoundingClientRect();
+      var ghost = drag.item.cloneNode(true);
+      ghost.className = "track__ghost";
+      ghost.removeAttribute("data-slot-id");
+      ghost.removeAttribute("data-lesson-id");
+      ghost.removeAttribute("data-pool");
+      ghost.querySelectorAll("button").forEach(function (btn) {
+        btn.setAttribute("tabindex", "-1");
+        btn.setAttribute("disabled", "");
+        btn.style.touchAction = "none";
+      });
+      var tools = ghost.querySelector(".track__bank-tools");
+      if (tools && tools.parentNode) tools.parentNode.removeChild(tools);
+      forceGhostStyles(ghost, rect.width);
+      // Append outside page/theme wrappers so fixed coords are viewport-relative.
+      document.documentElement.appendChild(ghost);
+      drag.ghost = ghost;
+      drag.offsetX = clientX - rect.left;
+      drag.offsetY = clientY - rect.top;
+      placeGhost(clientX, clientY);
     }
 
     function armDrag() {
@@ -1991,10 +2030,23 @@
       drag.item.querySelectorAll("button").forEach(function (btn) {
         btn.style.touchAction = "none";
       });
+      // Bank cards live in details.pool-bank — freeze that subtree too.
+      drag.bankFold = drag.item.closest ? drag.item.closest("details.pool-bank") : null;
+      if (drag.bankFold) {
+        drag.bankFold.open = true;
+        drag.bankFold.style.touchAction = "none";
+        if (drag.bankFold.style) drag.bankFold.style.overflow = "visible";
+      }
       lockScrollForDrag();
       try {
-        if (drag.pointerId != null) drag.item.setPointerCapture(drag.pointerId);
+        var cap = drag.captureEl || drag.item;
+        if (drag.pointerId != null && cap && cap.setPointerCapture) {
+          cap.setPointerCapture(drag.pointerId);
+        }
       } catch (err) {}
+      // Pick up immediately on arm so Sessions bank matches Active (no 6px wait).
+      createDragGhost(drag.lastX != null ? drag.lastX : drag.startX, drag.lastY != null ? drag.lastY : drag.startY);
+      drag.item.classList.add("is-dragging");
     }
 
     function clearDragChrome(item) {
@@ -2005,8 +2057,15 @@
           btn.style.touchAction = "";
         });
         try {
-          if (drag && drag.pointerId != null) item.releasePointerCapture(drag.pointerId);
+          var cap = (drag && drag.captureEl) || item;
+          if (drag && drag.pointerId != null && cap && cap.releasePointerCapture) {
+            cap.releasePointerCapture(drag.pointerId);
+          }
         } catch (err) {}
+      }
+      if (drag && drag.bankFold) {
+        drag.bankFold.style.touchAction = "";
+        drag.bankFold.style.overflow = "";
       }
       unlockScrollForDrag();
       document.body.classList.remove("is-sorting-track", "is-drop-remove");
@@ -2108,34 +2167,17 @@
       }
       // Armed: claim the gesture so iOS cannot start page scroll mid-drag.
       if (event.cancelable) event.preventDefault();
-      if (!drag.active) {
-        if (dist2 < 36) return;
+      if (!drag.ghost) createDragGhost(event.clientX, event.clientY);
+      if (!drag.active && dist2 >= 36) {
         drag.active = true;
         suppressClick = true;
         drag.item.classList.remove("is-drag-armed");
         drag.item.classList.add("is-dragging");
         document.body.classList.add("is-sorting-track");
-        var ghost = drag.item.cloneNode(true);
-        ghost.classList.add("track__ghost");
-        ghost.classList.remove("is-drag-armed", "is-dragging", "is-open", "is-bank");
-        ghost.removeAttribute("data-slot-id");
-        ghost.removeAttribute("data-lesson-id");
-        ghost.removeAttribute("data-pool");
-        ghost.style.position = "fixed";
-        ghost.style.touchAction = "none";
-        ghost.querySelectorAll("button").forEach(function (btn) {
-          btn.setAttribute("tabindex", "-1");
-          btn.setAttribute("disabled", "");
-          btn.style.touchAction = "none";
-        });
-        document.body.appendChild(ghost);
-        drag.ghost = ghost;
-        drag.offsetX = event.clientX - drag.item.getBoundingClientRect().left;
-        drag.offsetY = event.clientY - drag.item.getBoundingClientRect().top;
       }
-      drag.ghost.style.width = drag.item.offsetWidth + "px";
-      drag.ghost.style.left = (event.clientX - drag.offsetX) + "px";
-      drag.ghost.style.top = (event.clientY - drag.offsetY) + "px";
+      placeGhost(event.clientX, event.clientY);
+      // Until the drag is "active", only follow the finger — no drop/delete hints yet.
+      if (!drag.active) return;
       clearDropMarks(root);
       drag.item.classList.add("is-dragging");
       document.body.classList.remove("is-drop-remove");
@@ -2182,6 +2224,9 @@
       clearHoldTimer();
       if (drag.active) finishDrag(event.clientX, event.clientY);
       else {
+        // Armed hold without a real move — drop the early ghost and unlock.
+        if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost);
+        clearDropMarks(root);
         clearDragChrome(drag.item);
         drag = null;
       }
@@ -2205,8 +2250,11 @@
         if (event.target && event.target.closest && event.target.closest("a,[data-split-sid],[data-delete-bank],[data-duplicate-bank],[data-add-bank]")) return;
         if (item.classList.contains("is-bank-add")) return;
         var isTouch = event.pointerType === "touch";
+        var captureEl = (event.target && event.target.closest && event.target.closest("button")) || item;
         drag = {
           item: item,
+          captureEl: captureEl,
+          bankFold: null,
           fromPool: item.getAttribute("data-pool"),
           fromSid: item.getAttribute("data-slot-id"),
           lessonId: item.getAttribute("data-lesson-id"),
