@@ -264,7 +264,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=course-sort-2", "2": "teacher.html?v=course-sort-2", "3": "teacher-buoi-3.html?v=course-sort-2" };
+  var plans = { "1": "teacher-buoi-1.html?v=course-sort-3", "2": "teacher.html?v=course-sort-3", "3": "teacher-buoi-3.html?v=course-sort-3" };
 
   var reviews = {
     "1": {
@@ -311,7 +311,8 @@
       n: slot.n,
       sid: slot.sid,
       artworkId: slot.artworkId,
-      lessonId: slot.lessonId
+      lessonId: slot.lessonId,
+      course: normalizeCourse(lesson.course, lesson.id)
     };
   }
 
@@ -2220,6 +2221,20 @@
     });
   }
 
+  function todayCourseLabel(state) {
+    var lesson = state ? find(state.session) : null;
+    if (!lesson && sessions.length) lesson = lessonOf(sessions[0]);
+    if (!lesson) return "Course";
+    return courseName(normalizeCourse(lesson.course, lesson.lessonId || lesson.id));
+  }
+
+  function updateCourseTitle(state) {
+    var label = todayCourseLabel(state);
+    document.querySelectorAll("[data-course-title]").forEach(function (el) {
+      el.textContent = label;
+    });
+  }
+
   function updateCurrentLabel(state) {
     var el = document.getElementById("current-label");
     if (!el) return;
@@ -2304,12 +2319,13 @@
     var openSid = openLesson ? openLesson.sid : "";
 
     updateCurrentLabel(state);
+    updateCourseTitle(state);
 
     var html = "";
     html += '<p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> ' + esc(parentSentence(state)) + "</p>";
     html += next
       ? '<p class="next-session">Next: Session ' + next.n + " — " + esc(displayName(next, role === "parent" ? "parent" : role)) + ".</p>"
-      : '<p class="next-session">This is the last session in Basic Course 5–8.</p>';
+      : '<p class="next-session">This is the last session in ' + esc(todayCourseLabel(state)) + ".</p>";
     if (role === "teacher") {
       html += '<p class="assign-note">Today you teach only the assigned session: session ' + state.session + ". Opening another session shows its full teacher guide. It does not change today’s lesson.</p>";
     }
