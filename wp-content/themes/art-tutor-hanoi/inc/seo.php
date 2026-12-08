@@ -66,16 +66,21 @@ function ath_local_business_facts() {
 }
 
 /**
- * Studio opening-hours facts (closed Thursday).
+ * Studio opening hours derived from the weekly occupancy Google Sheet
+ * (studio-occupancy.php → sheet 1DRuZzXGlqQTTRLGjg40kuRqAuhAdS_SJ4hS4NLa8JI8)
+ * plus open-slot rules / weekly X marks: earliest class start → latest class end
+ * per weekday. Thursday has no open slots (closed).
  *
- * @return array{opens: string, closes: string, days: string[]}
+ * @return array<string, array{opens: string, closes: string}>
  */
 function ath_local_business_opening_hours() {
 	return array(
-		'opens'  => '09:00',
-		'closes' => '20:30',
-		// Closed Thursday — matches booking page / Fluent Forms date rules.
-		'days'   => array( 'Monday', 'Tuesday', 'Wednesday', 'Friday', 'Saturday', 'Sunday' ),
+		'Monday'    => array( 'opens' => '09:30', 'closes' => '18:30' ),
+		'Tuesday'   => array( 'opens' => '09:30', 'closes' => '20:30' ),
+		'Wednesday' => array( 'opens' => '09:30', 'closes' => '18:30' ),
+		'Friday'    => array( 'opens' => '09:30', 'closes' => '18:30' ),
+		'Saturday'  => array( 'opens' => '09:30', 'closes' => '16:00' ),
+		'Sunday'    => array( 'opens' => '09:30', 'closes' => '17:30' ),
 	);
 }
 
@@ -85,10 +90,9 @@ function ath_local_business_opening_hours() {
  * @return array<int, array<string, mixed>>
  */
 function ath_local_business_opening_hours_spec() {
-	$hours = ath_local_business_opening_hours();
-	$spec  = array();
+	$spec = array();
 
-	foreach ( $hours['days'] as $day ) {
+	foreach ( ath_local_business_opening_hours() as $day => $hours ) {
 		$spec[] = array(
 			'@type'     => 'OpeningHoursSpecification',
 			'dayOfWeek' => 'https://schema.org/' . $day,
