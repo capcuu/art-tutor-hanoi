@@ -55,13 +55,49 @@ add_filter(
  */
 function ath_local_business_facts() {
 	return array(
-		'name'        => 'Art Tutor Hanoi',
-		'url'         => home_url( '/' ),
-		'email'       => 'contact@arttutorhanoi.com',
-		'telephone'   => '+84-988-288-302',
-		'address'     => 'Tay Ho, Hanoi, Vietnam',
-		'description' => 'English-speaking fine art studio offering adult and kids art courses, life drawing, and creative workshops in Hanoi.',
+		'name'           => 'Art Tutor Hanoi',
+		'url'            => home_url( '/' ),
+		'email'          => 'contact@arttutorhanoi.com',
+		'telephone'      => '+84-988-288-302',
+		'address'        => '82A Ngách 264/15 Ngõ 374 Đường Âu Cơ, Tây Hồ, Hanoi',
+		'street_address' => '82A Ngách 264/15 Ngõ 374 Đường Âu Cơ',
+		'description'    => 'English-speaking fine art studio offering adult and kids art courses, life drawing, and creative workshops in Hanoi.',
 	);
+}
+
+/**
+ * Studio opening-hours facts (closed Thursday).
+ *
+ * @return array{opens: string, closes: string, days: string[]}
+ */
+function ath_local_business_opening_hours() {
+	return array(
+		'opens'  => '09:00',
+		'closes' => '20:30',
+		// Closed Thursday — matches booking page / Fluent Forms date rules.
+		'days'   => array( 'Monday', 'Tuesday', 'Wednesday', 'Friday', 'Saturday', 'Sunday' ),
+	);
+}
+
+/**
+ * Schema.org OpeningHoursSpecification nodes (excludes Thursday).
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function ath_local_business_opening_hours_spec() {
+	$hours = ath_local_business_opening_hours();
+	$spec  = array();
+
+	foreach ( $hours['days'] as $day ) {
+		$spec[] = array(
+			'@type'     => 'OpeningHoursSpecification',
+			'dayOfWeek' => 'https://schema.org/' . $day,
+			'opens'     => $hours['opens'],
+			'closes'    => $hours['closes'],
+		);
+	}
+
+	return $spec;
 }
 
 /**
@@ -79,20 +115,21 @@ function ath_rank_math_local_business_schema( $data, $jsonld ) {
 	$facts = ath_local_business_facts();
 
 	$data['LocalBusiness'] = array(
-		'@type'       => array( 'LocalBusiness', 'ArtGallery', 'EducationalOrganization' ),
-		'name'        => $facts['name'],
-		'url'         => $facts['url'],
-		'email'       => $facts['email'],
-		'telephone'   => $facts['telephone'],
-		'description' => $facts['description'],
-		'address'     => array(
+		'@type'                   => array( 'LocalBusiness', 'ArtGallery', 'EducationalOrganization' ),
+		'name'                    => $facts['name'],
+		'url'                     => $facts['url'],
+		'email'                   => $facts['email'],
+		'telephone'               => $facts['telephone'],
+		'description'             => $facts['description'],
+		'address'                 => array(
 			'@type'           => 'PostalAddress',
-			'addressLocality' => 'Hanoi',
+			'streetAddress'   => $facts['street_address'],
+			'addressLocality' => 'Tay Ho',
 			'addressRegion'   => 'Hanoi',
 			'addressCountry'  => 'VN',
-			'streetAddress'   => $facts['address'],
 		),
-		'areaServed'  => array(
+		'openingHoursSpecification' => ath_local_business_opening_hours_spec(),
+		'areaServed'              => array(
 			'@type' => 'City',
 			'name'  => 'Hanoi',
 		),
