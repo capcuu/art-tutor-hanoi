@@ -264,7 +264,7 @@
   // Active slots: { sid, lessonId, artworkId, n }
   var sessions = [];
 
-  var plans = { "1": "teacher-buoi-1.html?v=course-sort-4", "2": "teacher.html?v=course-sort-4", "3": "teacher-buoi-3.html?v=course-sort-4" };
+  var plans = { "1": "teacher-buoi-1.html?v=course-sort-5", "2": "teacher.html?v=course-sort-5", "3": "teacher-buoi-3.html?v=course-sort-5" };
 
   var reviews = {
     "1": {
@@ -607,6 +607,128 @@
     return html;
   }
 
+  var AFTER_KEY = "ath-sample-suki-after-v1";
+  var afterClassById = {};
+
+  function reviewComplete(review) {
+    if (!review || !review.marks || review.marks.length < 3) return false;
+    var i;
+    for (i = 0; i < review.marks.length; i++) {
+      var stars = Number(review.marks[i] && review.marks[i].stars);
+      if (!(stars >= 1 && stars <= 3)) return false;
+    }
+    return true;
+  }
+
+  function loadAfterClass() {
+    afterClassById = {};
+    Object.keys(reviews).forEach(function (id) {
+      if (reviewComplete(reviews[id])) afterClassById[id] = JSON.parse(JSON.stringify(reviews[id]));
+    });
+    try {
+      var stored = JSON.parse(localStorage.getItem(AFTER_KEY) || "null");
+      if (stored && stored.v === 1 && stored.reviews && typeof stored.reviews === "object") {
+        Object.keys(stored.reviews).forEach(function (id) {
+          if (reviewComplete(stored.reviews[id])) afterClassById[id] = stored.reviews[id];
+        });
+      }
+    } catch (err) {}
+  }
+
+  function saveAfterClass() {
+    try {
+      localStorage.setItem(AFTER_KEY, JSON.stringify({ v: 1, reviews: afterClassById }));
+    } catch (err) {}
+  }
+
+  function afterClassCriteria(lesson) {
+    var name = (lesson && lesson.name) || "this session";
+    return [
+      "1. Looked at " + name,
+      "2. Drew " + name,
+      "3. Finished " + name
+    ];
+  }
+
+  function noteText(review, label) {
+    if (!review || !review.note) return "";
+    var i;
+    for (i = 0; i < review.note.length; i++) {
+      if (review.note[i] && review.note[i].label === label) return review.note[i].text || "";
+    }
+    return "";
+  }
+
+  function starRadios(name, selected) {
+    var html = "";
+    [1, 2, 3].forEach(function (n) {
+      var words = n === 1 ? "1 star" : n + " stars";
+      html += '<label><input type="radio" name="' + name + '" value="' + n + '"' + (Number(selected) === n ? " checked" : "") + ' aria-label="' + words + '"><span aria-hidden="true">' + starGlyph(n) + "</span></label>";
+    });
+    return html;
+  }
+
+  function afterClassReadHtml(lesson) {
+    var id = String(lesson.lessonId || lesson.id);
+    var review = afterClassById[id];
+    if (!reviewComplete(review)) return "";
+    var html = '<section class="after-class after-class--saved" aria-label="After class">';
+    html += "<h2>After class</h2>";
+    html += '<ul class="parent-stars">';
+    review.marks.forEach(function (mark) {
+      var stars = Number(mark.stars);
+      var words = stars === 1 ? "1 star" : stars + " stars";
+      html += "<li><span>" + esc(mark.label) + '</span><span class="parent-stars__mark" aria-label="' + words + '">' + starGlyph(stars) + "</span></li>";
+    });
+    html += "</ul>";
+    if (review.note && review.note.length) {
+      html += '<div class="parent-note">';
+      review.note.forEach(function (part) {
+        if (!part || !String(part.text || "").trim()) return;
+        html += "<p><strong>" + esc(part.label) + ".</strong> " + esc(part.text) + "</p>";
+      });
+      html += "</div>";
+    }
+    html += "</section>";
+    return html;
+  }
+
+  function afterClassFormHtml(lesson) {
+    var id = String(lesson.lessonId || lesson.id);
+    var saved = afterClassById[id];
+    var labels = afterClassCriteria(lesson);
+    var stars = [0, 0, 0];
+    if (saved && saved.marks) {
+      saved.marks.forEach(function (mark, i) {
+        if (i < 3) {
+          if (mark.label) labels[i] = mark.label;
+          stars[i] = Number(mark.stars) || 0;
+        }
+      });
+    }
+    var html = '<section class="after-class" data-after-lesson="' + esc(id) + '" aria-labelledby="after-class-live">';
+    html += '<h2 id="after-class-live">After class</h2>';
+    html += "<p>Mark 1, 2, or 3 stars for each line, then write a short note for the parent. The parent sees this After class note after you save a complete evaluation.</p>";
+    html += '<form class="after-class__form">';
+    html += '<fieldset class="after-class__checks"><legend>Evaluation</legend>';
+    ["a", "b", "c"].forEach(function (key, i) {
+      html += '<div class="star-row"><p data-mark-label="' + key + '">' + esc(labels[i]) + "</p>";
+      html += '<div class="star-pick" role="radiogroup">' + starRadios("mark_" + key, stars[i]) + "</div></div>";
+    });
+    html += "</fieldset>";
+    html += '<label>What is done<input type="text" name="done" value="' + esc(noteText(saved, "Done")) + '" placeholder="What the child finished"></label>';
+    html += '<label>What worked<input type="text" name="strength" value="' + esc(noteText(saved, "Worked")) + '" placeholder="What went well"></label>';
+    html += '<label>What to fix<input type="text" name="fix" value="' + esc(noteText(saved, "To practice")) + '" placeholder="What to practice"></label>';
+    html += '<label>Next time<input type="text" name="next" value="' + esc(noteText(saved, "Next time")) + '" placeholder="What to do next time"></label>';
+    html += '<label class="after-class__file">Photo of the drawing<input type="file" accept="image/*" name="photo"></label>';
+    html += '<img class="after-class__preview" alt="" hidden>';
+    html += '<p class="hint">The photo stays on this page. Stars and the note are what the parent sees.</p>';
+    html += '<button class="btn" type="submit">Save note</button>';
+    html += '<p class="after-class__status" role="status">' + (reviewComplete(saved) ? "Saved. The parent can see this After class note." : "") + "</p>";
+    html += "</form></section>";
+    return html;
+  }
+
   // Admin: read-only lesson guide under the strip + non-functional mock edit buttons.
   var defaultGuides = {
     "1": {
@@ -660,29 +782,86 @@
   };
 
   function defaultGuideFor(lesson) {
+    var name = (lesson && lesson.name) || "this session";
+    var goal = (lesson && lesson.goal) || ("Draw " + name + ".");
+    var done = (lesson && lesson.done) || "";
+    var examples = (lesson && lesson.examples) ? lesson.examples.slice() : [];
     return {
-      title: lesson.name,
-      goal: lesson.goal || "",
-      done: lesson.done || "",
+      title: name,
+      goal: goal,
+      done: done,
       unfinished: "",
-      prepare: [],
-      examples: lesson.examples || [],
+      prepare: [
+        "Drawing paper and a pencil",
+        "Crayons or colored pencils",
+        "The subject for " + name
+      ],
+      examples: examples,
       steps: [
         {
-          summary: "Main lesson: " + (lesson.name || "Session"),
-          body: lesson.goal || "",
-          images: (lesson.examples || []).slice(0, 1),
+          summary: "Look at " + name + ".",
+          body: goal,
+          images: examples.slice(0, 1),
+          video: ""
+        },
+        {
+          summary: "Draw " + name + ", then finish it.",
+          body: done || ("Keep the drawing of " + name + " clear, then stop."),
+          images: examples.slice(1, 2),
           video: ""
         }
       ]
     };
   }
 
+  var seedGuides = {};
+  Object.keys(defaultGuides).forEach(function (id) {
+    seedGuides[id] = JSON.parse(JSON.stringify(defaultGuides[id]));
+  });
+
+  function guideHasPrepare(guide) {
+    return !!(guide && ((guide.prepare && guide.prepare.length) || (guide.examples && guide.examples.length)));
+  }
+
+  function guideHasSteps(guide) {
+    if (!guide || !guide.steps || !guide.steps.length) return false;
+    return guide.steps.some(function (step) {
+      return step && (String(step.summary || "").trim() || String(step.body || "").trim());
+    });
+  }
+
+  function builtinGuide(lesson) {
+    var id = String(lesson.lessonId || lesson.id);
+    if (seedGuides[id]) return JSON.parse(JSON.stringify(seedGuides[id]));
+    return defaultGuideFor(lesson);
+  }
+
+  // A saved guide may contain only steps. Empty Prepare or In class falls back
+  // to the built-in guide so every card still has both sections.
+  function completeGuide(lesson, stored) {
+    var seed = builtinGuide(lesson);
+    var guide = Object.assign({}, seed);
+    if (stored && typeof stored === "object") {
+      Object.keys(stored).forEach(function (key) {
+        if (stored[key] != null) guide[key] = stored[key];
+      });
+    }
+    if (!guide.prepare || !guide.prepare.length) guide.prepare = seed.prepare.slice();
+    if (!guide.examples || !guide.examples.length) guide.examples = (seed.examples || []).slice();
+    if (!guideHasPrepare(guide)) {
+      guide.prepare = seed.prepare.slice();
+      guide.examples = (seed.examples || []).slice();
+    }
+    if (!guideHasSteps(guide)) guide.steps = seed.steps.map(function (step) {
+      return Object.assign({}, step, { images: (step.images || []).slice() });
+    });
+    return guide;
+  }
+
   function getGuide(lesson) {
     if (!lesson) return null;
     var id = String(lesson.lessonId || lesson.id);
-    if (defaultGuides[id]) return defaultGuides[id];
-    return defaultGuideFor(lesson);
+    return completeGuide(lesson, defaultGuides[id]);
   }
 
   function saveGuides() {
@@ -698,9 +877,16 @@
         Object.keys(stored.guides).forEach(function (id) {
           var g = stored.guides[id];
           if (!g || typeof g !== "object") return;
-          // Keep built-in Prepare when an older save omitted it.
-          if (defaultGuides[id]) defaultGuides[id] = Object.assign({}, defaultGuides[id], g);
-          else defaultGuides[id] = g;
+          // Overlay saved keys, but do not let an empty Prepare or In class wipe the built-in guide.
+          if (defaultGuides[id]) {
+            var merged = Object.assign({}, defaultGuides[id], g);
+            if (!g.prepare || !g.prepare.length) merged.prepare = defaultGuides[id].prepare;
+            if (!g.examples || !g.examples.length) merged.examples = defaultGuides[id].examples;
+            if (!guideHasSteps(g)) merged.steps = defaultGuides[id].steps;
+            defaultGuides[id] = merged;
+          } else if (guideHasPrepare(g) || guideHasSteps(g)) {
+            defaultGuides[id] = g;
+          }
         });
       }
     } catch (err) {}
@@ -711,6 +897,7 @@
     loadBankCourseFilter();
     loadBank();
     loadGuides();
+    loadAfterClass();
     loadPools();
     renumber();
   }
@@ -1101,6 +1288,7 @@
       }
       html += "</div>";
     }
+    if (role === "teacher") html += afterClassFormHtml(s);
     html += "</article>";
     return html;
   }
@@ -1245,9 +1433,8 @@
     } else if (idx > 0 && sessions[idx - 1] && sessions[idx - 1].lessonId === s.lessonId && sessions[idx - 1].artworkId !== s.artworkId) {
       html += '<p class="continue-note continue-note--split">New artwork, same skill / Tác phẩm mới, cùng kỹ năng.</p>';
     }
-    var evaluated = role === "parent" && word === "Done" && reviews[s.lessonId || s.id];
     html += (role === "parent" && word === "Done") ? artworkHtml(s) : exampleHtml(s);
-    if (evaluated) html += reviewHtml(s);
+    if (role === "parent") html += afterClassReadHtml(s);
     html += "</article>";
     return html;
   }
@@ -2367,10 +2554,13 @@
       }
       bindAdminSort(root, role, state, here, openSid);
     } else bindTrackClicks(root, role, state, here, openSid);
+    bindAfterClass();
   }
 
   function bindAfterClass() {
-    document.querySelectorAll(".after-class").forEach(function (block) {
+    var root = document.getElementById("roadmap-root");
+    if (!root) return;
+    root.querySelectorAll(".after-class").forEach(function (block) {
       var form = block.querySelector("form");
       var file = block.querySelector('input[type="file"]');
       var preview = block.querySelector(".after-class__preview");
@@ -2392,19 +2582,48 @@
           reader.readAsDataURL(pic);
         });
       }
-      if (form) {
-        form.addEventListener("submit", function (event) {
-          event.preventDefault();
-          if (status) status.textContent = "Sample only. Nothing was saved, and the photo was not uploaded.";
+      if (!form) return;
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var lessonId = block.getAttribute("data-after-lesson") || "";
+        var lesson = catalog[lessonId] || { id: lessonId, lessonId: lessonId, name: "this session" };
+        var labels = afterClassCriteria(lesson);
+        var marks = [];
+        var missing = false;
+        ["a", "b", "c"].forEach(function (key, i) {
+          var picked = form.querySelector('input[name="mark_' + key + '"]:checked');
+          var labelEl = form.querySelector('[data-mark-label="' + key + '"]');
+          if (!picked) missing = true;
+          marks.push({
+            label: labelEl ? labelEl.textContent : labels[i],
+            stars: picked ? Number(picked.value) : 0
+          });
         });
-      }
+        if (missing) {
+          if (status) status.textContent = "Choose 1, 2, or 3 stars for each line before saving.";
+          return;
+        }
+        var note = [];
+        [
+          ["done", "Done"],
+          ["strength", "Worked"],
+          ["fix", "To practice"],
+          ["next", "Next time"]
+        ].forEach(function (pair) {
+          var input = form.querySelector('[name="' + pair[0] + '"]');
+          var text = input ? String(input.value || "").trim() : "";
+          if (text) note.push({ label: pair[1], text: text });
+        });
+        afterClassById[lessonId] = { marks: marks, note: note };
+        saveAfterClass();
+        if (status) status.textContent = "Saved. The parent can see this After class note.";
+      });
     });
   }
 
   function start() {
     bootPoolsAndGuides();
     render();
-    bindAfterClass();
   }
 
   Object.defineProperty(window, "ATH_SESSIONS", {
