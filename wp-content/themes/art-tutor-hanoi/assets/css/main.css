@@ -952,6 +952,12 @@ a {
   font-weight: 500;
   line-height: 1.2;
   margin-bottom: 32px;
+  color: var(--white);
+}
+
+/* Global heading color (#1a3a5c) and .generic-page__content h2 are darker than this panel. */
+.testimonials-section .testimonials-panel :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--white);
 }
 
 .testimonials-slider {
