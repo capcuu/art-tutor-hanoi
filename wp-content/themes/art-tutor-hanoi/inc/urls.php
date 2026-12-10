@@ -179,11 +179,34 @@ function ath_resolve_theme_link( $link, $link_type = 'url' ) {
 		return ath_book_url( $link );
 	}
 
-	if ( preg_match( '#^https?://#i', $link ) ) {
+	if ( preg_match( '#^(https?://|tel:|mailto:)#i', $link ) ) {
 		return $link;
 	}
 
 	return ath_resolve_url( $link );
+}
+
+/**
+ * KakaoTalk contact for the studio line (+84) 98 828 8302.
+ *
+ * Kakao does not publish a phone-number chat or friend-add URL
+ * (Kakao DevTalk, 2018-09-04 and 2023-04-28). This theme has no
+ * open.kakao.com room id and no pf.kakao.com channel id, so the
+ * stable action is the same number used by the phone, Zalo, and WhatsApp links.
+ *
+ * @return string
+ */
+function ath_kakao_talk_url() {
+	return 'tel:+84988288302';
+}
+
+/**
+ * KakaoTalk speech-bubble icon. Fill follows currentColor.
+ *
+ * @return string
+ */
+function ath_kakao_icon_svg() {
+	return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.48 3 2 6.58 2 11c0 2.84 1.87 5.32 4.66 6.72l-.95 3.46c-.06.22.16.42.38.32l4.02-1.84c.61.1 1.24.14 1.89.14 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>';
 }
 
 /**

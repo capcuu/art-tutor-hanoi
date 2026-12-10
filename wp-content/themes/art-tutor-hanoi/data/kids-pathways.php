@@ -81,7 +81,7 @@ return array(
 		'detail'      => array(
 			'Prefer lessons at home? We can arrange a private art tutor to visit your family in Hanoi — flexible times, personalised instruction, materials included.',
 			'Suitable for one child or small groups. Tell us your child\'s age and interests, and we will match a teacher and plan.',
-			'Contact us on WhatsApp (+84) 98 828 8302 or email contact@arttutorhanoi.com to discuss availability and pricing.',
+			'Contact us on WhatsApp or Kakao (+84) 98 828 8302 or email contact@arttutorhanoi.com to discuss availability and pricing.',
 		),
 	),
 );

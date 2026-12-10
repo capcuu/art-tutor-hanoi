@@ -20,7 +20,7 @@ $qr_data  = ath_thank_you_qr_data( $entry_id, $from );
 $messages = array(
 	'adult' => array(
 		'title'   => 'Booking received',
-		'lead'    => 'Thank you for your booking at Art Tutor Hanoi. We have received your request and will confirm your session by email or WhatsApp shortly.',
+		'lead'    => 'Thank you for your booking at Art Tutor Hanoi. We have received your request and will confirm your session by email, WhatsApp, or Kakao shortly.',
 		'details' => 'Please check your inbox (and spam folder) for a confirmation with studio directions and what to bring.',
 	),
 	'kids'  => array(
@@ -39,7 +39,7 @@ $content = isset( $messages[ $from ] ) ? $messages[ $from ] : array(
 if ( $qr_data ) {
 	$content['title']   = 'Booking received — please complete payment';
 	$content['lead']    = 'Your booking details are saved. Transfer the exact amount below via VietQR to confirm your place.';
-	$content['details'] = 'We will confirm your booking by email or WhatsApp once payment is received. If you have already paid, you can ignore this step.';
+	$content['details'] = 'We will confirm your booking by email, WhatsApp, or Kakao once payment is received. If you have already paid, you can ignore this step.';
 }
 ?>
 <main class="thank-you-page">
@@ -108,11 +108,11 @@ if ( $qr_data ) {
         <ol class="thank-you-page__steps-list">
           <?php if ( $qr_data ) : ?>
             <li>Pay the exact amount using the QR code above</li>
-            <li>We verify your transfer and confirm by email or WhatsApp</li>
+            <li>We verify your transfer and confirm by email, WhatsApp, or Kakao</li>
             <li>Arrive at the studio ready to create</li>
           <?php else : ?>
             <li>We review your booking details</li>
-            <li>You receive confirmation by email or WhatsApp</li>
+            <li>You receive confirmation by email, WhatsApp, or Kakao</li>
             <li>Arrive at the studio ready to create</li>
           <?php endif; ?>
         </ol>

@@ -50,6 +50,12 @@ return array(
 			'width' => 190,
 		),
 		array(
+			'label' => 'Kakao',
+			'url'   => 'tel:+84988288302',
+			'image' => '/wp-content/themes/art-tutor-hanoi/assets/images/social/kakao.svg',
+			'width' => 170,
+		),
+		array(
 			'label' => 'Tourist.com',
 			'url'   => 'https://tourist.com/p/1504',
 			'image' => 'https://res.cloudinary.com/dftadlujq/images/c_fill,g_auto/f_webp,q_40/v1763996693/Arttutor_Pics/logo.CXmepMON_10047de0ab/logo.CXmepMON_10047de0ab.svg',
