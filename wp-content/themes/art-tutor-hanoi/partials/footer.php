@@ -24,7 +24,7 @@ defined( 'ABSPATH' ) || exit;
           <li><a href="<?php echo esc_url( ath_page_url( 'art-feedback' ) ); ?>">Art Feedback</a></li>
           <li><a href="<?php echo esc_url( ath_page_url( 'exhibition' ) ); ?>">Exhibition 2026</a></li>
           <?php if ( is_user_logged_in() ) : ?>
-          <li><a href="<?php echo esc_url( 'http://arts-mac-mini.local:8780/' ); ?>" target="_blank" rel="noopener noreferrer">ATH music</a></li>
+          <li><a href="<?php echo esc_url( 'http://192.168.1.68:8780/' ); ?>" target="_blank" rel="noopener noreferrer">ATH music</a></li>
           <?php endif; ?>
           <li><a href="<?php echo esc_url( ath_page_url( 'links' ) ); ?>">More links</a></li>
         </ul>
