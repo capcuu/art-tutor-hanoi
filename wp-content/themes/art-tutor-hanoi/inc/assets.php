@@ -71,6 +71,45 @@ add_action(
 	100
 );
 
+/**
+ * Art feedback family UI (hub, ATH AI result, thank-you, AI intro).
+ * Loads after plugin CSS. Guarded — production may already define this in generic-page.php.
+ */
+if ( ! function_exists( 'ath_art_feedback_ui_enqueue' ) ) {
+	function ath_art_feedback_ui_enqueue() {
+		if ( ! is_page() ) {
+			return;
+		}
+
+		$post = get_post();
+		if ( ! $post ) {
+			return;
+		}
+
+		$ids       = array( 5944, 23105, 23138, 23145 );
+		$slugs     = array( 'free-art-feedback', 'ai-critique', 'ai-art-critique-trained-by-artists' );
+		$is_thanks = ( $post->post_name === 'thank-you' && (int) $post->post_parent === 5944 );
+
+		if ( ! in_array( (int) $post->ID, $ids, true ) && ! in_array( $post->post_name, $slugs, true ) && ! $is_thanks ) {
+			return;
+		}
+
+		$rel  = '/assets/css/art-feedback-ui.css';
+		$path = ATH_THEME_DIR . $rel;
+		if ( ! is_readable( $path ) ) {
+			return;
+		}
+
+		wp_enqueue_style(
+			'ath-art-feedback-ui',
+			ATH_THEME_URI . $rel,
+			array( 'ath-main' ),
+			(string) filemtime( $path )
+		);
+	}
+}
+add_action( 'wp_enqueue_scripts', 'ath_art_feedback_ui_enqueue', 99 );
+
 add_filter(
 	'body_class',
 	function ( $classes ) {
