@@ -84,6 +84,63 @@ add_action(
 );
 
 /**
+ * Hide Jetpack / Subscribe-to-Comments “Notify me…” checkboxes on learner artwork forms.
+ * CSS also hides them site-wide on comment forms; these filters avoid emitting markup when honored.
+ */
+add_filter(
+	'jetpack_listening_checkboxes',
+	static function ( $enabled ) {
+		if ( is_singular( 'post' ) && ath_is_learner_artwork_post() ) {
+			return false;
+		}
+		return $enabled;
+	}
+);
+add_filter(
+	'comment_form_defaults',
+	static function ( $defaults ) {
+		if ( ! is_singular( 'post' ) || ! ath_is_learner_artwork_post() ) {
+			return $defaults;
+		}
+
+		// Defensive: strip any theme/plugin default fields keyed like subscriptions.
+		unset( $defaults['fields']['subscribe'], $defaults['fields']['subscribe_blog'], $defaults['fields']['subscribe_comments'] );
+
+		return $defaults;
+	}
+);
+
+/**
+ * Disable Jetpack STB/STC checkboxes while rendering learner artwork comment forms.
+ */
+add_action(
+	'comment_form_before',
+	static function () {
+		if ( ! is_singular( 'post' ) || ! ath_is_learner_artwork_post() ) {
+			return;
+		}
+
+		add_filter( 'pre_option_stc_enabled', 'ath_disable_comment_email_subscribe_option' );
+		add_filter( 'pre_option_stb_enabled', 'ath_disable_comment_email_subscribe_option' );
+	}
+);
+
+add_action(
+	'comment_form_after',
+	static function () {
+		remove_filter( 'pre_option_stc_enabled', 'ath_disable_comment_email_subscribe_option' );
+		remove_filter( 'pre_option_stb_enabled', 'ath_disable_comment_email_subscribe_option' );
+	}
+);
+
+/**
+ * @return string Always off.
+ */
+function ath_disable_comment_email_subscribe_option() {
+	return '0';
+}
+
+/**
  * Remove legacy Cloudinary upload markup pasted into post content (broken Gutenberg paragraphs).
  *
  * @param string $content Post content HTML.
