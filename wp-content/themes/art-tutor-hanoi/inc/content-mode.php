@@ -38,11 +38,10 @@ function ath_content_mode() {
  */
 function ath_legacy_only_page_slugs() {
 	$slugs = array(
-		'thank-you',        // ?from= query variants.
-		'book',             // Tabbed Fluent forms.
-		'weekly-calendar',  // Live week range + TablePress.
+		'thank-you',         // ?from= query variants.
+		'book',              // Tabbed Fluent forms.
+		'weekly-calendar',   // Live week range + TablePress.
 		'students-artworks', // WP post query grid.
-		'link',             // admin_only link filtering.
 	);
 
 	return apply_filters( 'ath_legacy_only_page_slugs', $slugs );

@@ -52,6 +52,8 @@ function ath_gutenberg_paragraph_html( $html, $class = '' ) {
 				'rel'    => array(),
 			),
 			'strong' => array(),
+			'em'     => array(),
+			'br'     => array(),
 			's'      => array(),
 			'strike' => array(),
 			'del'    => array(),

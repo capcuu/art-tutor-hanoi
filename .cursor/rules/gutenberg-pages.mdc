@@ -28,4 +28,4 @@ When creating or migrating **any content page** in `wp-content/themes/art-tutor-
 
 ## Exceptions (dynamic PHP only)
 
-- Book (Fluent Forms tabs), thank-you (query variants), calendar (TablePress), students-artworks (post grid), links (admin filter).
+- Book (Fluent Forms tabs), thank-you (query variants), calendar (TablePress), students-artworks (post grid).

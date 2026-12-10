@@ -1,6 +1,7 @@
 <?php
 /**
- * More links hub — partner logos and resource links.
+ * Legacy Links partial — no longer routed (slug `link` renders from Gutenberg).
+ * Kept for reference only; do not re-add to ath_routed_page_partials().
  *
  * @package Art_Tutor_Hanoi
  */
