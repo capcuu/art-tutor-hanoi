@@ -5978,11 +5978,13 @@ a.btn-kakao,
 }
 
 .site-footer__map,
-.site-footer__map iframe {
+.site-footer__map iframe,
+.site-footer__map img {
   display: block;
   width: 100%;
   max-width: 100%;
   height: 168px;
+  object-fit: cover;
 }
 
 .site-footer__map {

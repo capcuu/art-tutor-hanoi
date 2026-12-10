@@ -94,6 +94,27 @@ function ath_asset_url( $path ) {
 }
 
 /**
+ * Google Maps short link for the studio.
+ */
+function ath_google_maps_url() {
+	return 'https://maps.app.goo.gl/iNPAGGuyeTB5r3Qi8';
+}
+
+/**
+ * Static map thumbnail (Cloudinary) — avoids heavy Google Maps embed iframes.
+ *
+ * @param int $width Requested width in px (240–1280).
+ */
+function ath_studio_map_image_url( $width = 480 ) {
+	$width = max( 240, min( 1280, (int) $width ) );
+
+	return sprintf(
+		'https://res.cloudinary.com/dwy4wtjtc/image/upload/f_auto,q_auto:good,w_%d/v1783224126/map_ks75rx',
+		$width
+	);
+}
+
+/**
  * Resolve theme data URLs to WordPress permalinks.
  *
  * @param string $url Raw URL from data files or partials.

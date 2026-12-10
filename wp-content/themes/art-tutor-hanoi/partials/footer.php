@@ -19,22 +19,27 @@ defined( 'ABSPATH' ) || exit;
       <div>
         <ul class="site-footer__links">
           <li><a href="<?php echo esc_url( ath_page_url( 'faq' ) ); ?>">FAQ</a></li>
+          <li><a href="<?php echo esc_url( home_url( '/kids-art-exhibition-en/' ) ); ?>">Kids Art Exhibition</a></li>
           <li><a href="<?php echo esc_url( ath_students_artworks_url() ); ?>">Students&rsquo; Artworks</a></li>
           <li><a href="<?php echo esc_url( ath_page_url( 'art-supplies' ) ); ?>">Art Supplies</a></li>
+          <li><a href="<?php echo esc_url( ath_page_url( 'art-feedback' ) ); ?>">Art Feedback</a></li>
           <li><a href="<?php echo esc_url( ath_page_url( 'exhibition' ) ); ?>">Exhibition 2026</a></li>
+          <?php if ( is_user_logged_in() ) : ?>
+          <li><a href="<?php echo esc_url( 'http://arts-mac-mini.local:8780/' ); ?>" target="_blank" rel="noopener noreferrer">ATH music</a></li>
+          <?php endif; ?>
           <li><a href="<?php echo esc_url( ath_page_url( 'links' ) ); ?>">More links</a></li>
         </ul>
       </div>
 
       <div class="site-footer__map-col">
-        <a href="https://maps.app.goo.gl/iNPAGGuyeTB5r3Qi8" class="site-footer__map" target="_blank" rel="noopener noreferrer" aria-label="View Art Tutor Hanoi on Google Maps">
-          <iframe
-            src="https://www.google.com/maps?q=Art+tutor+Hanoi,21.077096,105.8237665&hl=en&z=16&output=embed"
+        <a href="<?php echo esc_url( ath_google_maps_url() ); ?>" class="site-footer__map" target="_blank" rel="noopener noreferrer" aria-label="View Art Tutor Hanoi on Google Maps">
+          <img
+            src="<?php echo esc_url( ath_studio_map_image_url( 480 ) ); ?>"
+            alt="Art Tutor Hanoi studio location — open in Google Maps"
+            width="240"
+            height="168"
             loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            title="Art Tutor Hanoi on Google Maps"
-            tabindex="-1">
-          </iframe>
+            decoding="async">
         </a>
       </div>
 
