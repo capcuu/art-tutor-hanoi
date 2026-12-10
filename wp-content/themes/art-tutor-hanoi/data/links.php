@@ -32,6 +32,24 @@ return array(
 			'width' => 200,
 		),
 		array(
+			'label' => 'Pinterest',
+			'url'   => 'https://www.pinterest.com/arttutorhanoi/',
+			'image' => '/wp-content/themes/art-tutor-hanoi/assets/images/social/pinterest.svg',
+			'width' => 180,
+		),
+		array(
+			'label' => 'Zalo',
+			'url'   => 'https://zalo.me/84988288302',
+			'image' => '/wp-content/themes/art-tutor-hanoi/assets/images/social/zalo.svg',
+			'width' => 130,
+		),
+		array(
+			'label' => 'WhatsApp',
+			'url'   => 'https://wa.me/84988288302',
+			'image' => '/wp-content/themes/art-tutor-hanoi/assets/images/social/whatsapp.svg',
+			'width' => 190,
+		),
+		array(
 			'label' => 'Tourist.com',
 			'url'   => 'https://tourist.com/p/1504',
 			'image' => 'https://res.cloudinary.com/dftadlujq/images/c_fill,g_auto/f_webp,q_40/v1763996693/Arttutor_Pics/logo.CXmepMON_10047de0ab/logo.CXmepMON_10047de0ab.svg',
@@ -40,8 +58,8 @@ return array(
 	),
 	'links' => array(
 		array(
-			'label' => '2025 – Opencall',
-			'url'   => 'call-for-artists',
+			'label' => 'Art opportunities',
+			'url'   => 'opportunities',
 		),
 		array(
 			'label' => 'Member information',
@@ -49,25 +67,30 @@ return array(
 		),
 		array(
 			'label' => 'Practice at home',
-			'url'   => 'practice-at-home',
+			'url'   => 'drawing-guide',
 		),
 		array(
 			'label' => 'Workshop',
 			'url'   => 'pricing',
 		),
 		array(
-			'label'       => 'Quotation',
-			'url'         => 'quotation-table',
-			'admin_only'  => true,
+			'label'      => 'Quotation',
+			'url'        => 'quotation-table',
+			'admin_only' => true,
 		),
 		array(
-			'label'       => 'Trial class discount code',
-			'url'         => 'discount-code',
-			'admin_only'  => true,
+			'label'      => 'Trial class discount code',
+			'url'        => 'discount-code',
+			'admin_only' => true,
 		),
 		array(
 			'label' => 'Certificate',
 			'url'   => 'certificate_form',
+		),
+		array(
+			'label'    => 'Photo & Artwork Consent',
+			'url'      => 'https://forms.gle/L4AmWCnK3HGvh4st7',
+			'external' => true,
 		),
 		array(
 			'label'    => 'Sketch Vietnam',
