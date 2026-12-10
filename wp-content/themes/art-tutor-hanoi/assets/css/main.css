@@ -5927,3 +5927,58 @@ a.btn-kakao,
     grid-template-columns: 1fr;
   }
 }
+
+/* ath-footer-no-clip: keep More links and the chat buttons out from under the map. */
+.site-footer,
+.site-footer__main,
+.site-footer__map-col,
+.site-footer__aside,
+.site-footer__links,
+.site-footer__chat,
+.site-footer__bar {
+  overflow: visible;
+  min-height: auto;
+}
+
+.site-footer__main {
+  grid-template-columns: minmax(0, 1.35fr) minmax(160px, 0.85fr) minmax(0, 240px) minmax(200px, 1.15fr);
+}
+
+.site-footer__main > * {
+  min-width: 0;
+  min-height: auto;
+  overflow: visible;
+}
+
+.site-footer__map {
+  overflow: hidden;
+  height: 168px;
+  max-width: 100%;
+}
+
+.site-footer__links,
+.site-footer__chat,
+.site-footer__contact {
+  position: relative;
+  z-index: 1;
+}
+
+.site-footer__contact a,
+.site-footer__contact span,
+.site-footer__links a,
+.site-footer__bar span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1200px) {
+  .site-footer__main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .site-footer__main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
