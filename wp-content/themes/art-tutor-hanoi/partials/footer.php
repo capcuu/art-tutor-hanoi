@@ -19,7 +19,6 @@ defined( 'ABSPATH' ) || exit;
       <div>
         <ul class="site-footer__links">
           <li><a href="<?php echo esc_url( ath_page_url( 'faq' ) ); ?>">FAQ</a></li>
-          <li><a href="<?php echo esc_url( home_url( '/kids-art-exhibition-en/' ) ); ?>">Kids Art Exhibition</a></li>
           <li><a href="<?php echo esc_url( ath_students_artworks_url() ); ?>">Students&rsquo; Artworks</a></li>
           <li><a href="<?php echo esc_url( ath_page_url( 'art-supplies' ) ); ?>">Art Supplies</a></li>
           <li><a href="<?php echo esc_url( ath_page_url( 'art-feedback' ) ); ?>">Art Feedback</a></li>
