@@ -219,6 +219,34 @@ a {
   background: var(--teal-dark);
 }
 
+.btn-kakao {
+  display: inline-block;
+  padding: 8px 20px;
+  background: #fee500;
+  color: #3c1e1e;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.btn-kakao:hover,
+.generic-page__content a.btn-kakao:hover,
+.generic-page__content a.courses-cta__btn.btn-kakao:hover {
+  background: #f5d800;
+  color: #3c1e1e;
+}
+
+a.btn-kakao,
+.generic-page__content a.btn-kakao,
+.generic-page__content a.courses-cta__btn.btn-kakao,
+.generic-page__content a.btn-contact.btn-kakao {
+  background: #fee500;
+  color: #3c1e1e !important;
+  text-decoration: none;
+}
+
 .menu-toggle {
   display: none;
   width: 44px;
@@ -1435,11 +1463,79 @@ a {
   background: #25d366;
 }
 
+.site-footer__chat-btn--kakao {
+  background: #fee500;
+  color: #3c1e1e;
+}
+
+.site-footer__chat-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 .site-footer__chat-btn svg {
   width: 18px;
   height: 18px;
   fill: currentColor;
   flex-shrink: 0;
+}
+
+.ath-chat-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.ath-chat-fab__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+}
+
+.ath-chat-fab__btn--whatsapp {
+  background: #25d366;
+  color: #fff;
+}
+
+.ath-chat-fab__btn--kakao {
+  background: #fee500;
+  color: #3c1e1e;
+}
+
+.ath-chat-fab__btn svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.ath-chat-fab__btn:focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .ath-chat-fab__btn span {
+    display: none;
+  }
+
+  .ath-chat-fab__btn {
+    padding: 12px;
+    border-radius: 50%;
+  }
 }
 
 .site-footer__bar {

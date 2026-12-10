@@ -56,7 +56,7 @@ return array(
 			'qa'    => array(
 				array(
 					'q' => 'How do I book a class online?',
-					'a' => 'Go to {book:Book a Class}, choose the Adult or Kids tab, select your program, and submit the form. We confirm your slot by WhatsApp, Zalo, or email.',
+					'a' => 'Go to {book:Book a Class}, choose the Adult or Kids tab, select your program, and submit the form. We confirm your slot by WhatsApp, Zalo, Kakao, or email.',
 				),
 				array(
 					'q' => 'What happens after I submit the booking form?',
@@ -91,7 +91,7 @@ return array(
 				),
 				array(
 					'q' => 'Can I cancel a class if I\'m sick or have a change of plans?',
-					'a' => 'Please notify our admin (WhatsApp, Zalo, or email) at least 24 hours before the scheduled class. You may reschedule the missed class within 7 days at no extra fee. Cancellations less than 24 hours in advance are normally charged as a used session — private or custom sessions are charged in full.',
+					'a' => 'Please notify our admin (WhatsApp, Zalo, Kakao, or email) at least 24 hours before the scheduled class. You may reschedule the missed class within 7 days at no extra fee. Cancellations less than 24 hours in advance are normally charged as a used session — private or custom sessions are charged in full.',
 				),
 				array(
 					'q' => 'How do I read the weekly calendar?',

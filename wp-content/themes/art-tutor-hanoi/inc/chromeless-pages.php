@@ -176,7 +176,9 @@ add_action(
 		}
 		?>
 <style id="ath-chromeless-hide-chat">
+.ath-chat-fab,
 .whatsapp-button,
+.kakao-button,
 #crisp-chatbox,
 .crisp-client,
 [class*="crisp-client"] {
@@ -187,7 +189,7 @@ add_action(
 </style>
 <script>
 (function () {
-	document.querySelectorAll('.whatsapp-button, #crisp-chatbox, .crisp-client').forEach(function (el) {
+	document.querySelectorAll('.ath-chat-fab, .whatsapp-button, .kakao-button, #crisp-chatbox, .crisp-client').forEach(function (el) {
 		el.remove();
 	});
 })();

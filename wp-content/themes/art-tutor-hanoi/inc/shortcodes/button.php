@@ -31,13 +31,14 @@ function ath_btn_default_atts() {
 /**
  * CSS class for button style variant.
  *
- * @param string $style view | contact | cta
+ * @param string $style view | contact | cta | kakao
  */
 function ath_btn_style_class( $style ) {
 	$map = array(
 		'view'    => 'btn-view',
 		'contact' => 'btn-contact',
 		'cta'     => 'courses-cta__btn',
+		'kakao'   => 'btn-kakao',
 	);
 
 	$style = strtolower( trim( (string) $style ) );

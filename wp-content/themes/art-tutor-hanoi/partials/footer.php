@@ -84,6 +84,10 @@ defined( 'ABSPATH' ) || exit;
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 1.8.5 3.5 1.4 5L2 22l6-1.3c1.4.8 3 1.2 4.7 1.2 5.5 0 10-4.1 10-9.2S17.5 2 12 2zm5.8 13.5c-.2.6-1.2 1.1-1.7 1.1-.4 0-1 .2-3.4-.7-2.9-1.1-4.8-3.8-4.9-4-.1-.2-1.2-1.5-1.2-2.9s.8-2.1 1.1-2.4c.3-.3.7-.4 1-.4h.7c.2 0 .5-.1.7.5.3.7 1 2.5 1.1 2.7.1.2.1.4 0 .6-.2.4-.4.6-.6.9-.2.2-.4.4-.2.7.2.4 1.7 2.7 3.7 3.6 2.6 1.1 2.6.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.4-.2-.8-.4z"/></svg>
             WhatsApp
           </a>
+          <a href="<?php echo esc_url( ath_kakao_talk_url() ); ?>" class="site-footer__chat-btn site-footer__chat-btn--kakao" aria-label="KakaoTalk">
+            <?php echo ath_kakao_icon_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG, no user input. ?>
+            Kakao
+          </a>
         </div>
       </div>
     </div>
@@ -130,6 +134,7 @@ defined( 'ABSPATH' ) || exit;
       .catch(function () {});
   })();
   </script>
+  <?php require __DIR__ . '/chat-fab.php'; ?>
   <?php wp_footer(); ?>
 </body>
 </html>

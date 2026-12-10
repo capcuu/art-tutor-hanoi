@@ -93,7 +93,7 @@ $life_img = cld_studio_image( $studio_images['studio_life'], $about_img_life );
         <h2 id="about-visit-heading" class="about-section__title">Visit Our Studio</h2>
         <ul class="about-visit__list">
           <li>82 Ngách 264/15, Ngõ 374 Đường Âu Cơ, Tây Hồ, Hanoi, Vietnam</li>
-          <li><a href="tel:+84988288302">(+84) 98 828 8302</a> · Zalo / WhatsApp</li>
+          <li><a href="tel:+84988288302">(+84) 98 828 8302</a> · <a href="https://zalo.me/84988288302" target="_blank" rel="noopener noreferrer">Zalo</a> / <a href="https://wa.me/84988288302" target="_blank" rel="noopener noreferrer">WhatsApp</a> / <a href="<?php echo esc_url( ath_kakao_talk_url() ); ?>">Kakao</a></li>
           <li><a href="mailto:contact@arttutorhanoi.com">contact@arttutorhanoi.com</a></li>
         </ul>
         <p class="about-visit__partners">Also available on GetYourGuide, Airbnb &amp; Tripadvisor</p>
