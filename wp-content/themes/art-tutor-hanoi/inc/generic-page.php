@@ -22,7 +22,6 @@ function ath_calendar_page_slug() {
 function ath_routed_page_partials() {
 	$map = array(
 		'about'           => 'about-content.php',
-		'link'            => 'links-content.php',
 		'thank-you'       => 'thank-you-content.php',
 		'weekly-calendar' => 'calendar-content.php',
 		'pricing'         => 'pricing-content.php',

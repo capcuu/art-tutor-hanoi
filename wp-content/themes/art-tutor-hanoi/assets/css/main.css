@@ -5312,6 +5312,15 @@ a {
   color: var(--navy);
 }
 
+/* Admin-only Gutenberg paragraphs on /link/ (and any page using class admin-only). */
+.admin-only {
+  display: none !important;
+}
+
+.logged-in .admin-only {
+  display: block !important;
+}
+
 @media (max-width: 640px) {
   .links-page__body {
     padding: 36px 20px 48px;
