@@ -1276,6 +1276,8 @@ a.btn-kakao,
 
 /* Footer */
 .site-footer {
+  position: relative;
+  z-index: 40;
   background: #3f2b50;
   color: var(--white);
 }
@@ -1463,7 +1465,8 @@ a.btn-kakao,
   background: #25d366;
 }
 
-.site-footer__chat-btn--kakao {
+.site-footer a.site-footer__chat-btn--kakao,
+.site-footer a.site-footer__chat-btn--kakao:hover {
   background: #fee500;
   color: #3c1e1e;
 }
@@ -1484,7 +1487,7 @@ a.btn-kakao,
   position: fixed;
   right: 20px;
   bottom: 20px;
-  z-index: 9999;
+  z-index: 30;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
