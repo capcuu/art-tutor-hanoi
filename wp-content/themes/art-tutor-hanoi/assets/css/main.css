@@ -5971,6 +5971,26 @@ a.btn-kakao,
   overflow-wrap: anywhere;
 }
 
+.site-footer__bar {
+  overflow: visible;
+  height: auto;
+  max-height: none;
+  min-height: auto;
+  line-height: 1.6;
+  padding: 16px 32px 28px;
+}
+
+@media (max-width: 768px) {
+  .site-footer__bar {
+    overflow: visible;
+    height: auto;
+    max-height: none;
+    min-height: auto;
+    line-height: 1.6;
+    padding: 16px 20px 32px;
+  }
+}
+
 @media (max-width: 1200px) {
   .site-footer__main {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
