@@ -21,7 +21,9 @@ defined( 'ABSPATH' ) || exit;
           <li><a href="<?php echo esc_url( ath_page_url( 'faq' ) ); ?>">FAQ</a></li>
           <li><a href="<?php echo esc_url( ath_students_artworks_url() ); ?>">Students&rsquo; Artworks</a></li>
           <li><a href="<?php echo esc_url( ath_page_url( 'art-supplies' ) ); ?>">Art Supplies</a></li>
-          <li><a href="<?php echo esc_url( ath_page_url( 'exhibition' ) ); ?>">Exhibition 2026</a></li>
+          <?php if ( is_user_logged_in() ) : ?>
+          <li><a href="<?php echo esc_url( 'http://arts-mac-mini.local:8780/' ); ?>" target="_blank" rel="noopener noreferrer">ATH music</a></li>
+          <?php endif; ?>
           <li><a href="<?php echo esc_url( ath_page_url( 'links' ) ); ?>">More links</a></li>
         </ul>
       </div>
