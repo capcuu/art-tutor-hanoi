@@ -12,6 +12,19 @@ while ( have_posts() ) {
 
 	$slug = get_post()->post_name;
 
+	if ( function_exists( 'ath_aic_is_request_thanks_page' ) && ath_aic_is_request_thanks_page() ) {
+		?>
+<main class="generic-page generic-page--art-feedback-thanks">
+  <section class="generic-page__body" aria-label="Page content">
+    <div class="generic-page__inner generic-page__content">
+      <?php the_content(); ?>
+    </div>
+  </section>
+</main>
+		<?php
+		break;
+	}
+
 	if ( ath_is_chromeless_page() ) {
 		?>
 <main class="<?php echo esc_attr( ath_chromeless_page_main_class() ); ?>">
@@ -77,17 +90,42 @@ while ( have_posts() ) {
 			$main_class = 'courses-page';
 		} elseif ( $slug === 'kids-courses' ) {
 			$main_class = 'courses-page courses-page--kids';
+		} elseif ( $slug === 'kids-academic-art-west-lake-hanoi' ) {
+			$main_class = 'generic-page generic-page--academic-kids';
+		} elseif ( $slug === 'book-kids-drawing-west-lake' ) {
+			$main_class = 'generic-page generic-page--kids-ads';
 		} elseif ( $slug === 'hanoi-art-supply-map' ) {
 			$main_class = 'generic-page generic-page--art-supplies';
+		} elseif ( $slug === 'free-art-feedback' ) {
+			$main_class = 'generic-page generic-page--art-feedback';
+		} elseif ( function_exists( 'ath_kids_exhib_lang_slugs' ) && in_array( $slug, ath_kids_exhib_lang_slugs(), true ) ) {
+			$main_class = 'generic-page generic-page--kids-exhib';
+		} elseif ( function_exists( 'ath_is_kids_exhibition_register_page' ) && ath_is_kids_exhibition_register_page() ) {
+			$main_class = 'generic-page generic-page--kids-register';
 		}
 		?>
 <main class="<?php echo esc_attr( $main_class ); ?>">
   <section class="courses-hero" aria-labelledby="generic-page-heading">
     <div class="courses-hero__inner">
+			<?php
+			if ( function_exists( 'ath_is_kids_exhib_lang_page' ) && ath_is_kids_exhib_lang_page() ) {
+				ath_render_kids_exhib_lang_nav();
+			}
+			?>
       <h1 id="generic-page-heading" class="courses-hero__title"><?php echo esc_html( ath_page_seo_h1() ); ?></h1>
 			<?php
 			if ( $hub_layout ) {
 				echo ath_render_hub_hero_subtitle(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- do_blocks output.
+			} elseif ( $slug === 'free-art-feedback' ) {
+				?>
+      <p class="art-feedback-hero__actions">
+        <a class="courses-cta__btn art-feedback-hero__btn" href="#art-feedback-submit">Submit your art</a>
+      </p>
+				<?php
+			} elseif ( $slug === 'ai-critique' ) {
+				?>
+      <p class="courses-hero__subtitle">Scroll down to request an artist review — free or guaranteed in 24h.</p>
+				<?php
 			}
 			?>
     </div>
@@ -97,7 +135,7 @@ while ( have_posts() ) {
   <?php the_content(); ?>
 		<?php else : ?>
   <section class="generic-page__body" aria-label="Page content">
-    <div class="generic-page__inner generic-page__content">
+    <div class="generic-page__inner generic-page__content<?php echo $slug === 'free-art-feedback' ? ' generic-page__content--art-feedback' : ''; ?>">
       <?php the_content(); ?>
     </div>
   </section>
