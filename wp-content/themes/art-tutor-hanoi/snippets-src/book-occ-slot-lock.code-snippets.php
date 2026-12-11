@@ -7,6 +7,8 @@
  * Greys out / disables Preferred time slots on Adult (#39), Kids (#21), Workshops (#40)
  * when the weekly calendar marks that day+time as closed (X): date overlay, weekly rule,
  * or the same hardcoded open-slot rules as the occupancy table.
+ * Kids radios use 12-hour ranges ("5pm - 6:30pm"); Adult/Workshops use 24-hour
+ * ranges ("17:00 – 18:30"). Both map to the calendar start key ("17:00").
  */
 
 add_action(
@@ -78,20 +80,41 @@ add_action(
     return n < 10 ? '0' + n : '' + n;
   }
 
-  function parseStart(value) {
-    var s = String(value || '');
-    var m = s.match(/(\d{1,2}):(\d{2})/);
+  function parseClock(token) {
+    var s = String(token || '').trim().replace(/;/g, ':');
+    var m = s.match(/(\d{1,2})\s*:\s*(\d{2})\s*(am|pm)?/i);
+    var h;
+    var min;
+    var ap;
     if (m) {
-      return pad(parseInt(m[1], 10)) + ':' + m[2];
+      h = parseInt(m[1], 10);
+      min = parseInt(m[2], 10);
+      ap = m[3] ? String(m[3]).toLowerCase() : '';
+      if (ap === 'pm' && h < 12) h += 12;
+      if (ap === 'am' && h === 12) h = 0;
+      if (h > 23 || min > 59) return '';
+      return pad(h) + ':' + pad(min);
     }
-    m = s.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/i);
+    m = s.match(/(\d{1,2})\s*(am|pm)/i);
     if (!m) return '';
-    var h = parseInt(m[1], 10);
-    var min = m[2] ? parseInt(m[2], 10) : 0;
-    var ap = String(m[3]).toLowerCase();
+    h = parseInt(m[1], 10);
+    ap = String(m[2]).toLowerCase();
     if (ap === 'pm' && h < 12) h += 12;
     if (ap === 'am' && h === 12) h = 0;
-    return pad(h) + ':' + pad(min);
+    if (h > 23) return '';
+    return pad(h) + ':00';
+  }
+
+  function parseStart(value) {
+    var s = String(value || '').trim();
+    var parts;
+    var start;
+    if (!s) return '';
+    // Use the range start only. "5pm - 6:30pm" must not match the end "6:30".
+    parts = s.split(/\s*(?:\u2013|\u2014|-)\s*/);
+    start = parseClock(parts[0]);
+    if (start) return start;
+    return parseClock(s);
   }
 
   function isoDate(d) {
@@ -379,7 +402,7 @@ add_action(
 })(jQuery);
 JS;
 
-		wp_register_script( 'ath-book-occ-slots', false, array( 'jquery' ), '1.0.1', true );
+		wp_register_script( 'ath-book-occ-slots', false, array( 'jquery' ), '1.0.2', true );
 		wp_enqueue_script( 'ath-book-occ-slots' );
 		wp_add_inline_script( 'ath-book-occ-slots', 'window.athBookOccSlots = ' . $json . ';', 'before' );
 		wp_add_inline_script( 'ath-book-occ-slots', $js, 'after' );
