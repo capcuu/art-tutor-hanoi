@@ -326,11 +326,8 @@ add_action(
       list.push(function () {
         scheduleRefresh(formRoot);
       });
-      try {
-        fp.set('onChange', list);
-      } catch (e) {
-        fp.config.onChange = list;
-      }
+      // fp.set() redraws and drops a day click that is already in progress.
+      fp.config.onChange = list;
     }
   }
 
@@ -402,7 +399,7 @@ add_action(
 })(jQuery);
 JS;
 
-		wp_register_script( 'ath-book-occ-slots', false, array( 'jquery' ), '1.0.2', true );
+		wp_register_script( 'ath-book-occ-slots', false, array( 'jquery' ), '1.0.3', true );
 		wp_enqueue_script( 'ath-book-occ-slots' );
 		wp_add_inline_script( 'ath-book-occ-slots', 'window.athBookOccSlots = ' . $json . ';', 'before' );
 		wp_add_inline_script( 'ath-book-occ-slots', $js, 'after' );
