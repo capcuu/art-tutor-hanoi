@@ -1,5 +1,7 @@
 /**
  * /book/ date rules: studio closed dates, weekly Thursday closure, workshop life drawing.
+ * Disable rules are applied once per rule set. Repeating flatpickr set/redraw while the
+ * calendar is open replaces the day nodes and drops the in-progress click.
  */
 (function ($) {
   'use strict';
@@ -251,23 +253,49 @@
     return inputs;
   }
 
+  function rulesSignature(inputEl) {
+    var formRoot = getFormRoot(inputEl);
+    var dates = window.ATH_CLOSED_DATES || [];
+
+    return (
+      (isLifeDrawingSelected(formRoot) ? '1' : '0') +
+      (isArtResidencySelected(inputEl) ? '1' : '0') +
+      '|' +
+      dates.join(',')
+    );
+  }
+
   function applyPickerRules(inputEl) {
     var fp = inputEl && inputEl._flatpickr;
+    var signature;
+    var list;
     var rule;
 
     if (!fp) {
       return false;
     }
 
-    fp.set('disable', mergeDisable(fp.config.disable, inputEl));
-
-    rule = themeDisableRule(inputEl);
-    if (fp.selectedDates && fp.selectedDates[0] && rule(fp.selectedDates[0])) {
-      fp.clear();
+    signature = rulesSignature(inputEl);
+    if (fp._athBookDatesSig === signature) {
+      return true;
     }
 
-    if (typeof fp.redraw === 'function') {
-      fp.redraw();
+    list = mergeDisable(fp.config.disable, inputEl);
+    rule = themeDisableRule(inputEl);
+    fp._athBookDatesSig = signature;
+
+    if (fp.isOpen) {
+      // set() always redraws. Only rebuild an open grid when the rules themselves change.
+      fp.config.disable = list;
+      if (typeof fp.redraw === 'function') {
+        fp.redraw();
+      }
+    } else {
+      fp.set('disable', list);
+    }
+
+    if (fp.selectedDates && fp.selectedDates[0] && rule(fp.selectedDates[0])) {
+      fp.clear();
     }
 
     return true;
