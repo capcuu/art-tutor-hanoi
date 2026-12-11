@@ -6037,3 +6037,26 @@ a.btn-kakao,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ath-footer-no-hscroll: keep the purple footer and the homepage video inside the viewport. */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+.site-footer,
+.ath-weekday-class-bar,
+.home-art-feedback-promo,
+.home-art-feedback-promo--video,
+.home-art-feedback-promo__video-link {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.home-art-feedback-promo__video {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
