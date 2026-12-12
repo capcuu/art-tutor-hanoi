@@ -181,7 +181,7 @@ function ath_gutenberg_table( array $head_rows, array $body_rows, $class = '', $
  * @param int    $width  Optional width.
  * @param int    $height Optional height.
  */
-function ath_gutenberg_image( $url, $alt, $width = 0, $height = 0 ) {
+function ath_gutenberg_image( $url, $alt, $width = 0, $height = 0, $caption = '' ) {
 	$attrs = array(
 		'sizeSlug'        => 'large',
 		'linkDestination' => 'none',
@@ -195,7 +195,12 @@ function ath_gutenberg_image( $url, $alt, $width = 0, $height = 0 ) {
 		$size .= ' height="' . (int) $height . '"';
 	}
 
-	return '<!-- wp:image' . ath_gutenberg_block_attrs( $attrs ) . " -->\n<figure class=\"wp-block-image size-large\"><img src=\"" . esc_url( $url ) . '" alt="' . esc_attr( $alt ) . "\"{$size}/></figure>\n<!-- /wp:image -->";
+	$caption = trim( (string) $caption );
+	$figcap  = $caption !== ''
+		? '<figcaption class="wp-element-caption">' . esc_html( $caption ) . '</figcaption>'
+		: '';
+
+	return '<!-- wp:image' . ath_gutenberg_block_attrs( $attrs ) . " -->\n<figure class=\"wp-block-image size-large\"><img src=\"" . esc_url( $url ) . '" alt="' . esc_attr( $alt ) . "\"{$size}/>{$figcap}</figure>\n<!-- /wp:image -->";
 }
 
 /**
