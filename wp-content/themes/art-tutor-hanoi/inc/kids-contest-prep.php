@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ATH_KIDS_CONTEST_PREP_VERSION', '1' );
+define( 'ATH_KIDS_CONTEST_PREP_VERSION', '2' );
 
 /**
  * Contest-prep data (shell, catalog, seeded contests).
@@ -39,66 +39,84 @@ function ath_kids_contest_prep_data() {
 function ath_kids_contest_session_defs() {
 	return array(
 		array(
-			'slug'   => 'session-1-read-the-brief',
-			'title'  => 'Buổi 1 — Đọc đề và chọn ý',
+			'slug'   => 'session-1-theme-research',
+			'title'  => 'Buổi 1 — Nghiên cứu theme, phát triển ý tưởng',
 			'nav'    => 'Buổi 1',
-			'step'   => 'Đọc đề và chọn ý',
+			'step'   => 'Nghiên cứu theme cuộc thi, phát triển ý tưởng',
 			'theory' => array(
-				'Đọc đề của kỳ này và chọn một ý. Ý đó đi suốt sáu buổi.',
+				'Đọc đề và nghiên cứu theme của kỳ này. Phát triển vài hướng ý; chọn một ý đi suốt sáu buổi.',
 				'Ghi nhóm tuổi trên lớp: 6–9, 10–14 hoặc 15–18. Đối chiếu với tuổi trên thể lệ của kỳ.',
 				'Chủ đề kỳ này: {theme}.',
 			),
 		),
 		array(
-			'slug'   => 'session-2-form',
-			'title'  => 'Buổi 2 — Hình khối',
+			'slug'   => 'session-2-subject-study',
+			'title'  => 'Buổi 2 — Nghiên cứu vật thể / chủ đề',
 			'nav'    => 'Buổi 2',
-			'step'   => 'Hình khối, trước bố cục',
+			'step'   => 'Nhận biết và nghiên cứu để vẽ được vật thể / chủ đề (nhiều tư thế, biến thể)',
 			'theory' => array(
-				'Tách ý buổi 1 thành hình khối. Ảnh tham chiếu do giáo viên chọn.',
-				'Chưa xếp trang. Chưa tô màu.',
+				'Nhận biết hình của vật thể hoặc chủ đề đã chọn. Nghiên cứu nhiều tư thế và biến thể trước khi vào bố cục.',
+				'Ảnh tham chiếu do giáo viên chọn. Chưa xếp trang bài chính. Chưa tô màu.',
 			),
 		),
 		array(
-			'slug'   => 'session-3-composition',
-			'title'  => 'Buổi 3 — Bố cục',
+			'slug'   => 'session-3-line-composition',
+			'title'  => 'Buổi 3 — Bố cục và bản nét',
 			'nav'    => 'Buổi 3',
-			'step'   => 'Bố cục',
+			'step'   => 'Đưa hình vào bố cục hoàn chỉnh — hoàn thiện bản nét',
 			'theory' => array(
-				'Đưa hình khối buổi 2 vào trang. Vẫn một ý.',
-				'Thử hai cách xếp, chọn một, kẻ khung lên tờ bài chính.',
+				'Đưa hình nghiên cứu buổi 2 vào bố cục hoàn chỉnh trên tờ bài chính. Vẫn một ý.',
+				'Thử hai cách xếp, chọn một, hoàn thiện bản nét trước khi lên màu.',
 			),
 		),
 		array(
-			'slug'   => 'session-4-color',
-			'title'  => 'Buổi 4 — Màu và chất liệu',
+			'slug'   => 'session-4-base-color',
+			'title'  => 'Buổi 4 — Lên màu cơ bản',
 			'nav'    => 'Buổi 4',
-			'step'   => 'Màu và chất liệu',
+			'step'   => 'Lên màu cơ bản, tổng thể từ từ, chưa chi tiết',
 			'theory' => array(
-				'Dùng chất liệu 2D có trong studio. Đặt ít màu cho ý chính và cho nền.',
-				'Khổ giấy và danh mục chất liệu là quy ước lớp cho đến khi checklist của kỳ ghi khác.',
+				'Dùng chất liệu 2D có trong studio. Lên màu cơ bản, xây tổng thể từ từ.',
+				'Chưa chi tiết mắt, lông, vảy hay họa tiết nhỏ. Khổ giấy và danh mục chất liệu là quy ước lớp cho đến khi checklist của kỳ ghi khác.',
 			),
 		),
 		array(
-			'slug'   => 'session-5-detail-mock-up',
-			'title'  => 'Buổi 5 — Chi tiết và mock-up',
+			'slug'   => 'session-5-detail-color',
+			'title'  => 'Buổi 5 — Lên màu chi tiết',
 			'nav'    => 'Buổi 5',
-			'step'   => 'Chi tiết và mock-up',
+			'step'   => 'Lên màu chi tiết cẩn thận',
 			'theory' => array(
-				'Siết chi tiết của ý đã chọn.',
-				'Làm một mock-up nhỏ cùng ý, để buổi 6 vẽ có giờ.',
+				'Lên màu chi tiết cẩn thận trên tổng thể buổi 4.',
+				'Chi tiết phục vụ ý đã chọn; không làm mất khối lớn và quan hệ màu tổng thể.',
 			),
 		),
 		array(
-			'slug'   => 'session-6-timed-mock',
-			'title'  => 'Buổi 6 — Thi thử có giờ',
+			'slug'   => 'session-6-critique-submit',
+			'title'  => 'Buổi 6 — Đánh giá, submit và gửi tranh',
 			'nav'    => 'Buổi 6',
-			'step'   => 'Thi thử có giờ, critique, chọn bài',
+			'step'   => 'Đánh giá và hoàn thiện; giáo viên khác góp ý; submit; thu thông tin học viên và gửi tranh đi',
 			'theory' => array(
-				'Vẽ một bản có đồng hồ do studio đặt. Giờ làm bài là quy ước lớp cho đến khi thể lệ kỳ ghi giờ khác.',
-				'Critique ngắn, một giáo viên với một trẻ. Chọn bài ở xưởng hoặc bản thi thử để gửi theo luật kỳ này.',
+				'Đánh giá bài đã làm. Một giáo viên khác góp ý thêm (critique chéo).',
+				'Hoàn thiện theo góp ý, chọn bài gửi, thu thông tin học viên, rồi submit / gửi tranh theo checklist của kỳ này.',
 			),
 		),
+	);
+}
+
+/**
+ * Old session slugs from curriculum v1 → current slugs (same index).
+ *
+ * Used once when renaming live pages after the founder-locked rewrite.
+ *
+ * @return array<string, string>
+ */
+function ath_kids_contest_session_slug_aliases() {
+	return array(
+		'session-1-read-the-brief' => 'session-1-theme-research',
+		'session-2-form'           => 'session-2-subject-study',
+		'session-3-composition'    => 'session-3-line-composition',
+		'session-4-color'          => 'session-4-base-color',
+		'session-5-detail-mock-up' => 'session-5-detail-color',
+		'session-6-timed-mock'     => 'session-6-critique-submit',
 	);
 }
 
@@ -391,7 +409,7 @@ function ath_kids_contest_hub_blocks( array $contest ) {
 	$slug    = (string) ( $contest['slug'] ?? '' );
 	$theme   = (string) ( $contest['theme'] ?? '' );
 	$blocks  = array();
-	$blocks[] = ath_gutenberg_paragraph( 'Một ý — ' . $theme . ' — đi suốt sáu buổi. Sau critique buổi 6, chọn một bài để gửi.' );
+	$blocks[] = ath_gutenberg_paragraph( 'Một ý — ' . $theme . ' — đi suốt sáu buổi. Buổi 6 đánh giá, góp ý chéo, submit và gửi tranh.' );
 
 	foreach ( ath_kids_contest_session_defs() as $def ) {
 		$card    = array(
@@ -458,7 +476,7 @@ function ath_kids_contest_session_blocks( array $contest, $index ) {
 		$blocks[] = ath_gutenberg_paragraph( (string) $notes[ $key ] );
 	}
 
-	if ( $key === 'session-1-read-the-brief' ) {
+	if ( $key === 'session-1-theme-research' ) {
 		$image     = isset( $contest['sample_image'] ) && is_array( $contest['sample_image'] ) ? $contest['sample_image'] : array();
 		$image_url = trim( (string) ( $image['url'] ?? '' ) );
 		if ( $image_url !== '' ) {
@@ -486,9 +504,9 @@ function ath_kids_contest_session_blocks( array $contest, $index ) {
 	$blocks[] = ath_gutenberg_heading( 'Giáo viên đánh giá', 2 );
 	$blocks[] = ath_gutenberg_paragraph( 'Giáo viên nhận xét trên bài đã nộp.' );
 
-	if ( $key === 'session-6-timed-mock' ) {
-		$blocks[] = ath_gutenberg_heading( 'Chọn bài', 2 );
-		$blocks[] = ath_gutenberg_paragraph( 'Giáo viên và trẻ chọn một bài sau critique: bài ở xưởng hoặc bản thi thử. Bài đó là bài gửi cho kỳ này.' );
+	if ( $key === 'session-6-critique-submit' ) {
+		$blocks[] = ath_gutenberg_heading( 'Chọn bài và gửi', 2 );
+		$blocks[] = ath_gutenberg_paragraph( 'Sau đánh giá và góp ý của giáo viên khác, chọn một bài hoàn thiện để gửi. Thu thông tin học viên, rồi submit theo checklist của kỳ này.' );
 		$blocks   = array_merge( $blocks, ath_kids_contest_exhibition_blocks() );
 	}
 
@@ -772,6 +790,125 @@ function ath_ensure_kids_contest_prep_pages() {
 		flush_rewrite_rules( false );
 		update_option( 'ath_kids_contest_prep_version', ATH_KIDS_CONTEST_PREP_VERSION, false );
 	}
+}
+
+/**
+ * Force-update titles and Gutenberg bodies for shell + seeded contests.
+ *
+ * Call explicitly (wp eval) when curriculum copy changes. Seed create path
+ * never overwrites non-empty editor content; this helper does.
+ *
+ * Also renames legacy v1 session slugs in place when those pages still exist.
+ *
+ * @return array<string, mixed> Summary for operators.
+ */
+function ath_force_update_kids_contest_prep_pages() {
+	$updated = array();
+	$aliases = ath_kids_contest_session_slug_aliases();
+
+	// Rename legacy v1 session slugs in place before ensure creates duplicates.
+	foreach ( ath_kids_contest_seed_slugs() as $slug ) {
+		$base = 'kids-contest-prep/' . $slug;
+		foreach ( $aliases as $old_slug => $new_slug ) {
+			if ( get_page_by_path( $base . '/' . $new_slug ) ) {
+				continue;
+			}
+			$legacy = get_page_by_path( $base . '/' . $old_slug );
+			if ( ! $legacy ) {
+				continue;
+			}
+			wp_update_post(
+				array(
+					'ID'        => (int) $legacy->ID,
+					'post_name' => $new_slug,
+				)
+			);
+			clean_post_cache( (int) $legacy->ID );
+			$updated[] = $base . '/' . $old_slug . '→' . $new_slug;
+		}
+	}
+
+	ath_ensure_kids_contest_prep_pages();
+
+	$shell = get_page_by_path( 'kids-contest-prep' );
+	if ( $shell ) {
+		ath_prepare_gutenberg_page( (int) $shell->ID, ath_kids_contest_shell_blocks() );
+		wp_update_post(
+			array(
+				'ID'         => (int) $shell->ID,
+				'post_title' => (string) ( ath_kids_contest_prep_data()['shell']['title'] ?? 'Luyện thi Kids' ),
+			)
+		);
+		$updated[] = 'kids-contest-prep';
+	}
+
+	foreach ( ath_kids_contest_seed_slugs() as $slug ) {
+		$contest = ath_kids_contest_by_slug( $slug );
+		if ( ! $contest ) {
+			continue;
+		}
+
+		$base = 'kids-contest-prep/' . $slug;
+		$map  = array(
+			$base                        => array(
+				'title'   => (string) ( $contest['title'] ?? $slug ),
+				'content' => static function () use ( $contest ) {
+					return ath_kids_contest_landing_blocks( $contest );
+				},
+			),
+			$base . '/sessions'          => array(
+				'title'   => 'Lộ trình 6 buổi',
+				'content' => static function () use ( $contest ) {
+					return ath_kids_contest_hub_blocks( $contest );
+				},
+			),
+			$base . '/submit'            => array(
+				'title'   => 'Cách nộp bài',
+				'content' => static function () use ( $contest ) {
+					return ath_kids_contest_submit_blocks( $contest );
+				},
+			),
+			$base . '/mailing-checklist' => array(
+				'title'   => 'Checklist nộp bài',
+				'content' => static function () use ( $contest ) {
+					return ath_kids_contest_checklist_blocks( $contest );
+				},
+			),
+		);
+
+		foreach ( ath_kids_contest_session_defs() as $index => $def ) {
+			$map[ $base . '/' . $def['slug'] ] = array(
+				'title'   => (string) $def['title'],
+				'content' => static function () use ( $contest, $index ) {
+					return ath_kids_contest_session_blocks( $contest, $index );
+				},
+			);
+		}
+
+		foreach ( $map as $path => $row ) {
+			$page = get_page_by_path( $path );
+			if ( ! $page ) {
+				continue;
+			}
+			$content = is_callable( $row['content'] ) ? (string) call_user_func( $row['content'] ) : '';
+			ath_prepare_gutenberg_page( (int) $page->ID, $content );
+			wp_update_post(
+				array(
+					'ID'         => (int) $page->ID,
+					'post_title' => (string) $row['title'],
+				)
+			);
+			$updated[] = $path;
+		}
+	}
+
+	flush_rewrite_rules( false );
+	update_option( 'ath_kids_contest_prep_version', ATH_KIDS_CONTEST_PREP_VERSION, false );
+
+	return array(
+		'version' => ATH_KIDS_CONTEST_PREP_VERSION,
+		'updated' => array_values( array_unique( $updated ) ),
+	);
 }
 
 /**
