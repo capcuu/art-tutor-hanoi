@@ -54,6 +54,22 @@ function ath_comment_cloudinary_upload_enabled() {
 	return is_page() && ath_is_drawing_guide_lesson();
 }
 
+/**
+ * Body class so Drawing Guide lessons share Students' Artworks comment CSS.
+ *
+ * @param string[] $classes Body classes.
+ * @return string[]
+ */
+function ath_drawing_guide_lesson_body_class( $classes ) {
+	if ( ath_is_drawing_guide_lesson() ) {
+		$classes[] = 'ath-drawing-guide-lesson';
+	}
+
+	return $classes;
+}
+
+add_filter( 'body_class', 'ath_drawing_guide_lesson_body_class' );
+
 add_action(
 	'wp_enqueue_scripts',
 	function () {
@@ -93,7 +109,6 @@ add_action(
 								if(preview){
 									var img=document.createElement("img");
 									img.src=url;
-									img.style.cssText="max-width:150px;margin:5px;border-radius:6px";
 									preview.appendChild(img);
 								}
 								var box=document.getElementById("comment");
@@ -122,9 +137,9 @@ add_action(
 			return;
 		}
 
-		echo '<div class="ath-cloudinary-upload" style="margin:20px 0;">';
-		echo '<button type="button" id="ath-cloudinary-upload" style="padding:8px 15px;background:#000;color:#fff;border:none;border-radius:6px;cursor:pointer;">Upload Image</button>';
-		echo '<div id="ath-cloudinary-preview" style="margin-top:15px;"></div>';
+		echo '<div class="ath-cloudinary-upload">';
+		echo '<button type="button" id="ath-cloudinary-upload">Upload Image</button>';
+		echo '<div id="ath-cloudinary-preview"></div>';
 		echo '</div>';
 	},
 	5
