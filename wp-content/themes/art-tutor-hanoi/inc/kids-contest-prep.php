@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ATH_KIDS_CONTEST_PREP_VERSION', '3' );
+define( 'ATH_KIDS_CONTEST_PREP_VERSION', '4' );
 
 /**
  * Contest-prep data (shell, catalog, seeded contests).
@@ -256,6 +256,37 @@ function ath_kids_contest_age_lines( array $bands ) {
 }
 
 /**
+ * Credited example artworks for a session (hotlinked official URLs).
+ *
+ * Each item: url, alt, credit (artist / year / award). Optional note.
+ *
+ * @param array<int, array<string, string>> $artworks Artwork rows.
+ * @return string[] Gutenberg block markup strings.
+ */
+function ath_kids_contest_artwork_blocks( array $artworks ) {
+	$blocks = array();
+
+	foreach ( $artworks as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$url = trim( (string) ( $row['url'] ?? '' ) );
+		if ( $url === '' ) {
+			continue;
+		}
+		$alt    = (string) ( $row['alt'] ?? '' );
+		$credit = trim( (string) ( $row['credit'] ?? '' ) );
+		$blocks[] = ath_gutenberg_image( $url, $alt, 0, 0, $credit );
+		$note = trim( (string) ( $row['note'] ?? '' ) );
+		if ( $note !== '' ) {
+			$blocks[] = ath_gutenberg_paragraph( $note );
+		}
+	}
+
+	return $blocks;
+}
+
+/**
  * Fallback difficulty when a contest row omits it.
  *
  * @return array<string, string>
@@ -350,7 +381,13 @@ function ath_kids_contest_landing_blocks( array $contest ) {
 	$image = isset( $contest['sample_image'] ) && is_array( $contest['sample_image'] ) ? $contest['sample_image'] : array();
 	$image_url = trim( (string) ( $image['url'] ?? '' ) );
 	if ( $image_url !== '' ) {
-		$blocks[] = ath_gutenberg_image( $image_url, (string) ( $image['alt'] ?? (string) ( $contest['theme'] ?? '' ) ) );
+		$blocks[] = ath_gutenberg_image(
+			$image_url,
+			(string) ( $image['alt'] ?? (string) ( $contest['theme'] ?? '' ) ),
+			0,
+			0,
+			trim( (string) ( $image['credit'] ?? '' ) )
+		);
 	} else {
 		$blocks[] = ath_gutenberg_paragraph( 'Ảnh đề: giáo viên gắn trong trình sửa trang. Lần seed chưa có file tranh mẫu.' );
 	}
@@ -433,6 +470,9 @@ function ath_kids_contest_hub_blocks( array $contest ) {
 /**
  * One session page. Index matches ath_kids_contest_session_defs().
  *
+ * Contest fill may override theory, add example artworks, or mark brief
+ * (session 6: review/edit/submit only — short page).
+ *
  * @param array<string, mixed> $contest Contest row.
  * @param int                  $index   Session index.
  */
@@ -447,10 +487,11 @@ function ath_kids_contest_session_blocks( array $contest, $index ) {
 	$slug = (string) ( $contest['slug'] ?? '' );
 	$key  = (string) $def['slug'];
 
-	$fills   = isset( $contest['sessions'] ) && is_array( $contest['sessions'] ) ? $contest['sessions'] : array();
-	$fill    = isset( $fills[ $key ] ) && is_array( $fills[ $key ] ) ? $fills[ $key ] : array();
-	$notes   = isset( $contest['session_notes'] ) && is_array( $contest['session_notes'] ) ? $contest['session_notes'] : array();
-	$blocks  = array();
+	$fills  = isset( $contest['sessions'] ) && is_array( $contest['sessions'] ) ? $contest['sessions'] : array();
+	$fill   = isset( $fills[ $key ] ) && is_array( $fills[ $key ] ) ? $fills[ $key ] : array();
+	$notes  = isset( $contest['session_notes'] ) && is_array( $contest['session_notes'] ) ? $contest['session_notes'] : array();
+	$brief  = ! empty( $fill['brief'] );
+	$blocks = array();
 
 	$nav = array(
 		'<a href="' . esc_url( ath_kids_contest_url( array( $slug, 'sessions' ) ) ) . '">Lộ trình</a>',
@@ -466,11 +507,18 @@ function ath_kids_contest_session_blocks( array $contest, $index ) {
 	$blocks[] = ath_gutenberg_paragraph_html( implode( ' <span aria-hidden="true">·</span> ', $nav ), 'kids-contest-prep__nav' );
 	$blocks[] = ath_gutenberg_paragraph( ath_kids_contest_fill_text( '{name}. Chủ đề: {theme}.', $contest ) );
 
+	$theory = isset( $fill['theory'] ) && is_array( $fill['theory'] ) && $fill['theory']
+		? $fill['theory']
+		: (array) $def['theory'];
+
 	$blocks[] = ath_gutenberg_heading( 'Lý thuyết', 2 );
-	foreach ( (array) $def['theory'] as $paragraph ) {
+	foreach ( $theory as $paragraph ) {
 		$blocks[] = ath_gutenberg_paragraph( ath_kids_contest_fill_text( (string) $paragraph, $contest ) );
 	}
-	$blocks[] = ath_gutenberg_paragraph( 'Video buổi học: giáo viên gắn block video khi có.' );
+
+	if ( ! $brief ) {
+		$blocks[] = ath_gutenberg_paragraph( 'Video buổi học: giáo viên gắn block video khi có.' );
+	}
 
 	if ( ! empty( $notes[ $key ] ) ) {
 		$blocks[] = ath_gutenberg_paragraph( (string) $notes[ $key ] );
@@ -480,23 +528,40 @@ function ath_kids_contest_session_blocks( array $contest, $index ) {
 		$image     = isset( $contest['sample_image'] ) && is_array( $contest['sample_image'] ) ? $contest['sample_image'] : array();
 		$image_url = trim( (string) ( $image['url'] ?? '' ) );
 		if ( $image_url !== '' ) {
-			$blocks[] = ath_gutenberg_image( $image_url, (string) ( $image['alt'] ?? '' ) );
+			$credit = trim( (string) ( $image['credit'] ?? '' ) );
+			$blocks[] = ath_gutenberg_image( $image_url, (string) ( $image['alt'] ?? '' ), 0, 0, $credit );
 		}
 	}
 
+	$artworks = isset( $fill['artworks'] ) && is_array( $fill['artworks'] ) ? $fill['artworks'] : array();
 	$examples = isset( $fill['examples'] ) && is_array( $fill['examples'] ) ? $fill['examples'] : array();
-	$blocks[] = ath_gutenberg_heading( 'Ví dụ', 2 );
-	$blocks[] = ath_gutenberg_list( ath_kids_contest_age_lines( $examples ) );
+
+	if ( ! $brief || $artworks || $examples ) {
+		$blocks[] = ath_gutenberg_heading( 'Ví dụ', 2 );
+		if ( $artworks ) {
+			$blocks = array_merge( $blocks, ath_kids_contest_artwork_blocks( $artworks ) );
+			$blocks[] = ath_gutenberg_paragraph(
+				'Ảnh thắng cuộc hotlink từ gallery chính thức David Shepherd Wildlife Foundation (Global Canvas). Bản quyền thuộc nghệ sĩ / DSWF; studio không lưu bản sao. Dùng làm tham chiếu lớp học.'
+			);
+		}
+		if ( $examples ) {
+			$blocks[] = ath_gutenberg_list( ath_kids_contest_age_lines( $examples ) );
+		} elseif ( ! $artworks && ! $brief ) {
+			$blocks[] = ath_gutenberg_list( ath_kids_contest_age_lines( array() ) );
+		}
+	}
 
 	$difficulty = isset( $fill['difficulty'] ) && is_array( $fill['difficulty'] ) ? $fill['difficulty'] : array();
-	if ( ! $difficulty ) {
+	if ( ! $difficulty && ! $brief ) {
 		$difficulty = ath_kids_contest_default_difficulty();
 	}
 
 	$blocks[] = ath_gutenberg_heading( 'Bài tập', 2 );
 	$exercise = trim( (string) ( $fill['exercise'] ?? '' ) );
 	$blocks[] = ath_gutenberg_paragraph( $exercise !== '' ? $exercise : 'Bài tập của kỳ này chưa điền.' );
-	$blocks[] = ath_gutenberg_list( ath_kids_contest_age_lines( $difficulty ) );
+	if ( $difficulty ) {
+		$blocks[] = ath_gutenberg_list( ath_kids_contest_age_lines( $difficulty ) );
+	}
 
 	$blocks[] = ath_gutenberg_heading( 'Nộp', 2 );
 	$blocks[] = ath_gutenberg_paragraph( 'Gửi ảnh bài tập ở khung cuối trang. Cần đăng nhập. Ảnh nằm trong bài nộp.' );
@@ -507,6 +572,21 @@ function ath_kids_contest_session_blocks( array $contest, $index ) {
 	if ( $key === 'session-6-critique-submit' ) {
 		$blocks[] = ath_gutenberg_heading( 'Chọn bài và gửi', 2 );
 		$blocks[] = ath_gutenberg_paragraph( 'Sau đánh giá và chỉnh sửa, chọn một bài hoàn thiện để gửi. Thu thông tin học viên, rồi gửi tranh theo checklist của kỳ này.' );
+
+		$form = trim( (string) ( $contest['form_url'] ?? '' ) );
+		if ( $form !== '' ) {
+			$blocks[] = ath_gutenberg_paragraph_html(
+				'Form cá nhân: <a href="' . esc_url( $form ) . '">' . esc_html( $form ) . '</a>'
+			);
+		}
+		$group_form = trim( (string) ( $contest['group_form_url'] ?? '' ) );
+		if ( $group_form !== '' ) {
+			$blocks[] = ath_gutenberg_paragraph_html(
+				'Form nhóm: <a href="' . esc_url( $group_form ) . '">' . esc_html( $group_form ) . '</a>'
+			);
+		}
+
+		$blocks[] = ath_gutenberg_btn( 'Checklist nộp', ath_kids_contest_url( array( $slug, 'mailing-checklist' ) ), 'view' );
 		$blocks   = array_merge( $blocks, ath_kids_contest_exhibition_blocks() );
 	}
 
@@ -561,15 +641,21 @@ function ath_kids_contest_checklist_blocks( array $contest ) {
 
 	$label = trim( (string) ( $contest['label_list'] ?? '' ) );
 	$form  = trim( (string) ( $contest['form_url'] ?? '' ) );
+	$group = trim( (string) ( $contest['group_form_url'] ?? '' ) );
 	$blocks[] = ath_gutenberg_paragraph(
 		'Danh mục nhãn: ' . ( $label !== '' ? $label : 'để trống đến khi có nguồn chính thức.' )
 	);
 	if ( $form !== '' ) {
 		$blocks[] = ath_gutenberg_paragraph_html(
-			'URL form chính thức: <a href="' . esc_url( $form ) . '">' . esc_html( $form ) . '</a>'
+			'URL form cá nhân: <a href="' . esc_url( $form ) . '">' . esc_html( $form ) . '</a>'
 		);
 	} else {
 		$blocks[] = ath_gutenberg_paragraph( 'URL form chính thức: để trống đến khi có nguồn chính thức.' );
+	}
+	if ( $group !== '' ) {
+		$blocks[] = ath_gutenberg_paragraph_html(
+			'URL form nhóm: <a href="' . esc_url( $group ) . '">' . esc_html( $group ) . '</a>'
+		);
 	}
 
 	$steps = isset( $contest['checklist_steps'] ) && is_array( $contest['checklist_steps'] ) ? $contest['checklist_steps'] : array();
