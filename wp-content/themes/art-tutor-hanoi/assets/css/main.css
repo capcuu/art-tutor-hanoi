@@ -5859,3 +5859,76 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* Kids contest-prep — winner example gallery (reuses .gallery-lightbox) */
+.kids-contest-prep__gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 12px;
+  margin: 8px 0 20px;
+}
+
+.kids-contest-prep__gallery-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+
+.kids-contest-prep__gallery-item {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #eee;
+  cursor: zoom-in;
+}
+
+.kids-contest-prep__gallery-item:focus-visible {
+  outline: 2px solid var(--accent, #1a3a5c);
+  outline-offset: 2px;
+}
+
+.kids-contest-prep__gallery-item img {
+  display: block;
+  width: 100%;
+  height: auto;
+  vertical-align: middle;
+  transition: transform 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .kids-contest-prep__gallery-item:hover img {
+    transform: scale(1.03);
+  }
+}
+
+.kids-contest-prep__gallery-credit {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: #1a3a5c;
+  background: rgba(255, 255, 255, 0.94);
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.kids-contest-prep__gallery-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-muted, #5a6570);
+}
+
+@media (max-width: 900px) {
+  .kids-contest-prep__gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .kids-contest-prep__gallery {
+    grid-template-columns: 1fr;
+  }
+}
