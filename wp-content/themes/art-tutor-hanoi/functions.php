@@ -63,6 +63,7 @@ require_once ATH_THEME_DIR . '/inc/seo-monitor.php';
 require_once ATH_THEME_DIR . '/inc/seo-page.php';
 require_once ATH_THEME_DIR . '/inc/guide-page.php';
 require_once ATH_THEME_DIR . '/inc/setup.php';
+require_once ATH_THEME_DIR . '/inc/sample-ui.php';
 
 require_once ATH_THEME_DIR . '/config/cloudinary.php';
 require_once ATH_THEME_DIR . '/config/images.php';
