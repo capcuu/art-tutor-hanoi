@@ -2,8 +2,8 @@
 /**
  * Cloudinary upload widget on comment forms (logged-in users).
  *
- * Used on Learner's artworks posts and Drawing Guide lesson pages
- * (homework / bài tập submissions).
+ * Used on Learner's artworks posts, Drawing Guide lesson pages,
+ * and Kids contest-prep session pages (homework / bài tập submissions).
  *
  * @package Art_Tutor_Hanoi
  */
@@ -51,7 +51,15 @@ function ath_comment_cloudinary_upload_enabled() {
 		return true;
 	}
 
-	return is_page() && ath_is_drawing_guide_lesson();
+	if ( ! is_page() ) {
+		return false;
+	}
+
+	if ( ath_is_drawing_guide_lesson() ) {
+		return true;
+	}
+
+	return function_exists( 'ath_is_kids_contest_session_page' ) && ath_is_kids_contest_session_page();
 }
 
 /**

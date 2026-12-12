@@ -80,6 +80,9 @@ while ( have_posts() ) {
 		} elseif ( $slug === 'hanoi-art-supply-map' ) {
 			$main_class = 'generic-page generic-page--art-supplies';
 		}
+		if ( function_exists( 'ath_is_kids_contest_prep_page' ) && ath_is_kids_contest_prep_page() ) {
+			$main_class .= ' kids-contest-prep';
+		}
 		?>
 <main class="<?php echo esc_attr( $main_class ); ?>">
   <section class="courses-hero" aria-labelledby="generic-page-heading">
@@ -102,6 +105,11 @@ while ( have_posts() ) {
     </div>
   </section>
 		<?php endif; ?>
+		<?php
+		if ( function_exists( 'ath_kids_contest_render_session_submit' ) ) {
+			ath_kids_contest_render_session_submit();
+		}
+		?>
 </main>
 		<?php
 		break;
@@ -118,7 +126,7 @@ while ( have_posts() ) {
 		break;
 	}
 	?>
-<main class="generic-page<?php echo $slug === 'hanoi-art-supply-map' ? ' generic-page--art-supplies' : ''; ?>">
+<main class="generic-page<?php echo $slug === 'hanoi-art-supply-map' ? ' generic-page--art-supplies' : ''; ?><?php echo ( function_exists( 'ath_is_kids_contest_prep_page' ) && ath_is_kids_contest_prep_page() ) ? ' kids-contest-prep' : ''; ?>">
   <section class="courses-hero" aria-labelledby="generic-page-heading">
     <div class="courses-hero__inner">
       <h1 id="generic-page-heading" class="courses-hero__title"><?php echo esc_html( ath_page_seo_h1() ); ?></h1>
@@ -130,6 +138,11 @@ while ( have_posts() ) {
       <?php the_content(); ?>
     </div>
   </section>
+	<?php
+	if ( function_exists( 'ath_kids_contest_render_session_submit' ) ) {
+		ath_kids_contest_render_session_submit();
+	}
+	?>
 </main>
 	<?php
 }
