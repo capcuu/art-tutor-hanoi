@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ATH_KIDS_CONTEST_PREP_VERSION', '5' );
+define( 'ATH_KIDS_CONTEST_PREP_VERSION', '6' );
 
 /**
  * Contest-prep data (shell, catalog, seeded contests).
@@ -253,6 +253,76 @@ function ath_kids_contest_age_lines( array $bands ) {
 	}
 
 	return $lines;
+}
+
+/**
+ * English short labels under the approved 6-session roadmap asset.
+ *
+ * @return string[]
+ */
+function ath_kids_contest_roadmap_labels() {
+	return array( 'Theme', 'Subject', 'Line art', 'Base color', 'Detail color', 'Submit' );
+}
+
+/**
+ * Public URL for the approved roadmap PNG (theme asset).
+ */
+function ath_kids_contest_roadmap_image_url() {
+	if ( function_exists( 'ath_asset_url' ) ) {
+		return ath_asset_url( 'kids-contest/roadmap-6-sessions-en.png' );
+	}
+
+	return ATH_THEME_URI . '/assets/images/kids-contest/roadmap-6-sessions-en.png';
+}
+
+/**
+ * Roadmap near the top of a session page, with the current step highlighted.
+ *
+ * Interactive overlay (links + current-step veil) as a Custom HTML block;
+ * not a full-page HTML wrap.
+ *
+ * @param array<string, mixed> $contest Contest row.
+ * @param int                  $index   0-based session index.
+ */
+function ath_kids_contest_roadmap_block( array $contest, $index ) {
+	$defs  = ath_kids_contest_session_defs();
+	$index = (int) $index;
+	if ( ! isset( $defs[ $index ] ) ) {
+		return '';
+	}
+
+	$slug   = (string) ( $contest['slug'] ?? '' );
+	$labels = ath_kids_contest_roadmap_labels();
+	$img    = ath_kids_contest_roadmap_image_url();
+	$step   = $index + 1;
+
+	$html  = '<nav class="kids-contest-prep__roadmap kids-contest-prep__roadmap--step-' . (int) $step . '" aria-label="' . esc_attr__( '6-session roadmap', 'art-tutor-hanoi' ) . '">';
+	$html .= '<img class="kids-contest-prep__roadmap-img" src="' . esc_url( $img ) . '" alt="' . esc_attr__( '6-session roadmap: Theme, Subject, Line art, Base color, Detail color, Submit', 'art-tutor-hanoi' ) . '" width="1920" height="600" loading="eager" decoding="async">';
+	$html .= '<ol class="kids-contest-prep__roadmap-steps">';
+
+	foreach ( $defs as $i => $def ) {
+		$label   = isset( $labels[ $i ] ) ? (string) $labels[ $i ] : (string) ( $def['nav'] ?? ( 'Buổi ' . ( $i + 1 ) ) );
+		$url     = ath_kids_contest_url( array( $slug, (string) $def['slug'] ) );
+		$current = ( $i === $index );
+		$class   = 'kids-contest-prep__roadmap-step' . ( $current ? ' is-current' : '' );
+		$aria    = $current
+			? ' aria-current="step"'
+			: '';
+		$text = sprintf(
+			/* translators: 1: session number, 2: short English label */
+			__( 'Session %1$d — %2$s', 'art-tutor-hanoi' ),
+			$i + 1,
+			$label
+		);
+
+		$html .= '<li class="' . esc_attr( $class ) . '"' . $aria . '>';
+		$html .= '<a href="' . esc_url( $url ) . '"><span class="screen-reader-text">' . esc_html( $text ) . '</span></a>';
+		$html .= '</li>';
+	}
+
+	$html .= '</ol></nav>';
+
+	return "<!-- wp:html -->\n" . $html . "\n<!-- /wp:html -->";
 }
 
 /**
@@ -557,6 +627,7 @@ function ath_kids_contest_session_blocks( array $contest, $index ) {
 		$nav[] = '<a href="' . esc_url( ath_kids_contest_url( array( $slug, (string) $next['slug'] ) ) ) . '">Buổi sau</a>';
 	}
 	$blocks[] = ath_gutenberg_paragraph_html( implode( ' <span aria-hidden="true">·</span> ', $nav ), 'kids-contest-prep__nav' );
+	$blocks[] = ath_kids_contest_roadmap_block( $contest, $index );
 	$blocks[] = ath_gutenberg_paragraph( ath_kids_contest_fill_text( '{name}. Chủ đề: {theme}.', $contest ) );
 
 	$theory = isset( $fill['theory'] ) && is_array( $fill['theory'] ) && $fill['theory']
