@@ -817,7 +817,7 @@ function ath_student_post_body_html( $post = null ) {
 }
 
 /**
- * Split comment HTML — all figures left, text right (supports multiple images).
+ * Split comment HTML — images in a horizontal row, text below (supports multiple images).
  *
  * @param string $html Comment content HTML.
  */
