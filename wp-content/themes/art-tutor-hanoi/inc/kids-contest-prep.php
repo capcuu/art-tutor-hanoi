@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ATH_KIDS_CONTEST_PREP_VERSION', '4' );
+define( 'ATH_KIDS_CONTEST_PREP_VERSION', '5' );
 
 /**
  * Contest-prep data (shell, catalog, seeded contests).
@@ -256,15 +256,16 @@ function ath_kids_contest_age_lines( array $bands ) {
 }
 
 /**
- * Credited example artworks for a session (hotlinked official URLs).
+ * Credited example artworks as a clickable gallery (lightbox via theme JS).
  *
  * Each item: url, alt, credit (artist / year / award). Optional note.
+ * Renders one Custom HTML gallery block (interactive) — not a full-page HTML wrap.
  *
  * @param array<int, array<string, string>> $artworks Artwork rows.
  * @return string[] Gutenberg block markup strings.
  */
 function ath_kids_contest_artwork_blocks( array $artworks ) {
-	$blocks = array();
+	$cards = array();
 
 	foreach ( $artworks as $row ) {
 		if ( ! is_array( $row ) ) {
@@ -276,14 +277,65 @@ function ath_kids_contest_artwork_blocks( array $artworks ) {
 		}
 		$alt    = (string) ( $row['alt'] ?? '' );
 		$credit = trim( (string) ( $row['credit'] ?? '' ) );
-		$blocks[] = ath_gutenberg_image( $url, $alt, 0, 0, $credit );
-		$note = trim( (string) ( $row['note'] ?? '' ) );
-		if ( $note !== '' ) {
-			$blocks[] = ath_gutenberg_paragraph( $note );
+		$note   = trim( (string) ( $row['note'] ?? '' ) );
+		$label  = $credit !== '' ? $credit : ( $alt !== '' ? $alt : __( 'View larger', 'art-tutor-hanoi' ) );
+
+		$card  = '<div class="kids-contest-prep__gallery-card">';
+		$card .= '<figure class="kids-contest-prep__gallery-item" role="button" tabindex="0" aria-label="' . esc_attr( sprintf( __( 'View larger: %s', 'art-tutor-hanoi' ), $label ) ) . '">';
+		$card .= '<img src="' . esc_url( $url ) . '" data-full="' . esc_url( $url ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" decoding="async">';
+		if ( $credit !== '' ) {
+			$card .= '<figcaption class="kids-contest-prep__gallery-credit">' . esc_html( $credit ) . '</figcaption>';
 		}
+		$card .= '</figure>';
+		if ( $note !== '' ) {
+			$card .= '<p class="kids-contest-prep__gallery-note">' . esc_html( $note ) . '</p>';
+		}
+		$card .= '</div>';
+		$cards[] = $card;
 	}
 
-	return $blocks;
+	if ( ! $cards ) {
+		return array();
+	}
+
+	$html  = '<div class="kids-contest-prep__gallery" role="list">';
+	$html .= implode( '', $cards );
+	$html .= '</div>';
+
+	return array( "<!-- wp:html -->\n" . $html . "\n<!-- /wp:html -->" );
+}
+
+/**
+ * Shared gallery lightbox markup (same UI as homepage gallery).
+ */
+function ath_kids_contest_lightbox_markup() {
+	ob_start();
+	?>
+<div
+	class="gallery-lightbox"
+	id="gallery-lightbox"
+	hidden
+	aria-hidden="true"
+	role="dialog"
+	aria-modal="true"
+	aria-label="<?php esc_attr_e( 'Enlarged photo', 'art-tutor-hanoi' ); ?>"
+>
+	<button type="button" class="gallery-lightbox__close" aria-label="<?php esc_attr_e( 'Close', 'art-tutor-hanoi' ); ?>">&times;</button>
+	<img class="gallery-lightbox__img" src="" alt="">
+</div>
+	<?php
+	return (string) ob_get_clean();
+}
+
+/**
+ * Print lightbox on contest-prep pages when the homepage gallery is not present.
+ */
+function ath_kids_contest_print_lightbox() {
+	if ( ! ath_is_kids_contest_prep_page() ) {
+		return;
+	}
+
+	echo ath_kids_contest_lightbox_markup(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in helper.
 }
 
 /**
@@ -524,7 +576,11 @@ function ath_kids_contest_session_blocks( array $contest, $index ) {
 		$blocks[] = ath_gutenberg_paragraph( (string) $notes[ $key ] );
 	}
 
-	if ( $key === 'session-1-theme-research' ) {
+	$artworks = isset( $fill['artworks'] ) && is_array( $fill['artworks'] ) ? $fill['artworks'] : array();
+	$examples = isset( $fill['examples'] ) && is_array( $fill['examples'] ) ? $fill['examples'] : array();
+
+	// Standalone sample only when this session has no artwork gallery (avoids duplicate).
+	if ( $key === 'session-1-theme-research' && ! $artworks ) {
 		$image     = isset( $contest['sample_image'] ) && is_array( $contest['sample_image'] ) ? $contest['sample_image'] : array();
 		$image_url = trim( (string) ( $image['url'] ?? '' ) );
 		if ( $image_url !== '' ) {
@@ -533,15 +589,12 @@ function ath_kids_contest_session_blocks( array $contest, $index ) {
 		}
 	}
 
-	$artworks = isset( $fill['artworks'] ) && is_array( $fill['artworks'] ) ? $fill['artworks'] : array();
-	$examples = isset( $fill['examples'] ) && is_array( $fill['examples'] ) ? $fill['examples'] : array();
-
 	if ( ! $brief || $artworks || $examples ) {
 		$blocks[] = ath_gutenberg_heading( 'Ví dụ', 2 );
 		if ( $artworks ) {
 			$blocks = array_merge( $blocks, ath_kids_contest_artwork_blocks( $artworks ) );
 			$blocks[] = ath_gutenberg_paragraph(
-				'Ảnh thắng cuộc hotlink từ gallery chính thức David Shepherd Wildlife Foundation (Global Canvas). Bản quyền thuộc nghệ sĩ / DSWF; studio không lưu bản sao. Dùng làm tham chiếu lớp học.'
+				'Ảnh thắng cuộc hotlink từ gallery chính thức David Shepherd Wildlife Foundation (Global Canvas). Bản quyền thuộc nghệ sĩ / DSWF; studio không lưu bản sao. Dùng làm tham chiếu lớp học. Bấm ảnh để xem lớn.'
 			);
 		}
 		if ( $examples ) {
@@ -1106,6 +1159,8 @@ function ath_kids_contest_body_class( $classes ) {
 }
 
 add_filter( 'body_class', 'ath_kids_contest_body_class' );
+
+add_action( 'wp_footer', 'ath_kids_contest_print_lightbox', 25 );
 
 add_action( 'after_switch_theme', 'ath_ensure_kids_contest_prep_pages' );
 

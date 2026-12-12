@@ -211,7 +211,7 @@
     document.body.style.overflow = '';
   }
 
-  document.querySelectorAll('.gallery-item').forEach(function (item) {
+  document.querySelectorAll('.gallery-item, .kids-contest-prep__gallery-item').forEach(function (item) {
     var img = item.querySelector('img');
     if (!img) return;
 
