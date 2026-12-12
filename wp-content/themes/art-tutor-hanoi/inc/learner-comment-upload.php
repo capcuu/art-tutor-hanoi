@@ -1,16 +1,63 @@
 <?php
 /**
- * Cloudinary upload widget on learner artwork comment forms (logged-in staff).
+ * Cloudinary upload widget on comment forms (logged-in users).
+ *
+ * Used on Learner's artworks posts and Drawing Guide lesson pages
+ * (homework / bài tập submissions).
  *
  * @package Art_Tutor_Hanoi
  */
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Whether the current (or given) page is a Drawing Guide lesson
+ * (child/descendant of /drawing-guide/, not the index itself).
+ *
+ * @param WP_Post|int|null $post Post object or ID.
+ * @return bool
+ */
+function ath_is_drawing_guide_lesson( $post = null ) {
+	$post = get_post( $post );
+	if ( ! $post || 'page' !== $post->post_type ) {
+		return false;
+	}
+
+	$guide = get_page_by_path( 'drawing-guide' );
+	if ( ! $guide ) {
+		return false;
+	}
+
+	$guide_id = (int) $guide->ID;
+	if ( (int) $post->ID === $guide_id ) {
+		return false;
+	}
+
+	if ( (int) $post->post_parent === $guide_id ) {
+		return true;
+	}
+
+	$ancestors = get_post_ancestors( $post );
+	return in_array( $guide_id, array_map( 'intval', $ancestors ), true );
+}
+
+/**
+ * Whether Cloudinary comment upload UI should load on this request.
+ *
+ * @return bool
+ */
+function ath_comment_cloudinary_upload_enabled() {
+	if ( ath_is_learner_artwork_post() ) {
+		return true;
+	}
+
+	return is_page() && ath_is_drawing_guide_lesson();
+}
+
 add_action(
 	'wp_enqueue_scripts',
 	function () {
-		if ( ! is_singular( 'post' ) || ! ath_is_learner_artwork_post() || ! is_user_logged_in() ) {
+		if ( ! is_user_logged_in() || ! ath_comment_cloudinary_upload_enabled() ) {
 			return;
 		}
 
@@ -22,7 +69,7 @@ add_action(
 			true
 		);
 
-		$folder = get_post()->post_name;
+		$folder = get_post() ? get_post()->post_name : 'comments';
 
 		wp_add_inline_script(
 			'cloudinary-upload-widget',
@@ -71,7 +118,7 @@ add_action(
 add_action(
 	'comment_form_logged_in_after',
 	function () {
-		if ( ! is_singular( 'post' ) || ! ath_is_learner_artwork_post() ) {
+		if ( ! ath_comment_cloudinary_upload_enabled() ) {
 			return;
 		}
 
@@ -89,7 +136,7 @@ add_action(
  * @param string $content Post content HTML.
  */
 function ath_strip_legacy_comment_upload_markup( $content ) {
-	if ( ! is_singular( 'post' ) || ! ath_is_learner_artwork_post() ) {
+	if ( ! ath_is_learner_artwork_post() ) {
 		return $content;
 	}
 
