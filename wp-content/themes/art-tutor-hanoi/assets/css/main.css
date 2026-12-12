@@ -5461,8 +5461,9 @@ a {
   display: block;
 }
 
+/* Comments UI shared: learner artworks + Drawing Guide lessons */
 /* Comments block embedded in post content */
-.student-artwork-page__body .wp-block-comments-pagination {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comments-pagination {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: wrap;
@@ -5472,7 +5473,7 @@ a {
   margin-top: 32px;
 }
 
-.student-artwork-page__body .wp-block-comments-pagination-numbers {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comments-pagination-numbers {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: wrap;
@@ -5483,9 +5484,9 @@ a {
   height: auto !important;
 }
 
-.student-artwork-page__body .wp-block-comments-pagination-numbers .page-numbers,
-.student-artwork-page__body .wp-block-comments-pagination-numbers a,
-.student-artwork-page__body .wp-block-comments-pagination-numbers span {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comments-pagination-numbers .page-numbers,
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comments-pagination-numbers a,
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comments-pagination-numbers span {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -5499,29 +5500,29 @@ a {
   border-radius: 4px;
 }
 
-.student-artwork-page__body .wp-block-comments-pagination-numbers a:hover {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comments-pagination-numbers a:hover {
   color: var(--teal);
 }
 
-.student-artwork-page__body .wp-block-comments-pagination-numbers .current {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comments-pagination-numbers .current {
   background: var(--teal);
   color: var(--white);
 }
 
-.student-artwork-page__body .wp-block-comments-pagination-previous,
-.student-artwork-page__body .wp-block-comments-pagination-next {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comments-pagination-previous,
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comments-pagination-next {
   flex: 0 0 auto;
 }
 
 /* Comment list — artwork image left, text right */
-.student-artwork-page__body .wp-block-comments {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comments {
   max-width: 920px;
   margin: 48px auto 0;
   padding-top: 40px;
   border-top: 1px solid var(--section-divider);
 }
 
-.student-artwork-page__body .wp-block-comments-title {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comments-title {
   font-family: 'Playfair Display', Georgia, serif;
   font-size: clamp(22px, 3vw, 28px);
   font-weight: 600;
@@ -5529,129 +5530,159 @@ a {
   margin-bottom: 28px;
 }
 
-.student-artwork-page__body .wp-block-comment-template {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-template {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.student-artwork-page__body .wp-block-comment-template > li {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-template > li {
   margin-bottom: 32px;
   padding-bottom: 32px;
   border-bottom: 1px solid var(--section-divider);
 }
 
-.student-artwork-page__body .wp-block-comment-template > li:last-child {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-template > li:last-child {
   margin-bottom: 0;
   padding-bottom: 0;
   border-bottom: none;
 }
 
-.student-artwork-page__body .wp-block-comment-template .wp-block-columns {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-template .wp-block-columns {
   gap: 16px;
 }
 
-.student-artwork-page__body .wp-block-comment-template .wp-block-columns > .wp-block-column:first-child {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-template .wp-block-columns > .wp-block-column:first-child {
   flex-basis: 40px !important;
   flex-grow: 0;
 }
 
-.student-artwork-page__body .wp-block-comment-template .wp-block-avatar__image {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-template .wp-block-avatar__image {
   border-radius: 50%;
 }
 
-.student-artwork-page__body .wp-block-comment-author-name {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-author-name {
   font-size: 15px;
   font-weight: 700;
   color: var(--navy);
   margin-bottom: 4px;
 }
 
-.student-artwork-page__body .wp-block-comment-date {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-date {
   font-size: 13px;
   color: var(--text-muted);
   margin-bottom: 16px;
 }
 
-.student-artwork-page__body .wp-block-comment-date a {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-date a {
   color: inherit;
   text-decoration: none;
 }
 
-.student-artwork-page__body .student-comment-layout {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .student-comment-layout {
   display: grid;
   grid-template-columns: minmax(180px, 280px) 1fr;
   gap: 24px;
   align-items: start;
 }
 
-.student-artwork-page__body .student-comment-layout__media {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .student-comment-layout__media {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.student-artwork-page__body .student-comment-layout__media figure {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .student-comment-layout__media figure {
   margin: 0;
 }
 
-.student-artwork-page__body .student-comment-layout__media img {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .student-comment-layout__media img {
   display: block;
   width: 100%;
   height: auto;
   border-radius: 8px;
 }
 
-.student-artwork-page__body .student-comment-layout__text {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .student-comment-layout__text {
   font-size: 15px;
   line-height: 1.65;
   color: var(--text-dark);
 }
 
-.student-artwork-page__body .student-comment-layout__text p {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .student-comment-layout__text p {
   margin: 0 0 0.75em;
 }
 
-.student-artwork-page__body .student-comment-layout__text p:last-child {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .student-comment-layout__text p:last-child {
   margin-bottom: 0;
 }
 
 /* Fallback when comment filter did not run (cached HTML) */
-.student-artwork-page__body .wp-block-comment-content:has(figure):not(:has(.student-comment-layout)) {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-content:has(figure):not(:has(.student-comment-layout)) {
   display: grid;
   grid-template-columns: minmax(180px, 280px) 1fr;
   gap: 16px 24px;
   align-items: start;
 }
 
-.student-artwork-page__body .wp-block-comment-content:has(figure):not(:has(.student-comment-layout)) > figure {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-content:has(figure):not(:has(.student-comment-layout)) > figure {
   grid-column: 1;
   margin: 0;
 }
 
-.student-artwork-page__body .wp-block-comment-content:has(figure):not(:has(.student-comment-layout)) > figure img {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-content:has(figure):not(:has(.student-comment-layout)) > figure img {
   display: block;
   width: 100%;
   height: auto;
   border-radius: 8px;
 }
 
-.student-artwork-page__body .wp-block-comment-content:has(figure):not(:has(.student-comment-layout)) > :not(figure) {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-content:has(figure):not(:has(.student-comment-layout)) > :not(figure) {
   grid-column: 2;
   grid-row: 1;
   margin: 0;
 }
 
-.student-artwork-page__body .wp-block-comment-content:not(:has(figure)) p {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-content:not(:has(figure)) p {
   margin: 0;
   font-size: 15px;
   line-height: 1.65;
   color: var(--text-dark);
 }
 
-.student-artwork-page__body .wp-block-comment-reply-link {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-reply-link {
   display: none;
 }
+
+/* Cloudinary comment upload — shared */
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .ath-cloudinary-upload {
+  margin: 20px 0;
+}
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .ath-cloudinary-upload #ath-cloudinary-upload {
+  padding: 8px 15px;
+  background: #000;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+}
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .ath-cloudinary-upload #ath-cloudinary-upload:hover {
+  background: #222;
+}
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .ath-cloudinary-upload #ath-cloudinary-preview {
+  margin-top: 15px;
+}
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .ath-cloudinary-upload #ath-cloudinary-preview img {
+  max-width: 150px;
+  margin: 5px;
+  border-radius: 6px;
+}
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-post-comments-form {
+  max-width: 920px;
+  margin: 0 auto 32px;
+}
+
 
 .student-artwork-page__nav {
   display: flex;
@@ -5728,8 +5759,8 @@ a {
   color: inherit;
 }
 
-.student-artwork-page__body #upload_widget,
-.student-artwork-page__body #upload_preview {
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) #upload_widget,
+:is(.student-artwork-page__body, .ath-drawing-guide-lesson) #upload_preview {
   display: none !important;
 }
 
@@ -5798,26 +5829,26 @@ a {
     text-align: left;
   }
 
-  .student-artwork-page__body .student-comment-layout {
+  :is(.student-artwork-page__body, .ath-drawing-guide-lesson) .student-comment-layout {
     grid-template-columns: 1fr;
     gap: 16px;
   }
 
-  .student-artwork-page__body .student-comment-layout__media {
+  :is(.student-artwork-page__body, .ath-drawing-guide-lesson) .student-comment-layout__media {
     max-width: 320px;
   }
 
-  .student-artwork-page__body .wp-block-comment-content:has(figure):not(:has(.student-comment-layout)) {
+  :is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-content:has(figure):not(:has(.student-comment-layout)) {
     grid-template-columns: 1fr;
     gap: 16px;
   }
 
-  .student-artwork-page__body .wp-block-comment-content:has(figure):not(:has(.student-comment-layout)) > figure {
+  :is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-content:has(figure):not(:has(.student-comment-layout)) > figure {
     grid-column: 1;
     max-width: 320px;
   }
 
-  .student-artwork-page__body .wp-block-comment-content:has(figure):not(:has(.student-comment-layout)) > :not(figure) {
+  :is(.student-artwork-page__body, .ath-drawing-guide-lesson) .wp-block-comment-content:has(figure):not(:has(.student-comment-layout)) > :not(figure) {
     grid-column: 1;
   }
 }
