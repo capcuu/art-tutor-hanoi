@@ -205,13 +205,18 @@ function ath_student_password_picker( $post_id = 0 ) {
 
 	$current = (string) get_post_field( 'post_password', $post_id );
 
+	$is_public = $current === '';
+	$status    = $is_public ? __( 'Public', 'art-tutor-hanoi' ) : __( 'Private', 'art-tutor-hanoi' );
+
 	$html  = '<div class="ath-crm-link ath-page-password" data-post-id="' . esc_attr( (string) $post_id ) . '">';
 	$html .= '<label class="ath-crm-link__field">';
-	$html .= '<span class="screen-reader-text">' . esc_html__( 'Page password', 'art-tutor-hanoi' ) . '</span>';
-	$html .= '<input type="text" class="ath-crm-link__select ath-page-password__input" maxlength="20" autocomplete="off" placeholder="' . esc_attr__( 'Page password (empty = public)', 'art-tutor-hanoi' ) . '" value="' . esc_attr( $current ) . '" />';
+	$html .= '<span class="ath-crm-link__label">' . esc_html__( 'Page password', 'art-tutor-hanoi' ) . '</span>';
+	$html .= '<input type="text" class="ath-crm-link__control ath-page-password__input" maxlength="20" autocomplete="off" placeholder="' . esc_attr__( 'Empty = public', 'art-tutor-hanoi' ) . '" value="' . esc_attr( $current ) . '" />';
 	$html .= '</label>';
-	$html .= '<button type="button" class="ath-page-password__save" style="padding:8px 14px;border:1px solid #1a3a5c;border-radius:8px;background:#fff;color:#1a3a5c;font:inherit;font-size:14px;cursor:pointer;">' . esc_html__( 'Save', 'art-tutor-hanoi' ) . '</button>';
-	$html .= '<span class="ath-crm-link__email ath-page-password__status">' . esc_html( $current === '' ? __( 'Public', 'art-tutor-hanoi' ) : __( 'Private', 'art-tutor-hanoi' ) ) . '</span>';
+	$html .= '<div class="ath-page-password__actions">';
+	$html .= '<button type="button" class="ath-page-password__save">' . esc_html__( 'Save', 'art-tutor-hanoi' ) . '</button>';
+	$html .= '<span class="ath-page-password__status' . ( $is_public ? ' is-public' : ' is-private' ) . '">' . esc_html( $status ) . '</span>';
+	$html .= '</div>';
 	$html .= '</div>';
 
 	return $html;
@@ -220,7 +225,7 @@ function ath_student_password_picker( $post_id = 0 ) {
 add_action(
 	'wp_footer',
 	function () {
-		if ( ! function_exists( 'ath_student_link_owner' ) || ! ath_student_link_owner() || ! function_exists( 'ath_student_artwork_mark_screen' ) || ! ath_student_artwork_mark_screen() ) {
+		if ( ! function_exists( 'ath_student_link_owner' ) || ! ath_student_link_owner() || ! is_singular( 'post' ) || ! ath_is_learner_artwork_post( get_queried_object_id() ) ) {
 			return;
 		}
 
@@ -261,9 +266,13 @@ document.addEventListener('click', function (event) {
       throw new Error((payload && payload.data && payload.data.message) || 'save failed');
     }
     input.value = payload.data.password;
-    status.textContent = payload.data.password === '' ? 'Public' : 'Private — saved';
+    var isPublic = payload.data.password === '';
+    status.textContent = isPublic ? 'Public' : 'Private — saved';
+    status.classList.toggle('is-public', isPublic);
+    status.classList.toggle('is-private', !isPublic);
   }).catch(function (error) {
     status.textContent = 'Not saved';
+    status.classList.remove('is-public', 'is-private');
     window.alert(error.message);
   }).finally(function () {
     button.disabled = false;
