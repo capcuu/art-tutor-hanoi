@@ -1,0 +1,184 @@
+"use client";
+
+import Link from "next/link";
+import { sessions, uiCopy } from "@/lib/content";
+import { useAppUi } from "@/lib/i18n";
+import { useProgress } from "@/lib/progress";
+import type { SessionContent } from "@/lib/types";
+import { TeacherGradePanel } from "./TeacherGradePanel";
+import { UploadPanel } from "./UploadPanel";
+
+type Props = {
+  session: SessionContent;
+};
+
+export function LessonView({ session }: Props) {
+  const { t } = useAppUi();
+  const { isUnlocked } = useProgress();
+  const unlocked = isUnlocked(session.number);
+  const prev = sessions.find((s) => s.number === session.number - 1);
+  const next = sessions.find((s) => s.number === session.number + 1);
+  const nextUnlocked = next ? isUnlocked(next.number) : false;
+
+  if (!unlocked) {
+    return (
+      <div className="animate-rise mx-auto max-w-2xl rounded-2xl border border-[var(--line)] bg-white/80 p-8 text-center">
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
+          {t(uiCopy.sessions)} {session.number}
+        </p>
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-[var(--navy)]">
+          {t(session.title)}
+        </h1>
+        <p className="mt-3 text-[var(--muted)]">{t(uiCopy.locked)}</p>
+        <Link
+          href="/"
+          className="mt-6 inline-flex rounded-full bg-[var(--navy)] px-5 py-2.5 text-sm font-semibold text-white"
+        >
+          {t(uiCopy.courseHome)}
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-8">
+      <header className="animate-rise">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-[var(--navy)] px-3 py-1 text-xs font-semibold text-white">
+            {t(uiCopy.sessions)} {session.number}
+          </span>
+          {session.wildPhases.map((phase) => (
+            <span
+              key={phase}
+              className="rounded-full bg-[var(--mint)] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--teal-dark)]"
+            >
+              {t(uiCopy.wildCue)} · {t(uiCopy.phases[phase])}
+            </span>
+          ))}
+        </div>
+        <h1 className="mt-3 font-[family-name:var(--font-display)] text-3xl leading-tight text-[var(--navy)] sm:text-4xl">
+          {t(session.title)}
+        </h1>
+        <p className="mt-2 text-base text-[var(--muted)] sm:text-lg">
+          {t(session.subtitle)}
+        </p>
+        {session.note && (
+          <p className="mt-4 rounded-xl border border-[var(--line)] bg-white/70 px-4 py-3 text-sm text-[var(--navy)]">
+            <span className="font-semibold text-[var(--teal-dark)]">
+              {t(uiCopy.sessionNote)}:{" "}
+            </span>
+            {t(session.note)}
+          </p>
+        )}
+      </header>
+
+      <section className="animate-rise delay-1">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
+          {t(uiCopy.theory)}
+        </h2>
+        <ol className="mt-3 space-y-3">
+          {session.theory.map((item, i) => (
+            <li
+              key={i}
+              className="flex gap-3 text-sm leading-relaxed text-[var(--ink)] sm:text-base"
+            >
+              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--sky)] text-xs font-bold text-[var(--navy)]">
+                {i + 1}
+              </span>
+              <span>{t(item)}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {session.artworks.length > 0 && (
+        <section className="animate-rise delay-2">
+          <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
+            {t(uiCopy.artworks)}
+          </h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {session.artworks.map((art) => (
+              <figure
+                key={art.url}
+                className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white/80"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={art.url}
+                  alt={t(art.alt)}
+                  className="aspect-[4/3] w-full object-cover transition duration-500 hover:scale-[1.02]"
+                  loading="lazy"
+                />
+                <figcaption className="space-y-1.5 px-3 py-3">
+                  <p className="text-xs text-[var(--muted)]">
+                    {t(uiCopy.credit)}: {art.credit}
+                  </p>
+                  <p className="text-sm text-[var(--ink)]">{t(art.note)}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section className="animate-rise delay-2">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
+          {t(uiCopy.examples)}
+        </h2>
+        <div className="mt-3 grid gap-3">
+          {(["6-9", "10-14", "15-18"] as const).map((band) => (
+            <div
+              key={band}
+              className="rounded-xl border border-[var(--line)] bg-white/70 px-4 py-3"
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+                {t(uiCopy.ageBands[band])}
+              </p>
+              <p className="mt-1 text-sm text-[var(--ink)]">
+                {t(session.examples[band])}
+              </p>
+              <p className="mt-2 text-xs text-[var(--muted)]">
+                {t(uiCopy.difficulty)}: {t(session.difficulty[band])}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="animate-rise delay-3 rounded-2xl bg-[var(--navy)] px-5 py-5 text-white shadow-[0_24px_48px_-28px_rgba(26,58,92,0.7)]">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl">
+          {t(uiCopy.exercise)}
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-white/90 sm:text-base">
+          {t(session.exercise)}
+        </p>
+      </section>
+
+      <UploadPanel sessionId={session.id} />
+      <TeacherGradePanel sessionId={session.id} />
+
+      <nav className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-6">
+        {prev ? (
+          <Link
+            href={`/sessions/${prev.id}`}
+            className="text-sm font-medium text-[var(--teal-dark)] hover:underline"
+          >
+            ← {t(uiCopy.prevSession)}
+          </Link>
+        ) : (
+          <span />
+        )}
+        {next && nextUnlocked ? (
+          <Link
+            href={`/sessions/${next.id}`}
+            className="rounded-full bg-[var(--teal)] px-4 py-2 text-sm font-semibold text-white"
+          >
+            {t(uiCopy.nextSession)} →
+          </Link>
+        ) : next ? (
+          <span className="text-sm text-[var(--muted)]">{t(uiCopy.locked)}</span>
+        ) : null}
+      </nav>
+    </div>
+  );
+}

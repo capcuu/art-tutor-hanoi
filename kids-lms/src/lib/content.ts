@@ -1,0 +1,681 @@
+import type { LocalizedString, SessionContent } from "./types";
+
+const GC = "https://davidshepherd.org/wp-content/uploads";
+
+export const courseMeta = {
+  id: "global-canvas-2027",
+  slug: "global-canvas",
+  title: {
+    vi: "Global Canvas 2027",
+    en: "Global Canvas 2027",
+  } satisfies LocalizedString,
+  theme: {
+    vi: "Ecosystem Engineers",
+    en: "Ecosystem Engineers",
+  } satisfies LocalizedString,
+  tagline: {
+    vi: "Build. Shape. Thrive. — loài kỹ sư hệ sinh thái",
+    en: "Build. Shape. Thrive. — ecosystem engineer species",
+  } satisfies LocalizedString,
+  organizer: {
+    vi: "David Shepherd Wildlife Foundation (Anh)",
+    en: "David Shepherd Wildlife Foundation (UK)",
+  } satisfies LocalizedString,
+  deadline: {
+    vi: "Hạn nộp 16/2/2027, 23:59 giờ Anh",
+    en: "Deadline 16 Feb 2027, 23:59 UK time",
+  } satisfies LocalizedString,
+  ages: {
+    vi: "Studio 6–18 · Kỳ này nhận đến 16 tuổi",
+    en: "Studio ages 6–18 · Contest accepts up to 16",
+  } satisfies LocalizedString,
+  summary: {
+    vi: "Sáu buổi cho một ý: loài “kỹ sư hệ sinh thái” xây, sửa và giữ môi trường sống. Mỗi buổi: lý thuyết → ví dụ → bài tập → nộp → giáo viên đánh giá. Pass mới mở buổi tiếp.",
+    en: "Six sessions, one idea: an ecosystem engineer that builds, shapes, and sustains habitat. Each session: theory → examples → exercise → submit → teacher review. Pass unlocks the next session.",
+  } satisfies LocalizedString,
+  heroImage: {
+    url: `${GC}/2026/04/Josue-1st-place-4-7-individual.jpg`,
+    alt: {
+      vi: "My Book of All Creatures — Josue, Global Canvas 2026",
+      en: "My Book of All Creatures — Josue, Global Canvas 2026",
+    } satisfies LocalizedString,
+    credit: "Josue · Global Canvas 2026 · 1st, 4–7 Individual · The Book of Life · © artist / DSWF",
+  },
+  formUrls: {
+    individual: "https://davidshepherd.org/individual-entry/",
+    group: "https://davidshepherd.org/group-entry/",
+    contest: "https://davidshepherd.org/wildlife-art/competitions/global-canvas/",
+  },
+  wildAtArtNote: {
+    vi: "Cảm hứng Wild At Art: Research → Create → Reflect → Submit — gắn nhẹ vào từng buổi.",
+    en: "Wild At Art cue: Research → Create → Reflect → Submit — lightly mapped into each session.",
+  } satisfies LocalizedString,
+};
+
+export const uiCopy = {
+  brand: { vi: "Art Tutor Hanoi", en: "Art Tutor Hanoi" },
+  courseHome: { vi: "Trang khóa học", en: "Course home" },
+  sessions: { vi: "Buổi học", en: "Sessions" },
+  progress: { vi: "Tiến độ", en: "Progress" },
+  of: { vi: "trên", en: "of" },
+  unlocked: { vi: "đã mở", en: "unlocked" },
+  locked: { vi: "Khóa — cần Pass buổi trước", en: "Locked — pass the previous session" },
+  continue: { vi: "Tiếp tục học", en: "Continue learning" },
+  start: { vi: "Bắt đầu buổi 1", en: "Start session 1" },
+  theory: { vi: "Lý thuyết", en: "Theory" },
+  examples: { vi: "Ví dụ theo nhóm tuổi", en: "Examples by age group" },
+  artworks: { vi: "Tranh mẫu / thắng cuộc", en: "Sample / winning artworks" },
+  exercise: { vi: "Bài tập", en: "Exercise" },
+  difficulty: { vi: "Độ khó", en: "Difficulty" },
+  upload: { vi: "Nộp bài", en: "Submit artwork" },
+  uploadHint: {
+    vi: "Chụp hoặc scan bài của buổi này (JPG/PNG). Demo lưu trên trình duyệt.",
+    en: "Photo or scan this session’s work (JPG/PNG). Demo stores in your browser.",
+  },
+  chooseFile: { vi: "Chọn ảnh", en: "Choose image" },
+  replaceFile: { vi: "Đổi ảnh", en: "Replace image" },
+  waitingReview: { vi: "Đang chờ giáo viên xem", en: "Waiting for teacher review" },
+  passed: { vi: "Đạt — buổi sau đã mở", en: "Pass — next session unlocked" },
+  failed: { vi: "Chưa đạt — sửa và nộp lại", en: "Not yet — revise and resubmit" },
+  teacherComment: { vi: "Nhận xét giáo viên", en: "Teacher comment" },
+  yourWork: { vi: "Bài đã nộp", en: "Your submission" },
+  roleLearner: { vi: "Học viên", en: "Learner" },
+  roleTeacher: { vi: "Giáo viên", en: "Teacher" },
+  demoNote: {
+    vi: "Bản prototype — không đăng nhập. Đổi vai trò để thử Pass/Fail.",
+    en: "Prototype — no login. Switch roles to try Pass/Fail.",
+  },
+  teacherQueue: { vi: "Hàng chờ chấm", en: "Review queue" },
+  teacherEmpty: {
+    vi: "Chưa có bài chờ chấm. Nộp bài ở chế độ Học viên trước.",
+    en: "No submissions waiting. Submit as Learner first.",
+  },
+  pass: { vi: "Đạt", en: "Pass" },
+  fail: { vi: "Chưa đạt", en: "Fail" },
+  commentPlaceholder: {
+    vi: "Nhận xét ngắn cho học viên…",
+    en: "Short comment for the learner…",
+  },
+  saveGrade: { vi: "Lưu đánh giá", en: "Save grade" },
+  resetDemo: { vi: "Reset demo", en: "Reset demo" },
+  nextSession: { vi: "Buổi tiếp theo", en: "Next session" },
+  prevSession: { vi: "Buổi trước", en: "Previous session" },
+  checklist: { vi: "Checklist nộp thi", en: "Contest checklist" },
+  wildCue: { vi: "Wild At Art", en: "Wild At Art" },
+  sampleData: {
+    vi: "Dữ liệu mẫu · Global Canvas 2027",
+    en: "Sample data · Global Canvas 2027",
+  },
+  sessionNote: { vi: "Ghi chú buổi", en: "Session note" },
+  credit: { vi: "Nguồn", en: "Credit" },
+  factsTitle: { vi: "Facts kỳ thi", en: "Contest facts" },
+  openContest: { vi: "Trang ban tổ chức", en: "Organizer page" },
+  openForm: { vi: "Form cá nhân", en: "Individual form" },
+  openGroupForm: { vi: "Form nhóm", en: "Group form" },
+  ageBands: {
+    "6-9": { vi: "6–9 tuổi", en: "Ages 6–9" },
+    "10-14": { vi: "10–14 tuổi", en: "Ages 10–14" },
+    "15-18": { vi: "15–18 tuổi", en: "Ages 15–18" },
+  },
+  phases: {
+    research: { vi: "Research", en: "Research" },
+    create: { vi: "Create", en: "Create" },
+    reflect: { vi: "Reflect", en: "Reflect" },
+    submit: { vi: "Submit", en: "Submit" },
+  },
+  statusLabels: {
+    none: { vi: "Chưa nộp", en: "Not submitted" },
+    pending: { vi: "Chờ chấm", en: "Pending" },
+    pass: { vi: "Đạt", en: "Pass" },
+    fail: { vi: "Chưa đạt", en: "Fail" },
+  },
+} as const;
+
+export const checklist: LocalizedString[] = [
+  {
+    vi: "Học đủ sáu buổi trên khóa này.",
+    en: "Complete all six sessions in this course.",
+  },
+  {
+    vi: "Sau đánh giá buổi 6, chọn một bài hoàn thiện để gửi.",
+    en: "After session 6 review, pick one finished piece to enter.",
+  },
+  {
+    vi: "Chụp hoặc scan rõ, đủ sáng, không che chữ.",
+    en: "Photo or scan clearly, well lit, no text covered.",
+  },
+  {
+    vi: "Thu đủ thông tin: họ tên, tuổi, quốc tịch, tên bài, chất liệu…",
+    en: "Gather name, age, nationality, artwork title, medium…",
+  },
+  {
+    vi: "Phụ huynh nộp trên form cá nhân hoặc nhóm của DSWF.",
+    en: "A parent submits via DSWF individual or group form.",
+  },
+  {
+    vi: "Đọc và đồng ý terms trên trang ban tổ chức trước khi gửi.",
+    en: "Read and accept the organizer’s terms before sending.",
+  },
+];
+
+export const sessions: SessionContent[] = [
+  {
+    id: "session-1",
+    number: 1,
+    slug: "theme-research",
+    title: {
+      vi: "Nghiên cứu chủ đề, phát triển ý tưởng",
+      en: "Theme research & idea development",
+    },
+    subtitle: {
+      vi: "Chọn một ý Ecosystem Engineers đi suốt sáu buổi",
+      en: "Pick one Ecosystem Engineers idea for all six sessions",
+    },
+    wildPhases: ["research"],
+    note: {
+      vi: "Ví dụ thắng cuộc bên dưới là Global Canvas 2026 (The Book of Life) — học cách kể một ý mạnh, không copy đề năm trước.",
+      en: "Winning examples below are from Global Canvas 2026 (The Book of Life) — study strong storytelling, don’t copy last year’s theme.",
+    },
+    theory: [
+      {
+        vi: "Đọc đề Global Canvas 2027: Ecosystem Engineers — Build. Shape. Thrive.",
+        en: "Read the Global Canvas 2027 brief: Ecosystem Engineers — Build. Shape. Thrive.",
+      },
+      {
+        vi: "Ecosystem engineers là loài xây và định hình môi trường sống: tạo chỗ cho thực vật và động vật khác, giữ đất, nước và dinh dưỡng. Ví dụ: voi châu Phi đẩy cây; bọ phân; hải ly; mối; san hô…",
+        en: "Ecosystem engineers build and shape habitats: creating space for other life, holding soil, water, and nutrients. Examples: African elephants pushing trees; dung beetles; beavers; termites; coral…",
+      },
+      {
+        vi: "Phát triển vài hướng ý quanh một loài đang thay đổi chỗ ở. Chọn một ý. Không vẽ “động vật đẹp” mà quên hành động xây / sửa môi trường.",
+        en: "Sketch a few directions around one species changing its place. Choose one idea. Don’t paint a “pretty animal” and forget the building / shaping action.",
+      },
+      {
+        vi: "Ghi nhóm tuổi trên lớp (6–9, 10–14, 15–18). Đối chiếu thể lệ (4–16). Học viên 17–18 làm bài lớp nhưng không nộp kỳ này.",
+        en: "Note your age band (6–9, 10–14, 15–18). Contest rules stop at 16 — ages 17–18 may complete class work but cannot enter this year.",
+      },
+    ],
+    examples: {
+      "6-9": {
+        vi: "Một loài dễ nhận đang làm một việc: hải ly kéo cành, voi đào hố nước, mối đắp tổ, san hô tạo rạn. Một ý, nền trống.",
+        en: "One clear species doing one action: beaver dragging branches, elephant digging a water hole, termite building, coral forming a reef. One idea, empty background.",
+      },
+      "10-14": {
+        vi: "Loài và chỗ nó đang đổi (đập, đường mòn, tổ, rạn). Thêm khối thân và khối công trình.",
+        en: "Species plus the place it is changing (dam, trail, nest, reef). Add mass for the body and for the structure.",
+      },
+      "15-18": {
+        vi: "Cùng một khoảnh khắc. Thêm hướng sáng và chỗ loài chạm đất, nước, gỗ hoặc đá.",
+        en: "Same single moment. Add light direction and where the animal meets earth, water, wood, or stone.",
+      },
+    },
+    exercise: {
+      vi: "Nghiên cứu Ecosystem Engineers. Vẽ 3–4 phác nhỏ về một loài đang thay đổi chỗ ở. Khoanh một ý. Viết một câu: loài nào, đang làm gì, môi trường đổi ra sao.",
+      en: "Research Ecosystem Engineers. Draw 3–4 small thumbnails of one species changing habitat. Circle one idea. Write one sentence: which species, what it is doing, how the place changes.",
+    },
+    difficulty: {
+      "6-9": {
+        vi: "Một hành động, hình rõ, không thêm loài thứ hai.",
+        en: "One action, clear shapes, no second species.",
+      },
+      "10-14": {
+        vi: "Có khối của loài và khối của việc nó đang làm.",
+        en: "Mass for the animal and mass for what it is building.",
+      },
+      "15-18": {
+        vi: "Phác đã gợi hướng sáng và chỗ tiếp xúc với môi trường.",
+        en: "Thumbnails already suggest light and contact with the environment.",
+      },
+    },
+    artworks: [
+      {
+        url: `${GC}/2026/04/Josue-1st-place-4-7-individual.jpg`,
+        alt: {
+          vi: "My Book of All Creatures của Josue",
+          en: "My Book of All Creatures by Josue",
+        },
+        credit: "Josue · Global Canvas 2026 · 1st, 4–7 Individual",
+        note: {
+          vi: "Ý đề rõ từ xa. Với Ecosystem Engineers, một hành động xây môi trường cũng phải đọc được ngay.",
+          en: "The idea reads from afar. For Ecosystem Engineers, the building action must read just as fast.",
+        },
+      },
+      {
+        url: `${GC}/2026/04/1st-place-1728.Dylan-Zhang.jpeg`,
+        alt: {
+          vi: "Who Will Save the Humans? của Dylan Zhang",
+          en: "Who Will Save the Humans? by Dylan Zhang",
+        },
+        credit: "Dylan Zhang · Global Canvas 2026 · 1st, 8–11 Individual",
+        note: {
+          vi: "Một khoảnh khắc kể chuyện. Buổi 1: chọn một khoảnh khắc loài kỹ sư đang làm việc.",
+          en: "One storytelling moment. Session 1: pick one moment of the engineer at work.",
+        },
+      },
+      {
+        url: `${GC}/2026/04/1st-place-97.ding-creative-workshops.jpg`,
+        alt: {
+          vi: "Bees: The Keepers of Life — Ding Creative Workshops",
+          en: "Bees: The Keepers of Life — Ding Creative Workshops",
+        },
+        credit: "Ding Creative Workshops · Global Canvas 2026 · 1st, 8–11 Group",
+        note: {
+          vi: "Loài gắn với hệ quả môi trường. Ecosystem Engineers cần loài + chỗ nó đang đổi.",
+          en: "Species tied to an environmental outcome. Ecosystem Engineers need species + the place being changed.",
+        },
+      },
+    ],
+  },
+  {
+    id: "session-2",
+    number: 2,
+    slug: "subject-study",
+    title: {
+      vi: "Xác định chủ thể và nội dung bài vẽ",
+      en: "Define subject and story content",
+    },
+    subtitle: {
+      vi: "Nghiên cứu hình loài kỹ sư trước khi vào bố cục",
+      en: "Study the engineer’s form before composition",
+    },
+    wildPhases: ["research"],
+    note: {
+      vi: "Chủ thể = loài kỹ sư. Nội dung = hành động xây / sửa / giữ môi trường.",
+      en: "Subject = engineer species. Content = the building / shaping / sustaining action.",
+    },
+    theory: [
+      {
+        vi: "Xác định chủ thể và nội dung đã chọn ở buổi 1. Làm rõ hình để vẽ được: tỷ lệ thân, tư thế đang làm việc, vật liệu nó dùng.",
+        en: "Lock the subject and content from session 1. Clarify form you can draw: body proportions, working pose, materials it uses.",
+      },
+      {
+        vi: "Chưa xếp trang bài chính. Chưa tô màu. Ảnh tham chiếu do giáo viên chọn theo loài học viên đã khoanh.",
+        en: "No final page layout yet. No color. Reference photos chosen by the teacher for the circled species.",
+      },
+      {
+        vi: "Tranh thắng cuộc cho thấy chủ thể rõ và hành động đọc được — đó là mục tiêu nghiên cứu buổi này.",
+        en: "Winning works show a clear subject and readable action — that is this session’s research goal.",
+      },
+    ],
+    examples: {
+      "6-9": {
+        vi: "Chọn rõ chủ thể và nội dung. Vẽ 2–3 tư thế: đứng, ngồi/nằm, đang làm việc.",
+        en: "Name subject and content clearly. Draw 2–3 poses: standing, sitting/lying, working.",
+      },
+      "10-14": {
+        vi: "Chủ thể và nội dung trên cùng tờ. Thêm góc: nghiêng, từ phía sau, hoặc khi đang chuyển động.",
+        en: "Subject and content on one study sheet. Add angles: tilted, from behind, or mid-motion.",
+      },
+      "15-18": {
+        vi: "Có tư thế nghỉ, tư thế làm việc, và khối cấu trúc trước khi vào bố cục.",
+        en: "Resting pose, working pose, and structural masses before composition.",
+      },
+    },
+    exercise: {
+      vi: "Một tờ nghiên cứu: nhiều phác nhỏ cùng loài, khác tư thế hoặc góc. Chưa màu, chưa xếp trang bài chính.",
+      en: "One study sheet: many small sketches of the same species in different poses or angles. No color, no final layout.",
+    },
+    difficulty: {
+      "6-9": {
+        vi: "Ít nhất hai tư thế đọc được từ xa.",
+        en: "At least two poses readable from afar.",
+      },
+      "10-14": {
+        vi: "Ít nhất ba biến thể; khối lớn đúng trước chi tiết.",
+        en: "At least three variants; big masses before detail.",
+      },
+      "15-18": {
+        vi: "Chủ thể, nội dung và môi trường gắn với ý buổi 1; chưa vẽ lông, vảy.",
+        en: "Subject, content, and environment tied to session 1; no fur or scales yet.",
+      },
+    },
+    artworks: [
+      {
+        url: `${GC}/2026/04/1st-place-2428.Carson-Xu.jpeg`,
+        alt: {
+          vi: "Tác phẩm Carson Xu",
+          en: "Artwork by Carson Xu",
+        },
+        credit: "Carson Xu · Global Canvas 2026 · 1st, 12–16 Individual",
+        note: {
+          vi: "Chủ thể lớn, tư thế và nội dung rõ. Nghiên cứu đủ góc để vẽ được khối.",
+          en: "Large subject, clear pose and content. Study enough angles to draw the mass.",
+        },
+      },
+      {
+        url: `${GC}/2026/04/3rd-PLace-155.Elaine-Fan.jpeg`,
+        alt: {
+          vi: "It's Not Just About Us của Elaine Fan",
+          en: "It's Not Just About Us by Elaine Fan",
+        },
+        credit: "Elaine Fan · Global Canvas 2026 · 3rd, 4–7 Individual",
+        note: {
+          vi: "Hình đơn giản vẫn kể được mối quan hệ loài–môi trường.",
+          en: "Simple shapes can still tell the species–environment relationship.",
+        },
+      },
+    ],
+  },
+  {
+    id: "session-3",
+    number: 3,
+    slug: "line-composition",
+    title: {
+      vi: "Bố cục, bản nét, vẽ đen trắng",
+      en: "Composition, line, black & white",
+    },
+    subtitle: {
+      vi: "Đưa nghiên cứu vào tờ bài chính — chưa lên màu",
+      en: "Bring studies onto the final page — no color yet",
+    },
+    wildPhases: ["create"],
+    theory: [
+      {
+        vi: "Đưa hình nghiên cứu buổi 2 vào bố cục trên tờ bài chính. Vẫn một ý Ecosystem Engineers.",
+        en: "Move session 2 studies into a composition on the final page. Still one Ecosystem Engineers idea.",
+      },
+      {
+        vi: "Chọn chỗ đặt loài và chỗ đặt công trình / môi trường đang đổi. Thử hai phương án nhanh rồi chọn một.",
+        en: "Place the species and the structure / changing habitat. Try two quick layouts, then commit to one.",
+      },
+      {
+        vi: "Hoàn thiện bản nét đen trắng đủ rõ để buổi 4 chỉ việc lên màu cơ bản.",
+        en: "Finish a black-and-white line drawing clear enough that session 4 is only base color.",
+      },
+    ],
+    examples: {
+      "6-9": {
+        vi: "Loài lớn, dễ thấy, gần giữa trang; bản nét sạch, ít vật phụ.",
+        en: "Large, clear species near page center; clean line, few extras.",
+      },
+      "10-14": {
+        vi: "Loài và công trình / môi trường chia trang. Bản nét đọc được từ xa.",
+        en: "Species and structure / habitat share the page. Line reads from afar.",
+      },
+      "15-18": {
+        vi: "Chừa khoảng trống phía hướng loài đang làm việc. Hoàn thiện bản nét trước khi lên màu.",
+        en: "Leave breathing space in the direction of the action. Finish line before color.",
+      },
+    },
+    exercise: {
+      vi: "Thử hai phương án bố cục, chọn một, hoàn thiện bản nét đen trắng cho ý Ecosystem Engineers.",
+      en: "Try two layouts, pick one, finish the black-and-white line drawing for the Ecosystem Engineers idea.",
+    },
+    difficulty: {
+      "6-9": {
+        vi: "Một hình chính, bản nét rõ, ít vật phụ.",
+        en: "One main form, clear line, few extras.",
+      },
+      "10-14": {
+        vi: "Hai khối: loài và chỗ nó đang đổi. Chỉ đen trắng.",
+        en: "Two masses: species and the place it changes. Black and white only.",
+      },
+      "15-18": {
+        vi: "Có khoảng trống và hướng nhìn. Bản nét đủ cho buổi 4.",
+        en: "Breathing space and eye path. Line ready for session 4.",
+      },
+    },
+    artworks: [
+      {
+        url: `${GC}/2026/04/2nd-place-76.Stephenian-Art-Team.jpg`,
+        alt: {
+          vi: "Protect — Stephenian Art Team",
+          en: "Protect — Stephenian Art Team",
+        },
+        credit: "Stephenian Art Team · Global Canvas 2026 · 2nd, 12–16 Group",
+        note: {
+          vi: "Hai khối lớn chia trang, khoảng trống có chủ đích.",
+          en: "Two big masses divide the page; empty space is intentional.",
+        },
+      },
+      {
+        url: `${GC}/2026/05/Caroline-12-17-2nd-place-520.jpg`,
+        alt: {
+          vi: "Wild Jungle Life in My Dream của Caroline",
+          en: "Wild Jungle Life in My Dream by Caroline",
+        },
+        credit: "Caroline · Global Canvas 2026 · 2nd, 12–16 Individual",
+        note: {
+          vi: "Hướng nhìn và mật độ chi tiết có tầng bậc — giữ tầng bậc đó trên bản nét.",
+          en: "Eye path and detail density are layered — keep that layering in the line drawing.",
+        },
+      },
+    ],
+  },
+  {
+    id: "session-4",
+    number: 4,
+    slug: "base-color",
+    title: {
+      vi: "Lên màu cơ bản",
+      en: "Base color",
+    },
+    subtitle: {
+      vi: "Tổng thể từ từ — chưa chi tiết",
+      en: "Overall color first — no detail yet",
+    },
+    wildPhases: ["create"],
+    theory: [
+      {
+        vi: "Lên màu cơ bản trên bản nét buổi 3. Phân màu lớn: loài / công trình / nền. Quan hệ sáng–tối tổng thể trước.",
+        en: "Lay base color on session 3’s line. Big color areas: species / structure / ground. Overall light–dark first.",
+      },
+      {
+        vi: "Chưa chi tiết mắt, lông, vảy hay họa tiết nhỏ. Thể lệ nhận nhiều chất liệu; collage và vật liệu tái chế được khuyến khích.",
+        en: "No eye, fur, scale, or pattern detail yet. Contest allows many media; collage and recycled materials are encouraged.",
+      },
+    ],
+    examples: {
+      "6-9": {
+        vi: "Hai hoặc ba màu lớn. Một màu cho loài, một màu cho môi trường hoặc công trình.",
+        en: "Two or three big colors. One for the species, one for habitat or structure.",
+      },
+      "10-14": {
+        vi: "Màu thân khác màu đất, nước hoặc gỗ. Tô đều vùng lớn trước.",
+        en: "Body color differs from earth, water, or wood. Fill large areas evenly first.",
+      },
+      "15-18": {
+        vi: "Khối sáng–tối lớn trước. Chưa vẽ mắt, lông hay họa tiết nhỏ.",
+        en: "Large light–dark masses first. No eyes, fur, or tiny patterns yet.",
+      },
+    },
+    exercise: {
+      vi: "Lên màu cơ bản cho bài chính Ecosystem Engineers. Chỉ tổng thể, chưa chi tiết.",
+      en: "Apply base color to the Ecosystem Engineers final piece. Overall only, no detail.",
+    },
+    difficulty: {
+      "6-9": {
+        vi: "Ít màu, hình vẫn rõ từ xa.",
+        en: "Few colors; shapes still read from afar.",
+      },
+      "10-14": {
+        vi: "Phân được màu loài và màu chỗ nó sửa.",
+        en: "Species color vs. the place it is shaping.",
+      },
+      "15-18": {
+        vi: "Có quan hệ sáng–tối tổng thể. Nền không tranh với ý chính.",
+        en: "Overall light–dark relationship. Background does not fight the idea.",
+      },
+    },
+    artworks: [
+      {
+        url: `${GC}/2026/04/1st-place-99a.Creative_Hearts_G01.jpg`,
+        alt: {
+          vi: "Tác phẩm Creative Hearts G01",
+          en: "Artwork by Creative Hearts G01",
+        },
+        credit: "Creative Hearts G01 · Global Canvas 2026 · 1st, 4–7 Group",
+        note: {
+          vi: "Màu lớn rõ, ít vùng tranh nhau. Giữ 2–4 vùng màu chính.",
+          en: "Clear big colors, little conflict. Keep 2–4 main color areas.",
+        },
+      },
+      {
+        url: `${GC}/2026/04/oli-and-bella.jpg`,
+        alt: {
+          vi: "Tác phẩm Oli and Bella",
+          en: "Artwork by Oli and Bella",
+        },
+        credit: "Oli and Bella · Global Canvas 2026 · 1st, 12–16 Group",
+        note: {
+          vi: "Sáng–tối dẫn mắt trước khi thấy chi tiết. Đừng nhảy sang buổi 5 sớm.",
+          en: "Light–dark leads the eye before detail. Don’t jump to session 5 early.",
+        },
+      },
+    ],
+  },
+  {
+    id: "session-5",
+    number: 5,
+    slug: "detail-color",
+    title: {
+      vi: "Lên màu chi tiết",
+      en: "Detail color",
+    },
+    subtitle: {
+      vi: "Chi tiết phục vụ ý — không trang trí kín trang",
+      en: "Detail serves the idea — don’t decorate the whole page",
+    },
+    wildPhases: ["create"],
+    theory: [
+      {
+        vi: "Lên màu chi tiết trên tổng thể buổi 4. Ưu tiên chỗ tiếp xúc giữa loài và môi trường / công trình.",
+        en: "Add detail color on session 4’s base. Prioritize contact between species and habitat / structure.",
+      },
+      {
+        vi: "Giữ khối lớn. Nếu chi tiết làm mất ý “đang xây / sửa”, bỏ hoặc giảm.",
+        en: "Keep big masses. If detail kills the “building / shaping” idea, cut it back.",
+      },
+    ],
+    examples: {
+      "6-9": {
+        vi: "Siết mắt và chỗ đang làm việc. Ít lông, ít vảy, ít họa tiết.",
+        en: "Tighten eyes and the working spot. Little fur, scales, or pattern.",
+      },
+      "10-14": {
+        vi: "Thêm chất bề mặt của da, lông hoặc vảy, và của đất, gỗ hoặc nước.",
+        en: "Add surface quality of skin, fur, or scales — and of earth, wood, or water.",
+      },
+      "15-18": {
+        vi: "Siết chỗ tiếp xúc giữa loài và môi trường. Chi tiết phục vụ ý, không phủ kín.",
+        en: "Tighten contact points between species and habitat. Detail serves the idea, doesn’t fill every inch.",
+      },
+    },
+    exercise: {
+      vi: "Lên màu chi tiết trên bài đã có màu cơ bản. Giữ ý Ecosystem Engineers đọc được từ xa.",
+      en: "Add detail color on the base-colored piece. Keep the Ecosystem Engineers idea readable from afar.",
+    },
+    difficulty: {
+      "6-9": {
+        vi: "Một điểm chi tiết chính; giữ màu lớn buổi 4.",
+        en: "One main detail focus; keep session 4’s big colors.",
+      },
+      "10-14": {
+        vi: "Có chất bề mặt ở loài và ở môi trường.",
+        en: "Surface quality on both species and habitat.",
+      },
+      "15-18": {
+        vi: "Chi tiết nằm ở chỗ tiếp xúc và điểm nhìn chính.",
+        en: "Detail sits at contact points and the main gaze path.",
+      },
+    },
+    artworks: [
+      {
+        url: `${GC}/2026/04/1st-place-97.ding-creative-workshops.jpg`,
+        alt: {
+          vi: "Bees: The Keepers of Life — độ dày chi tiết",
+          en: "Bees: The Keepers of Life — detail richness",
+        },
+        credit: "Ding Creative Workshops · Global Canvas 2026 · 1st, 8–11 Group",
+        note: {
+          vi: "Chi tiết nằm trong cấu trúc lớn (ô tổ ong), không phá bố cục.",
+          en: "Detail lives inside a large structure (honeycomb), not against the composition.",
+        },
+      },
+      {
+        url: `${GC}/2026/04/3rd-place-1988.-Run-Xiong.jpg`,
+        alt: {
+          vi: "One Rip at a Time của Run Xiong",
+          en: "One Rip at a Time by Run Xiong",
+        },
+        credit: "Run Xiong · Global Canvas 2026 · 3rd, 12–16 Individual",
+        note: {
+          vi: "Siết một–hai điểm chính thay vì phủ kín.",
+          en: "Tighten one or two accents instead of covering everything.",
+        },
+      },
+    ],
+  },
+  {
+    id: "session-6",
+    number: 6,
+    slug: "critique-submit",
+    title: {
+      vi: "Đánh giá, chỉnh sửa và gửi tranh",
+      en: "Critique, revise & submit",
+    },
+    subtitle: {
+      vi: "Buổi ngắn — không mở ý mới",
+      en: "Short session — no new ideas",
+    },
+    wildPhases: ["reflect", "submit"],
+    note: {
+      vi: "Chỉnh theo nhận xét → chụp/scan → phụ huynh gửi form trước hạn 16/2/2027.",
+      en: "Revise from feedback → photo/scan → parent submits the form before 16 Feb 2027.",
+    },
+    theory: [
+      {
+        vi: "Buổi ngắn: đánh giá bài đã làm, chỉnh sửa theo nhận xét giáo viên, rồi chuẩn bị gửi.",
+        en: "Short session: review the finished piece, revise from teacher notes, then prepare entry.",
+      },
+      {
+        vi: "Không mở ý mới. Giữ một bài hoàn thiện cho Ecosystem Engineers.",
+        en: "No new concept. Keep one finished Ecosystem Engineers artwork.",
+      },
+      {
+        vi: "Chụp hoặc scan rõ; thu thông tin học viên; phụ huynh gửi form cá nhân hoặc nhóm trên trang DSWF.",
+        en: "Clear photo or scan; gather learner info; parent submits via DSWF individual or group form.",
+      },
+    ],
+    examples: {
+      "6-9": {
+        vi: "Sửa 1–2 chỗ được góp ý; ảnh nộp rõ, đủ sáng.",
+        en: "Fix 1–2 noted spots; submission photo clear and bright.",
+      },
+      "10-14": {
+        vi: "Chỉnh theo đánh giá; đủ họ tên, tuổi, quốc tịch để phụ huynh điền form.",
+        en: "Revise from feedback; have name, age, nationality ready for the parent form.",
+      },
+      "15-18": {
+        vi: "Khép bài; file và hồ sơ sẵn sàng trên form cá nhân hoặc nhóm.",
+        en: "Close the piece; file and info ready for individual or group form.",
+      },
+    },
+    exercise: {
+      vi: "Đánh giá với giáo viên → chỉnh sửa nhỏ → chọn bài gửi → chụp/scan → làm checklist nộp.",
+      en: "Teacher critique → small revisions → choose entry piece → photo/scan → run the submission checklist.",
+    },
+    difficulty: {
+      "6-9": {
+        vi: "Sửa đúng chỗ được góp ý; ảnh rõ.",
+        en: "Fix the noted spots; clear photo.",
+      },
+      "10-14": {
+        vi: "Chỉnh sửa xong; đủ thông tin học viên.",
+        en: "Revisions done; learner info complete.",
+      },
+      "15-18": {
+        vi: "File + hồ sơ sẵn sàng gửi trước hạn.",
+        en: "File + paperwork ready before the deadline.",
+      },
+    },
+    artworks: [],
+  },
+];
+
+export function getSession(id: string): SessionContent | undefined {
+  return sessions.find((s) => s.id === id || s.slug === id || `session-${s.number}` === id);
+}
+
+export function t(copy: LocalizedString, locale: "vi" | "en"): string {
+  return copy[locale];
+}
