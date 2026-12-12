@@ -847,7 +847,9 @@ add_filter(
 	'comment_text',
 	function ( $text, $comment ) {
 		unset( $comment );
-		if ( ! is_singular( 'post' ) || ! ath_is_learner_artwork_post() ) {
+		$use_layout = ath_is_learner_artwork_post()
+			|| ( is_page() && function_exists( 'ath_is_drawing_guide_lesson' ) && ath_is_drawing_guide_lesson() );
+		if ( ! $use_layout ) {
 			return $text;
 		}
 
