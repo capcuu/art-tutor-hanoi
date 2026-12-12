@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ATH_KIDS_CONTEST_PREP_VERSION', '2' );
+define( 'ATH_KIDS_CONTEST_PREP_VERSION', '3' );
 
 /**
  * Contest-prep data (shell, catalog, seeded contests).
@@ -40,40 +40,40 @@ function ath_kids_contest_session_defs() {
 	return array(
 		array(
 			'slug'   => 'session-1-theme-research',
-			'title'  => 'Buổi 1 — Nghiên cứu theme, phát triển ý tưởng',
+			'title'  => 'Buổi 1 — Nghiên cứu chủ đề cuộc thi, phát triển ý tưởng',
 			'nav'    => 'Buổi 1',
-			'step'   => 'Nghiên cứu theme cuộc thi, phát triển ý tưởng',
+			'step'   => 'Nghiên cứu chủ đề cuộc thi, phát triển ý tưởng',
 			'theory' => array(
-				'Đọc đề và nghiên cứu theme của kỳ này. Phát triển vài hướng ý; chọn một ý đi suốt sáu buổi.',
+				'Đọc đề và nghiên cứu chủ đề của kỳ này. Phát triển vài hướng ý; chọn một ý đi suốt sáu buổi.',
 				'Ghi nhóm tuổi trên lớp: 6–9, 10–14 hoặc 15–18. Đối chiếu với tuổi trên thể lệ của kỳ.',
 				'Chủ đề kỳ này: {theme}.',
 			),
 		),
 		array(
 			'slug'   => 'session-2-subject-study',
-			'title'  => 'Buổi 2 — Nghiên cứu vật thể / chủ đề',
+			'title'  => 'Buổi 2 — Nghiên cứu và xác định chủ thể, nội dung bài vẽ',
 			'nav'    => 'Buổi 2',
-			'step'   => 'Nhận biết và nghiên cứu để vẽ được vật thể / chủ đề (nhiều tư thế, biến thể)',
+			'step'   => 'Nghiên cứu và xác định chủ thể, nội dung bài vẽ',
 			'theory' => array(
-				'Nhận biết hình của vật thể hoặc chủ đề đã chọn. Nghiên cứu nhiều tư thế và biến thể trước khi vào bố cục.',
+				'Nghiên cứu và xác định chủ thể cùng nội dung bài vẽ đã chọn ở buổi 1. Làm rõ hình để vẽ được trước khi vào bố cục.',
 				'Ảnh tham chiếu do giáo viên chọn. Chưa xếp trang bài chính. Chưa tô màu.',
 			),
 		),
 		array(
 			'slug'   => 'session-3-line-composition',
-			'title'  => 'Buổi 3 — Bố cục và bản nét',
+			'title'  => 'Buổi 3 — Bố cục, bản nét, vẽ đen trắng',
 			'nav'    => 'Buổi 3',
-			'step'   => 'Đưa hình vào bố cục hoàn chỉnh — hoàn thiện bản nét',
+			'step'   => 'Bố cục, bản nét, vẽ đen trắng',
 			'theory' => array(
-				'Đưa hình nghiên cứu buổi 2 vào bố cục hoàn chỉnh trên tờ bài chính. Vẫn một ý.',
-				'Thử hai cách xếp, chọn một, hoàn thiện bản nét trước khi lên màu.',
+				'Đưa hình nghiên cứu buổi 2 vào bố cục trên tờ bài chính. Vẫn một ý.',
+				'Hoàn thiện bản nét, vẽ đen trắng. Chưa lên màu.',
 			),
 		),
 		array(
 			'slug'   => 'session-4-base-color',
 			'title'  => 'Buổi 4 — Lên màu cơ bản',
 			'nav'    => 'Buổi 4',
-			'step'   => 'Lên màu cơ bản, tổng thể từ từ, chưa chi tiết',
+			'step'   => 'Lên màu cơ bản',
 			'theory' => array(
 				'Dùng chất liệu 2D có trong studio. Lên màu cơ bản, xây tổng thể từ từ.',
 				'Chưa chi tiết mắt, lông, vảy hay họa tiết nhỏ. Khổ giấy và danh mục chất liệu là quy ước lớp cho đến khi checklist của kỳ ghi khác.',
@@ -83,20 +83,20 @@ function ath_kids_contest_session_defs() {
 			'slug'   => 'session-5-detail-color',
 			'title'  => 'Buổi 5 — Lên màu chi tiết',
 			'nav'    => 'Buổi 5',
-			'step'   => 'Lên màu chi tiết cẩn thận',
+			'step'   => 'Lên màu chi tiết',
 			'theory' => array(
-				'Lên màu chi tiết cẩn thận trên tổng thể buổi 4.',
+				'Lên màu chi tiết trên tổng thể buổi 4.',
 				'Chi tiết phục vụ ý đã chọn; không làm mất khối lớn và quan hệ màu tổng thể.',
 			),
 		),
 		array(
 			'slug'   => 'session-6-critique-submit',
-			'title'  => 'Buổi 6 — Đánh giá, submit và gửi tranh',
+			'title'  => 'Buổi 6 — Đánh giá, chỉnh sửa và gửi tranh',
 			'nav'    => 'Buổi 6',
-			'step'   => 'Đánh giá và hoàn thiện; giáo viên khác góp ý; submit; thu thông tin học viên và gửi tranh đi',
+			'step'   => 'Đánh giá, chỉnh sửa và gửi tranh',
 			'theory' => array(
-				'Đánh giá bài đã làm. Một giáo viên khác góp ý thêm (critique chéo).',
-				'Hoàn thiện theo góp ý, chọn bài gửi, thu thông tin học viên, rồi submit / gửi tranh theo checklist của kỳ này.',
+				'Đánh giá bài đã làm và chỉnh sửa theo nhận xét.',
+				'Chọn bài gửi, thu thông tin học viên, rồi gửi tranh theo checklist của kỳ này.',
 			),
 		),
 	);
@@ -409,7 +409,7 @@ function ath_kids_contest_hub_blocks( array $contest ) {
 	$slug    = (string) ( $contest['slug'] ?? '' );
 	$theme   = (string) ( $contest['theme'] ?? '' );
 	$blocks  = array();
-	$blocks[] = ath_gutenberg_paragraph( 'Một ý — ' . $theme . ' — đi suốt sáu buổi. Buổi 6 đánh giá, góp ý chéo, submit và gửi tranh.' );
+	$blocks[] = ath_gutenberg_paragraph( 'Một ý — ' . $theme . ' — đi suốt sáu buổi. Buổi 6 đánh giá, chỉnh sửa và gửi tranh.' );
 
 	foreach ( ath_kids_contest_session_defs() as $def ) {
 		$card    = array(
@@ -506,7 +506,7 @@ function ath_kids_contest_session_blocks( array $contest, $index ) {
 
 	if ( $key === 'session-6-critique-submit' ) {
 		$blocks[] = ath_gutenberg_heading( 'Chọn bài và gửi', 2 );
-		$blocks[] = ath_gutenberg_paragraph( 'Sau đánh giá và góp ý của giáo viên khác, chọn một bài hoàn thiện để gửi. Thu thông tin học viên, rồi submit theo checklist của kỳ này.' );
+		$blocks[] = ath_gutenberg_paragraph( 'Sau đánh giá và chỉnh sửa, chọn một bài hoàn thiện để gửi. Thu thông tin học viên, rồi gửi tranh theo checklist của kỳ này.' );
 		$blocks   = array_merge( $blocks, ath_kids_contest_exhibition_blocks() );
 	}
 
