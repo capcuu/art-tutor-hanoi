@@ -697,9 +697,46 @@ function ath_kids_contest_place_page( $path, $title, $parent_id, $content_callba
 }
 
 /**
+ * Rename legacy session slugs in place when the new slug page does not exist yet.
+ *
+ * Must run before place/ensure so init seeding does not create duplicates.
+ *
+ * @return string[] Paths renamed (old→new).
+ */
+function ath_kids_contest_migrate_session_slugs() {
+	$renamed = array();
+	$aliases = ath_kids_contest_session_slug_aliases();
+
+	foreach ( ath_kids_contest_seed_slugs() as $slug ) {
+		$base = 'kids-contest-prep/' . $slug;
+		foreach ( $aliases as $old_slug => $new_slug ) {
+			if ( get_page_by_path( $base . '/' . $new_slug ) ) {
+				continue;
+			}
+			$legacy = get_page_by_path( $base . '/' . $old_slug );
+			if ( ! $legacy ) {
+				continue;
+			}
+			wp_update_post(
+				array(
+					'ID'        => (int) $legacy->ID,
+					'post_name' => $new_slug,
+				)
+			);
+			clean_post_cache( (int) $legacy->ID );
+			$renamed[] = $base . '/' . $old_slug . '→' . $new_slug;
+		}
+	}
+
+	return $renamed;
+}
+
+/**
  * Create the shell and every seeded contest tree. Does not overwrite editor content.
  */
 function ath_ensure_kids_contest_prep_pages() {
+	ath_kids_contest_migrate_session_slugs();
+
 	$shell = ath_kids_contest_place_page(
 		'kids-contest-prep',
 		(string) ( ath_kids_contest_prep_data()['shell']['title'] ?? 'Luyện thi Kids' ),
@@ -803,32 +840,24 @@ function ath_ensure_kids_contest_prep_pages() {
  * @return array<string, mixed> Summary for operators.
  */
 function ath_force_update_kids_contest_prep_pages() {
-	$updated = array();
-	$aliases = ath_kids_contest_session_slug_aliases();
+	$updated = ath_kids_contest_migrate_session_slugs();
 
-	// Rename legacy v1 session slugs in place before ensure creates duplicates.
+	ath_ensure_kids_contest_prep_pages();
+
+	// If init already created new-slug pages beside legacy ones, trash the leftovers.
+	$aliases = ath_kids_contest_session_slug_aliases();
 	foreach ( ath_kids_contest_seed_slugs() as $slug ) {
 		$base = 'kids-contest-prep/' . $slug;
 		foreach ( $aliases as $old_slug => $new_slug ) {
-			if ( get_page_by_path( $base . '/' . $new_slug ) ) {
-				continue;
-			}
 			$legacy = get_page_by_path( $base . '/' . $old_slug );
-			if ( ! $legacy ) {
+			$fresh  = get_page_by_path( $base . '/' . $new_slug );
+			if ( ! $legacy || ! $fresh || (int) $legacy->ID === (int) $fresh->ID ) {
 				continue;
 			}
-			wp_update_post(
-				array(
-					'ID'        => (int) $legacy->ID,
-					'post_name' => $new_slug,
-				)
-			);
-			clean_post_cache( (int) $legacy->ID );
-			$updated[] = $base . '/' . $old_slug . '→' . $new_slug;
+			wp_trash_post( (int) $legacy->ID );
+			$updated[] = 'trash:' . $base . '/' . $old_slug;
 		}
 	}
-
-	ath_ensure_kids_contest_prep_pages();
 
 	$shell = get_page_by_path( 'kids-contest-prep' );
 	if ( $shell ) {
