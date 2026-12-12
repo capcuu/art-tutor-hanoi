@@ -69,9 +69,9 @@ export function AppUiProvider({ children }: { children: ReactNode }) {
     [locale, setLocale, role, setRole, translate],
   );
 
-  if (!ready) {
-    return <div className="min-h-screen bg-[var(--bg)]" aria-hidden />;
-  }
+  // Always render children so Next.js instant-navigation validation sees the
+  // page segment. Locale/role hydrate from localStorage after mount (`ready`).
+  void ready;
 
   return <AppUiContext.Provider value={value}>{children}</AppUiContext.Provider>;
 }

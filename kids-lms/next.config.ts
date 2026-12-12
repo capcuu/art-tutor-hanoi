@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Prototype uses client localStorage gates; keep classic App Router behavior.
+  cacheComponents: false,
   turbopack: {
     rules: {
       "*.css": {

@@ -193,9 +193,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     ],
   );
 
-  if (!ready) {
-    return <div className="min-h-screen bg-[var(--bg)]" aria-hidden />;
-  }
+  // Always render; progress hydrates from localStorage after mount.
+  void ready;
 
   return (
     <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>
