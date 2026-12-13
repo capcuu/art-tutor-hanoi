@@ -35,16 +35,16 @@ export function CourseHome() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
             {t(uiCopy.sampleData)}
           </p>
-          <p className="mt-5 font-[family-name:var(--font-display)] text-5xl leading-[1.12] text-white sm:text-6xl">
+          <p className="mt-8 font-[family-name:var(--font-display)] text-5xl leading-[1.15] text-white sm:mt-10 sm:text-6xl">
             {t(uiCopy.brand)}
           </p>
-          <h1 className="mt-4 max-w-2xl font-[family-name:var(--font-display)] text-2xl leading-snug text-white/95 sm:text-3xl">
+          <h1 className="mt-6 max-w-2xl font-[family-name:var(--font-display)] text-2xl leading-snug text-white/95 sm:mt-7 sm:text-3xl sm:leading-snug">
             {t(courseMeta.title)} · {t(courseMeta.theme)}
           </h1>
-          <p className="mt-5 max-w-xl text-sm leading-7 text-white/85 sm:text-base sm:leading-8">
+          <p className="mt-7 max-w-xl text-sm leading-8 text-white/85 sm:mt-8 sm:text-base sm:leading-9">
             {t(courseMeta.summary)}
           </p>
-          <div className="mt-10 flex flex-wrap gap-3">
+          <div className="mt-12 flex flex-wrap gap-3 sm:mt-14">
             <Link
               href={`/sessions/${continueSession.id}`}
               className="rounded-full bg-[var(--teal)] px-6 py-3 text-sm font-semibold text-white shadow-[0_16px_32px_-14px_rgba(61,184,176,1)] transition hover:bg-[var(--teal-dark)]"
@@ -62,10 +62,10 @@ export function CourseHome() {
               {t(uiCopy.openContest)}
             </a>
           </div>
-          <p className="mt-6 text-xs leading-relaxed text-white/65">
+          <p className="mt-10 text-xs leading-relaxed text-white/65 sm:mt-12">
             {t(courseMeta.wildAtArtNote)}
           </p>
-          <p className="mt-4 text-[11px] leading-relaxed text-white/50">
+          <p className="mt-5 text-[11px] leading-relaxed text-white/50 sm:mt-6">
             {courseMeta.heroImage.credit}
           </p>
         </div>
