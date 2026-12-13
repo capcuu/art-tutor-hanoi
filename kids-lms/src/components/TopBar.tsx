@@ -46,6 +46,8 @@ export function TopBar() {
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <BookingLauncher />
+
           <div
             className="flex shrink-0 rounded-full border border-[var(--line)] bg-white/70 p-0.5 text-xs font-medium"
             role="group"
@@ -66,8 +68,6 @@ export function TopBar() {
               </button>
             ))}
           </div>
-
-          <BookingLauncher />
 
           <div
             className="flex shrink-0 rounded-full border border-[var(--line)] bg-white/70 p-0.5 text-xs font-medium"

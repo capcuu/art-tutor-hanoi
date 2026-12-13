@@ -57,12 +57,14 @@ export function BookingLauncher() {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="flex w-[6.7rem] shrink-0 items-center gap-1 rounded-full bg-[var(--navy)] px-2 py-1 text-left text-white transition hover:bg-[var(--teal-dark)] sm:w-auto sm:gap-1.5 sm:px-2.5"
+        aria-label={`${t(uiCopy.bookingButton)}. ${t(uiCopy.bookingButtonHint)}`}
+        title={t(uiCopy.bookingButtonHint)}
+        className="flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--navy)] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[var(--teal-dark)]"
       >
         <svg
           viewBox="0 0 24 24"
           aria-hidden
-          className="hidden h-3.5 w-3.5 shrink-0 sm:block"
+          className="h-3.5 w-3.5 shrink-0"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.8"
@@ -70,14 +72,7 @@ export function BookingLauncher() {
           <rect x="3.5" y="5" width="17" height="15" rx="2" />
           <path d="M8 3.5v3M16 3.5v3M3.5 10h17" />
         </svg>
-        <span className="min-w-0">
-          <span className="block text-[11px] font-semibold leading-tight sm:text-xs">
-            {t(uiCopy.bookingButton)}
-          </span>
-          <span className="block text-[9px] leading-tight text-white/75 sm:text-[10px]">
-            {t(uiCopy.bookingButtonHint)}
-          </span>
-        </span>
+        {t(uiCopy.bookingButton)}
       </button>
       {open && typeof document !== "undefined"
         ? createPortal(<BookingModal onClose={close} />, document.body)
@@ -213,7 +208,7 @@ function BookingModal({ onClose }: { onClose: () => void }) {
             id={titleId}
             className="font-[family-name:var(--font-display)] text-xl leading-snug text-[var(--navy)]"
           >
-            {t(uiCopy.bookingButton)}
+            {t(uiCopy.bookingTitle)}
           </h2>
           <button
             type="button"

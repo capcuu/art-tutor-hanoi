@@ -131,7 +131,8 @@ export const uiCopy = {
     pass: { vi: "Đạt", en: "Pass" },
     fail: { vi: "Chưa đạt", en: "Fail" },
   },
-  bookingButton: { vi: "Đặt lịch gặp giáo viên", en: "Book a teacher session" },
+  bookingButton: { vi: "Đặt lịch", en: "Book" },
+  bookingTitle: { vi: "Đặt lịch gặp giáo viên", en: "Book a teacher session" },
   bookingButtonHint: {
     vi: "Đặt trước tối thiểu 24 giờ",
     en: "Book at least 24 hours in advance",
