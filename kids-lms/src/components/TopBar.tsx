@@ -13,9 +13,15 @@ export function TopBar() {
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" className="group flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--navy)] text-sm font-semibold text-white shadow-[0_8px_20px_-12px_rgba(26,58,92,0.8)] transition-transform duration-300 group-hover:scale-105">
-            ATH
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/ath-logo.png"
+            alt=""
+            width={504}
+            height={336}
+            className="h-9 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-105 sm:h-10"
+            decoding="async"
+          />
           <span className="truncate">
             <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--teal-dark)]">
               {t(uiCopy.brand)}
