@@ -26,10 +26,19 @@ import {
 
 const BOOKING_EVENT = "kids-lms-bookings-changed";
 
+export const OPEN_BOOKING_EVENT = "kids-lms-open-booking";
+
+export function requestOpenBooking(lessonId = "") {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent(OPEN_BOOKING_EVENT, { detail: { lessonId } }),
+  );
+}
+
 type BookingContextValue = {
   bookings: Booking[];
   createBooking: (input: BookingInput) => CreateBookingResult;
-  cancelBooking: (id: string) => void;
+  cancelBooking: (id: string) => boolean;
   confirmBooking: (id: string, meetLink: string) => ConfirmBookingResult;
   resetBookings: () => void;
 };
@@ -76,9 +85,11 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const cancel = useCallback((id: string) => {
-    const next = cancelBooking(loadBookings(), id);
-    saveBookings(next);
+    const result = cancelBooking(loadBookings(), id, new Date());
+    if (!result.ok) return false;
+    saveBookings(result.bookings);
     emitBookingChange();
+    return true;
   }, []);
 
   const confirm = useCallback((id: string, meetLink: string): ConfirmBookingResult => {

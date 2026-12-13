@@ -8,11 +8,14 @@ import { bookingConfig } from "../data/bookingConfig";
 export const BOOKING_STORAGE_KEY = "kids-lms-bookings-v1";
 
 export type BookingStatus = "pending" | "confirmed";
+export type BookingPool = "flexible" | "session6";
 
 export type Booking = {
   id: string;
   studentName: string;
   lessonId: string;
+  /** Which of the 3 course calls this appointment spends. */
+  pool: BookingPool;
   topic: string;
   contact: string;
   /** Calendar date in Asia/Ho_Chi_Minh, YYYY-MM-DD. */
@@ -43,7 +46,9 @@ export type BookingErrorCode =
   | "unknown_lesson"
   | "outside_window"
   | "too_soon"
-  | "taken";
+  | "taken"
+  | "flexible_full"
+  | "session6_full";
 
 export type CreateBookingResult =
   | { ok: true; bookings: Booking[]; booking: Booking }
@@ -52,6 +57,10 @@ export type CreateBookingResult =
 export type ConfirmBookingResult =
   | { ok: true; bookings: Booking[]; booking: Booking }
   | { ok: false; error: "not_found" | "bad_link" };
+
+export type CancelBookingResult =
+  | { ok: true; bookings: Booking[] }
+  | { ok: false; error: "not_found" | "already_started" };
 
 export type BookingCreateOptions = {
   now?: Date;
@@ -186,6 +195,75 @@ export function formatBookingMonth(ymd: string, locale: "vi" | "en"): string {
   }).format(utc);
 }
 
+export function poolForLesson(lessonId: string): BookingPool {
+  return lessonId === bookingConfig.session6LessonId ? "session6" : "flexible";
+}
+
+export function bookingPoolOf(booking: Pick<Booking, "lessonId" | "pool">): BookingPool {
+  return booking.pool === "session6" || booking.pool === "flexible"
+    ? booking.pool
+    : poolForLesson(booking.lessonId);
+}
+
+export type QuotaSnapshot = {
+  flexibleUsed: number;
+  flexibleLeft: number;
+  flexibleMax: number;
+  session6Used: number;
+  session6Left: number;
+  session6Max: number;
+  totalLeft: number;
+  totalMax: number;
+};
+
+export function quotaSnapshot(existing: readonly Booking[]): QuotaSnapshot {
+  const flexibleMax = bookingConfig.flexibleQuota;
+  const session6Max = bookingConfig.session6Quota;
+  const flexibleUsed = existing.filter((booking) => bookingPoolOf(booking) === "flexible").length;
+  const session6Used = existing.filter((booking) => bookingPoolOf(booking) === "session6").length;
+  const flexibleLeft = Math.max(0, flexibleMax - flexibleUsed);
+  const session6Left = Math.max(0, session6Max - session6Used);
+  return {
+    flexibleUsed,
+    flexibleLeft,
+    flexibleMax,
+    session6Used,
+    session6Left,
+    session6Max,
+    totalLeft: flexibleLeft + session6Left,
+    totalMax: flexibleMax + session6Max,
+  };
+}
+
+/** A cancel before the appointment starts returns that pool's call. */
+export function canCancelBooking(booking: Pick<Booking, "date" | "time">, now = new Date()): boolean {
+  const start = slotInstant(booking.date, booking.time);
+  return !Number.isNaN(start) && now.getTime() < start;
+}
+
+export function quotaBadge(locale: "vi" | "en", left: number, total: number): string {
+  return locale === "vi" ? `Còn ${left}/${total} lượt` : `${left}/${total} left`;
+}
+
+export function flexibleCounter(locale: "vi" | "en", left: number, max: number): string {
+  return locale === "vi"
+    ? `Trao đổi Buổi 1–5: còn ${left}/${max}`
+    : `Sessions 1–5: ${left}/${max} left`;
+}
+
+export function session6Counter(locale: "vi" | "en", left: number, max: number): string {
+  return locale === "vi"
+    ? `Duyệt bài Buổi 6 (bắt buộc): còn ${left}/${max}`
+    : `Session 6 review (required): ${left}/${max} left`;
+}
+
+export function poolLabel(pool: BookingPool, locale: "vi" | "en"): string {
+  if (pool === "session6") {
+    return locale === "vi" ? "Buổi 6 · Bắt buộc" : "Session 6 · Required";
+  }
+  return locale === "vi" ? "Buổi 1–5" : "Sessions 1–5";
+}
+
 export function bookingLessonLabel(
   session: { isIntro?: boolean; number: number },
   locale: "vi" | "en",
@@ -228,10 +306,20 @@ export function createBooking(
   if (!isSlotBookable(date, time, now)) return { ok: false, error: "too_soon" };
   if (isSlotTaken(existing, date, time)) return { ok: false, error: "taken" };
 
+  const pool = poolForLesson(lessonId);
+  const quota = quotaSnapshot(existing);
+  if (pool === "flexible" && quota.flexibleLeft < 1) {
+    return { ok: false, error: "flexible_full" };
+  }
+  if (pool === "session6" && quota.session6Left < 1) {
+    return { ok: false, error: "session6_full" };
+  }
+
   const booking: Booking = {
     id: newBookingId(),
     studentName,
     lessonId,
+    pool,
     topic,
     contact,
     date,
@@ -245,8 +333,15 @@ export function createBooking(
   return { ok: true, booking, bookings: sortBookings([...existing, booking]) };
 }
 
-export function cancelBooking(existing: readonly Booking[], id: string): Booking[] {
-  return existing.filter((booking) => booking.id !== id);
+export function cancelBooking(
+  existing: readonly Booking[],
+  id: string,
+  now = new Date(),
+): CancelBookingResult {
+  const current = existing.find((booking) => booking.id === id);
+  if (!current) return { ok: false, error: "not_found" };
+  if (!canCancelBooking(current, now)) return { ok: false, error: "already_started" };
+  return { ok: true, bookings: existing.filter((booking) => booking.id !== id) };
 }
 
 export function confirmBooking(
@@ -288,6 +383,7 @@ export function parseStoredBookings(raw: string | null): Booking[] {
     return sortBookings(
       parsed.filter(isBooking).map((booking) => ({
         ...booking,
+        pool: bookingPoolOf(booking),
         topic: typeof booking.topic === "string" ? booking.topic : "",
         meetLink: typeof booking.meetLink === "string" ? booking.meetLink : "",
         durationMinutes:

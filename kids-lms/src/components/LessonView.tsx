@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { bookingConfig } from "@/data/bookingConfig";
 import { sessionListLabel, sessions, uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { SessionContent } from "@/lib/types";
+import { Session6BookingCard } from "./Session6BookingCard";
 import { TeacherGradePanel } from "./TeacherGradePanel";
 import { UploadPanel } from "./UploadPanel";
 
@@ -175,6 +177,7 @@ export function LessonView({ session }: Props) {
         </p>
       </section>
 
+      {session.id === bookingConfig.session6LessonId ? <Session6BookingCard /> : null}
       <UploadPanel sessionId={session.id} />
       <TeacherGradePanel sessionId={session.id} />
 

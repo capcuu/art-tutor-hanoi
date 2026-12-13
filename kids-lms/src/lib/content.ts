@@ -137,6 +137,28 @@ export const uiCopy = {
     vi: "Đặt trước tối thiểu 24 giờ",
     en: "Book at least 24 hours in advance",
   },
+  bookingParentNote: {
+    vi: "Mỗi buổi 20 phút · Đặt trước tối thiểu 24 giờ · Với bé 6–9 tuổi, phụ huynh nên ngồi nghe 5 phút cuối.",
+    en: "20 min per call · Book at least 24h in advance · For ages 6–9, a parent should join the last 5 minutes.",
+  },
+  bookingFlexibleHint: {
+    vi: "Gợi ý: dùng 2 lượt này ở Buổi 1–2 để chốt ý tưởng và Buổi 3–4 để duyệt bố cục/nét trước khi lên màu.",
+    en: "Tip: use these 2 calls in Sessions 1–2 to settle the idea, and Sessions 3–4 to check layout before color.",
+  },
+  bookingFlexibleFull: {
+    vi: "Bạn đã dùng hết 2 lượt trao đổi cho Buổi 1–5. 1 lượt còn lại được giữ riêng cho buổi duyệt bài bắt buộc ở Buổi 6.",
+    en: "You've used both flexible slots for Sessions 1–5. Your remaining slot is reserved for the mandatory Session 6 review.",
+  },
+  bookingSession6Full: {
+    vi: "Lượt duyệt Buổi 6 đã được đặt. Hủy lịch đó trước giờ hẹn nếu bạn cần đặt lại.",
+    en: "The Session 6 review is already booked. Cancel it before it starts if you need to rebook.",
+  },
+  bookingSession6Title: {
+    vi: "Gặp giáo viên duyệt bài (bắt buộc trước khi gửi thi)",
+    en: "Teacher review (required before you submit)",
+  },
+  bookingNotBooked: { vi: "Chưa đặt lịch", en: "Not booked" },
+  bookingSession6Cta: { vi: "Đặt lịch duyệt Buổi 6", en: "Book the Session 6 review" },
   bookingNote: {
     vi: "Chọn ngày và khung giờ phù hợp (đặt trước tối thiểu 24 giờ). Nhớ nộp ảnh bài mới nhất trên LMS trước giờ hẹn để giáo viên xem trước.",
     en: "Pick a date and time slot (at least 24 hours in advance). Please upload your latest artwork on the LMS before the call.",

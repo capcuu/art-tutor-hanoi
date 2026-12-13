@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { sessions, uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
-import { bookingLessonLabel, formatBookingDate } from "@/lib/booking";
+import { bookingLessonLabel, bookingPoolOf, formatBookingDate, poolLabel } from "@/lib/booking";
 import { useBookings } from "@/lib/bookings";
 
 export function TeacherBookings() {
@@ -67,7 +67,10 @@ function TeacherBookingRow({
     <li className="rounded-2xl border border-[var(--line)] bg-white/80 px-4 py-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold text-[var(--navy)]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+            {poolLabel(bookingPoolOf(booking), locale)}
+          </p>
+          <p className="mt-1 text-sm font-semibold text-[var(--navy)]">
             {booking.studentName}
           </p>
           <p className="mt-1 text-sm text-[var(--navy)]">

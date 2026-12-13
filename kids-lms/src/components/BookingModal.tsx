@@ -15,10 +15,18 @@ import {
   isSlotTaken,
   listBookingDates,
   openSlotsForDate,
+  poolForLesson,
+  quotaBadge,
+  quotaSnapshot,
+  flexibleCounter,
+  session6Counter,
+  canCancelBooking,
+  poolLabel,
+  bookingPoolOf,
   safeHttpUrl,
   type BookingErrorCode,
 } from "@/lib/booking";
-import { useBookings } from "@/lib/bookings";
+import { OPEN_BOOKING_EVENT, useBookings } from "@/lib/bookings";
 
 const WEEKDAYS = {
   vi: ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
@@ -40,31 +48,55 @@ function errorCopy(code: BookingErrorCode) {
     case "outside_window":
     case "unknown_slot":
       return uiCopy.bookingErrSoon;
+    case "flexible_full":
+      return uiCopy.bookingFlexibleFull;
+    case "session6_full":
+      return uiCopy.bookingSession6Full;
     default:
       return uiCopy.bookingErrSlot;
   }
 }
 
 export function BookingLauncher() {
-  const { t } = useAppUi();
+  const { locale, t } = useAppUi();
+  const { bookings } = useBookings();
   const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  const [presetLessonId, setPresetLessonId] = useState("");
+  const close = useCallback(() => {
+    setOpen(false);
+    setPresetLessonId("");
+  }, []);
+  const quota = quotaSnapshot(bookings);
+  const badge = quotaBadge(locale, quota.totalLeft, quota.totalMax);
+
+  useEffect(() => {
+    function onOpen(event: Event) {
+      const detail = (event as CustomEvent<{ lessonId?: string }>).detail;
+      setPresetLessonId(detail?.lessonId ?? "");
+      setOpen(true);
+    }
+    window.addEventListener(OPEN_BOOKING_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_BOOKING_EVENT, onOpen);
+  }, []);
 
   return (
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setPresetLessonId("");
+          setOpen(true);
+        }}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={`${t(uiCopy.bookingButton)}. ${t(uiCopy.bookingButtonHint)}`}
-        title={t(uiCopy.bookingButtonHint)}
+        aria-label={`${t(uiCopy.bookingButton)}. ${badge}. ${t(uiCopy.bookingButtonHint)}`}
+        title={`${badge}. ${t(uiCopy.bookingButtonHint)}`}
         className="flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--navy)] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[var(--teal-dark)]"
       >
         <svg
           viewBox="0 0 24 24"
           aria-hidden
-          className="h-3.5 w-3.5 shrink-0"
+          className="hidden h-3.5 w-3.5 shrink-0 sm:block"
           fill="none"
           stroke="currentColor"
           strokeWidth="1.8"
@@ -73,15 +105,34 @@ export function BookingLauncher() {
           <path d="M8 3.5v3M16 3.5v3M3.5 10h17" />
         </svg>
         {t(uiCopy.bookingButton)}
+        <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold leading-none">
+          <span className="sm:hidden">
+            {quota.totalLeft}/{quota.totalMax}
+          </span>
+          <span className="hidden sm:inline">{badge}</span>
+        </span>
       </button>
       {open && typeof document !== "undefined"
-        ? createPortal(<BookingModal onClose={close} />, document.body)
+        ? createPortal(
+            <BookingModal
+              key={presetLessonId || "manual"}
+              onClose={close}
+              presetLessonId={presetLessonId}
+            />,
+            document.body,
+          )
         : null}
     </>
   );
 }
 
-function BookingModal({ onClose }: { onClose: () => void }) {
+function BookingModal({
+  onClose,
+  presetLessonId = "",
+}: {
+  onClose: () => void;
+  presetLessonId?: string;
+}) {
   const { locale, t } = useAppUi();
   const { bookings, createBooking, cancelBooking } = useBookings();
   const titleId = useId();
@@ -90,7 +141,7 @@ function BookingModal({ onClose }: { onClose: () => void }) {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
   const [studentName, setStudentName] = useState("");
-  const [lessonId, setLessonId] = useState("");
+  const [lessonId, setLessonId] = useState(presetLessonId);
   const [topic, setTopic] = useState("");
   const [contact, setContact] = useState("");
   const [error, setError] = useState("");
@@ -180,6 +231,15 @@ function BookingModal({ onClose }: { onClose: () => void }) {
     setError("");
   }
 
+  const quota = quotaSnapshot(bookings);
+  const selectedPool = lessonId ? poolForLesson(lessonId) : null;
+  const quotaBlocked =
+    selectedPool === "flexible" && quota.flexibleLeft < 1
+      ? "flexible"
+      : selectedPool === "session6" && quota.session6Left < 1
+        ? "session6"
+        : null;
+
   const bookingCount = bookings.length;
   const previousCount = useRef(bookingCount);
   useEffect(() => {
@@ -223,6 +283,20 @@ function BookingModal({ onClose }: { onClose: () => void }) {
         </div>
 
         <div className="space-y-6 px-5 py-5">
+          <div className="space-y-2">
+            <p className="text-sm font-semibold leading-relaxed text-[var(--navy)]">
+              {flexibleCounter(locale, quota.flexibleLeft, quota.flexibleMax)}
+            </p>
+            <p className="text-sm font-semibold leading-relaxed text-[var(--navy)]">
+              {session6Counter(locale, quota.session6Left, quota.session6Max)}
+            </p>
+            <p className="text-xs leading-relaxed text-[var(--muted)]">
+              {t(uiCopy.bookingFlexibleHint)}
+            </p>
+            <p className="text-xs leading-relaxed text-[var(--muted)]">
+              {t(uiCopy.bookingParentNote)}
+            </p>
+          </div>
           <p id={noteId} className="text-sm leading-relaxed text-[var(--muted)]">
             {t(uiCopy.bookingNote)}
           </p>
@@ -348,6 +422,16 @@ function BookingModal({ onClose }: { onClose: () => void }) {
                 ))}
               </select>
             </label>
+            {quotaBlocked === "flexible" ? (
+              <p role="alert" className="text-sm leading-relaxed text-[var(--danger)]">
+                {t(uiCopy.bookingFlexibleFull)}
+              </p>
+            ) : null}
+            {quotaBlocked === "session6" ? (
+              <p role="alert" className="text-sm leading-relaxed text-[var(--danger)]">
+                {t(uiCopy.bookingSession6Full)}
+              </p>
+            ) : null}
             <label className="block">
               <span className="text-xs font-semibold text-[var(--navy)]">
                 {t(uiCopy.bookingTopic)}{" "}
@@ -384,7 +468,8 @@ function BookingModal({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={submit}
-              className="w-full rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--teal-dark)]"
+              disabled={quotaBlocked !== null}
+              className="w-full rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--teal-dark)] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {t(uiCopy.bookingConfirm)}
             </button>
@@ -408,6 +493,10 @@ function BookingModal({ onClose }: { onClose: () => void }) {
                       {formatBookingDate(booking.date, locale)} · {booking.time}
                     </p>
                     <p className="mt-1 text-sm text-[var(--muted)]">
+                      <span className="font-semibold text-[var(--teal-dark)]">
+                        {poolLabel(bookingPoolOf(booking), locale)}
+                      </span>
+                      {" · "}
                       {session
                         ? bookingLessonLabel(session, locale)
                         : booking.lessonId}
@@ -435,13 +524,15 @@ function BookingModal({ onClose }: { onClose: () => void }) {
                           {t(uiCopy.bookingJoin)}
                         </a>
                       ) : null}
-                      <button
-                        type="button"
-                        onClick={() => cancelBooking(booking.id)}
-                        className="rounded-full border border-[var(--line)] px-3 py-1.5 text-xs font-semibold text-[var(--navy)] hover:border-[var(--danger)] hover:text-[var(--danger)]"
-                      >
-                        {t(uiCopy.bookingCancel)}
-                      </button>
+                      {canCancelBooking(booking, now) ? (
+                        <button
+                          type="button"
+                          onClick={() => cancelBooking(booking.id)}
+                          className="rounded-full border border-[var(--line)] px-3 py-1.5 text-xs font-semibold text-[var(--navy)] hover:border-[var(--danger)] hover:text-[var(--danger)]"
+                        >
+                          {t(uiCopy.bookingCancel)}
+                        </button>
+                      ) : null}
                     </div>
                   </article>
                 );
