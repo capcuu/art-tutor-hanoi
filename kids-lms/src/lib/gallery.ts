@@ -1,7 +1,7 @@
 import resources from "@/data/global-canvas-resources.json";
-import type { LocalizedString } from "./types";
+import type { ContestAgeGroup, LocalizedString } from "./types";
 
-export type ContestAgeGroup = "4–7" | "8–11" | "12–16";
+export type { ContestAgeGroup };
 export type StudioAgeBand = "6-9" | "10-14" | "15-18";
 export type GalleryFilter = "all" | ContestAgeGroup;
 

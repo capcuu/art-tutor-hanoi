@@ -5,11 +5,16 @@ export type WildPhase = "research" | "create" | "reflect" | "submit";
 
 export type LocalizedString = { vi: string; en: string };
 
+/** Global Canvas contest age group on sample artworks. */
+export type ContestAgeGroup = "4–7" | "8–11" | "12–16";
+
 export type ArtworkExample = {
   url: string;
   alt: LocalizedString;
   credit: string;
   note: LocalizedString;
+  /** Contest age band for TopBar ageBand filtering. */
+  ageGroup: ContestAgeGroup;
 };
 
 export type SessionContent = {

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { bookingConfig } from "@/data/bookingConfig";
 import { sessionListLabel, sessions, uiCopy } from "@/lib/content";
+import { studioBandToContestAge } from "@/lib/gallery";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { SessionContent } from "@/lib/types";
@@ -29,6 +30,11 @@ export function LessonView({ session }: Props) {
   const prev = sessions.find((s) => s.number === session.number - 1);
   const next = sessions.find((s) => s.number === session.number + 1);
   const nextUnlocked = next ? isUnlocked(next.number) : false;
+  const contestAge = studioBandToContestAge(ageBand);
+  const ageArtworks =
+    contestAge === "all"
+      ? session.artworks
+      : session.artworks.filter((art) => art.ageGroup === contestAge);
 
   if (!unlocked) {
     return (
@@ -127,13 +133,13 @@ export function LessonView({ session }: Props) {
         <WinningGallery mode="strip" />
       ) : null}
 
-      {session.artworks.length > 0 && (
+      {ageArtworks.length > 0 ? (
         <section className="animate-rise delay-2">
           <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
             {t(uiCopy.artworks)}
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {session.artworks.map((art) => (
+            {ageArtworks.map((art) => (
               <figure
                 key={art.url}
                 className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white/80"
@@ -155,7 +161,7 @@ export function LessonView({ session }: Props) {
             ))}
           </div>
         </section>
-      )}
+      ) : null}
 
       <section className="animate-rise delay-2">
         <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">

@@ -395,6 +395,7 @@ export const sessions: SessionContent[] = [
           en: "My Book of All Creatures by Josue",
         },
         credit: "Josue · Global Canvas 2026 · 1st, 4–7 Individual",
+        ageGroup: "4–7",
         note: {
           vi: "Ý đề rõ từ xa. Với Ecosystem Engineers, một hành động xây môi trường cũng phải đọc được ngay.",
           en: "The idea reads from afar. For Ecosystem Engineers, the building action must read just as fast.",
@@ -407,6 +408,7 @@ export const sessions: SessionContent[] = [
           en: "Who Will Save the Humans? by Dylan Zhang",
         },
         credit: "Dylan Zhang · Global Canvas 2026 · 1st, 8–11 Individual",
+        ageGroup: "8–11",
         note: {
           vi: "Một khoảnh khắc kể chuyện. Buổi 1: chọn một khoảnh khắc loài kỹ sư đang làm việc.",
           en: "One storytelling moment. Session 1: pick one moment of the engineer at work.",
@@ -419,6 +421,7 @@ export const sessions: SessionContent[] = [
           en: "Bees: The Keepers of Life — Ding Creative Workshops",
         },
         credit: "Ding Creative Workshops · Global Canvas 2026 · 1st, 8–11 Group",
+        ageGroup: "8–11",
         note: {
           vi: "Loài gắn với hệ quả môi trường. Ecosystem Engineers cần loài + chỗ nó đang đổi.",
           en: "Species tied to an environmental outcome. Ecosystem Engineers need species + the place being changed.",
@@ -497,6 +500,7 @@ export const sessions: SessionContent[] = [
           en: "Artwork by Carson Xu",
         },
         credit: "Carson Xu · Global Canvas 2026 · 1st, 12–16 Individual",
+        ageGroup: "12–16",
         note: {
           vi: "Chủ thể lớn, tư thế và nội dung rõ. Nghiên cứu đủ góc để vẽ được khối.",
           en: "Large subject, clear pose and content. Study enough angles to draw the mass.",
@@ -509,6 +513,7 @@ export const sessions: SessionContent[] = [
           en: "It's Not Just About Us by Elaine Fan",
         },
         credit: "Elaine Fan · Global Canvas 2026 · 3rd, 4–7 Individual",
+        ageGroup: "4–7",
         note: {
           vi: "Hình đơn giản vẫn kể được mối quan hệ loài–môi trường.",
           en: "Simple shapes can still tell the species–environment relationship.",
@@ -583,6 +588,7 @@ export const sessions: SessionContent[] = [
           en: "Protect — Stephenian Art Team",
         },
         credit: "Stephenian Art Team · Global Canvas 2026 · 2nd, 12–16 Group",
+        ageGroup: "12–16",
         note: {
           vi: "Hai khối lớn chia trang, khoảng trống có chủ đích.",
           en: "Two big masses divide the page; empty space is intentional.",
@@ -595,6 +601,7 @@ export const sessions: SessionContent[] = [
           en: "Wild Jungle Life in My Dream by Caroline",
         },
         credit: "Caroline · Global Canvas 2026 · 2nd, 12–16 Individual",
+        ageGroup: "12–16",
         note: {
           vi: "Hướng nhìn và mật độ chi tiết có tầng bậc — giữ tầng bậc đó trên bản nét.",
           en: "Eye path and detail density are layered — keep that layering in the line drawing.",
@@ -665,6 +672,7 @@ export const sessions: SessionContent[] = [
           en: "Artwork by Creative Hearts G01",
         },
         credit: "Creative Hearts G01 · Global Canvas 2026 · 1st, 4–7 Group",
+        ageGroup: "4–7",
         note: {
           vi: "Màu lớn rõ, ít vùng tranh nhau. Giữ 2–4 vùng màu chính.",
           en: "Clear big colors, little conflict. Keep 2–4 main color areas.",
@@ -677,6 +685,7 @@ export const sessions: SessionContent[] = [
           en: "Artwork by Oli and Bella",
         },
         credit: "Oli and Bella · Global Canvas 2026 · 1st, 12–16 Group",
+        ageGroup: "12–16",
         note: {
           vi: "Sáng–tối dẫn mắt trước khi thấy chi tiết. Đừng nhảy sang buổi 5 sớm.",
           en: "Light–dark leads the eye before detail. Don’t jump to session 5 early.",
@@ -747,6 +756,7 @@ export const sessions: SessionContent[] = [
           en: "Bees: The Keepers of Life — detail richness",
         },
         credit: "Ding Creative Workshops · Global Canvas 2026 · 1st, 8–11 Group",
+        ageGroup: "8–11",
         note: {
           vi: "Chi tiết nằm trong cấu trúc lớn (ô tổ ong), không phá bố cục.",
           en: "Detail lives inside a large structure (honeycomb), not against the composition.",
@@ -759,6 +769,7 @@ export const sessions: SessionContent[] = [
           en: "One Rip at a Time by Run Xiong",
         },
         credit: "Run Xiong · Global Canvas 2026 · 3rd, 12–16 Individual",
+        ageGroup: "12–16",
         note: {
           vi: "Siết một–hai điểm chính thay vì phủ kín.",
           en: "Tighten one or two accents instead of covering everything.",
