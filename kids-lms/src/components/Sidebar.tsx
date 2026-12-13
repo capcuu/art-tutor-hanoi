@@ -34,17 +34,19 @@ export function Sidebar() {
 
   return (
     <aside className="flex w-full flex-col border-b border-[var(--line)] bg-white/55 lg:w-[300px] lg:shrink-0 lg:border-b-0 lg:border-r">
-      <div className="border-b border-[var(--line)] px-5 py-5">
+      <div className="border-b border-[var(--line)] px-5 py-6">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--teal-dark)]">
           {t(uiCopy.progress)}
         </p>
-        <h2 className="mt-1 font-[family-name:var(--font-display)] text-xl leading-tight text-[var(--navy)]">
+        <h2 className="mt-2 font-[family-name:var(--font-display)] text-xl leading-snug text-[var(--navy)]">
           {t(courseMeta.title)}
         </h2>
-        <p className="mt-1 text-sm text-[var(--muted)]">{t(courseMeta.theme)}</p>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+          {t(courseMeta.theme)}
+        </p>
 
-        <div className="mt-4">
-          <div className="mb-1.5 flex items-center justify-between text-xs text-[var(--muted)]">
+        <div className="mt-5">
+          <div className="mb-2 flex items-center justify-between text-xs text-[var(--muted)]">
             <span>
               {passedCount} {t(uiCopy.of)} {sessions.length} Pass
             </span>
@@ -56,17 +58,17 @@ export function Sidebar() {
               style={{ width: `${pct}%` }}
             />
           </div>
-          <p className="mt-2 text-xs text-[var(--muted)]">
+          <p className="mt-2.5 text-xs leading-relaxed text-[var(--muted)]">
             {state.unlockedThrough} / {sessions.length} {t(uiCopy.unlocked)}
           </p>
         </div>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-3" aria-label={t(uiCopy.sessions)}>
-        <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
+      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={t(uiCopy.sessions)}>
+        <p className="mb-3 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
           {t(uiCopy.sessions)}
         </p>
-        <ul className="space-y-1">
+        <ul className="space-y-2.5">
           {sessions.map((session) => {
             const unlocked = isUnlocked(session.number);
             const sub = getSubmission(session.id);
@@ -83,10 +85,10 @@ export function Sidebar() {
                     : "open";
 
             const itemClass = active
-              ? "rounded-xl bg-[var(--navy)] px-2.5 py-2.5 text-white shadow-[0_12px_28px_-18px_rgba(26,58,92,0.9)]"
+              ? "rounded-xl bg-[var(--navy)] px-3 py-3.5 text-white shadow-[0_12px_28px_-18px_rgba(26,58,92,0.9)]"
               : unlocked
-                ? "rounded-xl px-2.5 py-2.5 transition-colors hover:bg-[var(--mint)]"
-                : "cursor-not-allowed rounded-xl px-2.5 py-2.5 opacity-55";
+                ? "rounded-xl px-3 py-3.5 transition-colors hover:bg-[var(--mint)]"
+                : "cursor-not-allowed rounded-xl px-3 py-3.5 opacity-55";
 
             const content = (
               <span className="flex gap-3">
@@ -100,7 +102,7 @@ export function Sidebar() {
                     {t(uiCopy.sessions)} {session.number}
                   </span>
                   <span
-                    className={`mt-0.5 block text-sm leading-snug ${
+                    className={`mt-1.5 block text-sm leading-relaxed ${
                       active
                         ? "text-white"
                         : unlocked
@@ -110,7 +112,7 @@ export function Sidebar() {
                   >
                     {t(session.title)}
                   </span>
-                  <span className="mt-1 flex flex-wrap gap-1">
+                  <span className="mt-2 flex flex-wrap gap-1.5">
                     {session.wildPhases.map((phase) => (
                       <span
                         key={phase}

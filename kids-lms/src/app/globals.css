@@ -32,6 +32,7 @@ body {
     linear-gradient(180deg, #f4faf9 0%, var(--bg) 42%, #e7f0f4 100%);
   color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
+  line-height: 1.65;
   min-height: 100vh;
 }
 

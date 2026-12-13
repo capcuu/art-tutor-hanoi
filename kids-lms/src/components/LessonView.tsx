@@ -41,9 +41,9 @@ export function LessonView({ session }: Props) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <div className="mx-auto max-w-3xl space-y-10">
       <header className="animate-rise">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <span className="rounded-full bg-[var(--navy)] px-3 py-1 text-xs font-semibold text-white">
             {t(uiCopy.sessions)} {session.number}
           </span>
@@ -56,14 +56,14 @@ export function LessonView({ session }: Props) {
             </span>
           ))}
         </div>
-        <h1 className="mt-3 font-[family-name:var(--font-display)] text-3xl leading-tight text-[var(--navy)] sm:text-4xl">
+        <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl leading-snug text-[var(--navy)] sm:text-4xl">
           {t(session.title)}
         </h1>
-        <p className="mt-2 text-base text-[var(--muted)] sm:text-lg">
+        <p className="mt-3 text-base leading-7 text-[var(--muted)] sm:text-lg sm:leading-8">
           {t(session.subtitle)}
         </p>
         {session.note && (
-          <p className="mt-4 rounded-xl border border-[var(--line)] bg-white/70 px-4 py-3 text-sm text-[var(--navy)]">
+          <p className="mt-5 rounded-xl border border-[var(--line)] bg-white/70 px-4 py-4 text-sm leading-relaxed text-[var(--navy)]">
             <span className="font-semibold text-[var(--teal-dark)]">
               {t(uiCopy.sessionNote)}:{" "}
             </span>
@@ -73,14 +73,14 @@ export function LessonView({ session }: Props) {
       </header>
 
       <section className="animate-rise delay-1">
-        <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--navy)]">
           {t(uiCopy.theory)}
         </h2>
-        <ol className="mt-3 space-y-3">
+        <ol className="mt-5 space-y-4">
           {session.theory.map((item, i) => (
             <li
               key={i}
-              className="flex gap-3 text-sm leading-relaxed text-[var(--ink)] sm:text-base"
+              className="flex gap-3 text-sm leading-7 text-[var(--ink)] sm:text-base"
             >
               <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--sky)] text-xs font-bold text-[var(--navy)]">
                 {i + 1}

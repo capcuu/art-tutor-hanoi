@@ -19,8 +19,8 @@ export function CourseHome() {
     sessions[0];
 
   return (
-    <div className="space-y-12">
-      <section className="animate-rise relative -mx-4 overflow-hidden sm:-mx-6 lg:-mx-8 lg:rounded-none">
+    <div className="space-y-16">
+      <section className="animate-rise relative -mx-4 overflow-hidden sm:-mx-6 lg:-mx-10 lg:rounded-none">
         <div
           className="absolute inset-0 scale-105"
           style={{
@@ -31,20 +31,20 @@ export function CourseHome() {
           aria-hidden
         />
         <div className="absolute inset-0 bg-[linear-gradient(105deg,rgba(26,58,92,0.92)_0%,rgba(26,58,92,0.78)_38%,rgba(61,184,176,0.35)_100%)]" />
-        <div className="relative px-5 py-14 sm:px-8 sm:py-16 lg:px-10 lg:py-20">
+        <div className="relative px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
             {t(uiCopy.sampleData)}
           </p>
-          <p className="mt-4 font-[family-name:var(--font-display)] text-5xl leading-[1.02] text-white sm:text-6xl">
+          <p className="mt-5 font-[family-name:var(--font-display)] text-5xl leading-[1.12] text-white sm:text-6xl">
             {t(uiCopy.brand)}
           </p>
-          <h1 className="mt-3 max-w-2xl font-[family-name:var(--font-display)] text-2xl text-white/95 sm:text-3xl">
+          <h1 className="mt-4 max-w-2xl font-[family-name:var(--font-display)] text-2xl leading-snug text-white/95 sm:text-3xl">
             {t(courseMeta.title)} · {t(courseMeta.theme)}
           </h1>
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
+          <p className="mt-5 max-w-xl text-sm leading-7 text-white/85 sm:text-base sm:leading-8">
             {t(courseMeta.summary)}
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-10 flex flex-wrap gap-3">
             <Link
               href={`/sessions/${continueSession.id}`}
               className="rounded-full bg-[var(--teal)] px-6 py-3 text-sm font-semibold text-white shadow-[0_16px_32px_-14px_rgba(61,184,176,1)] transition hover:bg-[var(--teal-dark)]"
@@ -62,17 +62,21 @@ export function CourseHome() {
               {t(uiCopy.openContest)}
             </a>
           </div>
-          <p className="mt-5 text-xs text-white/65">{t(courseMeta.wildAtArtNote)}</p>
-          <p className="mt-6 text-[11px] text-white/50">{courseMeta.heroImage.credit}</p>
+          <p className="mt-6 text-xs leading-relaxed text-white/65">
+            {t(courseMeta.wildAtArtNote)}
+          </p>
+          <p className="mt-4 text-[11px] leading-relaxed text-white/50">
+            {courseMeta.heroImage.credit}
+          </p>
         </div>
       </section>
 
-      <section className="animate-rise delay-1 grid gap-6 border-y border-[var(--line)] py-6 sm:grid-cols-3">
+      <section className="animate-rise delay-1 grid gap-8 border-y border-[var(--line)] py-10 sm:grid-cols-3 sm:gap-10">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
             {t(uiCopy.factsTitle)}
           </p>
-          <p className="mt-1 text-sm font-medium text-[var(--navy)]">
+          <p className="mt-2.5 text-sm font-medium leading-relaxed text-[var(--navy)]">
             {t(courseMeta.organizer)}
           </p>
         </div>
@@ -80,7 +84,7 @@ export function CourseHome() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
             Deadline
           </p>
-          <p className="mt-1 text-sm font-medium text-[var(--navy)]">
+          <p className="mt-2.5 text-sm font-medium leading-relaxed text-[var(--navy)]">
             {t(courseMeta.deadline)}
           </p>
         </div>
@@ -88,27 +92,27 @@ export function CourseHome() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
             Ages
           </p>
-          <p className="mt-1 text-sm font-medium text-[var(--navy)]">
+          <p className="mt-2.5 text-sm font-medium leading-relaxed text-[var(--navy)]">
             {t(courseMeta.ages)}
           </p>
         </div>
       </section>
 
       <section className="animate-rise delay-2">
-        <h2 className="font-[family-name:var(--font-display)] text-3xl text-[var(--navy)]">
+        <h2 className="font-[family-name:var(--font-display)] text-3xl leading-snug text-[var(--navy)]">
           {t(uiCopy.sessions)}
         </h2>
-        <p className="mt-1 text-sm text-[var(--muted)]">
+        <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
           Research → Create → Reflect → Submit
         </p>
-        <ol className="mt-6 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+        <ol className="mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {sessions.map((session) => {
             const unlocked = isUnlocked(session.number);
             const sub = getSubmission(session.id);
             return (
               <li
                 key={session.id}
-                className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
+                className="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between"
               >
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
@@ -116,10 +120,10 @@ export function CourseHome() {
                     {sub?.status === "pass" && ` · ${t(uiCopy.statusLabels.pass)}`}
                     {sub?.status === "pending" && ` · ${t(uiCopy.statusLabels.pending)}`}
                   </p>
-                  <p className="mt-1 text-lg font-medium text-[var(--navy)]">
+                  <p className="mt-2 text-lg font-medium leading-snug text-[var(--navy)]">
                     {t(session.title)}
                   </p>
-                  <p className="mt-0.5 text-sm text-[var(--muted)]">
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
                     {session.wildPhases.map((p) => t(uiCopy.phases[p])).join(" · ")}
                   </p>
                 </div>
@@ -142,15 +146,15 @@ export function CourseHome() {
       </section>
 
       <section className="animate-rise delay-3">
-        <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--navy)]">
           {t(uiCopy.checklist)}
         </h2>
-        <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[var(--ink)]">
+        <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink)]">
           {checklist.map((item, i) => (
             <li key={i}>{t(item)}</li>
           ))}
         </ol>
-        <div className="mt-5 flex flex-wrap gap-4">
+        <div className="mt-7 flex flex-wrap gap-4">
           <a
             href={courseMeta.formUrls.individual}
             target="_blank"
