@@ -23,7 +23,7 @@ type Props = {
 };
 
 export function LessonView({ session }: Props) {
-  const { t, locale } = useAppUi();
+  const { t, locale, ageBand } = useAppUi();
   const { isUnlocked } = useProgress();
   const unlocked = isUnlocked(session.number);
   const prev = sessions.find((s) => s.number === session.number - 1);
@@ -161,23 +161,18 @@ export function LessonView({ session }: Props) {
         <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
           {session.isIntro ? t(uiCopy.introLabel) : t(uiCopy.examples)}
         </h2>
-        <div className="mt-3 grid gap-3">
-          {(["6-9", "10-14", "15-18"] as const).map((band) => (
-            <div
-              key={band}
-              className="rounded-xl border border-[var(--line)] bg-white/70 px-4 py-3"
-            >
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
-                {t(uiCopy.ageBands[band])}
-              </p>
-              <p className="mt-1 text-sm text-[var(--ink)]">
-                {t(session.examples[band])}
-              </p>
-              <p className="mt-2 text-xs text-[var(--muted)]">
-                {t(uiCopy.difficulty)}: {t(session.difficulty[band])}
-              </p>
-            </div>
-          ))}
+        <div className="mt-3">
+          <div className="rounded-xl border border-[var(--line)] bg-white/70 px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+              {t(uiCopy.ageBands[ageBand])}
+            </p>
+            <p className="mt-1 text-sm text-[var(--ink)]">
+              {t(session.examples[ageBand])}
+            </p>
+            <p className="mt-2 text-xs text-[var(--muted)]">
+              {t(uiCopy.difficulty)}: {t(session.difficulty[ageBand])}
+            </p>
+          </div>
         </div>
       </section>
 
