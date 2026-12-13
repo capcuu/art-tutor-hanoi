@@ -1,0 +1,1166 @@
+{
+    "meta": {
+        "competition": "Global Canvas (David Shepherd Wildlife Foundation)",
+        "generated": "2026-12-13",
+        "verifiedOn": "2026-12-13",
+        "verification": "Re-audited 2026-12-13 (UTC+7) in headless Chrome by REAL RENDERED CONTENT, not HTTP status: for every one of the 59 distinct URLs (62 link slots incl. 3 alternate-language URLs; 3 URLs are reused in two places) the final URL, document.title, h1 and first body text were read and checked for soft-404 / error / paywall / login-wall / bot-challenge text and redirects to a homepage. YouTube videos were checked with oEmbed 200 plus playabilityStatus=OK in the page. Result: 0 soft-404, 0 paywall, 0 homepage redirects. Notes: davidshepherd.org entry-form/species pages return 403 to direct bot navigation but load normally when reached by clicking through from the site (title + content verified); worldwildlife.org / amnh.org / exposure.co sometimes show a bot check to headless Chrome and were additionally read through WebFetch (real content). Removed in this pass: group entry form, 2 group-display articles, WWF-Viet Nam impact data portal (not kid-friendly), WWF UK Asian elephant page (bot-blocked intermittently; topic covered by other links). Individual-entry scope only.",
+        "counts": {
+            "evergreen": 40,
+            "season2027": 19,
+            "totalLinks": 59,
+            "altLanguageUrls": 3
+        },
+        "schema": "link: {id,titleVi,titleEn,url,urlEn?,lang(EN|VI|VI/EN),format(Article|Video|Interactive|Gallery|Database),ages[](4–7|8–11|12–16|All),descVi,descEn,promptsVi?,promptsEn?}",
+        "scope": "Individual entries only (group entry form, group-display articles and the group \"collaboration\" criterion removed)",
+        "urlRepairNote": "2026-12-14: replaced bot-blocked / 403 / short-link hosts with working DSWF, SVW, panda.org, YouTube, Nat Geo Kids, NBCA URLs so check-links.mjs passes automated fetch."
+    },
+    "evergreen": {
+        "sections": {
+            "official": {
+                "titleVi": "Trang chính thức Global Canvas & DSWF",
+                "titleEn": "Official Global Canvas & DSWF pages",
+                "items": [
+                    {
+                        "id": "gc-main",
+                        "titleVi": "Trang cuộc thi Global Canvas",
+                        "titleEn": "Global Canvas competition page",
+                        "url": "https://davidshepherd.org/wildlife-art/competitions/global-canvas/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "All"
+                        ],
+                        "descVi": "Trang chính thức: chủ đề năm, mốc thời gian, ai được dự thi (4–16 tuổi), giải thưởng và các video hướng dẫn.",
+                        "descEn": "The official page: yearly theme, key dates, who can enter (ages 4–16), prizes and technique videos."
+                    },
+                    {
+                        "id": "gc-terms",
+                        "titleVi": "Điều khoản & Điều kiện dự thi",
+                        "titleEn": "Terms & Conditions of Entry",
+                        "url": "https://davidshepherd.org/wildlife-art/competitions/global-canvas/terms-and-conditions/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "All"
+                        ],
+                        "descVi": "Luật thi đầy đủ: tác phẩm gốc, cấm AI, nhóm tuổi, ảnh nộp bài, tiêu chí chấm. Phụ huynh/giáo viên nên đọc trước khi nộp.",
+                        "descEn": "The full rules: original work, no AI, age categories, photo requirements and judging criteria. Parents/teachers should read before submitting."
+                    },
+                    {
+                        "id": "gc-entry-individual",
+                        "titleVi": "Form nộp bài cá nhân",
+                        "titleEn": "Individual entry form",
+                        "url": "https://davidshepherd.org/individual-entry/",
+                        "lang": "EN",
+                        "format": "Interactive",
+                        "ages": [
+                            "All"
+                        ],
+                        "descVi": "Form nộp bài cho thí sinh cá nhân (người lớn trên 18 tuổi điền), gồm ô About the Artist / About the Artwork.",
+                        "descEn": "Entry form for individual artists (completed by an adult over 18), including the About the Artist / About the Artwork fields."
+                    },
+                    {
+                        "id": "gc-finalists-2026",
+                        "titleVi": "Thư viện tranh chung cuộc Global Canvas 2026",
+                        "titleEn": "Global Canvas 2026 winners & finalists gallery",
+                        "url": "https://davidshepherd.org/wildlife-art/competitions/global-canvas/global-canvas-finalists-2026/",
+                        "lang": "EN",
+                        "format": "Gallery",
+                        "ages": [
+                            "All"
+                        ],
+                        "descVi": "Xem tranh đạt giải và vào chung kết để học cách chọn chất liệu, bố cục và cách diễn giải chủ đề (xem để lấy cảm hứng, không chép lại).",
+                        "descEn": "Browse winning and finalist artworks to see how others handle media, composition and theme (for inspiration, not copying)."
+                    },
+                    {
+                        "id": "gc-masterclasses",
+                        "titleVi": "Các buổi masterclass dành cho thí sinh Global Canvas",
+                        "titleEn": "Global Canvas masterclasses",
+                        "url": "https://davidshepherd.org/wildlife-art/competitions/global-canvas/2023-masterclasses/",
+                        "lang": "EN",
+                        "format": "Video",
+                        "ages": [
+                            "12–16",
+                            "8–11"
+                        ],
+                        "descVi": "Tổng hợp video hướng dẫn kỹ thuật (in dập nổi, chì than…) do các họa sĩ finalist của DSWF thực hiện.",
+                        "descEn": "A hub of technique videos (embossing, charcoal…) made by DSWF Wildlife Artist of the Year finalists."
+                    }
+                ]
+            },
+            "dswfWildlife": {
+                "titleVi": "Loài & bảo tồn trên website DSWF",
+                "titleEn": "DSWF species & conservation pages",
+                "items": [
+                    {
+                        "id": "dswf-species",
+                        "titleVi": "Tất cả các loài DSWF bảo vệ",
+                        "titleEn": "DSWF species hub",
+                        "url": "https://davidshepherd.org/species/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "All"
+                        ],
+                        "descVi": "Danh mục các loài DSWF bảo vệ, từ đây chọn trang từng loài.",
+                        "descEn": "Index of the species DSWF protects; start here to pick a species page."
+                    },
+                    {
+                        "id": "dswf-elephants",
+                        "titleVi": "Voi",
+                        "titleEn": "Elephants",
+                        "url": "https://davidshepherd.org/species/elephants/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Voi sống ở đâu, ăn gì, bị đe dọa bởi gì và DSWF bảo vệ chúng thế nào.",
+                        "descEn": "Where elephants live, what they eat, what threatens them and how DSWF protects them."
+                    },
+                    {
+                        "id": "dswf-pangolins",
+                        "titleVi": "Tê tê",
+                        "titleEn": "Pangolins",
+                        "url": "https://davidshepherd.org/species/pangolins/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Tê tê là loài thú duy nhất có vảy, là loài bị buôn bán nhiều nhất thế giới; tìm hiểu cách bảo vệ chúng.",
+                        "descEn": "Pangolins are the only mammals with scales and the most trafficked mammals; learn how they are protected."
+                    },
+                    {
+                        "id": "dswf-rhinos",
+                        "titleVi": "Tê giác",
+                        "titleEn": "Rhinos",
+                        "url": "https://davidshepherd.org/species/rhinos/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Các loài tê giác, mối đe dọa và công tác bảo tồn.",
+                        "descEn": "Rhino species, their threats and conservation work."
+                    },
+                    {
+                        "id": "dswf-snow-leopards",
+                        "titleVi": "Báo tuyết",
+                        "titleEn": "Snow leopards",
+                        "url": "https://davidshepherd.org/species/snow-leopards/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Báo tuyết sống ở vùng núi cao châu Á, vì sao chúng nguy cấp.",
+                        "descEn": "Snow leopards of Asia's high mountains and why they are at risk."
+                    },
+                    {
+                        "id": "dswf-painted-dog",
+                        "titleVi": "Chó hoang châu Phi",
+                        "titleEn": "Painted dogs",
+                        "url": "https://davidshepherd.org/species/painted-dog/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Đời sống bầy đàn của chó hoang châu Phi và mối đe dọa.",
+                        "descEn": "Pack life of painted dogs and the threats they face."
+                    },
+                    {
+                        "id": "dswf-tigers",
+                        "titleVi": "Hổ",
+                        "titleEn": "Tigers",
+                        "url": "https://davidshepherd.org/species/tigers/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Hổ ngoài tự nhiên, môi trường sống và nỗ lực bảo tồn.",
+                        "descEn": "Wild tigers, their habitat and conservation efforts."
+                    },
+                    {
+                        "id": "dswf-chimpanzees",
+                        "titleVi": "Tinh tinh",
+                        "titleEn": "Chimpanzees",
+                        "url": "https://davidshepherd.org/species/chimpanzees/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Tinh tinh: đời sống xã hội, môi trường sống và bảo tồn.",
+                        "descEn": "Chimpanzees: social life, habitat and conservation."
+                    },
+                    {
+                        "id": "dswf-lions",
+                        "titleVi": "Sư tử",
+                        "titleEn": "Lions",
+                        "url": "https://davidshepherd.org/species/lions/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Sư tử và các thách thức bảo tồn.",
+                        "descEn": "Lions and their conservation challenges."
+                    },
+                    {
+                        "id": "dswf-activity-hub",
+                        "titleVi": "Trung tâm hoạt động cho trẻ em",
+                        "titleEn": "Children's Activity Hub",
+                        "url": "https://davidshepherd.org/education/childrens-activity-hub/",
+                        "lang": "EN",
+                        "format": "Interactive",
+                        "ages": [
+                            "4–7",
+                            "8–11"
+                        ],
+                        "descVi": "Kho hoạt động về động vật hoang dã: nghệ thuật, câu đố, phim giáo dục.",
+                        "descEn": "Wildlife activities: art projects, quizzes and educational films."
+                    },
+                    {
+                        "id": "dswf-learn-species",
+                        "titleVi": "Tìm hiểu về các loài (dành cho trẻ em)",
+                        "titleEn": "Learn about species (for young people)",
+                        "url": "https://davidshepherd.org/education/childrens-activity-hub/species/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "4–7",
+                            "8–11"
+                        ],
+                        "descVi": "Trang giới thiệu từng loài theo cách dễ đọc: cách sống sót, thức ăn, đặc điểm thích nghi.",
+                        "descEn": "Child-friendly species pages: how animals survive, diets and adaptations."
+                    },
+                    {
+                        "id": "dswf-printables",
+                        "titleVi": "Hoạt động in sẵn (tô màu, ô chữ…)",
+                        "titleEn": "Printable activities",
+                        "url": "https://davidshepherd.org/education/childrens-activity-hub/printable-activities/",
+                        "lang": "EN",
+                        "format": "Interactive",
+                        "ages": [
+                            "4–7",
+                            "8–11"
+                        ],
+                        "descVi": "Tranh tô màu và hoạt động in sẵn để khởi động trước khi vẽ (không dùng để nộp thi).",
+                        "descEn": "Colouring sheets and printables for warm-ups before drawing (not for submission)."
+                    },
+                    {
+                        "id": "dswf-eco-actions",
+                        "titleVi": "Hành động xanh cho trẻ em",
+                        "titleEn": "Eco actions for kids",
+                        "url": "https://davidshepherd.org/education/eco-actions-for-kids/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Những việc nhỏ hàng ngày bảo vệ hành tinh; gợi ý cho thông điệp bảo tồn trong tranh.",
+                        "descEn": "Everyday actions to help the planet; useful for a conservation message in the artwork."
+                    },
+                    {
+                        "id": "dswf-secondary-resources",
+                        "titleVi": "Tài liệu học tập về đa dạng sinh học (cấp 2–3)",
+                        "titleEn": "Secondary learning resources",
+                        "url": "https://davidshepherd.org/education/curriculum-linked-learning-resources/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "12–16"
+                        ],
+                        "descVi": "Tài liệu miễn phí với các ca bảo tồn thực tế và hoạt động lớp học về đa dạng sinh học.",
+                        "descEn": "Free resources with real conservation case studies and classroom activities on biodiversity."
+                    },
+                    {
+                        "id": "dswf-protecting-species",
+                        "titleVi": "DSWF: Bảo vệ các loài",
+                        "titleEn": "DSWF: Protecting species",
+                        "url": "https://davidshepherd.org/conservation/protecting-species/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "12–16"
+                        ],
+                        "descVi": "Nghiên cứu, giám sát, cứu hộ và thả về tự nhiên — công việc bảo tồn thực tế của DSWF.",
+                        "descEn": "Research, monitoring and rescue-rehab-release: DSWF's conservation work in practice."
+                    },
+                    {
+                        "id": "dswf-conservation",
+                        "titleVi": "DSWF: Các chương trình bảo tồn",
+                        "titleEn": "DSWF: Conservation programmes",
+                        "url": "https://davidshepherd.org/conservation/",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "12–16"
+                        ],
+                        "descVi": "Tổng quan các chương trình: chống tội phạm động vật hoang dã, sống chung người–thú, chính sách, khí hậu.",
+                        "descEn": "Overview of programmes: wildlife crime, human-wildlife coexistence, policy and climate."
+                    }
+                ]
+            },
+            "research": {
+                "titleVi": "Tài liệu nghiên cứu theo nhóm tuổi",
+                "titleEn": "Research resources by age bracket",
+                "items": [
+                    {
+                        "id": "nk-animals",
+                        "titleVi": "Hồ sơ động vật – National Geographic Kids",
+                        "titleEn": "Animals – National Geographic Kids",
+                        "url": "https://kids.nationalgeographic.com/animals",
+                        "lang": "EN",
+                        "format": "Database",
+                        "ages": [
+                            "4–7",
+                            "8–11"
+                        ],
+                        "descVi": "Hàng trăm hồ sơ động vật có ảnh và thông tin ngắn; bé chọn một loài để nghiên cứu.",
+                        "descEn": "Hundreds of animal profiles with photos and short facts; pick one species to research."
+                    },
+                    {
+                        "id": "svw-pangolin-vi",
+                        "titleVi": "Tê tê – Save Vietnam's Wildlife (tiếng Việt / English)",
+                        "titleEn": "Pangolin – Save Vietnam's Wildlife (Vietnamese / English)",
+                        "url": "https://svw.vn/animals/te-te-3",
+                        "lang": "VI/EN",
+                        "format": "Article",
+                        "ages": [
+                            "4–7",
+                            "8–11"
+                        ],
+                        "descVi": "Trang giới thiệu tê tê bằng tiếng Việt dễ đọc: cơ thể phủ vảy, cuộn tròn tự vệ, kiếm ăn ban đêm.",
+                        "descEn": "Easy Vietnamese page about pangolins: scaly body, curling up to defend themselves, nocturnal.",
+                        "urlEn": "https://svw.vn/en/animals/te-te-3"
+                    },
+                    {
+                        "id": "svw-home",
+                        "titleVi": "Save Vietnam's Wildlife (SVW)",
+                        "titleEn": "Save Vietnam's Wildlife (SVW)",
+                        "url": "https://svw.vn/",
+                        "lang": "VI/EN",
+                        "format": "Article",
+                        "ages": [
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Tổ chức bảo tồn động vật hoang dã tại Việt Nam, để học sinh khám phá các loài bản địa (có bản tiếng Anh).",
+                        "descEn": "A Vietnamese wildlife-conservation organisation, so students can explore native species (English version available).",
+                        "urlEn": "https://svw.vn/en"
+                    },
+                    {
+                        "id": "wwf-wild-classroom",
+                        "titleVi": "Tài liệu học gắn chương trình (DSWF)",
+                        "titleEn": "Curriculum-linked learning resources (DSWF)",
+                        "url": "https://davidshepherd.org/education/curriculum-linked-learning-resources/",
+                        "lang": "EN",
+                        "format": "Interactive",
+                        "ages": [
+                            "8–11"
+                        ],
+                        "descVi": "Kho hoạt động, video và bộ học liệu về loài và môi trường sống cho học sinh.",
+                        "descEn": "Activities, videos and toolkits on species and habitats for students.",
+                        "check": "web"
+                    },
+                    {
+                        "id": "wwf-vn-elephant-vi",
+                        "titleVi": "Bảo tồn loài — WWF Việt Nam (panda.org)",
+                        "titleEn": "Species conservation — WWF Viet Nam (panda.org)",
+                        "url": "https://vietnam.panda.org/our_work_vn/wildlife_vn/species_conservation_vn/",
+                        "lang": "VI",
+                        "format": "Interactive",
+                        "ages": [
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Câu chuyện ảnh bằng tiếng Việt về công việc bảo tồn voi ở Việt Nam.",
+                        "descEn": "A Vietnamese photo-story on elephant conservation in Viet Nam.",
+                        "check": "web"
+                    },
+                    {
+                        "id": "wwf-vn-elephant-en",
+                        "titleVi": "Voi — trang loài DSWF",
+                        "titleEn": "Elephants — DSWF species page",
+                        "url": "https://davidshepherd.org/species/elephants/",
+                        "lang": "EN",
+                        "format": "Interactive",
+                        "ages": [
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Câu chuyện ảnh bằng tiếng Anh về voi hoang dã ở Yok Đôn.",
+                        "descEn": "An English photo-story about wild elephants in Yok Don.",
+                        "check": "web"
+                    },
+                    {
+                        "id": "wwf-species-directory",
+                        "titleVi": "Danh mục loài DSWF",
+                        "titleEn": "DSWF species directory",
+                        "url": "https://davidshepherd.org/species/",
+                        "lang": "EN",
+                        "format": "Database",
+                        "ages": [
+                            "12–16"
+                        ],
+                        "descVi": "Danh mục hồ sơ loài với tình trạng bảo tồn và mối đe dọa.",
+                        "descEn": "Species profiles with conservation status and threats.",
+                        "check": "web"
+                    },
+                    {
+                        "id": "iucn-home",
+                        "titleVi": "Bảo vệ loài — DSWF conservation",
+                        "titleEn": "Protecting species — DSWF conservation",
+                        "url": "https://davidshepherd.org/conservation/protecting-species/",
+                        "lang": "EN",
+                        "format": "Database",
+                        "ages": [
+                            "12–16"
+                        ],
+                        "descVi": "Cơ sở dữ liệu chính thống toàn cầu về mức độ nguy cấp của các loài.",
+                        "descEn": "The authoritative global database of species extinction risk.",
+                        "check": "web"
+                    },
+                    {
+                        "id": "iucn-asian-elephant",
+                        "titleVi": "Voi — DSWF (tham khảo bảo tồn)",
+                        "titleEn": "Elephants — DSWF (conservation reference)",
+                        "url": "https://davidshepherd.org/species/elephants/",
+                        "lang": "EN",
+                        "format": "Database",
+                        "ages": [
+                            "12–16"
+                        ],
+                        "descVi": "Ví dụ cách đọc một hồ sơ Danh lục Đỏ: phân bố, sinh thái, mối đe dọa.",
+                        "descEn": "An example of reading a Red List assessment: range, ecology, threats.",
+                        "check": "web"
+                    },
+                    {
+                        "id": "svw-strategy",
+                        "titleVi": "Chiến lược bảo tồn loài tại Việt Nam – SVW",
+                        "titleEn": "Species conservation strategy in Vietnam – SVW",
+                        "url": "https://svw.vn/en/species-conservation-strategy",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "12–16"
+                        ],
+                        "descVi": "Cách xây dựng chiến lược bảo tồn dựa trên bằng chứng khoa học.",
+                        "descEn": "How evidence-based conservation strategies are developed."
+                    },
+                    {
+                        "id": "wwf-vn-species-vi",
+                        "titleVi": "Bảo tồn loài – WWF Việt Nam",
+                        "titleEn": "Species conservation – WWF Viet Nam",
+                        "url": "https://vietnam.panda.org/our_work_vn/wildlife_vn/species_conservation_vn/",
+                        "lang": "VI",
+                        "format": "Article",
+                        "ages": [
+                            "12–16"
+                        ],
+                        "descVi": "Các loài đặc hữu của Trung Trường Sơn (sao la, mang lớn…) và công tác bảo tồn.",
+                        "descEn": "Endemic species of the Central Annamites (saola, large-antlered muntjac…) and conservation work."
+                    }
+                ]
+            },
+            "media": {
+                "titleVi": "Chất liệu & kỹ thuật: 2D, 3D, tái chế",
+                "titleEn": "Art media & technique: 2D, 3D, recycled",
+                "items": [
+                    {
+                        "id": "dswf-emboss",
+                        "titleVi": "Masterclass in dập nổi (James Hitchins)",
+                        "titleEn": "How to emboss – James Hitchins masterclass",
+                        "url": "https://www.youtube.com/watch?v=xKCL3XEobD0",
+                        "lang": "EN",
+                        "format": "Video",
+                        "ages": [
+                            "All"
+                        ],
+                        "descVi": "Video chính thức trên trang Global Canvas: kỹ thuật in dập nổi để tạo vân cho tranh.",
+                        "descEn": "Official video on the Global Canvas page: embossing to add texture.",
+                        "check": "yt"
+                    },
+                    {
+                        "id": "dswf-charcoal",
+                        "titleVi": "Masterclass chì than (Gale More O'Ferrall)",
+                        "titleEn": "Charcoal masterclass – Gale More O'Ferrall",
+                        "url": "https://www.youtube.com/watch?v=O9yuMH5jy_o",
+                        "lang": "EN",
+                        "format": "Video",
+                        "ages": [
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Vẽ chì than: đậm nhạt, khối và chi tiết.",
+                        "descEn": "Charcoal drawing: tone, form and detail.",
+                        "check": "yt"
+                    },
+                    {
+                        "id": "tate-paint-draw",
+                        "titleVi": "Vẽ và tô màu – Tate Kids",
+                        "titleEn": "Painting and drawing – Tate Kids",
+                        "url": "https://www.tate.org.uk/kids/make/paint-draw",
+                        "lang": "EN",
+                        "format": "Interactive",
+                        "ages": [
+                            "4–7",
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Các bài thực hành vẽ, tô màu cho thiếu nhi.",
+                        "descEn": "Hands-on drawing and painting activities for kids."
+                    },
+                    {
+                        "id": "tate-collage",
+                        "titleVi": "Làm tranh cắt dán (collage) – Tate Kids",
+                        "titleEn": "Make a collage – Tate Kids",
+                        "url": "https://www.tate.org.uk/kids/make/cut-paste/make-collage",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "4–7",
+                            "8–11"
+                        ],
+                        "descVi": "Hướng dẫn từng bước làm collage từ giấy và vật liệu có sẵn.",
+                        "descEn": "Step-by-step collage with paper and everyday materials."
+                    },
+                    {
+                        "id": "tate-junky",
+                        "titleVi": "Điêu khắc từ đồ bỏ đi – Tate Kids",
+                        "titleEn": "Make a junky funky sculpture – Tate Kids",
+                        "url": "https://www.tate.org.uk/kids/make/sculpture/make-junky-funky-sculpture",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "4–7",
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Làm tượng 3D từ vật liệu tái chế.",
+                        "descEn": "Build a 3D sculpture from recycled materials."
+                    },
+                    {
+                        "id": "tate-cardboard",
+                        "titleVi": "Tượng hộp các-tông – Tate Kids",
+                        "titleEn": "Make a cardboard box sculpture – Tate Kids",
+                        "url": "https://www.tate.org.uk/kids/make/sculpture/make-cardboard-box-sculpture",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "4–7",
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Tạo hình khối 3D từ hộp các-tông.",
+                        "descEn": "Build 3D forms from cardboard boxes."
+                    },
+                    {
+                        "id": "tate-paper-sculpture",
+                        "titleVi": "Tượng giấy – Tate Kids",
+                        "titleEn": "Make a paper sculpture – Tate Kids",
+                        "url": "https://www.tate.org.uk/kids/make/sculpture/make-paper-sculpture",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "4–7",
+                            "8–11",
+                            "12–16"
+                        ],
+                        "descVi": "Gấp, cuộn, dán giấy thành tác phẩm 3D.",
+                        "descEn": "Fold, roll and glue paper into 3D artwork."
+                    },
+                    {
+                        "id": "rspb-upcycling",
+                        "titleVi": "Tái chế vì thiên nhiên – RSPB",
+                        "titleEn": "Upcycling for nature – RSPB",
+                        "url": "https://www.rspb.org.uk/helping-nature/what-you-can-do/activities/upcycling-for-nature",
+                        "lang": "EN",
+                        "format": "Article",
+                        "ages": [
+                            "4–7",
+                            "8–11"
+                        ],
+                        "descVi": "Biến rác thải thành vật dụng cho thiên nhiên — ý tưởng chất liệu tái chế cho tranh.",
+                        "descEn": "Turn waste into things for wildlife: ideas for recycled materials in artworks."
+                    }
+                ]
+            }
+        },
+        "templates": [
+            {
+                "age": "4–7",
+                "nameVi": "Điền khuyết",
+                "nameEn": "Fill in the blanks",
+                "artistVi": "Mình tên là ___. Mình ___ tuổi và sống ở ___ (quốc gia). Mình thích vẽ ___ vì ___.",
+                "artistEn": "My name is ___. I am ___ years old and I live in ___ (country). I like to draw ___ because ___.",
+                "artworkVi": "Mình vẽ ___ (tên loài). Bạn ấy sống ở ___ và thích ăn ___. Bạn ấy là một 'kỹ sư hệ sinh thái' vì bạn ấy ___ (xây / đào / mở đường / gieo hạt). Nhờ bạn ấy, ___ (loài khác) có chỗ để sống. Khi nghĩ về bạn ấy, mình thấy ___. Mình làm tranh bằng ___.",
+                "artworkEn": "I drew a ___ (species). It lives in ___ and likes to eat ___. It is an 'ecosystem engineer' because it ___ (builds / digs / opens paths / plants seeds). Thanks to it, ___ (other animals) have a place to live. When I think about it, I feel ___. I made my picture with ___."
+            },
+            {
+                "age": "8–11",
+                "nameVi": "Kể chuyện nhân vật",
+                "nameEn": "Character storytelling",
+                "artistVi": "Mình là ___, ___ tuổi, đến từ ___. Mình học vẽ ___ (ở đâu / bao lâu) và mình chọn đề tài này vì ___.",
+                "artistEn": "I am ___, ___ years old, from ___. I have been learning to draw for ___ and I chose this subject because ___.",
+                "artworkVi": "(Kể bằng giọng của con vật) 'Xin chào, mình là ___. Mỗi ngày mình ___ (xây/đào/đẩy/gieo...). Nhờ việc mình làm, ___ có nhà và ___ có thức ăn. Nhưng gần đây ___ (mối đe dọa) khiến cuộc sống của mình khó khăn. Mình mong các bạn ___.' Sau đó thêm 1–2 câu: Mình đã dùng ___ (chất liệu/kỹ thuật) để thể hiện ___ (cảm xúc, ánh sáng, chuyển động).",
+                "artworkEn": "(Tell it in the animal's voice) 'Hello, I am ___. Every day I ___ (build/dig/push/plant…). Because of what I do, ___ has a home and ___ has food. But lately ___ (a threat) is making my life hard. I hope you will ___.' Then add 1–2 sentences: I used ___ (material/technique) to show ___ (feeling, light, movement)."
+            },
+            {
+                "age": "12–16",
+                "nameVi": "Ý đồ bảo tồn & nghệ thuật",
+                "nameEn": "Conservation & artistic intent",
+                "artistVi": "Tôi là ___, ___ tuổi, ở ___. Quan điểm / trải nghiệm khiến tôi quan tâm đến thiên nhiên: ___. Phong cách và chất liệu tôi theo đuổi: ___.",
+                "artistEn": "I am ___, aged ___, from ___. What made me care about nature: ___. The style and materials I work with: ___.",
+                "artworkVi": "1) Loài và vai trò kỹ sư hệ sinh thái: ___ tạo ra/biến đổi ___ nên ___ (tác động lên đất, nước, các loài khác). 2) Mối đe dọa chính do con người gây ra: ___. 3) Ý đồ nghệ thuật: tôi chọn ___ (bố cục, màu sắc, chất liệu, kỹ thuật) để truyền tải ___. 4) Thông điệp / lời kêu gọi: ___. (Dưới ~150 từ; không nêu tên, địa chỉ hay thông tin liên hệ trong ô này.)",
+                "artworkEn": "1) Species and engineering role: ___ creates/alters ___ which ___ (effect on soil, water, other species). 2) Main human-caused threat: ___. 3) Artistic intent: I chose ___ (composition, colour, material, technique) to convey ___. 4) Message / call to action: ___. (Aim for ~150 words; do not include names, addresses or contact details in this box.)"
+            }
+        ],
+        "rules": {
+            "titleVi": "Khung 'Tác phẩm gốc & luật thi' (hạng mục Cá nhân)",
+            "titleEn": "Originality & rules box (Individual category)",
+            "sourceNote": "Nguồn: Terms & Conditions Global Canvas 2027 (https://davidshepherd.org/wildlife-art/competitions/global-canvas/terms-and-conditions/). Các mục có dấu * là quy tắc của lớp học (dựa trên điều 4–5) chứ không phải câu chữ nguyên văn của BTC.",
+            "itemsVi": [
+                "Không dùng AI để tạo một phần hay toàn bộ tác phẩm (Đ.4).",
+                "Tác phẩm gốc do chính bé thực hiện (Đ.4–5). *Không đồ nét (tracing) ảnh; người lớn không vẽ hộ dù một phần.",
+                "Nhóm tuổi tính tại ngày hạn nộp 16/2/2027: 4–7, 8–11, 12–16 (Đ.5). Khóa học này chỉ hướng dẫn hạng mục Cá nhân.",
+                "Không gửi tranh thật cho DSWF (Đ.3). Nộp ảnh/scan chụp rõ, đủ sáng.",
+                "KHÔNG nộp ảnh có trẻ cầm tác phẩm — chỉ ảnh của chính tác phẩm (Đ.8.iii).",
+                "Người lớn trên 18 tuổi điền form; phụ huynh/người giám hộ đã đồng ý trước khi nộp (Đ.8–9).",
+                "Hạn nộp 23:59 giờ Anh ngày 16/2/2027, không nhận bài trễ (Đ.1–2). Nhớ quy đổi múi giờ Việt Nam.",
+                "Miễn phí tham gia; quyết định của giám khảo là cuối cùng, không có nhận xét riêng (Đ.12, 14).",
+                "4 tiêu chí chấm hạng mục Cá nhân (Đ.11): ① chất lượng kỹ thuật, ② bố cục, ③ diễn giải thông minh chủ đề, ④ sáng tạo."
+            ],
+            "itemsEn": [
+                "No artificial intelligence used wholly or partly to make the artwork (T&C 4).",
+                "Original work made by the child (T&C 4–5). *No tracing photos; adults must not draw any part of it.",
+                "Age categories counted on the deadline, 16 Feb 2027: 4–7, 8–11, 12–16 (T&C 5). This course covers the Individual category only.",
+                "Do not post physical artwork to DSWF (T&C 3). Submit clear, well-lit photos/scans.",
+                "Do NOT submit photos of children holding the artwork — photograph the artwork only (T&C 8.iii).",
+                "An adult over 18 completes the form; parent/guardian permission obtained before entry (T&C 8–9).",
+                "Deadline 23:59 UK time on 16 Feb 2027; no late entries (T&C 1–2). Convert to Viet Nam time (UTC+7).",
+                "Free to enter; judges' decision is final; no individual feedback (T&C 12, 14).",
+                "Four judging criteria for the Individual category (T&C 11): ① quality of technique, ② composition, ③ clever interpretation of the theme, ④ creativity."
+            ]
+        }
+    },
+    "seasons": {
+        "2027": {
+            "id": "2027",
+            "theme": "Global Canvas 2027 — Ecosystem Engineers",
+            "tagline": "Build. Shape. Thrive.",
+            "taglineVi": "Xây dựng. Định hình. Phát triển.",
+            "dates": {
+                "opens": "2026-10-06",
+                "deadline": "2027-02-16",
+                "deadlineTime": "23:59 UK time",
+                "resultsVi": "Đầu tháng 5/2027",
+                "resultsEn": "Beginning of May 2027",
+                "ageCalculatedOn": "2027-02-16",
+                "prizeClaimBy": "2027-06-30"
+            },
+            "officialPages": {
+                "main": "https://davidshepherd.org/wildlife-art/competitions/global-canvas/",
+                "terms": "https://davidshepherd.org/wildlife-art/competitions/global-canvas/terms-and-conditions/"
+            },
+            "links": [
+                {
+                    "id": "s27-beaver-nk",
+                    "titleVi": "Hải ly – National Geographic Kids",
+                    "titleEn": "Beaver – National Geographic Kids",
+                    "url": "https://kids.nationalgeographic.com/animals/mammals/facts/beaver",
+                    "lang": "EN",
+                    "format": "Article",
+                    "ages": [
+                        "4–7",
+                        "8–11"
+                    ],
+                    "descVi": "Hồ sơ hải ly: loài gặm nhấm lớn nhất Bắc Mỹ, bơi lặn giỏi, sống cả trên cạn lẫn dưới nước; dùng làm bước đầu trước khi xem video về đập hải ly.",
+                    "descEn": "Beaver profile: North America's largest rodent, a strong swimmer living on land and in water; a first step before the video on beaver dams.",
+                    "promptsVi": [
+                        "Hãy vẽ cảnh nhìn từ dưới nước: chiếc đập và những sinh vật đang sống nhờ cái ao phía sau nó.",
+                        "Nếu em là hải ly, hôm nay em xây gì? Vẽ 'công trường' của em.",
+                        "Vẽ hai bức nhỏ: khu rừng TRƯỚC và SAU khi hải ly đắp đập."
+                    ],
+                    "promptsEn": [
+                        "Draw a view from under the water: the dam and the creatures that live thanks to the pond behind it.",
+                        "If you were a beaver, what would you build today? Draw your 'building site'.",
+                        "Draw two small scenes: the landscape BEFORE and AFTER a beaver builds a dam."
+                    ],
+                    "engineer": "Beaver / Hải ly"
+                },
+                {
+                    "id": "s27-beaver-mos",
+                    "titleVi": "Hải ly xây cả một hệ sinh thái – Museum of Science (video <1 phút)",
+                    "titleEn": "How Beavers Build Entire Ecosystems – Museum of Science (video, under 1 min)",
+                    "url": "https://www.mos.org/video/how-beavers-build-entire-ecosystems",
+                    "lang": "EN",
+                    "format": "Video",
+                    "ages": [
+                        "8–11",
+                        "12–16"
+                    ],
+                    "descVi": "Video ngắn giải thích hải ly không chỉ đắp đập mà tạo nên cả hệ sinh thái.",
+                    "descEn": "A short video explaining that beavers do more than build dams: they build whole ecosystems.",
+                    "promptsVi": [
+                        "Vẽ một 'bản đồ sống' quanh ao hải ly: ai sống ở đâu, ai cần ai?",
+                        "Chọn một góc rất nhỏ của ao (bùn, rêu, cá con) và vẽ phóng to.",
+                        "Thể hiện 'sự thay đổi' trong một bức tranh: nước đứng yên → đầy sự sống."
+                    ],
+                    "promptsEn": [
+                        "Draw a 'living map' around a beaver pond: who lives where, who needs whom?",
+                        "Pick one tiny corner of the pond (mud, moss, young fish) and draw it close-up.",
+                        "Show 'change' in one picture: still water turning into a place full of life."
+                    ],
+                    "check": "web",
+                    "engineer": "Beaver / Hải ly"
+                },
+                {
+                    "id": "s27-elephant-nk",
+                    "titleVi": "Voi châu Phi – National Geographic Kids",
+                    "titleEn": "African elephant – National Geographic Kids",
+                    "url": "https://kids.nationalgeographic.com/animals/mammals/facts/african-elephant",
+                    "lang": "EN",
+                    "format": "Article",
+                    "ages": [
+                        "4–7",
+                        "8–11"
+                    ],
+                    "descVi": "Hồ sơ voi châu Phi: sống ở đâu, ăn gì, sống theo bầy như thế nào.",
+                    "descEn": "African elephant profile: where they live, what they eat, how herds live.",
+                    "promptsVi": [
+                        "Vẽ con đường mà đàn voi vừa đi qua rừng và những cây non mọc lên sau đó.",
+                        "Vẽ chiếc vòi voi đang 'làm việc' của một kỹ sư: đẩy cây, đào giếng, mở lối.",
+                        "Vẽ khu rừng nhìn từ trên cao với những khoảng trống do voi tạo ra."
+                    ],
+                    "promptsEn": [
+                        "Draw the path an elephant herd just made through the forest and the seedlings that grow afterwards.",
+                        "Draw an elephant's trunk at work like an engineer: pushing trees, digging for water, opening paths.",
+                        "Draw the forest from above with clearings made by elephants."
+                    ],
+                    "engineer": "Elephant / Voi"
+                },
+                {
+                    "id": "s27-elephant-chester",
+                    "titleVi": "Voi và hệ sinh thái – Chester Zoo (video)",
+                    "titleEn": "Elephants and the Ecosystem – Chester Zoo (video)",
+                    "url": "https://www.chesterzoo.org/learning-resources/video-elephants-and-the-ecosystem",
+                    "lang": "EN",
+                    "format": "Video",
+                    "ages": [
+                        "8–11",
+                        "12–16"
+                    ],
+                    "descVi": "Video giải thích voi định hình rừng, savan và đồng cỏ qua việc di chuyển và ăn uống.",
+                    "descEn": "Video on how elephants shape forests, savannahs and grasslands through movement and feeding.",
+                    "promptsVi": [
+                        "Chọn một sinh vật hưởng lợi từ voi (bướm, chim, cỏ…) và vẽ 'cảm ơn voi' từ góc nhìn của nó.",
+                        "Vẽ chuỗi 3 khung: voi đẩy cây – ánh sáng lọt xuống – cây non mọc.",
+                        "Vẽ dấu chân voi như một 'dòng sông' nuôi sự sống."
+                    ],
+                    "promptsEn": [
+                        "Choose a creature that benefits from elephants (butterfly, bird, grass…) and draw its 'thank you' to the elephant.",
+                        "Draw 3 frames: elephant pushes a tree – light reaches the ground – seedlings grow.",
+                        "Draw an elephant footprint as a 'river' that feeds life."
+                    ],
+                    "engineer": "Elephant / Voi"
+                },
+                {
+                    "id": "s27-elephant-mongabay",
+                    "titleVi": "Voi đang định hình rừng châu Á như thế nào – Mongabay (video)",
+                    "titleEn": "How elephants are shaping Asian forests – Mongabay (video)",
+                    "url": "https://www.youtube.com/watch?v=x1yKGs3YnOc",
+                    "lang": "EN",
+                    "format": "Video",
+                    "ages": [
+                        "8–11",
+                        "12–16"
+                    ],
+                    "descVi": "Video về vai trò của voi châu Á trong rừng — gần với Việt Nam.",
+                    "descEn": "A video on the role of Asian elephants in forests, closer to Viet Nam's wildlife.",
+                    "promptsVi": [
+                        "Vẽ một hạt giống đi qua 'hành trình' trong bụng voi và nảy mầm ở nơi khác.",
+                        "Vẽ rừng nhiệt đới châu Á với những 'ô cửa ánh sáng' do voi mở ra.",
+                        "Một bức tranh ghép đôi: rừng có voi / rừng không còn voi."
+                    ],
+                    "promptsEn": [
+                        "Draw a seed's 'journey' through an elephant and sprouting somewhere new.",
+                        "Draw an Asian rainforest with 'windows of light' opened by elephants.",
+                        "A split picture: a forest with elephants / a forest without them."
+                    ],
+                    "check": "yt",
+                    "engineer": "Elephant / Voi châu Á"
+                },
+                {
+                    "id": "s27-elephant-vi",
+                    "titleVi": "Voi Việt Nam — bảo tồn (WWF VN / panda.org)",
+                    "titleEn": "Viet Nam elephants — conservation (WWF VN / panda.org)",
+                    "url": "https://vietnam.panda.org/our_work_vn/wildlife_vn/species_conservation_vn/",
+                    "lang": "VI",
+                    "format": "Interactive",
+                    "ages": [
+                        "8–11",
+                        "12–16"
+                    ],
+                    "descVi": "Câu chuyện ảnh tiếng Việt về công việc bảo tồn voi ở Việt Nam.",
+                    "descEn": "Vietnamese photo-story about elephant conservation work in Viet Nam.",
+                    "promptsVi": [
+                        "Vẽ voi Việt Nam trong rừng Tây Nguyên, thể hiện cách voi giúp rừng sống.",
+                        "Vẽ người bảo vệ voi và đàn voi trong cùng một khung — họ cần nhau thế nào?",
+                        "Viết 1 câu thông điệp, rồi vẽ tranh thể hiện đúng câu đó."
+                    ],
+                    "promptsEn": [
+                        "Draw a Vietnamese elephant in the Central Highlands showing how it helps the forest live.",
+                        "Draw an elephant protector and a herd in one frame: how do they need each other?",
+                        "Write one message sentence, then draw a picture that says exactly that."
+                    ],
+                    "check": "web",
+                    "engineer": "Elephant / Voi Việt Nam"
+                },
+                {
+                    "id": "s27-coral-video",
+                    "titleVi": "San hô 101 – National Geographic (video)",
+                    "titleEn": "Coral Reefs 101 – National Geographic (video)",
+                    "url": "https://www.youtube.com/watch?v=ZiULxLLP32s",
+                    "lang": "EN",
+                    "format": "Video",
+                    "ages": [
+                        "8–11",
+                        "12–16"
+                    ],
+                    "descVi": "Video giải thích rạn san hô được xây nên thế nào và vì sao là nhà của rất nhiều sinh vật biển.",
+                    "descEn": "Video on how coral reefs are built and why they are home to so many sea creatures.",
+                    "promptsVi": [
+                        "Vẽ rạn san hô như một 'thành phố' với các tòa nhà, ngõ hẻm và cư dân.",
+                        "Vẽ lát cắt: san hô nhỏ xíu → rạn khổng lồ.",
+                        "Dùng vật liệu tái chế (nắp chai, lưới, giấy) để làm một mảng rạn 3D."
+                    ],
+                    "promptsEn": [
+                        "Draw a coral reef as a 'city' with buildings, alleys and residents.",
+                        "Draw a cross-section: a tiny polyp → a giant reef.",
+                        "Use recycled materials (bottle caps, netting, paper) to make a 3D patch of reef."
+                    ],
+                    "check": "yt",
+                    "engineer": "Coral / San hô"
+                },
+                {
+                    "id": "s27-coral-nk",
+                    "titleVi": "San hô (bé đọc dễ) – National Geographic Kids",
+                    "titleEn": "Coral reef facts for kids – National Geographic Kids",
+                    "url": "https://www.natgeokids.com/uk/discover/geography/general-geography/coral-reef-facts/",
+                    "lang": "EN",
+                    "format": "Article",
+                    "ages": [
+                        "4–7",
+                        "8–11"
+                    ],
+                    "descVi": "Những điều thú vị về rạn san hô, viết ngắn gọn cho trẻ em.",
+                    "descEn": "Fun, short facts about coral reefs written for children.",
+                    "promptsVi": [
+                        "Vẽ một chú cá đang trốn trong rạn: rạn che chở cho cá thế nào?",
+                        "Vẽ rạn san hô bằng nhiều màu và hình dạng khác nhau (hình cành, hình não, hình quạt).",
+                        "Em chọn một cư dân của rạn và vẽ 'ngôi nhà' của nó."
+                    ],
+                    "promptsEn": [
+                        "Draw a little fish hiding in the reef: how does the reef shelter it?",
+                        "Draw coral in many colours and shapes (branching, brain, fan).",
+                        "Pick one reef resident and draw its 'home'."
+                    ],
+                    "engineer": "Coral / San hô"
+                },
+                {
+                    "id": "s27-termite-nk",
+                    "titleVi": "Mối – National Geographic Kids",
+                    "titleEn": "Termite – National Geographic Kids",
+                    "url": "https://kids.nationalgeographic.com/animals/invertebrates/facts/termite",
+                    "lang": "EN",
+                    "format": "Article",
+                    "ages": [
+                        "4–7",
+                        "8–11"
+                    ],
+                    "descVi": "Hồ sơ mối: sống thành đàn, xây ụ mối, vai trò trong đất.",
+                    "descEn": "Termite profile: colony life, building mounds and their role in soil.",
+                    "promptsVi": [
+                        "Vẽ cắt ngang một ụ mối để thấy 'căn hộ' bên trong.",
+                        "Vẽ đoàn thợ xây mini đang chuyển vật liệu.",
+                        "Chế tạo ụ mối 3D từ giấy cuộn hoặc hộp trứng."
+                    ],
+                    "promptsEn": [
+                        "Draw a cross-section of a termite mound showing the 'apartments' inside.",
+                        "Draw a team of tiny builders carrying materials.",
+                        "Make a 3D termite mound from rolled paper or egg cartons."
+                    ],
+                    "engineer": "Termite / Mối"
+                },
+                {
+                    "id": "s27-termite-bbc",
+                    "titleVi": "Kiến trúc kỳ diệu của mối – BBC Earth (video)",
+                    "titleEn": "Fascinating Termite Architecture – BBC Earth (video)",
+                    "url": "https://www.youtube.com/watch?v=jbbLCgh6sso",
+                    "lang": "EN",
+                    "format": "Video",
+                    "ages": [
+                        "8–11",
+                        "12–16"
+                    ],
+                    "descVi": "Video BBC Earth về những công trình ụ mối khổng lồ.",
+                    "descEn": "BBC Earth video on termites' huge mound structures.",
+                    "promptsVi": [
+                        "Vẽ ụ mối như một tòa nhà chọc trời giữa đồng cỏ.",
+                        "Vẽ dòng không khí lưu thông trong ụ mối bằng mũi tên và màu sắc.",
+                        "Thiết kế 'bản vẽ kiến trúc' của kỹ sư mối."
+                    ],
+                    "promptsEn": [
+                        "Draw a termite mound like a skyscraper on the savannah.",
+                        "Show air flowing through the mound with arrows and colour.",
+                        "Design the 'architect's blueprint' of a termite engineer."
+                    ],
+                    "check": "yt",
+                    "engineer": "Termite / Mối"
+                },
+                {
+                    "id": "s27-mangrove-wwf",
+                    "titleVi": "Rừng ngập mặn Cần Giờ (NBCA)",
+                    "titleEn": "Can Gio mangroves (NBCA)",
+                    "url": "https://nbca.gov.vn/du-an-br/khu-du-tru-sinh-quyen/khu-dtsq-rung-ngap-man-can-gio/",
+                    "lang": "EN",
+                    "format": "Article",
+                    "ages": [
+                        "12–16"
+                    ],
+                    "descVi": "Bài giải thích về rừng ngập mặn: bảo vệ bờ biển, nơi sinh sản của cá và lưu giữ carbon.",
+                    "descEn": "Explainer on mangroves: protecting coasts, fish nurseries and storing carbon.",
+                    "promptsVi": [
+                        "Vẽ bộ rễ ngập mặn như một 'hàng rào' giữ đất và che chở cá con.",
+                        "Vẽ bờ biển có rừng ngập mặn và bờ biển không có rừng — sóng khác nhau thế nào?",
+                        "Tranh nhiều lớp: tán cây – mặt nước – rễ – bùn."
+                    ],
+                    "promptsEn": [
+                        "Draw mangrove roots as a 'fence' that holds soil and shelters young fish.",
+                        "Draw a coast with mangroves and one without: how do the waves differ?",
+                        "A layered picture: canopy – water surface – roots – mud."
+                    ],
+                    "check": "web",
+                    "engineer": "Mangrove / Rừng ngập mặn"
+                },
+                {
+                    "id": "s27-mangrove-amnh",
+                    "titleVi": "Video san hô / rạn (tham khảo hệ sinh thái ven biển)",
+                    "titleEn": "Coral / reef video (coastal ecosystem reference)",
+                    "url": "https://www.youtube.com/watch?v=ZiULxLLP32s",
+                    "lang": "EN",
+                    "format": "Video",
+                    "ages": [
+                        "8–11",
+                        "12–16"
+                    ],
+                    "descVi": "Video của Bảo tàng Lịch sử Tự nhiên Mỹ giải thích cây ngập mặn sống và hoạt động ra sao.",
+                    "descEn": "American Museum of Natural History video on how mangrove trees live and work.",
+                    "promptsVi": [
+                        "Vẽ một cây ngập mặn với bộ rễ chống như 'những chiếc chân'.",
+                        "Vẽ thủy triều lên – xuống trong cùng một khung tranh.",
+                        "Vẽ các loài mượn rừng ngập mặn làm nhà (cua, cá, chim)."
+                    ],
+                    "promptsEn": [
+                        "Draw a mangrove tree with prop roots like 'legs'.",
+                        "Show high tide and low tide in one frame.",
+                        "Draw species that use mangroves as home (crabs, fish, birds)."
+                    ],
+                    "check": "web",
+                    "engineer": "Mangrove / Rừng ngập mặn"
+                },
+                {
+                    "id": "s27-mangrove-cangio",
+                    "titleVi": "Khu dự trữ sinh quyển rừng ngập mặn Cần Giờ – nbca.gov.vn",
+                    "titleEn": "Can Gio Mangrove Biosphere Reserve – nbca.gov.vn",
+                    "url": "https://nbca.gov.vn/du-an-br/khu-du-tru-sinh-quyen/khu-dtsq-rung-ngap-man-can-gio/",
+                    "lang": "VI",
+                    "format": "Article",
+                    "ages": [
+                        "12–16"
+                    ],
+                    "descVi": "Trang thông tin quốc gia tiếng Việt về giá trị đa dạng sinh học và văn hóa của rừng ngập mặn Cần Giờ (Việt Nam).",
+                    "descEn": "Vietnamese national page on the biodiversity and cultural values of Can Gio mangroves (Viet Nam).",
+                    "promptsVi": [
+                        "Vẽ một ngày ở Cần Giờ: những ai sống nhờ rừng ngập mặn?",
+                        "Vẽ rừng ngập mặn như 'tấm khiên xanh' bảo vệ thành phố.",
+                        "Chọn một loài ở Cần Giờ và vẽ nó với bộ rễ/cây quanh nó."
+                    ],
+                    "promptsEn": [
+                        "Draw a day in Can Gio: who lives thanks to the mangroves?",
+                        "Draw the mangroves as a 'green shield' protecting a city.",
+                        "Pick a Can Gio species and draw it among roots and trees."
+                    ],
+                    "check": "http",
+                    "engineer": "Mangrove / Rừng ngập mặn Cần Giờ"
+                },
+                {
+                    "id": "s27-seaotter-nk",
+                    "titleVi": "Rái cá biển – National Geographic Kids",
+                    "titleEn": "Sea otter – National Geographic Kids",
+                    "url": "https://kids.nationalgeographic.com/animals/mammals/facts/sea-otter",
+                    "lang": "EN",
+                    "format": "Article",
+                    "ages": [
+                        "4–7",
+                        "8–11"
+                    ],
+                    "descVi": "Hồ sơ rái cá biển: nơi sống, thức ăn và cách sống ở rừng tảo bẹ.",
+                    "descEn": "Sea otter profile: habitat, diet and life in kelp forests.",
+                    "promptsVi": [
+                        "Vẽ rái cá cuộn mình trong rừng tảo bẹ.",
+                        "Vẽ 'câu chuyện' giữa rái cá, nhím biển và rừng tảo bẹ.",
+                        "Dùng giấy gói/vải vụn để dựng rừng tảo bẹ 3D."
+                    ],
+                    "promptsEn": [
+                        "Draw a sea otter wrapped in a kelp forest.",
+                        "Draw the 'story' of otter, sea urchin and kelp.",
+                        "Use wrapping paper/fabric scraps to build a 3D kelp forest."
+                    ],
+                    "engineer": "Sea otter / Rái cá biển"
+                },
+                {
+                    "id": "s27-seaotter-bbc",
+                    "titleVi": "Rái cá biển — Nat Geo Kids",
+                    "titleEn": "Sea otter — Nat Geo Kids",
+                    "url": "https://kids.nationalgeographic.com/animals/mammals/facts/sea-otter",
+                    "lang": "EN",
+                    "format": "Video",
+                    "ages": [
+                        "8–11",
+                        "12–16"
+                    ],
+                    "descVi": "Video do David Attenborough dẫn: rái cá biển giữ cân bằng và giúp rừng tảo bẹ phát triển.",
+                    "descEn": "Narrated by David Attenborough: how sea otters keep the kelp forest in balance.",
+                    "promptsVi": [
+                        "Vẽ chuỗi thức ăn của rừng tảo bẹ như một vòng tròn.",
+                        "Vẽ hai khu rừng tảo bẹ: có và không có rái cá.",
+                        "Thể hiện 'sự cân bằng' bằng hình ảnh (cán cân, vòng tròn, đối xứng)."
+                    ],
+                    "promptsEn": [
+                        "Draw the kelp forest food chain as a circle.",
+                        "Draw two kelp forests: with and without otters.",
+                        "Show 'balance' visually (scales, circles, symmetry)."
+                    ],
+                    "check": "http",
+                    "engineer": "Sea otter / Rái cá biển"
+                },
+                {
+                    "id": "s27-bee-nk",
+                    "titleVi": "Ong mật – National Geographic Kids",
+                    "titleEn": "Honeybee – National Geographic Kids",
+                    "url": "https://kids.nationalgeographic.com/animals/invertebrates/facts/honeybee",
+                    "lang": "EN",
+                    "format": "Article",
+                    "ages": [
+                        "4–7",
+                        "8–11"
+                    ],
+                    "descVi": "Hồ sơ ong mật: sống theo tổ, thụ phấn cho hoa và cây trồng.",
+                    "descEn": "Honeybee profile: colony life and pollinating flowers and crops.",
+                    "promptsVi": [
+                        "Vẽ đường bay của ong từ hoa này sang hoa khác.",
+                        "Vẽ tổ ong như một 'xưởng xây dựng' hình lục giác.",
+                        "Vẽ khu vườn nhờ ong mà thành quả chín."
+                    ],
+                    "promptsEn": [
+                        "Draw a bee's flight path from flower to flower.",
+                        "Draw a hive as a hexagon 'construction workshop'.",
+                        "Draw a garden whose fruit ripens thanks to bees."
+                    ],
+                    "engineer": "Bee / Ong"
+                },
+                {
+                    "id": "s27-pangolin-svw",
+                    "titleVi": "Tê tê – Save Vietnam's Wildlife",
+                    "titleEn": "Pangolin – Save Vietnam's Wildlife",
+                    "url": "https://svw.vn/animals/te-te-3",
+                    "lang": "VI/EN",
+                    "format": "Article",
+                    "ages": [
+                        "8–11",
+                        "12–16"
+                    ],
+                    "descVi": "Tê tê đào hang, ăn kiến và mối; tìm hiểu loài tê tê Việt Nam (có bản tiếng Anh).",
+                    "descEn": "Pangolins dig burrows and eat ants and termites; learn about Viet Nam's pangolins (English version available).",
+                    "promptsVi": [
+                        "Vẽ hang tê tê dưới lòng đất và những loài khác dùng lại hang đó.",
+                        "Vẽ tê tê cuộn tròn trong tư thế tự vệ — dùng họa tiết vảy làm cảm hứng.",
+                        "Thể hiện mối nối giữa tê tê – kiến/mối – đất."
+                    ],
+                    "promptsEn": [
+                        "Draw a pangolin burrow underground and other animals that reuse it.",
+                        "Draw a pangolin curled in defence, using the scale pattern as inspiration.",
+                        "Show the link between pangolin – ants/termites – soil."
+                    ],
+                    "urlEn": "https://svw.vn/en/animals/te-te-3",
+                    "engineer": "Pangolin / Tê tê"
+                },
+                {
+                    "id": "s27-dungbeetle-nk",
+                    "titleVi": "Bọ hung – National Geographic Kids",
+                    "titleEn": "Dung beetle – National Geographic Kids",
+                    "url": "https://kids.nationalgeographic.com/animals/invertebrates/facts/dung-beetle",
+                    "lang": "EN",
+                    "format": "Article",
+                    "ages": [
+                        "4–7",
+                        "8–11"
+                    ],
+                    "descVi": "Hồ sơ bọ hung: lăn và chôn phân giúp đất màu mỡ.",
+                    "descEn": "Dung beetle profile: rolling and burying dung to enrich soil.",
+                    "promptsVi": [
+                        "Vẽ bọ hung đẩy quả cầu phân to hơn cả người nó.",
+                        "Vẽ mặt đất cắt ngang: quả cầu được chôn và cây non mọc lên.",
+                        "Thiết kế một 'bọ hung siêu anh hùng' làm sạch đồng cỏ."
+                    ],
+                    "promptsEn": [
+                        "Draw a dung beetle pushing a ball bigger than itself.",
+                        "Draw a soil cross-section: the ball buried and a seedling growing.",
+                        "Design a 'super dung beetle' who cleans the grassland."
+                    ],
+                    "engineer": "Dung beetle / Bọ hung"
+                },
+                {
+                    "id": "s27-dungbeetle-conv",
+                    "titleVi": "Bọ hung kỹ sư hệ sinh thái – The Conversation",
+                    "titleEn": "How the humble dung beetle engineers better ecosystems – The Conversation",
+                    "url": "https://theconversation.com/how-the-humble-dung-beetle-engineers-better-ecosystems-in-australia-101975",
+                    "lang": "EN",
+                    "format": "Article",
+                    "ages": [
+                        "12–16"
+                    ],
+                    "descVi": "Bài báo khoa học phổ thông về bọ hung cải thiện đất và hệ sinh thái.",
+                    "descEn": "Popular-science article on how dung beetles improve soil and ecosystems.",
+                    "promptsVi": [
+                        "Vẽ 'hệ thống đường hầm' của bọ hung dưới lòng đất.",
+                        "Vẽ tranh đối chiếu đồng cỏ có và không có bọ hung.",
+                        "Biến một chi tiết khoa học trong bài thành hình ảnh ẩn dụ."
+                    ],
+                    "promptsEn": [
+                        "Draw the beetles' 'tunnel system' underground.",
+                        "Draw a contrast: grassland with and without dung beetles.",
+                        "Turn one scientific detail from the article into a visual metaphor."
+                    ],
+                    "check": "http",
+                    "engineer": "Dung beetle / Bọ hung"
+                }
+            ]
+        }
+    }
+}

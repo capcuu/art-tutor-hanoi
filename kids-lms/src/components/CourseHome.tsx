@@ -64,7 +64,7 @@ export function CourseHome() {
             <a
               href={courseMeta.formUrls.contest}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="rounded-full border border-white/35 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
             >
               {t(uiCopy.openContest)}
@@ -181,7 +181,7 @@ export function CourseHome() {
           <a
             href={courseMeta.formUrls.individual}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
           >
             {t(uiCopy.openForm)} →

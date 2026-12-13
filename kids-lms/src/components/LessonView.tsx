@@ -1,10 +1,18 @@
 "use client";
 
 import { bookingConfig } from "@/data/bookingConfig";
-import { courseMeta, introClassRules, introContestRules, judgingCriteria, session6Frames, sessionListLabel, sessions, uiCopy } from "@/lib/content";
+import { session6Frames, sessionListLabel, sessions, uiCopy } from "@/lib/content";
 import { studioBandToContestAge } from "@/lib/gallery";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import {
+  contestPageUrl,
+  judgingCriteriaFromHub,
+  rulesItems,
+  rulesSourceNote,
+  rulesTitle,
+  termsPageUrl,
+} from "@/lib/resources";
 import type { SessionContent } from "@/lib/types";
 import { SessionResourceBank } from "./ResourceHub";
 import { Session6BookingCard } from "./Session6BookingCard";
@@ -137,31 +145,34 @@ export function LessonView({ session }: Props) {
         <section className="animate-rise space-y-4">
           <div className="rounded-2xl border border-[var(--line)] bg-white/85 px-5 py-5">
             <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
-              Global Canvas — official rules
+              {rulesTitle(locale)}
             </h2>
             <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink)]">
-              {introContestRules.map((rule, i) => (
-                <li key={i}>{t(rule)}</li>
+              {rulesItems(locale).map((rule, i) => (
+                <li key={i}>{rule}</li>
               ))}
             </ol>
-            <a
-              href={courseMeta.formUrls.contest}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-4 inline-block text-sm font-semibold text-[var(--teal-dark)] hover:underline"
-            >
-              Terms & contest page →
-            </a>
-          </div>
-          <div className="rounded-2xl border border-[var(--line)] bg-[var(--mint)]/80 px-5 py-5">
-            <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
-              {locale === "vi" ? "Nội quy lớp" : "Class rules"}
-            </h2>
-            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink)]">
-              {introClassRules.map((rule, i) => (
-                <li key={i}>{t(rule)}</li>
-              ))}
-            </ol>
+            <p className="mt-3 text-[11px] leading-relaxed text-[var(--muted)]">
+              {rulesSourceNote()}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-4">
+              <a
+                href={termsPageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
+              >
+                Terms →
+              </a>
+              <a
+                href={contestPageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
+              >
+                Global Canvas →
+              </a>
+            </div>
           </div>
         </section>
       ) : null}
@@ -172,7 +183,7 @@ export function LessonView({ session }: Props) {
             {locale === "vi" ? "Nhắc tiêu chí chấm" : "Judging criteria reminder"}
           </h2>
           <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-6 text-[var(--ink)]">
-            {judgingCriteria.map((c, i) => (
+            {judgingCriteriaFromHub.map((c, i) => (
               <li key={i}>{t(c)}</li>
             ))}
           </ul>
@@ -186,7 +197,7 @@ export function LessonView({ session }: Props) {
               {locale === "vi" ? "Tự kiểm 4 tiêu chí" : "4-criteria self-check"}
             </h2>
             <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-[var(--ink)]">
-              {judgingCriteria.map((c, i) => (
+              {judgingCriteriaFromHub.map((c, i) => (
                 <li key={i}>{t(c)}</li>
               ))}
             </ol>

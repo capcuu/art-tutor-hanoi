@@ -8,8 +8,8 @@ import {
   studioSessions,
   uiCopy,
 } from "@/lib/content";
-import { resourceHubCopy } from "@/data/resource-hub";
 import { galleryCopy } from "@/lib/gallery";
+import { hubUiCopy } from "@/lib/resources";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { StaticLink } from "./StaticLink";
@@ -188,7 +188,7 @@ export function Sidebar() {
                     : "text-[var(--navy)]"
                 }`}
               >
-                {t(resourceHubCopy.nav)}
+                {t(hubUiCopy.nav)}
               </span>
             </StaticLink>
           </li>

@@ -42,7 +42,6 @@ export const courseMeta = {
   },
   formUrls: {
     individual: "https://davidshepherd.org/individual-entry/",
-    group: "https://davidshepherd.org/group-entry/",
     contest: "https://davidshepherd.org/wildlife-art/competitions/global-canvas/",
   },
   wildAtArtNote: {
@@ -113,7 +112,6 @@ export const uiCopy = {
   factsTitle: { vi: "Facts kỳ thi", en: "Contest facts" },
   openContest: { vi: "Trang ban tổ chức", en: "Organizer page" },
   openForm: { vi: "Form cá nhân", en: "Individual form" },
-  openGroupForm: { vi: "Form nhóm", en: "Group form" },
   ageBands: {
     // Studio curriculum keys map to Global Canvas contest age groups in the UI.
     "6-9": { vi: "4–7 tuổi", en: "4–7 years" },
@@ -284,24 +282,15 @@ export const introClassRules: LocalizedString[] = [
   },
 ];
 
-/** 4 judging criteria self-check (Session 6 / nudges on 3 & 5). */
+/** @deprecated Use judgingCriteriaFromHub in lib/resources.ts (T&C 11). */
 export const judgingCriteria: LocalizedString[] = [
+  { vi: "Chất lượng kỹ thuật", en: "Technical quality" },
+  { vi: "Bố cục", en: "Composition" },
   {
-    vi: "Ý đề Ecosystem Engineers đọc được từ xa (loài + hành động xây/sửa môi trường).",
-    en: "Ecosystem Engineers idea reads from afar (species + building/shaping action).",
+    vi: "Diễn giải thông minh chủ đề",
+    en: "Intelligent theme interpretation",
   },
-  {
-    vi: "Bố cục và khối lớn rõ — không chen chúc.",
-    en: "Clear composition and big masses — not crowded.",
-  },
-  {
-    vi: "Màu / chất liệu phục vụ ý, không trang trí kín trang.",
-    en: "Color / medium serve the idea, not wall-to-wall decoration.",
-  },
-  {
-    vi: "Kỹ thuật phù hợp tuổi — hoàn thiện, sạch sẽ trên ảnh nộp.",
-    en: "Age-appropriate craft — finished and tidy in the submission photo.",
-  },
+  { vi: "Sáng tạo", en: "Creativity" },
 ];
 
 export const session6Frames = {
@@ -492,12 +481,12 @@ export const sessions: SessionContent[] = [
         },
       },
       {
-        url: artworkUrl("2026/04/1st-place-97.ding-creative-workshops.jpg"),
+        url: artworkUrl("2026/04/1st-place-1728.Dylan-Zhang.jpeg"),
         alt: {
-          vi: "Bees: The Keepers of Life — Ding Creative Workshops",
-          en: "Bees: The Keepers of Life — Ding Creative Workshops",
+          vi: "Who Will Save the Humans? — Dylan Zhang (chi tiết ý)",
+          en: "Who Will Save the Humans? — Dylan Zhang (idea detail)",
         },
-        credit: "Ding Creative Workshops · Global Canvas 2026 · 1st, 8–11 Group",
+        credit: "Dylan Zhang · Global Canvas 2026 · 1st, 8–11 Individual",
         ageGroup: "8–11",
         note: {
           vi: "Loài gắn với hệ quả môi trường. Ecosystem Engineers cần loài + chỗ nó đang đổi.",
@@ -659,12 +648,12 @@ export const sessions: SessionContent[] = [
     },
     artworks: [
       {
-        url: artworkUrl("2026/04/2nd-place-76.Stephenian-Art-Team.jpg"),
+        url: artworkUrl("2026/04/1st-place-2428.Carson-Xu.jpeg"),
         alt: {
-          vi: "Protect — Stephenian Art Team",
-          en: "Protect — Stephenian Art Team",
+          vi: "Tác phẩm Carson Xu — khối lớn",
+          en: "Artwork by Carson Xu — big masses",
         },
-        credit: "Stephenian Art Team · Global Canvas 2026 · 2nd, 12–16 Group",
+        credit: "Carson Xu · Global Canvas 2026 · 1st, 12–16 Individual",
         ageGroup: "12–16",
         note: {
           vi: "Hai khối lớn chia trang, khoảng trống có chủ đích.",
@@ -827,16 +816,16 @@ export const sessions: SessionContent[] = [
     },
     artworks: [
       {
-        url: artworkUrl("2026/04/1st-place-97.ding-creative-workshops.jpg"),
+        url: artworkUrl("2026/04/1st-place-1728.Dylan-Zhang.jpeg"),
         alt: {
-          vi: "Bees: The Keepers of Life — độ dày chi tiết",
-          en: "Bees: The Keepers of Life — detail richness",
+          vi: "Who Will Save the Humans? — chi tiết phục vụ ý",
+          en: "Who Will Save the Humans? — detail serving the idea",
         },
-        credit: "Ding Creative Workshops · Global Canvas 2026 · 1st, 8–11 Group",
+        credit: "Dylan Zhang · Global Canvas 2026 · 1st, 8–11 Individual",
         ageGroup: "8–11",
         note: {
-          vi: "Chi tiết nằm trong cấu trúc lớn (ô tổ ong), không phá bố cục.",
-          en: "Detail lives inside a large structure (honeycomb), not against the composition.",
+          vi: "Chi tiết nằm trong cấu trúc lớn, không phá bố cục.",
+          en: "Detail lives inside a large structure, not against the composition.",
         },
       },
       {
