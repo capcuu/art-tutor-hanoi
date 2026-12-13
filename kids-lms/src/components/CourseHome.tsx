@@ -38,7 +38,7 @@ export function CourseHome() {
           }}
         />
         <div
-          className="absolute inset-0 bg-[linear-gradient(105deg,rgba(26,58,92,0.92)_0%,rgba(26,58,92,0.78)_38%,rgba(61,184,176,0.35)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(105deg,rgba(26,58,92,0.92)_0%,rgba(26,58,92,0.78)_38%,rgba(61,184,176,0.35)_100%)]"
           aria-hidden
         />
         <div className="animate-rise relative px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
@@ -113,20 +113,18 @@ export function CourseHome() {
         <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
           Research → Create → Reflect → Submit
         </p>
-        <ol className="mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+        <ol className="relative z-10 mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {sessions.map((session) => {
             const unlocked = isUnlocked(session.number);
             const sub = getSubmission(session.id);
-            return (
-              <li
-                key={session.id}
-                className="flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between"
-              >
+            const meta = (
+              <>
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
                     {sessionListLabel(session, t)}
                     {sub?.status === "pass" && ` · ${t(uiCopy.statusLabels.pass)}`}
-                    {sub?.status === "pending" && ` · ${t(uiCopy.statusLabels.pending)}`}
+                    {sub?.status === "pending" &&
+                      ` · ${t(uiCopy.statusLabels.pending)}`}
                   </p>
                   <p className="mt-2 text-lg font-medium leading-snug text-[var(--navy)]">
                     {t(session.title)}
@@ -134,20 +132,35 @@ export function CourseHome() {
                   <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
                     {session.isIntro
                       ? t(uiCopy.introLabel)
-                      : session.wildPhases.map((p) => t(uiCopy.phases[p])).join(" · ")}
+                      : session.wildPhases
+                          .map((p) => t(uiCopy.phases[p]))
+                          .join(" · ")}
                   </p>
                 </div>
+                <span
+                  className={`shrink-0 text-sm font-semibold ${
+                    unlocked
+                      ? "text-[var(--teal-dark)]"
+                      : "font-normal text-[var(--muted)]"
+                  }`}
+                >
+                  {unlocked ? "Open →" : t(uiCopy.locked)}
+                </span>
+              </>
+            );
+            return (
+              <li key={session.id}>
                 {unlocked ? (
                   <Link
                     href={`/sessions/${session.id}`}
-                    className="shrink-0 text-sm font-semibold text-[var(--teal-dark)] hover:underline"
+                    className="relative z-10 flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    Open →
+                    {meta}
                   </Link>
                 ) : (
-                  <span className="shrink-0 text-sm text-[var(--muted)]">
-                    {t(uiCopy.locked)}
-                  </span>
+                  <div className="flex flex-col gap-3 py-6 opacity-55 sm:flex-row sm:items-center sm:justify-between">
+                    {meta}
+                  </div>
                 )}
               </li>
             );

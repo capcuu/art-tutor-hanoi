@@ -115,9 +115,10 @@ export const uiCopy = {
   openForm: { vi: "Form cá nhân", en: "Individual form" },
   openGroupForm: { vi: "Form nhóm", en: "Group form" },
   ageBands: {
-    "6-9": { vi: "6–9 tuổi", en: "Ages 6–9" },
-    "10-14": { vi: "10–14 tuổi", en: "Ages 10–14" },
-    "15-18": { vi: "15–18 tuổi", en: "Ages 15–18" },
+    // Studio curriculum keys map to Global Canvas contest age groups in the UI.
+    "6-9": { vi: "4–7", en: "4–7" },
+    "10-14": { vi: "8–11", en: "8–11" },
+    "15-18": { vi: "12–16", en: "12–16" },
   },
   phases: {
     research: { vi: "Research", en: "Research" },

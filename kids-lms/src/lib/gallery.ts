@@ -100,7 +100,7 @@ export const galleryCopy = {
   prev: { vi: "Trước", en: "Previous" } satisfies LocalizedString,
   next: { vi: "Sau", en: "Next" } satisfies LocalizedString,
   yourAge: {
-    vi: "Nhóm tuổi lớp",
-    en: "Studio age band",
+    vi: "Nhóm tuổi",
+    en: "Age group",
   } satisfies LocalizedString,
 } as const;

@@ -43,7 +43,7 @@ export function Sidebar() {
   ).length;
 
   return (
-    <aside className="flex w-full flex-col border-b border-[var(--line)] bg-white/55 lg:w-[300px] lg:shrink-0 lg:border-b-0 lg:border-r">
+    <aside className="relative z-0 flex w-full flex-col border-b border-[var(--line)] bg-white/55 lg:w-[300px] lg:shrink-0 lg:border-b-0 lg:border-r">
       <div className="border-b border-[var(--line)] px-5 py-6">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--teal-dark)]">
           {t(uiCopy.progress)}
