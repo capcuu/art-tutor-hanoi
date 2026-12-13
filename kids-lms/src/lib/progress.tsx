@@ -9,13 +9,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { sessions } from "./content";
+import { maxSessionNumber, sessions, studioSessions } from "./content";
 import type { GradeStatus, ProgressState, Submission } from "./types";
 
 const STORAGE_KEY = "kids-lms-progress-v1";
 
 const defaultState: ProgressState = {
-  unlockedThrough: 1,
+  unlockedThrough: 0,
   submissions: {},
 };
 
@@ -31,6 +31,7 @@ type ProgressContextValue = {
   ) => void;
   pendingCount: number;
   passedCount: number;
+  studioPassedCount: number;
   resetDemo: () => void;
 };
 
@@ -50,8 +51,8 @@ function loadState(): ProgressState {
     }
     return {
       unlockedThrough: Math.min(
-        Math.max(1, parsed.unlockedThrough),
-        sessions.length,
+        Math.max(0, parsed.unlockedThrough),
+        maxSessionNumber,
       ),
       submissions: parsed.submissions,
     };
@@ -123,11 +124,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         if (status === "pass" && session) {
           unlockedThrough = Math.max(
             unlockedThrough,
-            Math.min(session.number + 1, sessions.length),
+            Math.min(session.number + 1, maxSessionNumber),
           );
-          if (session.number === sessions.length) {
-            unlockedThrough = sessions.length;
-          }
         }
 
         return {
@@ -170,6 +168,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [state.submissions],
   );
 
+  const studioPassedCount = useMemo(
+    () =>
+      studioSessions.filter(
+        (s) => state.submissions[s.id]?.status === "pass",
+      ).length,
+    [state.submissions],
+  );
+
   const value = useMemo(
     () => ({
       state,
@@ -179,6 +185,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       gradeSubmission,
       pendingCount,
       passedCount,
+      studioPassedCount,
       resetDemo,
     }),
     [
@@ -189,6 +196,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       gradeSubmission,
       pendingCount,
       passedCount,
+      studioPassedCount,
       resetDemo,
     ],
   );

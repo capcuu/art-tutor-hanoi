@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { sessions, uiCopy } from "@/lib/content";
+import { sessionListLabel, sessions, uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { SessionContent } from "@/lib/types";
@@ -24,7 +24,7 @@ export function LessonView({ session }: Props) {
     return (
       <div className="animate-rise mx-auto max-w-2xl rounded-2xl border border-[var(--line)] bg-white/80 p-8 text-center">
         <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-          {t(uiCopy.sessions)} {session.number}
+          {sessionListLabel(session, t)}
         </p>
         <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-[var(--navy)]">
           {t(session.title)}
@@ -45,16 +45,22 @@ export function LessonView({ session }: Props) {
       <header className="animate-rise">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="rounded-full bg-[var(--navy)] px-3 py-1 text-xs font-semibold text-white">
-            {t(uiCopy.sessions)} {session.number}
+            {sessionListLabel(session, t)}
           </span>
-          {session.wildPhases.map((phase) => (
-            <span
-              key={phase}
-              className="rounded-full bg-[var(--mint)] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--teal-dark)]"
-            >
-              {t(uiCopy.wildCue)} · {t(uiCopy.phases[phase])}
+          {session.isIntro ? (
+            <span className="rounded-full bg-[var(--mint)] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--teal-dark)]">
+              {t(uiCopy.introLabel)}
             </span>
-          ))}
+          ) : (
+            session.wildPhases.map((phase) => (
+              <span
+                key={phase}
+                className="rounded-full bg-[var(--mint)] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--teal-dark)]"
+              >
+                {t(uiCopy.wildCue)} · {t(uiCopy.phases[phase])}
+              </span>
+            ))
+          )}
         </div>
         <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl leading-snug text-[var(--navy)] sm:text-4xl">
           {t(session.title)}
@@ -123,7 +129,7 @@ export function LessonView({ session }: Props) {
 
       <section className="animate-rise delay-2">
         <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
-          {t(uiCopy.examples)}
+          {session.isIntro ? t(uiCopy.introLabel) : t(uiCopy.examples)}
         </h2>
         <div className="mt-3 grid gap-3">
           {(["6-9", "10-14", "15-18"] as const).map((band) => (

@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   checklist,
   courseMeta,
+  sessionListLabel,
   sessions,
   uiCopy,
 } from "@/lib/content";
@@ -17,6 +18,10 @@ export function CourseHome() {
     sessions.find((s) => isUnlocked(s.number) && getSubmission(s.id)?.status !== "pass") ??
     sessions.find((s) => isUnlocked(s.number)) ??
     sessions[0];
+  const hasStarted =
+    state.unlockedThrough > 0 ||
+    passedCount > 0 ||
+    Object.keys(state.submissions).length > 0;
 
   return (
     <div className="space-y-16">
@@ -54,9 +59,7 @@ export function CourseHome() {
               href={`/sessions/${continueSession.id}`}
               className="rounded-full bg-[var(--teal)] px-6 py-3 text-sm font-semibold text-white shadow-[0_16px_32px_-14px_rgba(61,184,176,1)] transition hover:bg-[var(--teal-dark)]"
             >
-              {state.unlockedThrough > 1 || passedCount > 0
-                ? t(uiCopy.continue)
-                : t(uiCopy.start)}
+              {hasStarted ? t(uiCopy.continue) : t(uiCopy.start)}
             </Link>
             <a
               href={courseMeta.formUrls.contest}
@@ -121,7 +124,7 @@ export function CourseHome() {
               >
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
-                    {t(uiCopy.sessions)} {session.number}
+                    {sessionListLabel(session, t)}
                     {sub?.status === "pass" && ` · ${t(uiCopy.statusLabels.pass)}`}
                     {sub?.status === "pending" && ` · ${t(uiCopy.statusLabels.pending)}`}
                   </p>
@@ -129,7 +132,9 @@ export function CourseHome() {
                     {t(session.title)}
                   </p>
                   <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
-                    {session.wildPhases.map((p) => t(uiCopy.phases[p])).join(" · ")}
+                    {session.isIntro
+                      ? t(uiCopy.introLabel)
+                      : session.wildPhases.map((p) => t(uiCopy.phases[p])).join(" · ")}
                   </p>
                 </div>
                 {unlocked ? (

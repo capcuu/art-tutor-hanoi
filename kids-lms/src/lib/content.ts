@@ -30,8 +30,8 @@ export const courseMeta = {
     en: "Studio ages 6–18 · Contest accepts up to 16",
   } satisfies LocalizedString,
   summary: {
-    vi: "Sáu buổi cho một ý: loài “kỹ sư hệ sinh thái” xây, sửa và giữ môi trường sống. Mỗi buổi: lý thuyết → ví dụ → bài tập → nộp → giáo viên đánh giá. Pass mới mở buổi tiếp.",
-    en: "Six sessions, one idea: an ecosystem engineer that builds, shapes, and sustains habitat. Each session: theory → examples → exercise → submit → teacher review. Pass unlocks the next session.",
+    vi: "Bắt đầu bằng Intro (cách dùng khóa), rồi sáu buổi cho một ý: loài “kỹ sư hệ sinh thái”. Mỗi buổi: lý thuyết → ví dụ → bài tập → nộp → giáo viên đánh giá. Pass mới mở buổi tiếp.",
+    en: "Start with Intro (how the course works), then six sessions on one idea: an ecosystem engineer. Each session: theory → examples → exercise → submit → teacher review. Pass unlocks the next session.",
   } satisfies LocalizedString,
   heroImage: {
     url: `${GC}/2026/04/Josue-1st-place-4-7-individual.jpg`,
@@ -61,7 +61,9 @@ export const uiCopy = {
   unlocked: { vi: "đã mở", en: "unlocked" },
   locked: { vi: "Khóa — cần Pass buổi trước", en: "Locked — pass the previous session" },
   continue: { vi: "Tiếp tục học", en: "Continue learning" },
-  start: { vi: "Bắt đầu buổi 1", en: "Start session 1" },
+  start: { vi: "Bắt đầu Intro", en: "Start Intro" },
+  intro: { vi: "Intro", en: "Intro" },
+  introLabel: { vi: "Hướng dẫn dùng", en: "How to use" },
   theory: { vi: "Lý thuyết", en: "Theory" },
   examples: { vi: "Ví dụ theo nhóm tuổi", en: "Examples by age group" },
   artworks: { vi: "Tranh mẫu / thắng cuộc", en: "Sample / winning artworks" },
@@ -159,6 +161,80 @@ export const checklist: LocalizedString[] = [
 ];
 
 export const sessions: SessionContent[] = [
+  {
+    id: "session-intro",
+    number: 0,
+    slug: "intro",
+    isIntro: true,
+    title: {
+      vi: "Cách học trên khóa này",
+      en: "How this course works",
+    },
+    subtitle: {
+      vi: "Giống Coursera: xem bài → nộp → Pass/Fail → mở buổi tiếp",
+      en: "Coursera-style: read → submit → Pass/Fail → unlock the next session",
+    },
+    wildPhases: [],
+    note: {
+      vi: "Intro không phải bài vẽ thi. Làm xong để quen nút bấm trước Buổi 1.",
+      en: "Intro is not contest artwork. Finish it so the buttons feel familiar before Session 1.",
+    },
+    theory: [
+      {
+        vi: "Thanh bên trái liệt kê Intro rồi Buổi 1–6. Chấm màu: mở / chờ chấm / Đạt / Chưa đạt / khóa.",
+        en: "The left sidebar lists Intro, then Sessions 1–6. Dot colors: open / pending / Pass / Fail / locked.",
+      },
+      {
+        vi: "Mở một buổi để đọc lý thuyết, ví dụ theo tuổi, bài tập. Cuối trang có Nộp bài.",
+        en: "Open a session to read theory, age-band examples, and the exercise. Submit sits at the bottom.",
+      },
+      {
+        vi: "Học viên: chọn ảnh (JPG/PNG) → Nộp. Trạng thái Chờ chấm. Đổi sang Giáo viên trên thanh trên để chấm.",
+        en: "Learner: choose an image (JPG/PNG) → Submit. Status becomes Pending. Switch to Teacher in the top bar to grade.",
+      },
+      {
+        vi: "Giáo viên: Đạt hoặc Chưa đạt + nhận xét ngắn. Đạt mới mở buổi kế. Chưa đạt → sửa và nộp lại.",
+        en: "Teacher: Pass or Fail plus a short comment. Pass unlocks the next session. Fail → revise and resubmit.",
+      },
+      {
+        vi: "VI/EN đổi ngôn ngữ. Reset demo xóa tiến độ trên trình duyệt này.",
+        en: "VI/EN switches language. Reset demo clears progress in this browser.",
+      },
+    ],
+    examples: {
+      "6-9": {
+        vi: "Phụ huynh giúp mở Intro, nộp một ảnh bất kỳ để thử, rồi nhờ giáo viên bấm Đạt.",
+        en: "A parent can open Intro, submit any practice photo, then ask the teacher to Pass.",
+      },
+      "10-14": {
+        vi: "Tự mở sidebar, đọc hết Intro, nộp ảnh thử, đổi vai trò Giáo viên để tự Pass demo.",
+        en: "Open the sidebar yourself, finish Intro, upload a practice image, switch to Teacher and Pass the demo.",
+      },
+      "15-18": {
+        vi: "Làm đủ vòng: nộp → Fail thử → nộp lại → Pass → kiểm tra Buổi 1 đã mở.",
+        en: "Run the full loop: submit → try Fail → resubmit → Pass → confirm Session 1 unlocked.",
+      },
+    },
+    exercise: {
+      vi: "Nộp một ảnh bất kỳ (có thể là ảnh bàn học) để thử nút Nộp. Đổi sang Giáo viên → Đạt để mở Buổi 1.",
+      en: "Submit any image (even a desk photo) to try Submit. Switch to Teacher → Pass to unlock Session 1.",
+    },
+    difficulty: {
+      "6-9": {
+        vi: "Chỉ cần nộp được một ảnh và thấy trạng thái Chờ chấm.",
+        en: "Just get one image submitted and see Pending.",
+      },
+      "10-14": {
+        vi: "Hiểu Pass mở buổi sau; Fail phải nộp lại.",
+        en: "Understand Pass unlocks the next session; Fail means resubmit.",
+      },
+      "15-18": {
+        vi: "Tự chấm demo cả Pass và Fail trước khi vào Buổi 1.",
+        en: "Self-grade both Pass and Fail in the demo before Session 1.",
+      },
+    },
+    artworks: [],
+  },
   {
     id: "session-1",
     number: 1,
@@ -674,6 +750,19 @@ export const sessions: SessionContent[] = [
 
 export function getSession(id: string): SessionContent | undefined {
   return sessions.find((s) => s.id === id || s.slug === id || `session-${s.number}` === id);
+}
+
+/** Studio sessions 1–6 (excludes Intro) */
+export const studioSessions = sessions.filter((s) => !s.isIntro);
+
+export const maxSessionNumber = Math.max(...sessions.map((s) => s.number));
+
+export function sessionListLabel(
+  session: SessionContent,
+  t: (copy: LocalizedString) => string,
+): string {
+  if (session.isIntro) return t(uiCopy.intro);
+  return `${t(uiCopy.sessions)} ${session.number}`;
 }
 
 export function t(copy: LocalizedString, locale: "vi" | "en"): string {

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { sessions, uiCopy } from "@/lib/content";
+import { sessionListLabel, sessions, uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { TeacherGradePanel } from "./TeacherGradePanel";
@@ -61,7 +61,7 @@ export function TeacherQueue() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
-                      {t(uiCopy.sessions)} {session.number}
+                      {sessionListLabel(session, t)}
                     </p>
                     <h2 className="font-medium text-[var(--navy)]">
                       {t(session.title)}
@@ -105,7 +105,7 @@ export function TeacherQueue() {
                   className="flex items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-white/70 px-4 py-3 text-sm"
                 >
                   <span className="text-[var(--navy)]">
-                    {t(uiCopy.sessions)} {session.number}: {t(session.title)}
+                    {sessionListLabel(session, t)}: {t(session.title)}
                   </span>
                   <span
                     className={

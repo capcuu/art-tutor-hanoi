@@ -16,6 +16,8 @@ export type SessionContent = {
   id: string;
   number: number;
   slug: string;
+  /** Orientation lesson before studio Session 1 */
+  isIntro?: boolean;
   title: LocalizedString;
   subtitle: LocalizedString;
   wildPhases: WildPhase[];

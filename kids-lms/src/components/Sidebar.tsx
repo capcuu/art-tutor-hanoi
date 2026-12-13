@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { courseMeta, sessions, uiCopy } from "@/lib/content";
+import {
+  courseMeta,
+  sessionListLabel,
+  sessions,
+  studioSessions,
+  uiCopy,
+} from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 
@@ -29,8 +35,11 @@ function StatusDot({
 export function Sidebar() {
   const pathname = usePathname();
   const { t } = useAppUi();
-  const { state, isUnlocked, getSubmission, passedCount } = useProgress();
-  const pct = Math.round((passedCount / sessions.length) * 100);
+  const { state, isUnlocked, getSubmission, studioPassedCount } = useProgress();
+  const pct = Math.round((studioPassedCount / studioSessions.length) * 100);
+  const unlockedStudio = studioSessions.filter((s) =>
+    isUnlocked(s.number),
+  ).length;
 
   return (
     <aside className="flex w-full flex-col border-b border-[var(--line)] bg-white/55 lg:w-[300px] lg:shrink-0 lg:border-b-0 lg:border-r">
@@ -48,7 +57,7 @@ export function Sidebar() {
         <div className="mt-5">
           <div className="mb-2 flex items-center justify-between text-xs text-[var(--muted)]">
             <span>
-              {passedCount} {t(uiCopy.of)} {sessions.length} Pass
+              {studioPassedCount} {t(uiCopy.of)} {studioSessions.length} Pass
             </span>
             <span>{pct}%</span>
           </div>
@@ -59,7 +68,8 @@ export function Sidebar() {
             />
           </div>
           <p className="mt-2.5 text-xs leading-relaxed text-[var(--muted)]">
-            {state.unlockedThrough} / {sessions.length} {t(uiCopy.unlocked)}
+            {unlockedStudio} / {studioSessions.length} {t(uiCopy.unlocked)}
+            {state.unlockedThrough < 1 ? ` · ${t(uiCopy.introLabel)}` : null}
           </p>
         </div>
       </div>
@@ -99,7 +109,7 @@ export function Sidebar() {
                       active ? "text-white/70" : "text-[var(--muted)]"
                     }`}
                   >
-                    {t(uiCopy.sessions)} {session.number}
+                    {sessionListLabel(session, t)}
                   </span>
                   <span
                     className={`mt-1.5 block text-sm leading-relaxed ${
