@@ -8,8 +8,10 @@
 const CLD = "https://res.cloudinary.com/duljd9uqm";
 const DSWF = "https://davidshepherd.org/wp-content/uploads";
 
-export const introVideoUrl =
-  `${CLD}/video/upload/v1797148451/kid-contest/kids-lms-intro-1080p.mp4`;
+export const introVideoUrl = {
+  vi: `${CLD}/video/upload/v1797155345/kid-contest/kids-lms-intro-vi-1080p.mp4`,
+  en: `${CLD}/video/upload/v1797155358/kid-contest/kids-lms-intro-en-1080p.mp4`,
+};
 
 const artworkCdn: Record<string, string> = {
   "2026/04/1st-place-1728.Dylan-Zhang.jpeg":

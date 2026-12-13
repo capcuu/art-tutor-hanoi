@@ -18,8 +18,8 @@ export type SessionContent = {
   slug: string;
   /** Orientation lesson before studio Session 1 */
   isIntro?: boolean;
-  /** Cloudinary (or other) video for the intro lesson. */
-  videoUrl?: string;
+  /** Cloudinary intro clip, one file per locale. */
+  videoUrl?: LocalizedString;
   title: LocalizedString;
   subtitle: LocalizedString;
   wildPhases: WildPhase[];

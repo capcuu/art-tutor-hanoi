@@ -15,7 +15,7 @@ type Props = {
 };
 
 export function LessonView({ session }: Props) {
-  const { t } = useAppUi();
+  const { t, locale } = useAppUi();
   const { isUnlocked } = useProgress();
   const unlocked = isUnlocked(session.number);
   const prev = sessions.find((s) => s.number === session.number - 1);
@@ -86,11 +86,12 @@ export function LessonView({ session }: Props) {
             {t(uiCopy.introVideo)}
           </h2>
           <video
+            key={locale}
             className="mt-4 aspect-video w-full rounded-2xl bg-black"
             controls
             playsInline
             preload="metadata"
-            src={session.videoUrl}
+            src={session.videoUrl[locale]}
           />
         </section>
       ) : null}
