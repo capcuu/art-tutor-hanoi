@@ -21,14 +21,16 @@ export function CourseHome() {
   return (
     <div className="space-y-16">
       <section className="relative -mx-4 overflow-hidden sm:-mx-6 lg:-mx-10 lg:rounded-none">
-        {/* Real <img> + object-fit: avoid Edge stretch bugs with bg + transform */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={courseMeta.heroImage.url}
-          alt=""
+        {/* background-size:cover — never stretches (avoids img height:auto / flex fill) */}
+        <div
+          className="hero-banner-media pointer-events-none absolute inset-0"
           aria-hidden
-          className="pointer-events-none absolute inset-0 h-full w-full max-w-none object-cover object-[center_30%]"
-          decoding="async"
+          style={{
+            backgroundImage: `url(${courseMeta.heroImage.url})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center 30%",
+            backgroundRepeat: "no-repeat",
+          }}
         />
         <div
           className="absolute inset-0 bg-[linear-gradient(105deg,rgba(26,58,92,0.92)_0%,rgba(26,58,92,0.78)_38%,rgba(61,184,176,0.35)_100%)]"
