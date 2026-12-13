@@ -186,14 +186,6 @@ export function CourseHome() {
           >
             {t(uiCopy.openForm)} →
           </a>
-          <a
-            href={courseMeta.formUrls.group}
-            target="_blank"
-            rel="noreferrer"
-            className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
-          >
-            {t(uiCopy.openGroupForm)} →
-          </a>
         </div>
       </section>
     </div>

@@ -25,8 +25,8 @@ export const courseMeta = {
     en: "Deadline 16 Feb 2027, 23:59 UK time",
   } satisfies LocalizedString,
   ages: {
-    vi: "Studio 6–18 · Kỳ này nhận đến 16 tuổi",
-    en: "Studio ages 6–18 · Contest accepts up to 16",
+    vi: "Nhóm thi 4–7 · 8–11 · 12–16 (tính tuổi tại 16/2/2027)",
+    en: "Contest ages 4–7 · 8–11 · 12–16 (age on 16 Feb 2027)",
   } satisfies LocalizedString,
   summary: {
     vi: "Bắt đầu bằng Intro (cách dùng khóa), rồi sáu buổi cho một ý: loài “kỹ sư hệ sinh thái”. Mỗi buổi: lý thuyết → ví dụ → bài tập → nộp → giáo viên đánh giá. Pass mới mở buổi tiếp.",
@@ -71,8 +71,8 @@ export const uiCopy = {
   difficulty: { vi: "Độ khó", en: "Difficulty" },
   upload: { vi: "Nộp bài", en: "Submit artwork" },
   uploadHint: {
-    vi: "Chụp hoặc scan bài của buổi này (JPG/PNG). Demo lưu trên trình duyệt.",
-    en: "Photo or scan this session’s work (JPG/PNG). Demo stores in your browser.",
+    vi: "Chụp hoặc scan bài của buổi này (JPG/PNG). Tiến độ lưu trên trình duyệt của bạn.",
+    en: "Photo or scan this session’s work (JPG/PNG). Progress is saved in your browser.",
   },
   chooseFile: { vi: "Chọn ảnh", en: "Choose image" },
   replaceFile: { vi: "Đổi ảnh", en: "Replace image" },
@@ -84,8 +84,8 @@ export const uiCopy = {
   roleLearner: { vi: "Học viên", en: "Learner" },
   roleTeacher: { vi: "Giáo viên", en: "Teacher" },
   demoNote: {
-    vi: "Bản prototype — không đăng nhập. Đổi vai trò để thử Pass/Fail.",
-    en: "Prototype — no login. Switch roles to try Pass/Fail.",
+    vi: "Đổi vai trò Học viên / Giáo viên để nộp bài và chấm trên máy này.",
+    en: "Switch Learner / Teacher to submit and grade on this device.",
   },
   teacherQueue: { vi: "Hàng chờ chấm", en: "Review queue" },
   teacherEmpty: {
@@ -105,8 +105,8 @@ export const uiCopy = {
   checklist: { vi: "Checklist nộp thi", en: "Contest checklist" },
   wildCue: { vi: "Wild At Art", en: "Wild At Art" },
   sampleData: {
-    vi: "Dữ liệu mẫu · Global Canvas 2027",
-    en: "Sample data · Global Canvas 2027",
+    vi: "Global Canvas 2027 · Ecosystem Engineers",
+    en: "Global Canvas 2027 · Ecosystem Engineers",
   },
   sessionNote: { vi: "Ghi chú buổi", en: "Session note" },
   credit: { vi: "Nguồn", en: "Credit" },
@@ -139,8 +139,8 @@ export const uiCopy = {
     en: "Book at least 24 hours in advance",
   },
   bookingParentNote: {
-    vi: "Mỗi buổi 20 phút · Đặt trước tối thiểu 24 giờ · Với bé 6–9 tuổi, phụ huynh nên ngồi nghe 5 phút cuối.",
-    en: "20 min per call · Book at least 24h in advance · For ages 6–9, a parent should join the last 5 minutes.",
+    vi: "Mỗi buổi 20 phút · Đặt trước tối thiểu 24 giờ · Với bé 4–7 tuổi, phụ huynh nên ngồi nghe 5 phút cuối.",
+    en: "20 min per call · Book at least 24h in advance · For ages 4–7, a parent should join the last 5 minutes.",
   },
   bookingFlexibleHint: {
     vi: "Gợi ý: dùng 2 lượt này ở Buổi 1–2 để chốt ý tưởng và Buổi 3–4 để duyệt bố cục/nét trước khi lên màu.",
@@ -228,22 +228,98 @@ export const checklist: LocalizedString[] = [
     en: "After session 6 review, pick one finished piece to enter.",
   },
   {
-    vi: "Chụp hoặc scan rõ, đủ sáng, không che chữ.",
-    en: "Photo or scan clearly, well lit, no text covered.",
+    vi: "Chụp hoặc scan rõ, đủ sáng — không ảnh trẻ đang cầm tranh.",
+    en: "Clear well-lit photo/scan — no photo of the child holding the artwork.",
   },
   {
-    vi: "Thu đủ thông tin: họ tên, tuổi, quốc tịch, tên bài, chất liệu…",
-    en: "Gather name, age, nationality, artwork title, medium…",
+    vi: "Không dùng AI tạo tranh; bài phải do trẻ làm, không gửi bản cứng.",
+    en: "No AI-generated art; the child must make the work; no physical mail-in.",
   },
   {
-    vi: "Phụ huynh nộp trên form cá nhân hoặc nhóm của DSWF.",
-    en: "A parent submits via DSWF individual or group form.",
+    vi: "Thu đủ thông tin: họ tên, tuổi (tại 16/2/2027), quốc tịch, tên bài, chất liệu…",
+    en: "Gather name, age (on 16 Feb 2027), nationality, artwork title, medium…",
   },
   {
-    vi: "Đọc và đồng ý terms trên trang ban tổ chức trước khi gửi.",
-    en: "Read and accept the organizer’s terms before sending.",
+    vi: "Phụ huynh nộp form cá nhân DSWF trước 06:59 ngày 17/2/2027 (giờ Việt Nam).",
+    en: "Parent submits the DSWF individual form before 06:59 on 17 Feb 2027 (Vietnam time).",
+  },
+  {
+    vi: "Đọc và đồng ý Terms trên trang ban tổ chức trước khi gửi.",
+    en: "Read and accept the organizer’s Terms before sending.",
   },
 ];
+
+/** Official contest + studio class rules (Intro). */
+export const introContestRules: LocalizedString[] = [
+  {
+    vi: "Không dùng AI tạo hoặc hoàn thiện tranh dự thi.",
+    en: "No AI to create or finish contest artwork.",
+  },
+  {
+    vi: "Bài phải là sáng tạo gốc của trẻ — không chép tranh mẫu / tranh thắng cuộc.",
+    en: "Artwork must be the child’s original work — do not copy samples or winners.",
+  },
+  {
+    vi: "Nhóm tuổi 4–7 / 8–11 / 12–16 tính tại ngày 16/2/2027.",
+    en: "Age bands 4–7 / 8–11 / 12–16 are calculated on 16 Feb 2027.",
+  },
+  {
+    vi: "Chỉ nộp ảnh/scan online — không gửi tranh bản cứng cho DSWF.",
+    en: "Online photo/scan only — do not mail physical artwork to DSWF.",
+  },
+  {
+    vi: "Đọc và đồng ý Terms & conditions trên trang Global Canvas trước khi gửi.",
+    en: "Read and accept the Global Canvas Terms & conditions before entering.",
+  },
+];
+
+export const introClassRules: LocalizedString[] = [
+  {
+    vi: "Không tô đè / phóng hình (tracing) làm bài nộp lớp hoặc thi.",
+    en: "No tracing for class or contest submissions.",
+  },
+  {
+    vi: "Người lớn không vẽ thay trẻ — chỉ hỗ trợ dụng cụ, an toàn, và chụp ảnh.",
+    en: "Adults must not draw for the child — only help with materials, safety, and photos.",
+  },
+];
+
+/** 4 judging criteria self-check (Session 6 / nudges on 3 & 5). */
+export const judgingCriteria: LocalizedString[] = [
+  {
+    vi: "Ý đề Ecosystem Engineers đọc được từ xa (loài + hành động xây/sửa môi trường).",
+    en: "Ecosystem Engineers idea reads from afar (species + building/shaping action).",
+  },
+  {
+    vi: "Bố cục và khối lớn rõ — không chen chúc.",
+    en: "Clear composition and big masses — not crowded.",
+  },
+  {
+    vi: "Màu / chất liệu phục vụ ý, không trang trí kín trang.",
+    en: "Color / medium serve the idea, not wall-to-wall decoration.",
+  },
+  {
+    vi: "Kỹ thuật phù hợp tuổi — hoàn thiện, sạch sẽ trên ảnh nộp.",
+    en: "Age-appropriate craft — finished and tidy in the submission photo.",
+  },
+];
+
+export const session6Frames = {
+  aboutArtist: {
+    title: { vi: "About the Artist", en: "About the Artist" },
+    body: {
+      vi: "Họ tên (như trên form), tuổi tại 16/2/2027, quốc tịch, lớp/studio. Một câu: vì sao chọn loài kỹ sư này.",
+      en: "Name (as on the form), age on 16 Feb 2027, nationality, class/studio. One sentence: why this engineer species.",
+    },
+  },
+  aboutArtwork: {
+    title: { vi: "About the Artwork", en: "About the Artwork" },
+    body: {
+      vi: "Tên bài, chất liệu, kích thước gần đúng. Một câu: hành động xây/sửa môi trường trong tranh.",
+      en: "Title, medium, approx. size. One sentence: the building/shaping action in the picture.",
+    },
+  },
+} as const;
 
 export const sessions: SessionContent[] = [
   {
@@ -271,8 +347,8 @@ export const sessions: SessionContent[] = [
         en: "The left sidebar lists Intro, then Sessions 1–6. Dot colors: open / pending / Pass / Fail / locked.",
       },
       {
-        vi: "Mở một buổi để đọc lý thuyết, ví dụ theo tuổi, bài tập. Cuối trang có Nộp bài.",
-        en: "Open a session to read theory, age-band examples, and the exercise. Submit sits at the bottom.",
+        vi: "Mở một buổi để đọc lý thuyết, ví dụ theo nhóm tuổi thi (4–7 / 8–11 / 12–16), bài tập. Cuối trang có Nộp bài.",
+        en: "Open a session to read theory, contest age-band examples (4–7 / 8–11 / 12–16), and the exercise. Submit sits at the bottom.",
       },
       {
         vi: "Học viên: chọn ảnh (JPG/PNG) → Nộp. Trạng thái Chờ chấm. Đổi sang Giáo viên trên thanh trên để chấm.",
@@ -283,8 +359,8 @@ export const sessions: SessionContent[] = [
         en: "Teacher: Pass or Fail plus a short comment. Pass unlocks the next session. Fail → revise and resubmit.",
       },
       {
-        vi: "VI/EN đổi ngôn ngữ. Reset demo xóa tiến độ trên trình duyệt này.",
-        en: "VI/EN switches language. Reset demo clears progress in this browser.",
+        vi: "VI/EN đổi ngôn ngữ. Resource Hub và Gallery nằm dưới danh sách buổi.",
+        en: "VI/EN switches language. Resource Hub and Gallery sit under the session list.",
       },
     ],
     examples: {
@@ -352,8 +428,8 @@ export const sessions: SessionContent[] = [
         en: "Sketch a few directions around one species changing its place. Choose one idea. Don’t paint a “pretty animal” and forget the building / shaping action.",
       },
       {
-        vi: "Ghi nhóm tuổi trên lớp (6–9, 10–14, 15–18). Đối chiếu thể lệ (4–16). Học viên 17–18 làm bài lớp nhưng không nộp kỳ này.",
-        en: "Note your age band (6–9, 10–14, 15–18). Contest rules stop at 16 — ages 17–18 may complete class work but cannot enter this year.",
+        vi: "Chọn nhóm tuổi thi trên thanh trên: 4–7 / 8–11 / 12–16 (tính tại 16/2/2027). Trên 16 tuổi làm bài lớp nhưng không nộp kỳ này.",
+        en: "Pick your contest age band in the top bar: 4–7 / 8–11 / 12–16 (age on 16 Feb 2027). Over 16 may do class work but cannot enter this year.",
       },
     ],
     examples: {
@@ -667,12 +743,12 @@ export const sessions: SessionContent[] = [
     },
     artworks: [
       {
-        url: artworkUrl("2026/04/1st-place-99a.Creative_Hearts_G01.jpg"),
+        url: artworkUrl("2026/04/Josue-1st-place-4-7-individual.jpg"),
         alt: {
-          vi: "Tác phẩm Creative Hearts G01",
-          en: "Artwork by Creative Hearts G01",
+          vi: "My Book of All Creatures — Josue",
+          en: "My Book of All Creatures — Josue",
         },
-        credit: "Creative Hearts G01 · Global Canvas 2026 · 1st, 4–7 Group",
+        credit: "Josue · Global Canvas 2026 · 1st, 4–7 Individual",
         ageGroup: "4–7",
         note: {
           vi: "Màu lớn rõ, ít vùng tranh nhau. Giữ 2–4 vùng màu chính.",
@@ -680,12 +756,12 @@ export const sessions: SessionContent[] = [
         },
       },
       {
-        url: artworkUrl("2026/04/oli-and-bella.jpg"),
+        url: artworkUrl("2026/04/1st-place-2428.Carson-Xu.jpeg"),
         alt: {
-          vi: "Tác phẩm Oli and Bella",
-          en: "Artwork by Oli and Bella",
+          vi: "Tác phẩm Carson Xu",
+          en: "Artwork by Carson Xu",
         },
-        credit: "Oli and Bella · Global Canvas 2026 · 1st, 12–16 Group",
+        credit: "Carson Xu · Global Canvas 2026 · 1st, 12–16 Individual",
         ageGroup: "12–16",
         note: {
           vi: "Sáng–tối dẫn mắt trước khi thấy chi tiết. Đừng nhảy sang buổi 5 sớm.",
@@ -792,40 +868,48 @@ export const sessions: SessionContent[] = [
     },
     wildPhases: ["reflect", "submit"],
     note: {
-      vi: "Chỉnh theo nhận xét → chụp/scan → phụ huynh gửi form trước hạn 16/2/2027.",
-      en: "Revise from feedback → photo/scan → parent submits the form before 16 Feb 2027.",
+      vi: "Chỉnh theo nhận xét → tự kiểm 4 tiêu chí → chụp/scan → phụ huynh gửi form cá nhân trước 06:59 17/2/2027 (giờ VN).",
+      en: "Revise from feedback → 4-criteria self-check → photo/scan → parent submits individual form before 06:59 17 Feb 2027 (VN time).",
     },
     theory: [
       {
-        vi: "Buổi ngắn: đánh giá bài đã làm, chỉnh sửa theo nhận xét giáo viên, rồi chuẩn bị gửi.",
-        en: "Short session: review the finished piece, revise from teacher notes, then prepare entry.",
+        vi: "Buổi ngắn: đánh giá bài đã làm, chỉnh sửa theo nhận xét giáo viên, rồi chuẩn bị gửi form cá nhân.",
+        en: "Short session: review the finished piece, revise from teacher notes, then prepare the individual entry.",
       },
       {
         vi: "Không mở ý mới. Giữ một bài hoàn thiện cho Ecosystem Engineers.",
         en: "No new concept. Keep one finished Ecosystem Engineers artwork.",
       },
       {
-        vi: "Chụp hoặc scan rõ; thu thông tin học viên; phụ huynh gửi form cá nhân hoặc nhóm trên trang DSWF.",
-        en: "Clear photo or scan; gather learner info; parent submits via DSWF individual or group form.",
+        vi: "Tự kiểm 4 tiêu chí chấm (ý đề, bố cục, màu/chất liệu, kỹ thuật). Điền khung About the Artist / About the Artwork trước khi phụ huynh mở form.",
+        en: "Self-check the 4 judging criteria (idea, composition, color/medium, craft). Fill About the Artist / About the Artwork before the parent opens the form.",
+      },
+      {
+        vi: "Ảnh/scan rõ; không ảnh trẻ cầm tranh; không AI; không gửi bản cứng. Hạn: 06:59 ngày 17/2/2027 giờ Việt Nam (= 23:59 16/2/2027 giờ Anh).",
+        en: "Clear photo/scan; no child-holding-art photo; no AI; no physical mail. Deadline: 06:59 on 17 Feb 2027 Vietnam time (= 23:59 16 Feb 2027 UK).",
+      },
+      {
+        vi: "Chỉ dùng form cá nhân DSWF cho lớp này.",
+        en: "This class uses the DSWF individual form only.",
       },
     ],
     examples: {
       "6-9": {
-        vi: "Sửa 1–2 chỗ được góp ý; ảnh nộp rõ, đủ sáng.",
-        en: "Fix 1–2 noted spots; submission photo clear and bright.",
+        vi: "Sửa 1–2 chỗ được góp ý; ảnh nộp rõ, đủ sáng; phụ huynh giữ form cá nhân.",
+        en: "Fix 1–2 noted spots; clear bright photo; parent keeps the individual form ready.",
       },
       "10-14": {
-        vi: "Chỉnh theo đánh giá; đủ họ tên, tuổi, quốc tịch để phụ huynh điền form.",
-        en: "Revise from feedback; have name, age, nationality ready for the parent form.",
+        vi: "Chỉnh theo đánh giá; đủ họ tên, tuổi tại 16/2/2027, quốc tịch cho form cá nhân.",
+        en: "Revise from feedback; have name, age on 16 Feb 2027, nationality for the individual form.",
       },
       "15-18": {
-        vi: "Khép bài; file và hồ sơ sẵn sàng trên form cá nhân hoặc nhóm.",
-        en: "Close the piece; file and info ready for individual or group form.",
+        vi: "Khép bài; file + About the Artist/Artwork sẵn sàng trên form cá nhân.",
+        en: "Close the piece; file + About the Artist/Artwork ready for the individual form.",
       },
     },
     exercise: {
-      vi: "Đánh giá với giáo viên → chỉnh sửa nhỏ → chọn bài gửi → chụp/scan → làm checklist nộp.",
-      en: "Teacher critique → small revisions → choose entry piece → photo/scan → run the submission checklist.",
+      vi: "Đánh giá với giáo viên → chỉnh sửa nhỏ → tự kiểm 4 tiêu chí → chụp/scan → checklist nộp form cá nhân.",
+      en: "Teacher critique → small revisions → 4-criteria self-check → photo/scan → individual-form checklist.",
     },
     difficulty: {
       "6-9": {

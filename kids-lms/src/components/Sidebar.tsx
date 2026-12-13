@@ -8,6 +8,7 @@ import {
   studioSessions,
   uiCopy,
 } from "@/lib/content";
+import { resourceHubCopy } from "@/data/resource-hub";
 import { galleryCopy } from "@/lib/gallery";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
@@ -43,7 +44,7 @@ export function Sidebar() {
   ).length;
 
   return (
-    <aside className="relative z-0 flex w-full flex-col border-b border-[var(--line)] bg-white/55 lg:w-[300px] lg:shrink-0 lg:border-b-0 lg:border-r">
+    <aside className="relative z-20 flex w-full flex-col border-b border-[var(--line)] bg-white/55 lg:w-[300px] lg:shrink-0 lg:border-b-0 lg:border-r">
       <div className="border-b border-[var(--line)] px-5 py-6">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--teal-dark)]">
           {t(uiCopy.progress)}
@@ -164,6 +165,35 @@ export function Sidebar() {
         <ul className="space-y-2.5">
           <li>
             <StaticLink
+              href="/resources/"
+              className={`block rounded-xl px-3 py-3.5 transition-colors ${
+                pathname === "/resources" || pathname === "/resources/"
+                  ? "bg-[var(--navy)] text-white shadow-[0_12px_28px_-18px_rgba(26,58,92,0.9)]"
+                  : "hover:bg-[var(--mint)]"
+              }`}
+            >
+              <span
+                className={`block text-[11px] font-medium ${
+                  pathname.startsWith("/resources")
+                    ? "text-white/70"
+                    : "text-[var(--muted)]"
+                }`}
+              >
+                Hub
+              </span>
+              <span
+                className={`mt-1.5 block text-sm leading-relaxed ${
+                  pathname.startsWith("/resources")
+                    ? "text-white"
+                    : "text-[var(--navy)]"
+                }`}
+              >
+                {t(resourceHubCopy.nav)}
+              </span>
+            </StaticLink>
+          </li>
+          <li>
+            <StaticLink
               href="/gallery/"
               className={`block rounded-xl px-3 py-3.5 transition-colors ${
                 pathname === "/gallery" || pathname === "/gallery/"
@@ -178,7 +208,7 @@ export function Sidebar() {
                     : "text-[var(--muted)]"
                 }`}
               >
-                Resource Hub
+                Gallery
               </span>
               <span
                 className={`mt-1.5 block text-sm leading-relaxed ${
@@ -193,10 +223,6 @@ export function Sidebar() {
           </li>
         </ul>
       </nav>
-
-      <div className="border-t border-[var(--line)] px-5 py-4 text-xs text-[var(--muted)]">
-        {t(uiCopy.demoNote)}
-      </div>
     </aside>
   );
 }

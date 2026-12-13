@@ -61,7 +61,7 @@ function Lightbox({
 
   return (
     <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-[rgba(26,58,92,0.88)] p-3 sm:p-6"
+      className="fixed inset-0 z-[80] flex items-center justify-center bg-[var(--navy)] p-3 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={awardLabel(item, locale)}

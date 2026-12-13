@@ -3,7 +3,6 @@
 import { usePathname } from "next/navigation";
 import { uiCopy } from "@/lib/content";
 import { galleryCopy, type StudioAgeBand } from "@/lib/gallery";
-import { useBookings } from "@/lib/bookings";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { Role } from "@/lib/types";
@@ -14,8 +13,7 @@ const AGE_BANDS: StudioAgeBand[] = ["6-9", "10-14", "15-18"];
 
 export function TopBar() {
   const { locale, setLocale, role, setRole, ageBand, setAgeBand, t } = useAppUi();
-  const { pendingCount, resetDemo } = useProgress();
-  const { resetBookings } = useBookings();
+  const { pendingCount } = useProgress();
   const pathname = usePathname();
 
   const switchRole = (next: Role) => {
@@ -129,17 +127,6 @@ export function TopBar() {
               {t(uiCopy.teacherQueue)}
             </StaticLink>
           )}
-
-          <button
-            type="button"
-            onClick={() => {
-              resetDemo();
-              resetBookings();
-            }}
-            className="hidden text-xs text-[var(--muted)] underline-offset-2 hover:text-[var(--navy)] hover:underline sm:inline"
-          >
-            {t(uiCopy.resetDemo)}
-          </button>
         </div>
       </div>
     </header>

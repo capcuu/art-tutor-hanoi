@@ -1,11 +1,12 @@
 "use client";
 
 import { bookingConfig } from "@/data/bookingConfig";
-import { sessionListLabel, sessions, uiCopy } from "@/lib/content";
+import { courseMeta, introClassRules, introContestRules, judgingCriteria, session6Frames, sessionListLabel, sessions, uiCopy } from "@/lib/content";
 import { studioBandToContestAge } from "@/lib/gallery";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { SessionContent } from "@/lib/types";
+import { SessionResourceBank } from "./ResourceHub";
 import { Session6BookingCard } from "./Session6BookingCard";
 import { StaticLink } from "./StaticLink";
 import { TeacherGradePanel } from "./TeacherGradePanel";
@@ -18,6 +19,9 @@ const GALLERY_STRIP_SESSIONS = new Set([
   "session-4",
   "session-5",
 ]);
+
+const RESOURCE_BANK_SESSIONS = new Set([1, 2, 4]);
+const RUBRIC_NUDGE_SESSIONS = new Set(["session-3", "session-5"]);
 
 type Props = {
   session: SessionContent;
@@ -129,8 +133,91 @@ export function LessonView({ session }: Props) {
         </ol>
       </section>
 
+      {session.isIntro ? (
+        <section className="animate-rise space-y-4">
+          <div className="rounded-2xl border border-[var(--line)] bg-white/85 px-5 py-5">
+            <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
+              Global Canvas — official rules
+            </h2>
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink)]">
+              {introContestRules.map((rule, i) => (
+                <li key={i}>{t(rule)}</li>
+              ))}
+            </ol>
+            <a
+              href={courseMeta.formUrls.contest}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-block text-sm font-semibold text-[var(--teal-dark)] hover:underline"
+            >
+              Terms & contest page →
+            </a>
+          </div>
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--mint)]/80 px-5 py-5">
+            <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
+              {locale === "vi" ? "Nội quy lớp" : "Class rules"}
+            </h2>
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink)]">
+              {introClassRules.map((rule, i) => (
+                <li key={i}>{t(rule)}</li>
+              ))}
+            </ol>
+          </div>
+        </section>
+      ) : null}
+
+      {RUBRIC_NUDGE_SESSIONS.has(session.id) ? (
+        <section className="animate-rise rounded-2xl border border-[var(--line)] bg-[var(--sky)]/60 px-4 py-4">
+          <h2 className="font-[family-name:var(--font-display)] text-lg text-[var(--navy)]">
+            {locale === "vi" ? "Nhắc tiêu chí chấm" : "Judging criteria reminder"}
+          </h2>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-6 text-[var(--ink)]">
+            {judgingCriteria.map((c, i) => (
+              <li key={i}>{t(c)}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {session.id === "session-6" ? (
+        <section className="animate-rise space-y-4">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--sky)]/60 px-4 py-4">
+            <h2 className="font-[family-name:var(--font-display)] text-lg text-[var(--navy)]">
+              {locale === "vi" ? "Tự kiểm 4 tiêu chí" : "4-criteria self-check"}
+            </h2>
+            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-[var(--ink)]">
+              {judgingCriteria.map((c, i) => (
+                <li key={i}>{t(c)}</li>
+              ))}
+            </ol>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-[var(--line)] bg-white/85 px-4 py-4">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+                {t(session6Frames.aboutArtist.title)}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]">
+                {t(session6Frames.aboutArtist.body)}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[var(--line)] bg-white/85 px-4 py-4">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+                {t(session6Frames.aboutArtwork.title)}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]">
+                {t(session6Frames.aboutArtwork.body)}
+              </p>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
       {GALLERY_STRIP_SESSIONS.has(session.id) ? (
         <WinningGallery mode="strip" />
+      ) : null}
+
+      {RESOURCE_BANK_SESSIONS.has(session.number) ? (
+        <SessionResourceBank sessionNumber={session.number} />
       ) : null}
 
       {ageArtworks.length > 0 ? (
