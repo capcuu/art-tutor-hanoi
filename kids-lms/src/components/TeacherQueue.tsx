@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { sessionListLabel, sessions, uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import { StaticLink } from "./StaticLink";
 import { TeacherBookings } from "./TeacherBookings";
 import { TeacherGradePanel } from "./TeacherGradePanel";
 
@@ -70,12 +70,12 @@ export function TeacherQueue() {
                       {t(session.title)}
                     </h2>
                   </div>
-                  <Link
+                  <StaticLink
                     href={`/sessions/${session.id}`}
                     className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
                   >
                     Open →
-                  </Link>
+                  </StaticLink>
                 </div>
                 {sub?.imageDataUrl && (
                   <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--mint)]">

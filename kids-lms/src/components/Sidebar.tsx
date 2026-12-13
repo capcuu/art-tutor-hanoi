@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   courseMeta,
@@ -12,6 +11,7 @@ import {
 import { galleryCopy } from "@/lib/gallery";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import { StaticLink } from "./StaticLink";
 
 function StatusDot({
   status,
@@ -83,8 +83,9 @@ export function Sidebar() {
           {sessions.map((session) => {
             const unlocked = isUnlocked(session.number);
             const sub = getSubmission(session.id);
-            const href = `/sessions/${session.id}`;
-            const active = pathname === href;
+            const href = `/sessions/${session.id}/`;
+            const active =
+              pathname === href || pathname === `/sessions/${session.id}`;
             const status = !unlocked
               ? "locked"
               : sub?.status === "pass"
@@ -144,9 +145,9 @@ export function Sidebar() {
             return (
               <li key={session.id}>
                 {unlocked ? (
-                  <Link href={href} className={`block ${itemClass}`}>
+                  <StaticLink href={href} className={`block ${itemClass}`}>
                     {content}
-                  </Link>
+                  </StaticLink>
                 ) : (
                   <div className={itemClass} title={t(uiCopy.locked)}>
                     {content}
@@ -162,7 +163,7 @@ export function Sidebar() {
         </p>
         <ul className="space-y-2.5">
           <li>
-            <Link
+            <StaticLink
               href="/gallery/"
               className={`block rounded-xl px-3 py-3.5 transition-colors ${
                 pathname === "/gallery" || pathname === "/gallery/"
@@ -188,7 +189,7 @@ export function Sidebar() {
               >
                 {t(galleryCopy.nav)}
               </span>
-            </Link>
+            </StaticLink>
           </li>
         </ul>
       </nav>

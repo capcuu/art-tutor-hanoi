@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { uiCopy } from "@/lib/content";
 import {
@@ -17,6 +16,7 @@ import {
   winningGallery,
 } from "@/lib/gallery";
 import { useAppUi } from "@/lib/i18n";
+import { StaticLink } from "./StaticLink";
 
 const STUDIO_BANDS: StudioAgeBand[] = ["6-9", "10-14", "15-18"];
 
@@ -212,12 +212,12 @@ export function WinningGallery({
               {t(galleryCopy.tipBar)}
             </p>
           </div>
-          <Link
+          <StaticLink
             href="/gallery/"
             className="text-xs font-semibold text-[var(--teal-dark)] hover:underline"
           >
             {t(galleryCopy.openGallery)} →
-          </Link>
+          </StaticLink>
         </div>
 
         {items.length === 0 ? (

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   checklist,
   courseMeta,
@@ -10,6 +9,7 @@ import {
 } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import { StaticLink } from "./StaticLink";
 
 export function CourseHome() {
   const { t } = useAppUi();
@@ -55,12 +55,12 @@ export function CourseHome() {
             {t(courseMeta.summary)}
           </p>
           <div className="mt-12 flex flex-wrap gap-3 sm:mt-14">
-            <Link
+            <StaticLink
               href={`/sessions/${continueSession.id}`}
               className="rounded-full bg-[var(--teal)] px-6 py-3 text-sm font-semibold text-white shadow-[0_16px_32px_-14px_rgba(61,184,176,1)] transition hover:bg-[var(--teal-dark)]"
             >
               {hasStarted ? t(uiCopy.continue) : t(uiCopy.start)}
-            </Link>
+            </StaticLink>
             <a
               href={courseMeta.formUrls.contest}
               target="_blank"
@@ -151,12 +151,12 @@ export function CourseHome() {
             return (
               <li key={session.id}>
                 {unlocked ? (
-                  <Link
+                  <StaticLink
                     href={`/sessions/${session.id}`}
                     className="relative z-10 flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between"
                   >
                     {meta}
-                  </Link>
+                  </StaticLink>
                 ) : (
                   <div className="flex flex-col gap-3 py-6 opacity-55 sm:flex-row sm:items-center sm:justify-between">
                     {meta}

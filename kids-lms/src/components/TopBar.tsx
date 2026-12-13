@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { uiCopy } from "@/lib/content";
 import { galleryCopy, type StudioAgeBand } from "@/lib/gallery";
 import { useBookings } from "@/lib/bookings";
@@ -9,6 +8,7 @@ import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { Role } from "@/lib/types";
 import { BookingLauncher } from "./BookingModal";
+import { StaticLink } from "./StaticLink";
 
 const AGE_BANDS: StudioAgeBand[] = ["6-9", "10-14", "15-18"];
 
@@ -16,7 +16,6 @@ export function TopBar() {
   const { locale, setLocale, role, setRole, ageBand, setAgeBand, t } = useAppUi();
   const { pendingCount, resetDemo } = useProgress();
   const { resetBookings } = useBookings();
-  const router = useRouter();
   const pathname = usePathname();
 
   const switchRole = (next: Role) => {
@@ -24,17 +23,17 @@ export function TopBar() {
     if (next === "teacher") {
       // Home swaps to queue via HomeView; also land on /teacher/ when elsewhere.
       if (!pathname.startsWith("/teacher")) {
-        router.push("/teacher/");
+        window.location.assign("/teacher/");
       }
     } else if (pathname.startsWith("/teacher")) {
-      router.push("/");
+      window.location.assign("/");
     }
   };
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-md">
       <div className="mx-auto flex min-h-14 max-w-[1400px] items-center justify-between gap-1.5 px-2 py-1 sm:gap-3 sm:px-6 sm:py-1.5">
-        <Link href="/" className="group flex min-w-0 items-center gap-2.5">
+        <StaticLink href="/" className="group flex min-w-0 items-center gap-2.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--navy)] text-sm font-semibold text-white shadow-[0_8px_20px_-12px_rgba(26,58,92,0.8)] transition-transform duration-300 group-hover:scale-105">
             ATH
           </span>
@@ -46,7 +45,7 @@ export function TopBar() {
               Kids · LMS
             </span>
           </span>
-        </Link>
+        </StaticLink>
 
         <div className="flex items-center gap-2 sm:gap-3">
           <BookingLauncher />
@@ -123,12 +122,12 @@ export function TopBar() {
           </div>
 
           {role === "teacher" && (
-            <Link
+            <StaticLink
               href="/teacher/"
               className="hidden rounded-full border border-[var(--line)] bg-white/80 px-3 py-1 text-xs font-medium text-[var(--navy)] transition hover:border-[var(--teal)] hover:text-[var(--teal-dark)] sm:inline-flex"
             >
               {t(uiCopy.teacherQueue)}
-            </Link>
+            </StaticLink>
           )}
 
           <button

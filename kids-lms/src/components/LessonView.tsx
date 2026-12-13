@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { bookingConfig } from "@/data/bookingConfig";
 import { sessionListLabel, sessions, uiCopy } from "@/lib/content";
 import { studioBandToContestAge } from "@/lib/gallery";
@@ -8,6 +7,7 @@ import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { SessionContent } from "@/lib/types";
 import { Session6BookingCard } from "./Session6BookingCard";
+import { StaticLink } from "./StaticLink";
 import { TeacherGradePanel } from "./TeacherGradePanel";
 import { UploadPanel } from "./UploadPanel";
 import { WinningGallery } from "./WinningGallery";
@@ -46,12 +46,12 @@ export function LessonView({ session }: Props) {
           {t(session.title)}
         </h1>
         <p className="mt-3 text-[var(--muted)]">{t(uiCopy.locked)}</p>
-        <Link
+        <StaticLink
           href="/"
           className="mt-6 inline-flex rounded-full bg-[var(--navy)] px-5 py-2.5 text-sm font-semibold text-white"
         >
           {t(uiCopy.courseHome)}
-        </Link>
+        </StaticLink>
       </div>
     );
   }
@@ -197,22 +197,22 @@ export function LessonView({ session }: Props) {
 
       <nav className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-6">
         {prev ? (
-          <Link
+          <StaticLink
             href={`/sessions/${prev.id}`}
             className="text-sm font-medium text-[var(--teal-dark)] hover:underline"
           >
             ← {t(uiCopy.prevSession)}
-          </Link>
+          </StaticLink>
         ) : (
           <span />
         )}
         {next && nextUnlocked ? (
-          <Link
+          <StaticLink
             href={`/sessions/${next.id}`}
             className="rounded-full bg-[var(--teal)] px-4 py-2 text-sm font-semibold text-white"
           >
             {t(uiCopy.nextSession)} →
-          </Link>
+          </StaticLink>
         ) : next ? (
           <span className="text-sm text-[var(--muted)]">{t(uiCopy.locked)}</span>
         ) : null}
