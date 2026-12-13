@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import type { StudioAgeBand } from "./gallery";
 import type { Locale, LocalizedString, Role } from "./types";
 
 type AppUiContextValue = {
@@ -16,6 +17,8 @@ type AppUiContextValue = {
   setLocale: (locale: Locale) => void;
   role: Role;
   setRole: (role: Role) => void;
+  ageBand: StudioAgeBand;
+  setAgeBand: (band: StudioAgeBand) => void;
   t: (copy: LocalizedString) => string;
 };
 
@@ -23,18 +26,26 @@ const AppUiContext = createContext<AppUiContextValue | null>(null);
 
 const LOCALE_KEY = "kids-lms-locale";
 const ROLE_KEY = "kids-lms-role";
+const AGE_BAND_KEY = "kids-lms-age-band";
+
+function isStudioAgeBand(value: string | null): value is StudioAgeBand {
+  return value === "6-9" || value === "10-14" || value === "15-18";
+}
 
 export function AppUiProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("vi");
   const [role, setRoleState] = useState<Role>("learner");
+  const [ageBand, setAgeBandState] = useState<StudioAgeBand>("6-9");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     try {
       const savedLocale = localStorage.getItem(LOCALE_KEY) as Locale | null;
       const savedRole = localStorage.getItem(ROLE_KEY) as Role | null;
+      const savedAge = localStorage.getItem(AGE_BAND_KEY);
       if (savedLocale === "vi" || savedLocale === "en") setLocaleState(savedLocale);
       if (savedRole === "learner" || savedRole === "teacher") setRoleState(savedRole);
+      if (isStudioAgeBand(savedAge)) setAgeBandState(savedAge);
     } catch {
       /* ignore */
     }
@@ -59,14 +70,31 @@ export function AppUiProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const setAgeBand = useCallback((next: StudioAgeBand) => {
+    setAgeBandState(next);
+    try {
+      localStorage.setItem(AGE_BAND_KEY, next);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
   const translate = useCallback(
     (copy: LocalizedString) => copy[locale],
     [locale],
   );
 
   const value = useMemo(
-    () => ({ locale, setLocale, role, setRole, t: translate }),
-    [locale, setLocale, role, setRole, translate],
+    () => ({
+      locale,
+      setLocale,
+      role,
+      setRole,
+      ageBand,
+      setAgeBand,
+      t: translate,
+    }),
+    [locale, setLocale, role, setRole, ageBand, setAgeBand, translate],
   );
 
   // Always render children so Next.js instant-navigation validation sees the

@@ -3,14 +3,17 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { uiCopy } from "@/lib/content";
+import { galleryCopy, type StudioAgeBand } from "@/lib/gallery";
 import { useBookings } from "@/lib/bookings";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { Role } from "@/lib/types";
 import { BookingLauncher } from "./BookingModal";
 
+const AGE_BANDS: StudioAgeBand[] = ["6-9", "10-14", "15-18"];
+
 export function TopBar() {
-  const { locale, setLocale, role, setRole, t } = useAppUi();
+  const { locale, setLocale, role, setRole, ageBand, setAgeBand, t } = useAppUi();
   const { pendingCount, resetDemo } = useProgress();
   const { resetBookings } = useBookings();
   const router = useRouter();
@@ -68,6 +71,22 @@ export function TopBar() {
               </button>
             ))}
           </div>
+
+          <label className="hidden items-center gap-1.5 text-[11px] text-[var(--muted)] md:flex">
+            <span className="whitespace-nowrap">{t(galleryCopy.yourAge)}</span>
+            <select
+              value={ageBand}
+              onChange={(e) => setAgeBand(e.target.value as StudioAgeBand)}
+              className="rounded-full border border-[var(--line)] bg-white/80 px-2 py-1 text-xs font-medium text-[var(--navy)]"
+              aria-label={t(galleryCopy.yourAge)}
+            >
+              {AGE_BANDS.map((band) => (
+                <option key={band} value={band}>
+                  {t(uiCopy.ageBands[band])}
+                </option>
+              ))}
+            </select>
+          </label>
 
           <div
             className="flex shrink-0 rounded-full border border-[var(--line)] bg-white/70 p-0.5 text-xs font-medium"

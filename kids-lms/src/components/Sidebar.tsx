@@ -9,6 +9,7 @@ import {
   studioSessions,
   uiCopy,
 } from "@/lib/content";
+import { galleryCopy } from "@/lib/gallery";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 
@@ -154,6 +155,41 @@ export function Sidebar() {
               </li>
             );
           })}
+        </ul>
+
+        <p className="mb-3 mt-8 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
+          {t(galleryCopy.resources)}
+        </p>
+        <ul className="space-y-2.5">
+          <li>
+            <Link
+              href="/gallery/"
+              className={`block rounded-xl px-3 py-3.5 transition-colors ${
+                pathname === "/gallery" || pathname === "/gallery/"
+                  ? "bg-[var(--navy)] text-white shadow-[0_12px_28px_-18px_rgba(26,58,92,0.9)]"
+                  : "hover:bg-[var(--mint)]"
+              }`}
+            >
+              <span
+                className={`block text-[11px] font-medium ${
+                  pathname.startsWith("/gallery")
+                    ? "text-white/70"
+                    : "text-[var(--muted)]"
+                }`}
+              >
+                Resource Hub
+              </span>
+              <span
+                className={`mt-1.5 block text-sm leading-relaxed ${
+                  pathname.startsWith("/gallery")
+                    ? "text-white"
+                    : "text-[var(--navy)]"
+                }`}
+              >
+                {t(galleryCopy.nav)}
+              </span>
+            </Link>
+          </li>
         </ul>
       </nav>
 

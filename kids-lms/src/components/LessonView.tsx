@@ -9,6 +9,14 @@ import type { SessionContent } from "@/lib/types";
 import { Session6BookingCard } from "./Session6BookingCard";
 import { TeacherGradePanel } from "./TeacherGradePanel";
 import { UploadPanel } from "./UploadPanel";
+import { WinningGallery } from "./WinningGallery";
+
+const GALLERY_STRIP_SESSIONS = new Set([
+  "session-1",
+  "session-3",
+  "session-4",
+  "session-5",
+]);
 
 type Props = {
   session: SessionContent;
@@ -114,6 +122,10 @@ export function LessonView({ session }: Props) {
           ))}
         </ol>
       </section>
+
+      {GALLERY_STRIP_SESSIONS.has(session.id) ? (
+        <WinningGallery mode="strip" />
+      ) : null}
 
       {session.artworks.length > 0 && (
         <section className="animate-rise delay-2">
