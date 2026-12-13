@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { uiCopy } from "@/lib/content";
+import { useBookings } from "@/lib/bookings";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { Role } from "@/lib/types";
@@ -10,6 +11,7 @@ import type { Role } from "@/lib/types";
 export function TopBar() {
   const { locale, setLocale, role, setRole, t } = useAppUi();
   const { pendingCount, resetDemo } = useProgress();
+  const { resetBookings } = useBookings();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -109,7 +111,10 @@ export function TopBar() {
 
           <button
             type="button"
-            onClick={resetDemo}
+            onClick={() => {
+              resetDemo();
+              resetBookings();
+            }}
             className="hidden text-xs text-[var(--muted)] underline-offset-2 hover:text-[var(--navy)] hover:underline sm:inline"
           >
             {t(uiCopy.resetDemo)}

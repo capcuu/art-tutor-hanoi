@@ -4,6 +4,7 @@ import Link from "next/link";
 import { sessionListLabel, sessions, uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import { TeacherBookings } from "./TeacherBookings";
 import { TeacherGradePanel } from "./TeacherGradePanel";
 
 export function TeacherQueue() {
@@ -47,6 +48,8 @@ export function TeacherQueue() {
         </h1>
         <p className="mt-2 text-sm text-[var(--muted)]">{t(uiCopy.demoNote)}</p>
       </header>
+
+      <TeacherBookings />
 
       {pending.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-[var(--line)] bg-white/60 px-5 py-8 text-center text-sm text-[var(--muted)]">

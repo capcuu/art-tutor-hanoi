@@ -24,3 +24,7 @@ To restore the real gate (a session stays locked until the previous one is Pass)
 ```bash
 NEXT_PUBLIC_UNLOCK_ALL=false npm run build
 ```
+
+## Teacher booking
+
+One sidebar button opens the booking modal (not repeated inside lessons). Slots, length, lead time, and the 14-day window live in `src/data/bookingConfig.ts`. Bookings stay in `localStorage` (`kids-lms-bookings-v1`) until **Reset demo**. `createBooking`, `cancelBooking`, and `confirmBooking` in `src/lib/booking.ts` are the seam for a later API or calendar. In Teacher view, paste a Meet/Zoom link and confirm so the learner sees **Đã xác nhận** and **Vào phòng học**.

@@ -131,6 +131,67 @@ export const uiCopy = {
     pass: { vi: "Đạt", en: "Pass" },
     fail: { vi: "Chưa đạt", en: "Fail" },
   },
+  bookingButton: { vi: "Đặt lịch gặp giáo viên", en: "Book a teacher session" },
+  bookingButtonHint: {
+    vi: "Đặt trước tối thiểu 24 giờ",
+    en: "Book at least 24 hours in advance",
+  },
+  bookingNote: {
+    vi: "Chọn ngày và khung giờ phù hợp (đặt trước tối thiểu 24 giờ). Nhớ nộp ảnh bài mới nhất trên LMS trước giờ hẹn để giáo viên xem trước.",
+    en: "Pick a date and time slot (at least 24 hours in advance). Please upload your latest artwork on the LMS before the call.",
+  },
+  bookingClose: { vi: "Đóng", en: "Close" },
+  bookingStepDate: { vi: "Chọn ngày", en: "Choose a date" },
+  bookingStepTime: { vi: "Chọn khung giờ", en: "Choose a time" },
+  bookingStepInfo: { vi: "Thông tin ngắn", en: "Short details" },
+  bookingMinutes: { vi: "phút mỗi buổi", en: "minutes each" },
+  bookingName: { vi: "Tên học viên", en: "Student name" },
+  bookingLesson: { vi: "Đang học buổi nào", en: "Current lesson" },
+  bookingLessonPlaceholder: { vi: "Chọn buổi", en: "Select a lesson" },
+  bookingTopic: { vi: "Nội dung cần hỏi / nhờ sửa", en: "What to ask or revise" },
+  bookingTopicOptional: { vi: "không bắt buộc", en: "optional" },
+  bookingContact: {
+    vi: "Zalo / WhatsApp hoặc email phụ huynh",
+    en: "Parent Zalo, WhatsApp, or email",
+  },
+  bookingConfirm: { vi: "Xác nhận đặt lịch", en: "Confirm booking" },
+  bookingYours: { vi: "Lịch hẹn của bạn", en: "Your bookings" },
+  bookingStatusPending: {
+    vi: "Chờ giáo viên xác nhận",
+    en: "Waiting for teacher confirmation",
+  },
+  bookingStatusConfirmed: { vi: "Đã xác nhận", en: "Confirmed" },
+  bookingCancel: { vi: "Hủy lịch", en: "Cancel booking" },
+  bookingJoin: { vi: "Vào phòng học", en: "Join the room" },
+  bookingTaken: { vi: "Đã đặt", en: "Booked" },
+  bookingTooSoon: { vi: "Chưa đủ 24 giờ", en: "Under 24 hours" },
+  bookingTeacherTitle: { vi: "Lịch hẹn online", en: "Online bookings" },
+  bookingTeacherEmpty: {
+    vi: "Chưa có học viên đặt lịch.",
+    en: "No learner bookings yet.",
+  },
+  bookingMeetPlaceholder: {
+    vi: "Dán link Google Meet hoặc Zoom",
+    en: "Paste a Google Meet or Zoom link",
+  },
+  bookingTeacherConfirm: { vi: "Xác nhận lịch", en: "Confirm session" },
+  bookingTeacherUpdate: { vi: "Cập nhật link", en: "Update link" },
+  bookingErrName: { vi: "Nhập tên học viên.", en: "Enter the student name." },
+  bookingErrContact: {
+    vi: "Nhập Zalo, WhatsApp hoặc email.",
+    en: "Enter Zalo, WhatsApp, or an email.",
+  },
+  bookingErrLesson: { vi: "Chọn buổi đang học.", en: "Select the current lesson." },
+  bookingErrSlot: { vi: "Chọn ngày và khung giờ.", en: "Pick a date and a time slot." },
+  bookingErrTaken: {
+    vi: "Khung giờ này đã được đặt.",
+    en: "This slot is already booked.",
+  },
+  bookingErrSoon: {
+    vi: "Khung giờ này cách hiện tại dưới 24 giờ.",
+    en: "This slot is less than 24 hours away.",
+  },
+  bookingErrLink: { vi: "Dán link http hoặc https.", en: "Paste an http or https link." },
 } as const;
 
 export const checklist: LocalizedString[] = [
