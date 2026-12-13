@@ -35,12 +35,12 @@ export function CourseHome() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
             {t(uiCopy.sampleData)}
           </p>
-          <p className="mt-8 font-[family-name:var(--font-display)] text-5xl leading-[1.15] text-white sm:mt-10 sm:text-6xl">
-            {t(uiCopy.brand)}
-          </p>
-          <h1 className="mt-6 max-w-2xl font-[family-name:var(--font-display)] text-2xl leading-snug text-white/95 sm:mt-7 sm:text-3xl sm:leading-snug">
-            {t(courseMeta.title)} · {t(courseMeta.theme)}
+          <h1 className="mt-8 max-w-3xl font-[family-name:var(--font-display)] text-4xl leading-[1.15] text-white sm:mt-10 sm:text-5xl lg:text-6xl">
+            {t(courseMeta.title)}
           </h1>
+          <p className="mt-6 max-w-2xl font-[family-name:var(--font-display)] text-xl leading-snug text-white/90 sm:mt-7 sm:text-2xl sm:leading-snug">
+            {t(courseMeta.theme)}
+          </p>
           <p className="mt-7 max-w-xl text-sm leading-8 text-white/85 sm:mt-8 sm:text-base sm:leading-9">
             {t(courseMeta.summary)}
           </p>
