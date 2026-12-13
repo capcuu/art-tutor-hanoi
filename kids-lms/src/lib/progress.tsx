@@ -14,6 +14,17 @@ import type { GradeStatus, ProgressState, Submission } from "./types";
 
 const STORAGE_KEY = "kids-lms-progress-v1";
 
+/**
+ * UI review unlock for the kids subdomain static export.
+ * Defaults ON so Intro + sessions 1–6 are clickable without a prior Pass.
+ * Set NEXT_PUBLIC_UNLOCK_ALL=false (or 0) and rebuild to restore the gate.
+ * Pass/Fail still writes unlockedThrough either way.
+ */
+export function isPreviewUnlockAll(): boolean {
+  const flag = process.env.NEXT_PUBLIC_UNLOCK_ALL;
+  return flag !== "false" && flag !== "0";
+}
+
 const defaultState: ProgressState = {
   unlockedThrough: 0,
   submissions: {},
@@ -79,9 +90,12 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     }
   }, [state, ready]);
 
+  const previewUnlockAll = isPreviewUnlockAll();
+
   const isUnlocked = useCallback(
-    (sessionNumber: number) => sessionNumber <= state.unlockedThrough,
-    [state.unlockedThrough],
+    (sessionNumber: number) =>
+      previewUnlockAll || sessionNumber <= state.unlockedThrough,
+    [previewUnlockAll, state.unlockedThrough],
   );
 
   const getSubmission = useCallback(

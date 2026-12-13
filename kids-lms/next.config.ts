@@ -1,5 +1,11 @@
 import type { NextConfig } from "next";
 
+// UI review default: open every session. Flip to "false" and rebuild
+// to restore Pass/Fail unlock. Client check lives in src/lib/progress.tsx.
+if (!process.env.NEXT_PUBLIC_UNLOCK_ALL) {
+  process.env.NEXT_PUBLIC_UNLOCK_ALL = "true";
+}
+
 const nextConfig: NextConfig = {
   // Prototype uses client localStorage gates; keep classic App Router behavior.
   cacheComponents: false,

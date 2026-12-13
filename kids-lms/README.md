@@ -14,3 +14,13 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+## Preview unlock
+
+`NEXT_PUBLIC_UNLOCK_ALL` defaults to **on** for the static export at https://kids.arttutorhanoi.com so Intro and sessions 1–6 stay open for content and UI review. Pass/Fail grading still saves progress.
+
+To restore the real gate (a session stays locked until the previous one is Pass):
+
+```bash
+NEXT_PUBLIC_UNLOCK_ALL=false npm run build
+```
