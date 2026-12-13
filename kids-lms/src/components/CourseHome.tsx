@@ -20,18 +20,21 @@ export function CourseHome() {
 
   return (
     <div className="space-y-16">
-      <section className="animate-rise relative -mx-4 overflow-hidden sm:-mx-6 lg:-mx-10 lg:rounded-none">
+      <section className="relative -mx-4 overflow-hidden sm:-mx-6 lg:-mx-10 lg:rounded-none">
+        {/* Real <img> + object-fit: avoid Edge stretch bugs with bg + transform */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={courseMeta.heroImage.url}
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute inset-0 h-full w-full max-w-none object-cover object-[center_30%]"
+          decoding="async"
+        />
         <div
-          className="absolute inset-0 scale-105"
-          style={{
-            backgroundImage: `url(${courseMeta.heroImage.url})`,
-            backgroundSize: "cover",
-            backgroundPosition: "center 30%",
-          }}
+          className="absolute inset-0 bg-[linear-gradient(105deg,rgba(26,58,92,0.92)_0%,rgba(26,58,92,0.78)_38%,rgba(61,184,176,0.35)_100%)]"
           aria-hidden
         />
-        <div className="absolute inset-0 bg-[linear-gradient(105deg,rgba(26,58,92,0.92)_0%,rgba(26,58,92,0.78)_38%,rgba(61,184,176,0.35)_100%)]" />
-        <div className="relative px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
+        <div className="animate-rise relative px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
             {t(uiCopy.sampleData)}
           </p>

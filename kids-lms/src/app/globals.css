@@ -76,3 +76,18 @@ body {
 ::selection {
   background: color-mix(in srgb, var(--teal) 35%, white);
 }
+
+/* Edge/Chromium: don't let flex descendants stretch replaced media */
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Hero banner: force cover fill without aspect squash */
+section img[aria-hidden] {
+  max-width: none;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+}
