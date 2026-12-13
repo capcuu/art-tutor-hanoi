@@ -7,6 +7,7 @@ import { useBookings } from "@/lib/bookings";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { Role } from "@/lib/types";
+import { BookingLauncher } from "./BookingModal";
 
 export function TopBar() {
   const { locale, setLocale, role, setRole, t } = useAppUi();
@@ -29,12 +30,12 @@ export function TopBar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-[1400px] items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex min-h-14 max-w-[1400px] items-center justify-between gap-1.5 px-2 py-1 sm:gap-3 sm:px-6 sm:py-1.5">
         <Link href="/" className="group flex min-w-0 items-center gap-2.5">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--navy)] text-sm font-semibold text-white shadow-[0_8px_20px_-12px_rgba(26,58,92,0.8)] transition-transform duration-300 group-hover:scale-105">
             ATH
           </span>
-          <span className="truncate">
+          <span className="hidden min-w-0 truncate sm:block">
             <span className="block text-[11px] font-medium uppercase tracking-[0.14em] text-[var(--teal-dark)]">
               {t(uiCopy.brand)}
             </span>
@@ -46,7 +47,7 @@ export function TopBar() {
 
         <div className="flex items-center gap-2 sm:gap-3">
           <div
-            className="flex rounded-full border border-[var(--line)] bg-white/70 p-0.5 text-xs font-medium"
+            className="flex shrink-0 rounded-full border border-[var(--line)] bg-white/70 p-0.5 text-xs font-medium"
             role="group"
             aria-label="Language"
           >
@@ -55,7 +56,7 @@ export function TopBar() {
                 key={code}
                 type="button"
                 onClick={() => setLocale(code)}
-                className={`rounded-full px-2.5 py-1 transition-colors ${
+                className={`rounded-full px-2 py-1 transition-colors sm:px-2.5 ${
                   locale === code
                     ? "bg-[var(--navy)] text-white"
                     : "text-[var(--muted)] hover:text-[var(--navy)]"
@@ -66,15 +67,17 @@ export function TopBar() {
             ))}
           </div>
 
+          <BookingLauncher />
+
           <div
-            className="flex rounded-full border border-[var(--line)] bg-white/70 p-0.5 text-xs font-medium"
+            className="flex shrink-0 rounded-full border border-[var(--line)] bg-white/70 p-0.5 text-xs font-medium"
             role="group"
             aria-label="Role"
           >
             <button
               type="button"
               onClick={() => switchRole("learner")}
-              className={`rounded-full px-2.5 py-1 transition-colors ${
+              className={`rounded-full px-2 py-1 transition-colors sm:px-2.5 ${
                 role === "learner"
                   ? "bg-[var(--teal)] text-white"
                   : "text-[var(--muted)] hover:text-[var(--navy)]"
@@ -85,7 +88,7 @@ export function TopBar() {
             <button
               type="button"
               onClick={() => switchRole("teacher")}
-              className={`relative rounded-full px-2.5 py-1 transition-colors ${
+              className={`relative whitespace-nowrap rounded-full px-2 py-1 transition-colors sm:px-2.5 ${
                 role === "teacher"
                   ? "bg-[var(--teal)] text-white"
                   : "text-[var(--muted)] hover:text-[var(--navy)]"

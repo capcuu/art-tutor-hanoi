@@ -52,35 +52,33 @@ export function BookingLauncher() {
 
   return (
     <>
-      <div className="shrink-0 px-3 pb-1">
-        <button
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          className="flex w-full items-start gap-2.5 rounded-xl bg-[var(--navy)] px-3 py-2.5 text-left text-white shadow-[0_10px_24px_-16px_rgba(26,58,92,0.9)] transition hover:bg-[var(--teal-dark)]"
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        className="flex w-[6.7rem] shrink-0 items-center gap-1 rounded-full bg-[var(--navy)] px-2 py-1 text-left text-white transition hover:bg-[var(--teal-dark)] sm:w-auto sm:gap-1.5 sm:px-2.5"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden
+          className="hidden h-3.5 w-3.5 shrink-0 sm:block"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
         >
-          <svg
-            viewBox="0 0 24 24"
-            aria-hidden
-            className="mt-0.5 h-4 w-4 shrink-0"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-          >
-            <rect x="3.5" y="5" width="17" height="15" rx="2" />
-            <path d="M8 3.5v3M16 3.5v3M3.5 10h17" />
-          </svg>
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold leading-snug">
-              {t(uiCopy.bookingButton)}
-            </span>
-            <span className="mt-0.5 block text-[11px] leading-snug text-white/75">
-              {t(uiCopy.bookingButtonHint)}
-            </span>
+          <rect x="3.5" y="5" width="17" height="15" rx="2" />
+          <path d="M8 3.5v3M16 3.5v3M3.5 10h17" />
+        </svg>
+        <span className="min-w-0">
+          <span className="block text-[11px] font-semibold leading-tight sm:text-xs">
+            {t(uiCopy.bookingButton)}
           </span>
-        </button>
-      </div>
+          <span className="block text-[9px] leading-tight text-white/75 sm:text-[10px]">
+            {t(uiCopy.bookingButtonHint)}
+          </span>
+        </span>
+      </button>
       {open && typeof document !== "undefined"
         ? createPortal(<BookingModal onClose={close} />, document.body)
         : null}

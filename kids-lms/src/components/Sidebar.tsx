@@ -11,7 +11,6 @@ import {
 } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
-import { BookingLauncher } from "./BookingModal";
 
 function StatusDot({
   status,
@@ -43,7 +42,7 @@ export function Sidebar() {
   ).length;
 
   return (
-    <aside className="flex w-full flex-col border-b border-[var(--line)] bg-white/55 lg:sticky lg:top-14 lg:h-[calc(100vh-3.5rem)] lg:w-[300px] lg:shrink-0 lg:overflow-hidden lg:border-b-0 lg:border-r">
+    <aside className="flex w-full flex-col border-b border-[var(--line)] bg-white/55 lg:w-[300px] lg:shrink-0 lg:border-b-0 lg:border-r">
       <div className="border-b border-[var(--line)] px-5 py-6">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--teal-dark)]">
           {t(uiCopy.progress)}
@@ -75,7 +74,7 @@ export function Sidebar() {
         </div>
       </div>
 
-      <nav className="min-h-0 flex-1 overflow-y-auto px-3 py-4" aria-label={t(uiCopy.sessions)}>
+      <nav className="flex-1 overflow-y-auto px-3 py-4" aria-label={t(uiCopy.sessions)}>
         <p className="mb-3 px-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
           {t(uiCopy.sessions)}
         </p>
@@ -157,8 +156,6 @@ export function Sidebar() {
           })}
         </ul>
       </nav>
-
-      <BookingLauncher />
 
       <div className="border-t border-[var(--line)] px-5 py-4 text-xs text-[var(--muted)]">
         {t(uiCopy.demoNote)}
