@@ -1,13 +1,29 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import type { Role } from "@/lib/types";
 
 export function TopBar() {
   const { locale, setLocale, role, setRole, t } = useAppUi();
   const { pendingCount, resetDemo } = useProgress();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  const switchRole = (next: Role) => {
+    setRole(next);
+    if (next === "teacher") {
+      // Home swaps to queue via HomeView; also land on /teacher/ when elsewhere.
+      if (!pathname.startsWith("/teacher")) {
+        router.push("/teacher/");
+      }
+    } else if (pathname.startsWith("/teacher")) {
+      router.push("/");
+    }
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-md">
@@ -55,7 +71,7 @@ export function TopBar() {
           >
             <button
               type="button"
-              onClick={() => setRole("learner")}
+              onClick={() => switchRole("learner")}
               className={`rounded-full px-2.5 py-1 transition-colors ${
                 role === "learner"
                   ? "bg-[var(--teal)] text-white"
@@ -66,7 +82,7 @@ export function TopBar() {
             </button>
             <button
               type="button"
-              onClick={() => setRole("teacher")}
+              onClick={() => switchRole("teacher")}
               className={`relative rounded-full px-2.5 py-1 transition-colors ${
                 role === "teacher"
                   ? "bg-[var(--teal)] text-white"
@@ -84,7 +100,7 @@ export function TopBar() {
 
           {role === "teacher" && (
             <Link
-              href="/teacher"
+              href="/teacher/"
               className="hidden rounded-full border border-[var(--line)] bg-white/80 px-3 py-1 text-xs font-medium text-[var(--navy)] transition hover:border-[var(--teal)] hover:text-[var(--teal-dark)] sm:inline-flex"
             >
               {t(uiCopy.teacherQueue)}
