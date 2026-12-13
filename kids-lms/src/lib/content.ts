@@ -1,6 +1,5 @@
 import type { LocalizedString, SessionContent } from "./types";
-
-const GC = "https://davidshepherd.org/wp-content/uploads";
+import { artworkUrl, introVideoUrl } from "./media";
 
 export const courseMeta = {
   id: "global-canvas-2027",
@@ -34,7 +33,7 @@ export const courseMeta = {
     en: "Start with Intro (how the course works), then six sessions on one idea: an ecosystem engineer. Each session: theory → examples → exercise → submit → teacher review. Pass unlocks the next session.",
   } satisfies LocalizedString,
   heroImage: {
-    url: `${GC}/2026/04/Josue-1st-place-4-7-individual.jpg`,
+    url: artworkUrl("2026/04/Josue-1st-place-4-7-individual.jpg"),
     alt: {
       vi: "My Book of All Creatures — Josue, Global Canvas 2026",
       en: "My Book of All Creatures — Josue, Global Canvas 2026",
@@ -64,6 +63,7 @@ export const uiCopy = {
   start: { vi: "Bắt đầu Intro", en: "Start Intro" },
   intro: { vi: "Intro", en: "Intro" },
   introLabel: { vi: "Hướng dẫn dùng", en: "How to use" },
+  introVideo: { vi: "Video hướng dẫn", en: "Intro video" },
   theory: { vi: "Lý thuyết", en: "Theory" },
   examples: { vi: "Ví dụ theo nhóm tuổi", en: "Examples by age group" },
   artworks: { vi: "Tranh mẫu / thắng cuộc", en: "Sample / winning artworks" },
@@ -166,6 +166,7 @@ export const sessions: SessionContent[] = [
     number: 0,
     slug: "intro",
     isIntro: true,
+    videoUrl: introVideoUrl,
     title: {
       vi: "Cách học trên khóa này",
       en: "How this course works",
@@ -304,7 +305,7 @@ export const sessions: SessionContent[] = [
     },
     artworks: [
       {
-        url: `${GC}/2026/04/Josue-1st-place-4-7-individual.jpg`,
+        url: artworkUrl("2026/04/Josue-1st-place-4-7-individual.jpg"),
         alt: {
           vi: "My Book of All Creatures của Josue",
           en: "My Book of All Creatures by Josue",
@@ -316,7 +317,7 @@ export const sessions: SessionContent[] = [
         },
       },
       {
-        url: `${GC}/2026/04/1st-place-1728.Dylan-Zhang.jpeg`,
+        url: artworkUrl("2026/04/1st-place-1728.Dylan-Zhang.jpeg"),
         alt: {
           vi: "Who Will Save the Humans? của Dylan Zhang",
           en: "Who Will Save the Humans? by Dylan Zhang",
@@ -328,7 +329,7 @@ export const sessions: SessionContent[] = [
         },
       },
       {
-        url: `${GC}/2026/04/1st-place-97.ding-creative-workshops.jpg`,
+        url: artworkUrl("2026/04/1st-place-97.ding-creative-workshops.jpg"),
         alt: {
           vi: "Bees: The Keepers of Life — Ding Creative Workshops",
           en: "Bees: The Keepers of Life — Ding Creative Workshops",
@@ -406,7 +407,7 @@ export const sessions: SessionContent[] = [
     },
     artworks: [
       {
-        url: `${GC}/2026/04/1st-place-2428.Carson-Xu.jpeg`,
+        url: artworkUrl("2026/04/1st-place-2428.Carson-Xu.jpeg"),
         alt: {
           vi: "Tác phẩm Carson Xu",
           en: "Artwork by Carson Xu",
@@ -418,7 +419,7 @@ export const sessions: SessionContent[] = [
         },
       },
       {
-        url: `${GC}/2026/04/3rd-PLace-155.Elaine-Fan.jpeg`,
+        url: artworkUrl("2026/04/3rd-PLace-155.Elaine-Fan.jpeg"),
         alt: {
           vi: "It's Not Just About Us của Elaine Fan",
           en: "It's Not Just About Us by Elaine Fan",
@@ -492,7 +493,7 @@ export const sessions: SessionContent[] = [
     },
     artworks: [
       {
-        url: `${GC}/2026/04/2nd-place-76.Stephenian-Art-Team.jpg`,
+        url: artworkUrl("2026/04/2nd-place-76.Stephenian-Art-Team.jpg"),
         alt: {
           vi: "Protect — Stephenian Art Team",
           en: "Protect — Stephenian Art Team",
@@ -504,7 +505,7 @@ export const sessions: SessionContent[] = [
         },
       },
       {
-        url: `${GC}/2026/05/Caroline-12-17-2nd-place-520.jpg`,
+        url: artworkUrl("2026/05/Caroline-12-17-2nd-place-520.jpg"),
         alt: {
           vi: "Wild Jungle Life in My Dream của Caroline",
           en: "Wild Jungle Life in My Dream by Caroline",
@@ -574,7 +575,7 @@ export const sessions: SessionContent[] = [
     },
     artworks: [
       {
-        url: `${GC}/2026/04/1st-place-99a.Creative_Hearts_G01.jpg`,
+        url: artworkUrl("2026/04/1st-place-99a.Creative_Hearts_G01.jpg"),
         alt: {
           vi: "Tác phẩm Creative Hearts G01",
           en: "Artwork by Creative Hearts G01",
@@ -586,7 +587,7 @@ export const sessions: SessionContent[] = [
         },
       },
       {
-        url: `${GC}/2026/04/oli-and-bella.jpg`,
+        url: artworkUrl("2026/04/oli-and-bella.jpg"),
         alt: {
           vi: "Tác phẩm Oli and Bella",
           en: "Artwork by Oli and Bella",
@@ -656,7 +657,7 @@ export const sessions: SessionContent[] = [
     },
     artworks: [
       {
-        url: `${GC}/2026/04/1st-place-97.ding-creative-workshops.jpg`,
+        url: artworkUrl("2026/04/1st-place-97.ding-creative-workshops.jpg"),
         alt: {
           vi: "Bees: The Keepers of Life — độ dày chi tiết",
           en: "Bees: The Keepers of Life — detail richness",
@@ -668,7 +669,7 @@ export const sessions: SessionContent[] = [
         },
       },
       {
-        url: `${GC}/2026/04/3rd-place-1988.-Run-Xiong.jpg`,
+        url: artworkUrl("2026/04/3rd-place-1988.-Run-Xiong.jpg"),
         alt: {
           vi: "One Rip at a Time của Run Xiong",
           en: "One Rip at a Time by Run Xiong",

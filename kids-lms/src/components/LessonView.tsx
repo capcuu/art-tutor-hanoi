@@ -78,6 +78,21 @@ export function LessonView({ session }: Props) {
         )}
       </header>
 
+      {session.videoUrl ? (
+        <section className="animate-rise delay-1" aria-label={t(uiCopy.introVideo)}>
+          <h2 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--navy)]">
+            {t(uiCopy.introVideo)}
+          </h2>
+          <video
+            className="mt-4 aspect-video w-full rounded-2xl bg-black"
+            controls
+            playsInline
+            preload="metadata"
+            src={session.videoUrl}
+          />
+        </section>
+      ) : null}
+
       <section className="animate-rise delay-1">
         <h2 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--navy)]">
           {t(uiCopy.theory)}
