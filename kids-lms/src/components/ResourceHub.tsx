@@ -296,17 +296,20 @@ function TemplatesBlock({
   );
 }
 
-/** Compact bank embedded in a lesson — resolves shortlist ids only. */
+/** Compact bank embedded in a lesson — full shortlist order, no age filter. */
 export function SessionResourceBank({ sessionNumber }: { sessionNumber: number }) {
-  const { t, ageBand } = useAppUi();
+  const { t, locale } = useAppUi();
   const ids = sessionResourceIds[sessionNumber] ?? [];
-  const contestAge = studioBandToFilter(ageBand);
-  const items = resolveHubItems(ids).filter((i) =>
-    itemMatchesAge(i, contestAge),
-  );
+  const items = resolveHubItems(ids);
   if (items.length === 0) return null;
 
-  const summaryLabel = `${t(hubUiCopy.sessionBank)} · ${items.length} ${t(hubUiCopy.linkCountLabel)}`;
+  const linkWord =
+    locale === "en"
+      ? items.length === 1
+        ? "link"
+        : "links"
+      : t(hubUiCopy.linkCountLabel);
+  const summaryLabel = `${t(hubUiCopy.sessionBank)} · ${items.length} ${linkWord}`;
 
   return (
     <details className="animate-rise group rounded-2xl border border-[var(--line)] bg-white/75 px-4 py-4">
