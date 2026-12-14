@@ -323,6 +323,24 @@ export function LessonView({ session }: Props) {
         <p className="mt-2 text-sm leading-relaxed text-white/90 sm:text-base">
           {t(session.exercise)}
         </p>
+        {session.demoVideo ? (
+          <div className="mt-4">
+            <p className="text-sm font-semibold text-white/95">
+              {t(session.demoVideo.label)}
+            </p>
+            <div className="mx-auto mt-3 w-full max-w-[360px]">
+              <video
+                key={locale}
+                className="aspect-[9/16] w-full rounded-xl bg-black/40"
+                controls
+                playsInline
+                preload="metadata"
+                poster={session.demoVideo.poster[locale]}
+                src={session.demoVideo.url[locale]}
+              />
+            </div>
+          </div>
+        ) : null}
       </section>
 
       {session.id === bookingConfig.session6LessonId ? <Session6BookingCard /> : null}

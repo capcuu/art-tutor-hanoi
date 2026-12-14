@@ -1,5 +1,5 @@
 import type { LocalizedString, SessionContent } from "./types";
-import { artworkUrl, introVideoUrl } from "./media";
+import { artworkUrl, beaverDemoVideo, introVideoUrl } from "./media";
 
 export const courseMeta = {
   id: "global-canvas-2027",
@@ -497,6 +497,7 @@ export const sessions: SessionContent[] = [
       vi: "Nghiên cứu Ecosystem Engineers. Vẽ 3–4 phác nhỏ về một loài đang thay đổi chỗ ở. Khoanh một ý. Viết một câu: loài nào, đang làm gì, môi trường đổi ra sao.",
       en: "Research Ecosystem Engineers. Draw 3–4 small thumbnails of one species changing habitat. Circle one idea. Write one sentence: which species, what it is doing, how the place changes.",
     },
+    demoVideo: beaverDemoVideo,
     difficulty: {
       "6-9": {
         vi: "Một hành động, hình rõ, không thêm loài thứ hai.",

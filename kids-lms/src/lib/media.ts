@@ -13,6 +13,22 @@ export const introVideoUrl = {
   en: `${CLD}/video/upload/v1797158597/kid-contest/kids-lms-intro-en-1080p-r2.mp4`,
 };
 
+/** Session 1 exercise demo: teacher sketches a beaver (portrait 9:16). */
+export const beaverDemoVideo = {
+  url: {
+    vi: `${CLD}/video/upload/w_720,q_auto,vc_auto/hai-ly-bai1-vi.mp4`,
+    en: `${CLD}/video/upload/w_720,q_auto,vc_auto/hai-ly-bai1-en.mp4`,
+  },
+  poster: {
+    vi: `${CLD}/video/upload/so_102,w_720,q_auto,f_jpg/hai-ly-bai1-vi.jpg`,
+    en: `${CLD}/video/upload/so_102,w_720,q_auto,f_jpg/hai-ly-bai1-en.jpg`,
+  },
+  label: {
+    vi: "Video mẫu: Cô giáo ký họa con hải ly",
+    en: "Demo video: Sketching a beaver",
+  },
+};
+
 const artworkCdn: Record<string, string> = {
   "2026/04/1st-place-1728.Dylan-Zhang.jpeg":
     `${CLD}/image/upload/v1797148445/kid-contest/1st-place-1728-dylan-zhang.jpg`,

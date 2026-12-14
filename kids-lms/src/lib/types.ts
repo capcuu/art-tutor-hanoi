@@ -25,6 +25,12 @@ export type SessionContent = {
   isIntro?: boolean;
   /** Cloudinary intro clip, one file per locale. */
   videoUrl?: LocalizedString;
+  /** Optional exercise demo clip (e.g. Session 1 beaver sketch). */
+  demoVideo?: {
+    url: LocalizedString;
+    poster: LocalizedString;
+    label: LocalizedString;
+  };
   title: LocalizedString;
   subtitle: LocalizedString;
   wildPhases: WildPhase[];
