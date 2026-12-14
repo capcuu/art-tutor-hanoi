@@ -952,6 +952,13 @@ a {
   font-weight: 500;
   line-height: 1.2;
   margin-bottom: 32px;
+  color: var(--white);
+}
+
+/* Beats global h2 navy and .generic-page__content h2. Also in testimonials-contrast.css and the mu-plugin. */
+body .testimonials-section .testimonials-panel .testimonials-panel__heading,
+body .testimonials-section .testimonials-panel :is(h1, h2, h3, h4, h5, h6) {
+  color: #fff;
 }
 
 .testimonials-slider {

@@ -50,6 +50,16 @@ add_action(
 			$css_ver
 		);
 
+		$contrast_path = ATH_THEME_DIR . '/assets/css/testimonials-contrast.css';
+		$contrast_ver  = is_readable( $contrast_path ) ? (string) filemtime( $contrast_path ) : ATH_THEME_VERSION;
+
+		wp_enqueue_style(
+			'ath-testimonials-contrast',
+			ATH_THEME_URI . '/assets/css/testimonials-contrast.css',
+			array( 'ath-main' ),
+			$contrast_ver
+		);
+
 		wp_enqueue_style(
 			'ath-fonts',
 			'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap',
