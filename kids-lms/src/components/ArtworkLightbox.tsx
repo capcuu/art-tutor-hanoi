@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 
 export type LightboxSlide = {
   id: string;
@@ -23,6 +24,7 @@ type Props = {
 
 /**
  * Shared opaque fullscreen lightbox (solid navy overlay + body scroll lock).
+ * Portaled to document.body so parent transforms (animate-rise) cannot clip it.
  * Used by Winning Gallery and session artwork grids.
  */
 export function ArtworkLightbox({
@@ -55,11 +57,12 @@ export function ArtworkLightbox({
     };
   }, [index, items.length, onClose, onIndex]);
 
-  if (!item) return null;
+  if (!item || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[80] flex items-center justify-center bg-[#1a3a5c] p-3 sm:p-6"
+      style={{ backgroundColor: "#1a3a5c" }}
       role="dialog"
       aria-modal="true"
       aria-label={item.title}
@@ -133,6 +136,7 @@ export function ArtworkLightbox({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
