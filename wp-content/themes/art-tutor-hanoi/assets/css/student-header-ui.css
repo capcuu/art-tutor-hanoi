@@ -1,0 +1,182 @@
+/* Learner artwork single — header + owner admin controls */
+
+.student-artwork-page__eyebrow {
+  margin: 0 0 8px;
+  font-family: 'Montserrat', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--teal, #3db8b0);
+}
+
+.student-artwork-page__title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.student-artwork-page__subtitle {
+  margin-top: 4px;
+}
+
+.student-artwork-page__portrait {
+  box-shadow: 0 12px 28px rgba(26, 58, 92, 0.08);
+}
+
+.student-artwork-page__admin {
+  margin-top: 22px;
+  padding: 16px 18px 18px;
+  max-width: 560px;
+  background:
+    linear-gradient(180deg, rgba(61, 184, 176, 0.08), rgba(61, 184, 176, 0.02)),
+    var(--mint, #f7fafa);
+  border: 1px solid rgba(61, 184, 176, 0.28);
+  border-radius: 12px;
+}
+
+.student-artwork-page__admin-title {
+  margin: 0 0 14px;
+  font-family: 'Montserrat', Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--navy, #1a3a5c);
+}
+
+.student-artwork-page .ath-crm-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 10px 12px;
+  margin: 0 0 12px;
+}
+
+.student-artwork-page .ath-crm-link:last-child {
+  margin-bottom: 0;
+}
+
+.student-artwork-page .ath-crm-link__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  grid-column: 1 / -1;
+}
+
+.student-artwork-page .ath-page-password .ath-crm-link__field {
+  grid-column: 1;
+}
+
+.student-artwork-page .ath-crm-link__label {
+  font-family: 'Montserrat', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--navy, #1a3a5c);
+}
+
+.student-artwork-page .ath-crm-link__control,
+.student-artwork-page .ath-crm-link__select,
+.student-artwork-page .ath-calendar-link__select,
+.student-artwork-page .ath-page-password__input {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(26, 58, 92, 0.18);
+  border-radius: 8px;
+  background: var(--white, #fff);
+  color: var(--navy, #1a3a5c);
+  font-family: 'Montserrat', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.student-artwork-page .ath-crm-link__control:focus,
+.student-artwork-page .ath-crm-link__select:focus,
+.student-artwork-page .ath-calendar-link__select:focus,
+.student-artwork-page .ath-page-password__input:focus {
+  outline: none;
+  border-color: var(--teal, #3db8b0);
+  box-shadow: 0 0 0 3px rgba(61, 184, 176, 0.2);
+}
+
+.student-artwork-page .ath-crm-link__email {
+  grid-column: 1 / -1;
+  margin-top: -4px;
+  font-family: 'Montserrat', Arial, sans-serif;
+  font-size: 13px;
+  color: var(--text-muted, #666);
+}
+
+.student-artwork-page .ath-crm-link__email:empty {
+  display: none;
+}
+
+.student-artwork-page .ath-page-password__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.student-artwork-page .ath-page-password__save {
+  appearance: none;
+  margin: 0;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--teal, #3db8b0);
+  color: var(--white, #fff);
+  font-family: 'Montserrat', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.student-artwork-page .ath-page-password__save:hover {
+  background: var(--teal-dark, #2fa39c);
+}
+
+.student-artwork-page .ath-page-password__save:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.student-artwork-page .ath-page-password__status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(26, 58, 92, 0.08);
+  color: var(--navy, #1a3a5c);
+  font-family: 'Montserrat', Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.student-artwork-page .ath-page-password__status.is-public {
+  background: rgba(61, 184, 176, 0.16);
+  color: var(--teal-dark, #2fa39c);
+}
+
+.student-artwork-page .ath-page-password__status.is-private {
+  background: rgba(26, 58, 92, 0.12);
+  color: var(--navy, #1a3a5c);
+}
+
+@media (max-width: 720px) {
+  .student-artwork-page .ath-page-password .ath-crm-link__field,
+  .student-artwork-page .ath-page-password__actions {
+    grid-column: 1 / -1;
+  }
+
+  .student-artwork-page__admin {
+    padding: 14px 14px 16px;
+  }
+}
