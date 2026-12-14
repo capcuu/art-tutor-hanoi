@@ -14,6 +14,7 @@ import { studioBandToContestAge } from "@/lib/gallery";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import {
+  briefPageUrl,
   contestPageUrl,
   judgingCriteriaFromHub,
   rulesItems,
@@ -148,17 +149,31 @@ export function LessonView({ session }: Props) {
           {t(uiCopy.theory)}
         </h2>
         <ol className="mt-5 space-y-4">
-          {session.theory.map((item, i) => (
-            <li
-              key={i}
-              className="flex gap-3 text-sm leading-7 text-[var(--ink)] sm:text-base"
-            >
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--sky)] text-xs font-bold text-[var(--navy)]">
-                {i + 1}
-              </span>
-              <span>{t(item)}</span>
-            </li>
-          ))}
+          {session.theory.map((item, i) => {
+            const isBriefLink = session.id === "session-1" && i === 0;
+            return (
+              <li
+                key={i}
+                className="flex gap-3 text-sm leading-7 text-[var(--ink)] sm:text-base"
+              >
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--sky)] text-xs font-bold text-[var(--navy)]">
+                  {i + 1}
+                </span>
+                {isBriefLink ? (
+                  <a
+                    href={briefPageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-w-0 break-words text-[var(--teal-dark)] underline hover:underline"
+                  >
+                    {t(item)}
+                  </a>
+                ) : (
+                  <span>{t(item)}</span>
+                )}
+              </li>
+            );
+          })}
         </ol>
       </section>
 

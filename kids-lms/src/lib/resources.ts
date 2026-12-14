@@ -297,3 +297,7 @@ export const contestPageUrl =
 export const termsPageUrl =
   season2027.officialPages?.terms ??
   "https://davidshepherd.org/wildlife-art/competitions/global-canvas/terms-and-conditions/";
+
+export const briefPageUrl =
+  season2027.officialPages?.brief ??
+  "https://davidshepherd.org/wildlife-art/competitions/global-canvas/#competitiontheme";
