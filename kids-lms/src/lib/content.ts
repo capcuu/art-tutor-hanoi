@@ -494,8 +494,8 @@ export const sessions: SessionContent[] = [
       },
     },
     exercise: {
-      vi: "Nghiên cứu Ecosystem Engineers. Vẽ 3–4 phác nhỏ về một loài đang thay đổi chỗ ở. Khoanh một ý. Viết một câu: loài nào, đang làm gì, môi trường đổi ra sao.",
-      en: "Research Ecosystem Engineers. Draw 3–4 small thumbnails of one species changing habitat. Circle one idea. Write one sentence: which species, what it is doing, how the place changes.",
+      vi: "Chọn một đáp án cho mỗi câu nhé. (Kế hoạch vẽ — không có đáp án đúng/sai.)",
+      en: "Choose one answer for each question. (Planning choices — no right or wrong answers.)",
     },
     difficulty: {
       "6-9": {

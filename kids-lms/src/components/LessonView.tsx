@@ -26,6 +26,7 @@ import {
 import type { SessionContent } from "@/lib/types";
 import { ArtworkLightbox, type LightboxSlide } from "./ArtworkLightbox";
 import { SessionResourceBank } from "./ResourceHub";
+import { Session1Quiz } from "./Session1Quiz";
 import { Session6BookingCard } from "./Session6BookingCard";
 import { StaticLink } from "./StaticLink";
 import { TeacherGradePanel } from "./TeacherGradePanel";
@@ -335,27 +336,33 @@ export function LessonView({ session }: Props) {
         <h2 className="font-[family-name:var(--font-display)] text-2xl">
           {t(uiCopy.exercise)}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-white/90 sm:text-base">
-          {t(session.exercise)}
-        </p>
-        {session.demoVideo ? (
-          <div className="mt-4">
-            <p className="text-sm font-semibold text-white/95">
-              {t(session.demoVideo.label)}
+        {session.id === "session-1" ? (
+          <Session1Quiz />
+        ) : (
+          <>
+            <p className="mt-2 text-sm leading-relaxed text-white/90 sm:text-base">
+              {t(session.exercise)}
             </p>
-            <div className="mx-auto mt-3 w-full max-w-[360px]">
-              <video
-                key={locale}
-                className="aspect-[9/16] w-full rounded-xl bg-black/40"
-                controls
-                playsInline
-                preload="metadata"
-                poster={session.demoVideo.poster[locale]}
-                src={session.demoVideo.url[locale]}
-              />
-            </div>
-          </div>
-        ) : null}
+            {session.demoVideo ? (
+              <div className="mt-4">
+                <p className="text-sm font-semibold text-white/95">
+                  {t(session.demoVideo.label)}
+                </p>
+                <div className="mx-auto mt-3 w-full max-w-[360px]">
+                  <video
+                    key={locale}
+                    className="aspect-[9/16] w-full rounded-xl bg-black/40"
+                    controls
+                    playsInline
+                    preload="metadata"
+                    poster={session.demoVideo.poster[locale]}
+                    src={session.demoVideo.url[locale]}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </>
+        )}
       </section>
 
       {session.id === bookingConfig.session6LessonId ? <Session6BookingCard /> : null}
