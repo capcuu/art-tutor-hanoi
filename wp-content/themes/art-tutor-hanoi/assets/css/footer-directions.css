@@ -1,0 +1,25 @@
+/* Preview of the studio wayfinding map, directly under the footer Google Map.
+   The link opens the original image file in a new tab. */
+.site-footer__directions {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin-top: 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  line-height: 0;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.site-footer__directions:hover,
+.site-footer__directions:focus-visible {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.site-footer__directions img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
