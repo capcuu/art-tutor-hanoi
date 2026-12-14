@@ -11,13 +11,13 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
   {
     id: "q1",
     prompt: {
-      vi: "Em sẽ dùng chất liệu nào để vẽ?",
-      en: "Which material will you use to draw?",
+      vi: "Em chọn loại màu gì?",
+      en: "Which kind of colour will you choose?",
     },
     options: [
       { vi: "Màu chì", en: "Coloured pencils" },
       { vi: "Màu nước", en: "Watercolour" },
-      { vi: "Xé giấy dán báo", en: "Torn-paper newspaper collage" },
+      { vi: "Dán giấy", en: "Paper collage" },
       { vi: "Màu sáp", en: "Crayons" },
       { vi: "Bút dạ màu", en: "Felt-tip markers" },
     ],
@@ -25,12 +25,12 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
   {
     id: "q2",
     prompt: {
-      vi: "Kích thước tranh của em",
-      en: "What size will your picture be?",
+      vi: "Kích thước tranh",
+      en: "Picture size",
     },
     options: [
-      { vi: "A4", en: "A4" },
-      { vi: "A3", en: "A3" },
+      { vi: "A4 (210 × 297 mm)", en: "A4 (210 × 297 mm)" },
+      { vi: "A3 (297 × 420 mm)", en: "A3 (297 × 420 mm)" },
     ],
   },
   {
