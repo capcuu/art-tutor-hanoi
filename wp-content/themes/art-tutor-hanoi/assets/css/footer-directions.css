@@ -2,7 +2,7 @@
    The link opens the original image file in a new tab. */
 .site-footer__directions {
   display: block;
-  width: 100%;
+  width: 240px;
   max-width: 100%;
   margin-top: 10px;
   border-radius: 6px;
@@ -22,4 +22,5 @@
   width: 100%;
   max-width: 100%;
   height: auto;
+  aspect-ratio: 720 / 540;
 }
