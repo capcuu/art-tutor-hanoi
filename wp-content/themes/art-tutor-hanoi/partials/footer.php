@@ -38,6 +38,7 @@ defined( 'ABSPATH' ) || exit;
             tabindex="-1">
           </iframe>
         </a>
+        <?php require __DIR__ . '/footer-directions.php'; ?>
       </div>
 
       <div class="site-footer__aside">
