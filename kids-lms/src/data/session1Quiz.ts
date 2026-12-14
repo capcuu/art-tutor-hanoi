@@ -31,6 +31,7 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
     options: [
       { vi: "A4 (210 × 297 mm)", en: "A4 (210 × 297 mm)" },
       { vi: "A3 (297 × 420 mm)", en: "A3 (297 × 420 mm)" },
+      { vi: "Khác (tự điền kích thước)", en: "Other (write your size)" },
     ],
   },
   {
