@@ -2,7 +2,8 @@
 /**
  * Role resolution for the course block.
  *
- * One URL; role comes from capability, shortcode attribute, or query arg.
+ * One URL. A shortcode attribute or ?ath_c12_role= wins. Otherwise any
+ * logged-in WordPress user sees the admin UI; guests stay on parent.
  *
  * @package ATH_Course_12
  */
@@ -32,7 +33,11 @@ function ath_c12_normalize_role( $role ) {
 /**
  * Resolve which UI to show.
  *
- * Priority: shortcode/forced role → ?ath_c12_role= → capability.
+ * Priority: shortcode/forced role → ?ath_c12_role= → logged-in admin → guest parent.
+ *
+ * Logged-in users (subscriber through administrator) get the admin UI:
+ * Sessions bank, edit, Prepare, and In class. Guests stay on parent.
+ * ?ath_c12_role=teacher|parent|admin still switches the view for either.
  *
  * @param string $forced Optional forced role.
  * @return string parent|teacher|admin
@@ -46,12 +51,8 @@ function ath_c12_resolve_role( $forced = '' ) {
 		return ath_c12_normalize_role( sanitize_key( wp_unslash( $_GET['ath_c12_role'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	}
 
-	if ( current_user_can( 'edit_others_posts' ) || current_user_can( 'manage_options' ) ) {
+	if ( is_user_logged_in() ) {
 		return 'admin';
-	}
-
-	if ( is_user_logged_in() && current_user_can( 'edit_posts' ) ) {
-		return 'teacher';
 	}
 
 	return 'parent';

@@ -33,7 +33,7 @@ There is no student CPT. Profiles are normal `post`s detected via theme `ath_is_
 do_action( 'ath_course_12_render', $post_id, $role );
 ```
 
-**Role query arg:** `?ath_c12_role=teacher|parent|admin` on the student URL.
+**Role:** any logged-in WordPress user sees the admin UI. Guests see parent. `?ath_c12_role=teacher|parent|admin` (or a shortcode `role` attribute) still switches the view.
 
 **Filter to turn off auto-inject:** `ath_course_12_auto_inject` (return false).
 

@@ -17,8 +17,10 @@ function ath_c12_enqueue_assets( $config ) {
 
 	$css_path = ATH_C12_DIR . 'assets/css/course.css';
 	$js_path  = ATH_C12_DIR . 'assets/js/course-roadmap.js';
-	$css_ver  = is_readable( $css_path ) ? (string) filemtime( $css_path ) : ATH_C12_VERSION;
-	$js_ver   = is_readable( $js_path ) ? (string) filemtime( $js_path ) : ATH_C12_VERSION;
+	$css_stamp = is_readable( $css_path ) ? (string) filemtime( $css_path ) : '';
+	$js_stamp  = is_readable( $js_path ) ? (string) filemtime( $js_path ) : '';
+	$css_ver   = ATH_C12_VERSION . ( $css_stamp !== '' ? '.' . $css_stamp : '' );
+	$js_ver    = ATH_C12_VERSION . ( $js_stamp !== '' ? '.' . $js_stamp : '' );
 
 	wp_enqueue_style(
 		'ath-course-12',

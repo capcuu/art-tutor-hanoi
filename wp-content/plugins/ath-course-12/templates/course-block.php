@@ -22,6 +22,7 @@ $body_role_class = 'sample--' . $role;
 	aria-label="<?php echo esc_attr( $role ); ?>"
 	data-ath-c12-post="<?php echo esc_attr( (string) $post_id ); ?>"
 	data-ath-c12-role="<?php echo esc_attr( $role ); ?>"
+	data-ath-c12-version="<?php echo esc_attr( ATH_C12_VERSION ); ?>"
 >
 	<nav class="role-nav" aria-label="<?php esc_attr_e( 'Role', 'ath-course-12' ); ?>">
 		<a href="<?php echo $q_role( 'teacher' ); ?>"<?php echo $role === 'teacher' ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Teacher', 'ath-course-12' ); ?></a>

@@ -576,6 +576,7 @@ function ath_c12_front_config( $post_id, $role ) {
 
 	return array(
 		'postId'          => $post_id,
+		'version'         => ATH_C12_VERSION,
 		'role'            => $role,
 		// Null when unset so front-end can prefer localStorage until Admin saves Today.
 		'today'           => $has_today ? ath_c12_get_today( $post_id ) : null,
