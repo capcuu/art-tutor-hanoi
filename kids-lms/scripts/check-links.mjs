@@ -14,6 +14,20 @@ const hub = JSON.parse(readFileSync(jsonPath, "utf8"));
 const SOFT_404 =
   /404|not found|something went wrong|page not found|oops\.\.\.page not found|requested page not found|we couldn.?t find the page|the page you were looking for doesn.?t exist/i;
 
+/** Canonical JSON URLs that often return 403/CAPTCHA to automated fetch — keep URLs; do not rewrite. */
+const KNOWN_BOT_BLOCKS = new Set([
+  "wwf-wild-classroom",
+  "wwf-vn-elephant-vi",
+  "wwf-vn-elephant-en",
+  "wwf-species-directory",
+  "iucn-home",
+  "iucn-asian-elephant",
+  "s27-elephant-vi",
+  "s27-mangrove-wwf",
+  "s27-mangrove-amnh",
+  "s27-seaotter-bbc",
+]);
+
 function collectSlots() {
   const slots = [];
   for (const [sectionKey, section] of Object.entries(hub.evergreen.sections)) {
@@ -143,12 +157,22 @@ for (const slot of slots) {
 }
 
 const ok = results.filter((r) => r.ok).length;
-const fail = results.filter((r) => !r.ok).length;
+const fail = results.filter((r) => !r.ok);
+const known = fail.filter((r) => KNOWN_BOT_BLOCKS.has(r.id));
+const unexpected = fail.filter((r) => !KNOWN_BOT_BLOCKS.has(r.id));
 console.log("\n=== SUMMARY ===");
-console.log(`ok=${ok} fail=${fail} total=${results.length}`);
-if (fail) {
-  console.log("\nFailures:");
-  for (const r of results.filter((x) => !x.ok)) {
+console.log(
+  `ok=${ok} fail=${fail.length} (known-bot-blocks=${known.length} unexpected=${unexpected.length}) total=${results.length}`,
+);
+if (known.length) {
+  console.log("\nKnown bot-blocks (URLs kept as in JSON — not rewritten):");
+  for (const r of known) {
+    console.log(`- WARN ${r.id}.${r.field} [${r.reason}] ${r.url}`);
+  }
+}
+if (unexpected.length) {
+  console.log("\nUnexpected failures:");
+  for (const r of unexpected) {
     console.log(`- ${r.id}.${r.field} [${r.reason}] ${r.url} → ${r.finalUrl} | ${r.title}`);
   }
   process.exitCode = 1;

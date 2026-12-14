@@ -16,6 +16,7 @@ import {
   winningGallery,
 } from "@/lib/gallery";
 import { useAppUi } from "@/lib/i18n";
+import { ArtworkLightbox, type LightboxSlide } from "./ArtworkLightbox";
 import { StaticLink } from "./StaticLink";
 
 const STUDIO_BANDS: StudioAgeBand[] = ["6-9", "10-14", "15-18"];
@@ -27,103 +28,6 @@ type Props = {
   forceFilter?: GalleryFilter;
   className?: string;
 };
-
-function Lightbox({
-  items,
-  index,
-  onClose,
-  onIndex,
-}: {
-  items: GalleryItem[];
-  index: number;
-  onClose: () => void;
-  onIndex: (next: number) => void;
-}) {
-  const { t, locale } = useAppUi();
-  const item = items[index];
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowLeft") onIndex((index - 1 + items.length) % items.length);
-      if (e.key === "ArrowRight") onIndex((index + 1) % items.length);
-    };
-    window.addEventListener("keydown", onKey);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [index, items.length, onClose, onIndex]);
-
-  if (!item) return null;
-
-  return (
-    <div
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-[var(--navy)] p-3 sm:p-6"
-      role="dialog"
-      aria-modal="true"
-      aria-label={awardLabel(item, locale)}
-      onClick={onClose}
-    >
-      <div
-        className="relative flex max-h-[96vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-[var(--mint)] shadow-[0_32px_64px_-24px_rgba(0,0,0,0.55)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-3">
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-[var(--navy)]">
-              {awardLabel(item, locale)}
-            </p>
-            <p className="truncate text-xs text-[var(--muted)]">{item.credit}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full border border-[var(--line)] bg-white px-3 py-1.5 text-xs font-semibold text-[var(--navy)]"
-          >
-            {t(galleryCopy.close)} · Esc
-          </button>
-        </div>
-
-        <div className="relative flex min-h-0 flex-1 items-center justify-center bg-[#e8f0ef] px-2 py-4 sm:px-8">
-          <button
-            type="button"
-            aria-label={t(galleryCopy.prev)}
-            onClick={() => onIndex((index - 1 + items.length) % items.length)}
-            className="absolute left-2 z-10 rounded-full bg-white/90 px-3 py-2 text-sm font-bold text-[var(--navy)] shadow sm:left-4"
-          >
-            ←
-          </button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={item.src}
-            alt={awardLabel(item, locale)}
-            className="max-h-[68vh] w-auto max-w-full object-contain"
-          />
-          <button
-            type="button"
-            aria-label={t(galleryCopy.next)}
-            onClick={() => onIndex((index + 1) % items.length)}
-            className="absolute right-2 z-10 rounded-full bg-white/90 px-3 py-2 text-sm font-bold text-[var(--navy)] shadow sm:right-4"
-          >
-            →
-          </button>
-        </div>
-
-        <div className="space-y-2 border-t border-[var(--line)] bg-white/80 px-4 py-3">
-          <p className="text-sm leading-relaxed text-[var(--ink)]">
-            {studyTip(item, locale)}
-          </p>
-          <p className="rounded-lg bg-[var(--sky)]/70 px-3 py-2 text-xs leading-relaxed text-[var(--navy)]">
-            {t(galleryCopy.tipBar)}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 function GalleryCard({
   item,
@@ -192,6 +96,19 @@ export function WinningGallery({
     [filter],
   );
 
+  const slides: LightboxSlide[] = useMemo(
+    () =>
+      items.map((item) => ({
+        id: item.id,
+        src: item.src,
+        title: awardLabel(item, locale),
+        credit: item.credit,
+        caption: studyTip(item, locale),
+        tip: t(galleryCopy.tipBar),
+      })),
+    [items, locale, t],
+  );
+
   const openAt = useCallback((id: string) => {
     const idx = items.findIndex((item) => item.id === id);
     if (idx >= 0) setLightboxIndex(idx);
@@ -249,11 +166,14 @@ export function WinningGallery({
         )}
 
         {lightboxIndex !== null && (
-          <Lightbox
-            items={items}
+          <ArtworkLightbox
+            items={slides}
             index={lightboxIndex}
             onClose={() => setLightboxIndex(null)}
             onIndex={setLightboxIndex}
+            closeLabel={`${t(galleryCopy.close)} · Esc`}
+            prevLabel={t(galleryCopy.prev)}
+            nextLabel={t(galleryCopy.next)}
           />
         )}
       </section>
@@ -330,11 +250,14 @@ export function WinningGallery({
       </div>
 
       {lightboxIndex !== null && (
-        <Lightbox
-          items={items}
+        <ArtworkLightbox
+          items={slides}
           index={lightboxIndex}
           onClose={() => setLightboxIndex(null)}
           onIndex={setLightboxIndex}
+          closeLabel={`${t(galleryCopy.close)} · Esc`}
+          prevLabel={t(galleryCopy.prev)}
+          nextLabel={t(galleryCopy.next)}
         />
       )}
     </div>

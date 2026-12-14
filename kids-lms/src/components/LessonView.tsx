@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo, useState } from "react";
 import { bookingConfig } from "@/data/bookingConfig";
 import { session6Frames, sessionListLabel, sessions, uiCopy } from "@/lib/content";
 import { studioBandToContestAge } from "@/lib/gallery";
@@ -14,6 +15,7 @@ import {
   termsPageUrl,
 } from "@/lib/resources";
 import type { SessionContent } from "@/lib/types";
+import { ArtworkLightbox, type LightboxSlide } from "./ArtworkLightbox";
 import { SessionResourceBank } from "./ResourceHub";
 import { Session6BookingCard } from "./Session6BookingCard";
 import { StaticLink } from "./StaticLink";
@@ -38,6 +40,7 @@ type Props = {
 export function LessonView({ session }: Props) {
   const { t, locale, ageBand } = useAppUi();
   const { isUnlocked } = useProgress();
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const unlocked = isUnlocked(session.number);
   const prev = sessions.find((s) => s.number === session.number - 1);
   const next = sessions.find((s) => s.number === session.number + 1);
@@ -47,6 +50,17 @@ export function LessonView({ session }: Props) {
     contestAge === "all"
       ? session.artworks
       : session.artworks.filter((art) => art.ageGroup === contestAge);
+  const artworkSlides: LightboxSlide[] = useMemo(
+    () =>
+      ageArtworks.map((art, i) => ({
+        id: `${session.id}-art-${i}`,
+        src: art.url,
+        title: t(art.alt),
+        credit: art.credit,
+        caption: t(art.note),
+      })),
+    [ageArtworks, session.id, t],
+  );
 
   if (!unlocked) {
     return (
@@ -153,7 +167,7 @@ export function LessonView({ session }: Props) {
               ))}
             </ol>
             <p className="mt-3 text-[11px] leading-relaxed text-[var(--muted)]">
-              {rulesSourceNote()}
+              {rulesSourceNote(locale)}
             </p>
             <div className="mt-4 flex flex-wrap gap-4">
               <a
@@ -237,10 +251,12 @@ export function LessonView({ session }: Props) {
             {t(uiCopy.artworks)}
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {ageArtworks.map((art) => (
-              <figure
+            {ageArtworks.map((art, i) => (
+              <button
                 key={art.url}
-                className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white/80"
+                type="button"
+                onClick={() => setLightboxIndex(i)}
+                className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white/80 text-left transition hover:border-[var(--teal)]"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -249,15 +265,25 @@ export function LessonView({ session }: Props) {
                   className="aspect-[4/3] w-full object-cover transition duration-500 hover:scale-[1.02]"
                   loading="lazy"
                 />
-                <figcaption className="space-y-1.5 px-3 py-3">
-                  <p className="text-xs text-[var(--muted)]">
+                <span className="block space-y-1.5 px-3 py-3">
+                  <span className="block text-xs text-[var(--muted)]">
                     {t(uiCopy.credit)}: {art.credit}
-                  </p>
-                  <p className="text-sm text-[var(--ink)]">{t(art.note)}</p>
-                </figcaption>
-              </figure>
+                  </span>
+                  <span className="block text-sm text-[var(--ink)]">
+                    {t(art.note)}
+                  </span>
+                </span>
+              </button>
             ))}
           </div>
+          {lightboxIndex !== null && (
+            <ArtworkLightbox
+              items={artworkSlides}
+              index={lightboxIndex}
+              onClose={() => setLightboxIndex(null)}
+              onIndex={setLightboxIndex}
+            />
+          )}
         </section>
       ) : null}
 

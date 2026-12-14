@@ -210,7 +210,10 @@ export function rulesItems(locale: "vi" | "en"): string[] {
   return locale === "vi" ? rules.itemsVi : rules.itemsEn;
 }
 
-export function rulesSourceNote(): string {
+export function rulesSourceNote(locale: "vi" | "en"): string {
+  if (locale === "en") {
+    return "Source: Global Canvas 2027 Terms & Conditions";
+  }
   return hub.evergreen.rules.sourceNote;
 }
 

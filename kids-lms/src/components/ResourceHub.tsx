@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   allPrimaryItems,
   contestPageUrl,
@@ -110,6 +110,10 @@ export function ResourceHub() {
   const defaultFilter = studioBandToFilter(ageBand);
   const [filter, setFilter] = useState<ContestAgeGroup | "all">(defaultFilter);
 
+  useEffect(() => {
+    setFilter(studioBandToFilter(ageBand));
+  }, [ageBand]);
+
   const filteredCount = useMemo(
     () => allPrimaryItems().filter((i) => itemMatchesAge(i, filter)).length,
     [filter],
@@ -174,7 +178,7 @@ export function ResourceHub() {
           ))}
         </ol>
         <p className="mt-3 text-[11px] leading-relaxed text-[var(--muted)]">
-          {rulesSourceNote()}
+          {rulesSourceNote(locale)}
         </p>
         <ExternalLink
           href={contestPageUrl}

@@ -11,8 +11,7 @@
             "altLanguageUrls": 3
         },
         "schema": "link: {id,titleVi,titleEn,url,urlEn?,lang(EN|VI|VI/EN),format(Article|Video|Interactive|Gallery|Database),ages[](4–7|8–11|12–16|All),descVi,descEn,promptsVi?,promptsEn?}",
-        "scope": "Individual entries only (group entry form, group-display articles and the group \"collaboration\" criterion removed)",
-        "urlRepairNote": "2026-12-14: replaced bot-blocked / 403 / short-link hosts with working DSWF, SVW, panda.org, YouTube, Nat Geo Kids, NBCA URLs so check-links.mjs passes automated fetch."
+        "scope": "Individual entries only (group entry form, group-display articles and the group \"collaboration\" criterion removed)"
     },
     "evergreen": {
         "sections": {
@@ -364,9 +363,9 @@
                     },
                     {
                         "id": "wwf-wild-classroom",
-                        "titleVi": "Tài liệu học gắn chương trình (DSWF)",
-                        "titleEn": "Curriculum-linked learning resources (DSWF)",
-                        "url": "https://davidshepherd.org/education/curriculum-linked-learning-resources/",
+                        "titleVi": "WWF Wild Classroom",
+                        "titleEn": "WWF Wild Classroom",
+                        "url": "https://www.worldwildlife.org/resources/teaching-resources/",
                         "lang": "EN",
                         "format": "Interactive",
                         "ages": [
@@ -378,9 +377,9 @@
                     },
                     {
                         "id": "wwf-vn-elephant-vi",
-                        "titleVi": "Bảo tồn loài — WWF Việt Nam (panda.org)",
-                        "titleEn": "Species conservation — WWF Viet Nam (panda.org)",
-                        "url": "https://vietnam.panda.org/our_work_vn/wildlife_vn/species_conservation_vn/",
+                        "titleVi": "Sứ mệnh bảo tồn voi – WWF-Việt Nam",
+                        "titleEn": "The mission to save elephants – WWF-Viet Nam",
+                        "url": "https://wwf-vietnam.exposure.co/s-mnh-bo-tn-voi",
                         "lang": "VI",
                         "format": "Interactive",
                         "ages": [
@@ -393,9 +392,9 @@
                     },
                     {
                         "id": "wwf-vn-elephant-en",
-                        "titleVi": "Voi — trang loài DSWF",
-                        "titleEn": "Elephants — DSWF species page",
-                        "url": "https://davidshepherd.org/species/elephants/",
+                        "titleVi": "Cứu voi hoang dã ở Vườn quốc gia Yok Đôn – WWF-Việt Nam",
+                        "titleEn": "Saving wild elephants in Yok Don National Park – WWF-Viet Nam",
+                        "url": "https://wwf-vietnam-english.exposure.co/saving-wild-elephants-in-yok-don-national-park",
                         "lang": "EN",
                         "format": "Interactive",
                         "ages": [
@@ -408,9 +407,9 @@
                     },
                     {
                         "id": "wwf-species-directory",
-                        "titleVi": "Danh mục loài DSWF",
-                        "titleEn": "DSWF species directory",
-                        "url": "https://davidshepherd.org/species/",
+                        "titleVi": "Danh mục loài nguy cấp – WWF",
+                        "titleEn": "Endangered species directory – WWF",
+                        "url": "https://www.worldwildlife.org/species",
                         "lang": "EN",
                         "format": "Database",
                         "ages": [
@@ -422,9 +421,9 @@
                     },
                     {
                         "id": "iucn-home",
-                        "titleVi": "Bảo vệ loài — DSWF conservation",
-                        "titleEn": "Protecting species — DSWF conservation",
-                        "url": "https://davidshepherd.org/conservation/protecting-species/",
+                        "titleVi": "Danh lục Đỏ IUCN",
+                        "titleEn": "IUCN Red List of Threatened Species",
+                        "url": "https://www.iucnredlist.org/",
                         "lang": "EN",
                         "format": "Database",
                         "ages": [
@@ -436,9 +435,9 @@
                     },
                     {
                         "id": "iucn-asian-elephant",
-                        "titleVi": "Voi — DSWF (tham khảo bảo tồn)",
-                        "titleEn": "Elephants — DSWF (conservation reference)",
-                        "url": "https://davidshepherd.org/species/elephants/",
+                        "titleVi": "Voi châu Á (Elephas maximus) – IUCN",
+                        "titleEn": "Asian elephant (Elephas maximus) – IUCN",
+                        "url": "https://www.iucnredlist.org/species/7140/45818198",
                         "lang": "EN",
                         "format": "Database",
                         "ages": [
@@ -806,9 +805,9 @@
                 },
                 {
                     "id": "s27-elephant-vi",
-                    "titleVi": "Voi Việt Nam — bảo tồn (WWF VN / panda.org)",
-                    "titleEn": "Viet Nam elephants — conservation (WWF VN / panda.org)",
-                    "url": "https://vietnam.panda.org/our_work_vn/wildlife_vn/species_conservation_vn/",
+                    "titleVi": "Sứ mệnh bảo tồn voi – WWF-Việt Nam",
+                    "titleEn": "The mission to save elephants – WWF-Viet Nam",
+                    "url": "https://wwf-vietnam.exposure.co/s-mnh-bo-tn-voi",
                     "lang": "VI",
                     "format": "Interactive",
                     "ages": [
@@ -934,9 +933,9 @@
                 },
                 {
                     "id": "s27-mangrove-wwf",
-                    "titleVi": "Rừng ngập mặn Cần Giờ (NBCA)",
-                    "titleEn": "Can Gio mangroves (NBCA)",
-                    "url": "https://nbca.gov.vn/du-an-br/khu-du-tru-sinh-quyen/khu-dtsq-rung-ngap-man-can-gio/",
+                    "titleVi": "Rừng ngập mặn kỳ diệu – WWF",
+                    "titleEn": "Mighty Mangroves – WWF",
+                    "url": "https://www.worldwildlife.org/resources/explainers/mighty-mangroves/",
                     "lang": "EN",
                     "format": "Article",
                     "ages": [
@@ -959,9 +958,9 @@
                 },
                 {
                     "id": "s27-mangrove-amnh",
-                    "titleVi": "Video san hô / rạn (tham khảo hệ sinh thái ven biển)",
-                    "titleEn": "Coral / reef video (coastal ecosystem reference)",
-                    "url": "https://www.youtube.com/watch?v=ZiULxLLP32s",
+                    "titleVi": "Rừng ngập mặn là gì? – AMNH (video)",
+                    "titleEn": "What's a Mangrove? – AMNH (video)",
+                    "url": "https://www.amnh.org/explore/videos/biodiversity/mangroves/what-is-a-mangrove",
                     "lang": "EN",
                     "format": "Video",
                     "ages": [
@@ -1035,9 +1034,9 @@
                 },
                 {
                     "id": "s27-seaotter-bbc",
-                    "titleVi": "Rái cá biển — Nat Geo Kids",
-                    "titleEn": "Sea otter — Nat Geo Kids",
-                    "url": "https://kids.nationalgeographic.com/animals/mammals/facts/sea-otter",
+                    "titleVi": "Rái cá biển giữ rừng tảo bẹ khỏe mạnh – BBC Learning Hub (video)",
+                    "titleEn": "Sea Otters Keep the Kelp Forest Healthy – BBC Learning Hub (video)",
+                    "url": "https://www.bbclearninghub.com/videos/sea-otters-kelp",
                     "lang": "EN",
                     "format": "Video",
                     "ages": [

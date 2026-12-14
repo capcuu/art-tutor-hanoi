@@ -54,6 +54,8 @@ export const uiCopy = {
   brand: { vi: "Art Tutor Hanoi", en: "Art Tutor Hanoi" },
   courseHome: { vi: "Trang khóa học", en: "Course home" },
   sessions: { vi: "Buổi học", en: "Sessions" },
+  /** Singular label for sidebar / session chrome: "Session 1", not "Sessions 1". */
+  sessionWord: { vi: "Buổi", en: "Session" },
   progress: { vi: "Tiến độ", en: "Progress" },
   of: { vi: "trên", en: "of" },
   unlocked: { vi: "đã mở", en: "unlocked" },
@@ -932,7 +934,7 @@ export function sessionListLabel(
   t: (copy: LocalizedString) => string,
 ): string {
   if (session.isIntro) return t(uiCopy.intro);
-  return `${t(uiCopy.sessions)} ${session.number}`;
+  return `${t(uiCopy.sessionWord)} ${session.number}`;
 }
 
 export function t(copy: LocalizedString, locale: "vi" | "en"): string {
