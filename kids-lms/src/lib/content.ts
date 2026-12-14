@@ -312,6 +312,62 @@ export const session6Frames = {
   },
 } as const;
 
+/** Student-facing Session 6 flow — no self-scoring. */
+export const session6StudentSteps: LocalizedString[] = [
+  {
+    vi: "Bước 1. Học sinh hoàn thiện bài theo hướng dẫn của buổi, không tự đánh giá.",
+    en: "Step 1. Finish the artwork from the session guidance — do not self-score.",
+  },
+  {
+    vi: "Bước 2. Giáo viên kiểm tra và chấm theo thang riêng của giáo viên (ý đề, bố cục, màu/chất liệu, kỹ thuật), có đối chiếu với 4 tiêu chí của ban giám khảo (kỹ thuật, bố cục, diễn giải chủ đề thông minh, sáng tạo), rồi ghi góp ý cần sửa.",
+    en: "Step 2. The teacher reviews and grades on the teacher scale (idea, composition, color/medium, craft), cross-checks the official 4 criteria (technical quality, composition, intelligent theme interpretation, creativity), then notes what to fix.",
+  },
+  {
+    vi: "Bước 3. Học sinh sửa theo góp ý; giáo viên duyệt bài cuối và chụp/scan tranh.",
+    en: "Step 3. The learner revises from feedback; the teacher approves the final piece and photos/scans it.",
+  },
+  {
+    vi: "Bước 4. Phụ huynh nộp qua form cá nhân https://davidshepherd.org/individual-entry/ ; hạn chính thức 23:59 16/2/2027 giờ Anh (06:59 17/2/2027 giờ Việt Nam); khuyến nghị nộp sớm hơn khoảng 1 tuần.",
+    en: "Step 4. A parent submits via the individual form https://davidshepherd.org/individual-entry/ ; official deadline 23:59 16 Feb 2027 UK time (06:59 17 Feb 2027 Vietnam time); submit about a week earlier if possible.",
+  },
+];
+
+export const session6TeacherFeedbackNote: LocalizedString = {
+  vi: "Giáo viên sẽ xem bài và góp ý cho em.",
+  en: "Your teacher will review your artwork and give you feedback.",
+};
+
+/** Teacher scale for Session 6 — keep wording; do not replace with official criteria. */
+export const session6TeacherScale: LocalizedString[] = [
+  { vi: "Ý đề", en: "Idea" },
+  { vi: "Bố cục", en: "Composition" },
+  { vi: "Màu/chất liệu", en: "Color/medium" },
+  { vi: "Kỹ thuật", en: "Craft / technique" },
+];
+
+export const session6TeacherReviewCopy = {
+  title: {
+    vi: "Chấm bài Buổi 6",
+    en: "Session 6 review",
+  } satisfies LocalizedString,
+  officialHeading: {
+    vi: "4 tiêu chí chính thức (ban giám khảo)",
+    en: "Official 4 judging criteria",
+  } satisfies LocalizedString,
+  scaleHeading: {
+    vi: "Thang chấm của giáo viên",
+    en: "Teacher grading scale",
+  } satisfies LocalizedString,
+  scaleNote: {
+    vi: "Chấm theo thang này, có đối chiếu 4 tiêu chí chính thức, rồi ghi góp ý cần sửa.",
+    en: "Grade on this scale, cross-check the official 4 criteria, then write revision notes.",
+  } satisfies LocalizedString,
+  hubHint: {
+    vi: "có mục tài liệu chỉ dành cho giáo viên.",
+    en: "includes teacher-only resource links.",
+  } satisfies LocalizedString,
+};
+
 export const sessions: SessionContent[] = [
   {
     id: "session-intro",
@@ -859,48 +915,48 @@ export const sessions: SessionContent[] = [
     },
     wildPhases: ["reflect", "submit"],
     note: {
-      vi: "Chỉnh theo nhận xét → tự kiểm 4 tiêu chí → chụp/scan → phụ huynh gửi form cá nhân trước 06:59 17/2/2027 (giờ VN).",
-      en: "Revise from feedback → 4-criteria self-check → photo/scan → parent submits individual form before 06:59 17 Feb 2027 (VN time).",
+      vi: "Hoàn thiện bài → giáo viên chấm và góp ý → sửa và duyệt cuối → phụ huynh nộp form cá nhân (hạn 23:59 16/2/2027 giờ Anh / 06:59 17/2/2027 giờ VN).",
+      en: "Finish the piece → teacher grades and gives notes → revise and final approve → parent submits the individual form (deadline 23:59 16 Feb 2027 UK / 06:59 17 Feb 2027 VN).",
     },
     theory: [
       {
-        vi: "Buổi ngắn: đánh giá bài đã làm, chỉnh sửa theo nhận xét giáo viên, rồi chuẩn bị gửi form cá nhân.",
-        en: "Short session: review the finished piece, revise from teacher notes, then prepare the individual entry.",
+        vi: "Buổi ngắn: không mở ý mới. Giữ một bài Ecosystem Engineers hoàn thiện.",
+        en: "Short session: no new concept. Keep one finished Ecosystem Engineers artwork.",
       },
       {
-        vi: "Không mở ý mới. Giữ một bài hoàn thiện cho Ecosystem Engineers.",
-        en: "No new concept. Keep one finished Ecosystem Engineers artwork.",
+        vi: "Học sinh không tự kiểm / tự chấm. Giáo viên xem bài, chấm theo thang riêng và góp ý sửa.",
+        en: "Learners do not self-check or self-score. The teacher reviews, grades on the teacher scale, and gives revision notes.",
       },
       {
-        vi: "Tự kiểm 4 tiêu chí chấm (ý đề, bố cục, màu/chất liệu, kỹ thuật). Điền khung About the Artist / About the Artwork trước khi phụ huynh mở form.",
-        en: "Self-check the 4 judging criteria (idea, composition, color/medium, craft). Fill About the Artist / About the Artwork before the parent opens the form.",
+        vi: "Sau khi giáo viên duyệt bài cuối và chụp/scan: điền About the Artist / About the Artwork; phụ huynh nộp form cá nhân.",
+        en: "After final teacher approval and photo/scan: fill About the Artist / About the Artwork; a parent submits the individual form.",
       },
       {
-        vi: "Ảnh/scan rõ; không ảnh trẻ cầm tranh; không AI; không gửi bản cứng. Hạn: 06:59 ngày 17/2/2027 giờ Việt Nam (= 23:59 16/2/2027 giờ Anh).",
-        en: "Clear photo/scan; no child-holding-art photo; no AI; no physical mail. Deadline: 06:59 on 17 Feb 2027 Vietnam time (= 23:59 16 Feb 2027 UK).",
+        vi: "Ảnh/scan rõ; không ảnh trẻ cầm tranh; không AI; không gửi bản cứng. Hạn chính thức: 23:59 16/2/2027 giờ Anh (= 06:59 17/2/2027 giờ VN); nên nộp sớm hơn khoảng 1 tuần.",
+        en: "Clear photo/scan; no child-holding-art photo; no AI; no physical mail. Official deadline: 23:59 16 Feb 2027 UK (= 06:59 17 Feb 2027 VN); aim to submit about a week earlier.",
       },
       {
-        vi: "Chỉ dùng form cá nhân DSWF cho lớp này.",
-        en: "This class uses the DSWF individual form only.",
+        vi: "Chỉ dùng form cá nhân DSWF: https://davidshepherd.org/individual-entry/",
+        en: "This class uses the DSWF individual form only: https://davidshepherd.org/individual-entry/",
       },
     ],
     examples: {
       "6-9": {
-        vi: "Sửa 1–2 chỗ được góp ý; ảnh nộp rõ, đủ sáng; phụ huynh giữ form cá nhân.",
-        en: "Fix 1–2 noted spots; clear bright photo; parent keeps the individual form ready.",
+        vi: "Sửa 1–2 chỗ giáo viên góp ý; ảnh nộp rõ, đủ sáng; phụ huynh giữ form cá nhân.",
+        en: "Fix 1–2 spots the teacher noted; clear bright photo; parent keeps the individual form ready.",
       },
       "10-14": {
-        vi: "Chỉnh theo đánh giá; đủ họ tên, tuổi tại 16/2/2027, quốc tịch cho form cá nhân.",
-        en: "Revise from feedback; have name, age on 16 Feb 2027, nationality for the individual form.",
+        vi: "Chỉnh theo góp ý giáo viên; đủ họ tên, tuổi tại 16/2/2027, quốc tịch cho form cá nhân.",
+        en: "Revise from teacher feedback; have name, age on 16 Feb 2027, nationality for the individual form.",
       },
       "15-18": {
-        vi: "Khép bài; file + About the Artist/Artwork sẵn sàng trên form cá nhân.",
-        en: "Close the piece; file + About the Artist/Artwork ready for the individual form.",
+        vi: "Khép bài sau duyệt cuối; file + About the Artist/Artwork sẵn sàng trên form cá nhân.",
+        en: "Close the piece after final approval; file + About the Artist/Artwork ready for the individual form.",
       },
     },
     exercise: {
-      vi: "Đánh giá với giáo viên → chỉnh sửa nhỏ → tự kiểm 4 tiêu chí → chụp/scan → checklist nộp form cá nhân.",
-      en: "Teacher critique → small revisions → 4-criteria self-check → photo/scan → individual-form checklist.",
+      vi: "Hoàn thiện bài → chờ giáo viên góp ý → sửa theo góp ý → duyệt cuối + chụp/scan → phụ huynh nộp form cá nhân.",
+      en: "Finish the piece → wait for teacher feedback → revise → final approval + photo/scan → parent submits the individual form.",
     },
     difficulty: {
       "6-9": {

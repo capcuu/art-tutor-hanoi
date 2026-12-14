@@ -2,7 +2,14 @@
 
 import { useMemo, useState } from "react";
 import { bookingConfig } from "@/data/bookingConfig";
-import { session6Frames, sessionListLabel, sessions, uiCopy } from "@/lib/content";
+import {
+  session6Frames,
+  session6StudentSteps,
+  session6TeacherFeedbackNote,
+  sessionListLabel,
+  sessions,
+  uiCopy,
+} from "@/lib/content";
 import { studioBandToContestAge } from "@/lib/gallery";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
@@ -12,6 +19,7 @@ import {
   rulesItems,
   rulesSourceNote,
   rulesTitle,
+  sessionsWithResourceBank,
   termsPageUrl,
 } from "@/lib/resources";
 import type { SessionContent } from "@/lib/types";
@@ -30,7 +38,6 @@ const GALLERY_STRIP_SESSIONS = new Set([
   "session-5",
 ]);
 
-const RESOURCE_BANK_SESSIONS = new Set([1, 2, 4]);
 const RUBRIC_NUDGE_SESSIONS = new Set(["session-3", "session-5"]);
 
 type Props = {
@@ -208,13 +215,16 @@ export function LessonView({ session }: Props) {
         <section className="animate-rise space-y-4">
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--sky)]/60 px-4 py-4">
             <h2 className="font-[family-name:var(--font-display)] text-lg text-[var(--navy)]">
-              {locale === "vi" ? "Tự kiểm 4 tiêu chí" : "4-criteria self-check"}
+              {locale === "vi" ? "Quy trình 4 bước" : "4-step process"}
             </h2>
-            <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6 text-[var(--ink)]">
-              {judgingCriteriaFromHub.map((c, i) => (
-                <li key={i}>{t(c)}</li>
+            <ul className="mt-3 space-y-2 text-sm leading-6 text-[var(--ink)]">
+              {session6StudentSteps.map((step, i) => (
+                <li key={i}>{t(step)}</li>
               ))}
-            </ol>
+            </ul>
+            <p className="mt-4 rounded-xl bg-white/80 px-3 py-2 text-sm font-medium text-[var(--navy)]">
+              {t(session6TeacherFeedbackNote)}
+            </p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-[var(--line)] bg-white/85 px-4 py-4">
@@ -241,7 +251,7 @@ export function LessonView({ session }: Props) {
         <WinningGallery mode="strip" />
       ) : null}
 
-      {RESOURCE_BANK_SESSIONS.has(session.number) ? (
+      {sessionsWithResourceBank.has(session.number) ? (
         <SessionResourceBank sessionNumber={session.number} />
       ) : null}
 

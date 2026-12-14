@@ -1,8 +1,15 @@
 "use client";
 
-import { sessionListLabel, sessions, uiCopy } from "@/lib/content";
+import {
+  session6TeacherReviewCopy,
+  session6TeacherScale,
+  sessionListLabel,
+  sessions,
+  uiCopy,
+} from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import { judgingCriteriaFromHub } from "@/lib/resources";
 import { StaticLink } from "./StaticLink";
 import { TeacherBookings } from "./TeacherBookings";
 import { TeacherGradePanel } from "./TeacherGradePanel";
@@ -50,6 +57,46 @@ export function TeacherQueue() {
       </header>
 
       <TeacherBookings />
+
+      <section className="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--sky)]/40 px-5 py-5">
+        <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
+          {t(session6TeacherReviewCopy.title)}
+        </h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+              {t(session6TeacherReviewCopy.officialHeading)}
+            </h3>
+            <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-[var(--ink)]">
+              {judgingCriteriaFromHub.map((c, i) => (
+                <li key={i}>{t(c)}</li>
+              ))}
+            </ol>
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+              {t(session6TeacherReviewCopy.scaleHeading)}
+            </h3>
+            <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-[var(--ink)]">
+              {session6TeacherScale.map((c, i) => (
+                <li key={i}>{t(c)}</li>
+              ))}
+            </ol>
+            <p className="mt-2 text-xs text-[var(--muted)]">
+              {t(session6TeacherReviewCopy.scaleNote)}
+            </p>
+          </div>
+        </div>
+        <p className="mt-4 text-xs text-[var(--muted)]">
+          <StaticLink
+            href="/resources/"
+            className="font-semibold text-[var(--teal-dark)] hover:underline"
+          >
+            Resource Hub →
+          </StaticLink>{" "}
+          {t(session6TeacherReviewCopy.hubHint)}
+        </p>
+      </section>
 
       {pending.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-[var(--line)] bg-white/60 px-5 py-8 text-center text-sm text-[var(--muted)]">

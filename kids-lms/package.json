@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build && node scripts/assert-resource-urls.mjs",
+    "build": "next build && node scripts/assert-resource-urls.mjs && node scripts/assert-shortlist.mjs",
     "check-links": "node scripts/check-links.mjs",
     "start": "next start",
     "lint": "eslint"

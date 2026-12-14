@@ -1,4 +1,5 @@
 import hub from "../../data/global-canvas-resources.json";
+import shortlist from "../../data/nen-xem-shortlist.json";
 import type { ContestAgeGroup, LocalizedString } from "./types";
 import type { StudioAgeBand } from "./gallery";
 
@@ -28,6 +29,7 @@ const season2027 = hub.seasons["2027"];
 export const resourceHubMeta = hub.meta;
 export const resourceEvergreen = hub.evergreen;
 export const resourceSeason2027 = season2027;
+export const resourceShortlist = shortlist;
 
 export const hubSectionKeys = Object.keys(
   hub.evergreen.sections,
@@ -53,12 +55,12 @@ export function seasonLinks(): HubItem[] {
   return season2027.links as HubItem[];
 }
 
-/** All primary hub link slots (evergreen items + season links) = 59. */
+/** Full catalog (evergreen + season) — kept for id lookup; hub UI uses shortlist. */
 export function allPrimaryItems(): HubItem[] {
   return [...allEvergreenItems(), ...seasonLinks()];
 }
 
-export const primaryLinkCount = allPrimaryItems().length;
+export const catalogLinkCount = allPrimaryItems().length;
 
 export function getHubItemById(id: string): HubItem | undefined {
   return allPrimaryItems().find((item) => item.id === id);
@@ -70,12 +72,43 @@ export function resolveHubItems(ids: string[]): HubItem[] {
     .filter((item): item is HubItem => Boolean(item));
 }
 
-/** Session banks cite JSON ids only — never hardcoded URLs. */
-export const sessionResourceIds: Record<number, string[]> = {
-  1: seasonLinks().map((l) => l.id),
-  2: sectionItems("dswfWildlife").map((i) => i.id),
-  4: sectionItems("media").map((i) => i.id),
+/** Teacher-curated shortlist — student hub + per-session banks. */
+export const mustSeeIds = shortlist.mustSee as string[];
+export const moreIds = shortlist.more as string[];
+export const teacherOnlyIds = shortlist.teacherOnly as string[];
+
+export const mustSeeItems = resolveHubItems(mustSeeIds);
+export const moreItems = resolveHubItems(moreIds);
+export const teacherOnlyItems = resolveHubItems(teacherOnlyIds);
+
+export const mustSeeCount = mustSeeItems.length;
+export const moreCount = moreItems.length;
+export const teacherOnlyCount = teacherOnlyItems.length;
+
+/** @deprecated Prefer mustSeeCount; kept for older call sites. */
+export const primaryLinkCount = mustSeeCount;
+
+const sessionKeyByNumber: Record<number, keyof typeof shortlist.sessions> = {
+  0: "session-intro",
+  1: "session-1",
+  2: "session-2",
+  3: "session-3",
+  4: "session-4",
+  5: "session-5",
+  6: "session-6",
 };
+
+/** Session banks cite shortlist ids only — never hardcoded URLs. */
+export const sessionResourceIds: Record<number, string[]> = Object.fromEntries(
+  Object.entries(sessionKeyByNumber).map(([num, key]) => [
+    Number(num),
+    shortlist.sessions[key] as string[],
+  ]),
+) as Record<number, string[]>;
+
+export const sessionsWithResourceBank = new Set(
+  Object.keys(sessionResourceIds).map(Number),
+);
 
 export function itemMatchesAge(
   item: HubItem,
@@ -146,8 +179,32 @@ export const hubUiCopy = {
     en: "Resource Hub",
   } satisfies LocalizedString,
   subtitle: {
-    vi: "Tài liệu Global Canvas — lớp Evergreen dùng lại hằng năm và mùa 2027 Ecosystem Engineers. Đọc để hiểu; không chép tranh.",
-    en: "Global Canvas resources — evergreen layer plus 2027 Ecosystem Engineers. Read to learn; never copy artworks.",
+    vi: "Danh sách cô giáo chọn cho một bài dự thi Global Canvas. Đọc để hiểu; không chép tranh.",
+    en: "Teacher-curated links for one Global Canvas entry. Read to learn; never copy artworks.",
+  } satisfies LocalizedString,
+  mustSee: {
+    vi: "Nên xem",
+    en: "Must see",
+  } satisfies LocalizedString,
+  mustSeeHint: {
+    vi: "Ưu tiên xem các link này trước khi chọn chủ đề và vẽ.",
+    en: "Start here before picking a theme and drawing.",
+  } satisfies LocalizedString,
+  more: {
+    vi: "Xem thêm",
+    en: "More resources",
+  } satisfies LocalizedString,
+  moreHint: {
+    vi: "Tuỳ chọn nếu cần thêm ý tưởng hoặc kỹ thuật — không bắt buộc.",
+    en: "Optional extras for ideas or technique — not required.",
+  } satisfies LocalizedString,
+  teacherOnly: {
+    vi: "Chỉ giáo viên",
+    en: "Teacher only",
+  } satisfies LocalizedString,
+  teacherOnlyHint: {
+    vi: "Tài liệu tham chiếu cho giáo viên / phụ huynh — học sinh không cần mở.",
+    en: "Reference links for teachers/parents — students can skip these.",
   } satisfies LocalizedString,
   evergreen: {
     vi: "Lớp Evergreen",
@@ -171,6 +228,14 @@ export const hubUiCopy = {
     en: "About the Artist / Artwork templates",
   } satisfies LocalizedString,
   countLabel: {
+    vi: "nên xem",
+    en: "must-see",
+  } satisfies LocalizedString,
+  moreCountLabel: {
+    vi: "xem thêm",
+    en: "more",
+  } satisfies LocalizedString,
+  linkCountLabel: {
     vi: "đường dẫn",
     en: "links",
   } satisfies LocalizedString,

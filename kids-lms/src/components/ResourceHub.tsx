@@ -2,27 +2,25 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  allPrimaryItems,
-  contestPageUrl,
-  groupSeasonByEngineer,
-  hubSectionKeys,
   hubUiCopy,
   itemDesc,
   itemHref,
   itemMatchesAge,
   itemPrompts,
   itemTitle,
-  primaryLinkCount,
+  moreCount,
+  moreItems,
+  mustSeeCount,
+  mustSeeItems,
   resolveHubItems,
-  resourceSeason2027,
   rulesItems,
   rulesSourceNote,
   rulesTitle,
-  seasonLinks,
-  sectionItems,
-  sectionTitle,
+  contestPageUrl,
   sessionResourceIds,
   studioBandToFilter,
+  teacherOnlyCount,
+  teacherOnlyItems,
   templatesForAge,
   type HubItem,
 } from "@/lib/resources";
@@ -105,8 +103,15 @@ function LinkList({ items }: { items: HubItem[] }) {
   );
 }
 
+function filterByAge(
+  items: HubItem[],
+  filter: ContestAgeGroup | "all",
+): HubItem[] {
+  return items.filter((i) => itemMatchesAge(i, filter));
+}
+
 export function ResourceHub() {
-  const { t, locale, ageBand } = useAppUi();
+  const { t, locale, ageBand, role } = useAppUi();
   const defaultFilter = studioBandToFilter(ageBand);
   const [filter, setFilter] = useState<ContestAgeGroup | "all">(defaultFilter);
 
@@ -114,15 +119,15 @@ export function ResourceHub() {
     setFilter(studioBandToFilter(ageBand));
   }, [ageBand]);
 
-  const filteredCount = useMemo(
-    () => allPrimaryItems().filter((i) => itemMatchesAge(i, filter)).length,
+  const mustSeeFiltered = useMemo(
+    () => filterByAge(mustSeeItems, filter),
     [filter],
   );
-
-  const seasonGrouped = useMemo(() => {
-    const filtered = seasonLinks().filter((i) => itemMatchesAge(i, filter));
-    return groupSeasonByEngineer(filtered);
-  }, [filter]);
+  const moreFiltered = useMemo(() => filterByAge(moreItems, filter), [filter]);
+  const teacherFiltered = useMemo(
+    () => filterByAge(teacherOnlyItems, filter),
+    [filter],
+  );
 
   return (
     <div className="mx-auto max-w-3xl space-y-12">
@@ -137,8 +142,14 @@ export function ResourceHub() {
           {t(hubUiCopy.subtitle)}
         </p>
         <p className="mt-4 text-sm font-semibold text-[var(--navy)]">
-          {primaryLinkCount} {t(hubUiCopy.countLabel)}
-          {filter !== "all" ? ` · ${filteredCount} @ ${filter}` : null}
+          {filter === "all" ? mustSeeCount : mustSeeFiltered.length}{" "}
+          {t(hubUiCopy.countLabel)}
+          {" · "}
+          {filter === "all" ? moreCount : moreFiltered.length}{" "}
+          {t(hubUiCopy.moreCountLabel)}
+          {role === "teacher"
+            ? ` · ${filter === "all" ? teacherOnlyCount : teacherFiltered.length} ${t(hubUiCopy.teacherOnly)}`
+            : null}
         </p>
 
         <div
@@ -188,51 +199,56 @@ export function ResourceHub() {
         </ExternalLink>
       </section>
 
-      <section className="animate-rise space-y-8">
+      <section className="animate-rise">
         <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
-          {t(hubUiCopy.evergreen)}
+          {t(hubUiCopy.mustSee)}
+          <span className="ml-2 text-sm font-sans font-medium text-[var(--muted)]">
+            ({mustSeeFiltered.length})
+          </span>
         </h2>
-        {hubSectionKeys.map((key) => {
-          const items = sectionItems(key).filter((i) =>
-            itemMatchesAge(i, filter),
-          );
-          return (
-            <div key={key}>
-              <h3 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
-                {sectionTitle(key, locale)}
-                <span className="ml-2 text-sm font-sans font-medium text-[var(--muted)]">
-                  ({items.length})
-                </span>
-              </h3>
-              <LinkList items={items} />
-            </div>
-          );
-        })}
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          {t(hubUiCopy.mustSeeHint)}
+        </p>
+        <LinkList items={mustSeeFiltered} />
       </section>
 
-      <section className="animate-rise space-y-8">
-        <div>
-          <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
-            {t(hubUiCopy.season)}
+      <details className="animate-rise group rounded-2xl border border-[var(--line)] bg-white/70 px-5 py-4">
+        <summary className="cursor-pointer list-none font-[family-name:var(--font-display)] text-xl text-[var(--navy)] marker:content-none [&::-webkit-details-marker]:hidden">
+          <span className="flex flex-wrap items-baseline justify-between gap-2">
+            <span>
+              {t(hubUiCopy.more)}
+              <span className="ml-2 text-sm font-sans font-medium text-[var(--muted)]">
+                ({moreFiltered.length})
+              </span>
+            </span>
+            <span className="text-xs font-sans font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)] group-open:hidden">
+              {locale === "vi" ? "Mở" : "Open"} →
+            </span>
+            <span className="hidden text-xs font-sans font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)] group-open:inline">
+              {locale === "vi" ? "Thu gọn" : "Close"}
+            </span>
+          </span>
+        </summary>
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          {t(hubUiCopy.moreHint)}
+        </p>
+        <LinkList items={moreFiltered} />
+      </details>
+
+      {role === "teacher" ? (
+        <section className="animate-rise rounded-2xl border border-dashed border-[var(--line)] bg-[var(--sky)]/40 px-5 py-5">
+          <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
+            {t(hubUiCopy.teacherOnly)}
+            <span className="ml-2 text-sm font-sans font-medium text-[var(--muted)]">
+              ({teacherFiltered.length})
+            </span>
           </h2>
           <p className="mt-2 text-sm text-[var(--muted)]">
-            {locale === "vi"
-              ? resourceSeason2027.taglineVi
-              : resourceSeason2027.tagline}
+            {t(hubUiCopy.teacherOnlyHint)}
           </p>
-        </div>
-        {seasonGrouped.map((group) => (
-          <div key={group.engineer}>
-            <h3 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
-              {group.engineer}
-              <span className="ml-2 text-sm font-sans font-medium text-[var(--muted)]">
-                ({group.items.length})
-              </span>
-            </h3>
-            <LinkList items={group.items} />
-          </div>
-        ))}
-      </section>
+          <LinkList items={teacherFiltered} />
+        </section>
+      ) : null}
 
       <TemplatesBlock filter={filter} />
     </div>
@@ -280,9 +296,9 @@ function TemplatesBlock({
   );
 }
 
-/** Compact bank embedded in a lesson — resolves JSON ids only. */
+/** Compact bank embedded in a lesson — resolves shortlist ids only. */
 export function SessionResourceBank({ sessionNumber }: { sessionNumber: number }) {
-  const { t, locale, ageBand } = useAppUi();
+  const { t, ageBand } = useAppUi();
   const ids = sessionResourceIds[sessionNumber] ?? [];
   const contestAge = studioBandToFilter(ageBand);
   const items = resolveHubItems(ids).filter((i) =>
@@ -290,17 +306,24 @@ export function SessionResourceBank({ sessionNumber }: { sessionNumber: number }
   );
   if (items.length === 0) return null;
 
+  const summaryLabel = `${t(hubUiCopy.sessionBank)} · ${items.length} ${t(hubUiCopy.linkCountLabel)}`;
+
   return (
-    <section className="animate-rise rounded-2xl border border-[var(--line)] bg-white/75 px-4 py-5">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
-            {t(hubUiCopy.sessionBank)}
-          </h2>
-          <p className="mt-1 text-xs text-[var(--muted)]">
-            {items.length} {t(hubUiCopy.countLabel)}
-          </p>
-        </div>
+    <details className="animate-rise group rounded-2xl border border-[var(--line)] bg-white/75 px-4 py-4">
+      <summary className="cursor-pointer list-none marker:content-none [&::-webkit-details-marker]:hidden">
+        <span className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
+            {summaryLabel}
+          </span>
+          <span
+            aria-hidden
+            className="text-sm font-semibold text-[var(--teal-dark)] transition group-open:rotate-180"
+          >
+            ▾
+          </span>
+        </span>
+      </summary>
+      <div className="mt-3 flex justify-end">
         <StaticLink
           href="/resources/"
           className="text-xs font-semibold text-[var(--teal-dark)] hover:underline"
@@ -309,6 +332,6 @@ export function SessionResourceBank({ sessionNumber }: { sessionNumber: number }
         </StaticLink>
       </div>
       <LinkList items={items} />
-    </section>
+    </details>
   );
 }
