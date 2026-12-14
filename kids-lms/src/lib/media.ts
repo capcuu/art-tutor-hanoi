@@ -13,7 +13,7 @@ export const introVideoUrl = {
   en: `${CLD}/video/upload/v1797158597/kid-contest/kids-lms-intro-en-1080p-r2.mp4`,
 };
 
-/** Session 1 exercise demo: teacher sketches a beaver (portrait 9:16). */
+/** Session 2 exercise demo: teacher sketches a beaver (portrait 9:16). */
 export const beaverDemoVideo = {
   url: {
     vi: `${CLD}/video/upload/w_720,q_auto,vc_auto/hai-ly-bai1-vi.mp4`,
@@ -24,8 +24,8 @@ export const beaverDemoVideo = {
     en: `${CLD}/video/upload/so_102,w_720,q_auto,f_jpg/hai-ly-bai1-en.jpg`,
   },
   label: {
-    vi: "Video mẫu: Cô giáo ký họa con hải ly",
-    en: "Demo video: Sketching a beaver",
+    vi: "Video mẫu (Buổi 2): Cô giáo ký họa con hải ly",
+    en: "Demo video (Session 2): Sketching a beaver",
   },
 };
 

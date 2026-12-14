@@ -497,7 +497,6 @@ export const sessions: SessionContent[] = [
       vi: "Nghiên cứu Ecosystem Engineers. Vẽ 3–4 phác nhỏ về một loài đang thay đổi chỗ ở. Khoanh một ý. Viết một câu: loài nào, đang làm gì, môi trường đổi ra sao.",
       en: "Research Ecosystem Engineers. Draw 3–4 small thumbnails of one species changing habitat. Circle one idea. Write one sentence: which species, what it is doing, how the place changes.",
     },
-    demoVideo: beaverDemoVideo,
     difficulty: {
       "6-9": {
         vi: "Một hành động, hình rõ, không thêm loài thứ hai.",
@@ -603,6 +602,7 @@ export const sessions: SessionContent[] = [
       vi: "Một tờ nghiên cứu: nhiều phác nhỏ cùng loài, khác tư thế hoặc góc. Chưa màu, chưa xếp trang bài chính.",
       en: "One study sheet: many small sketches of the same species in different poses or angles. No color, no final layout.",
     },
+    demoVideo: beaverDemoVideo,
     difficulty: {
       "6-9": {
         vi: "Ít nhất hai tư thế đọc được từ xa.",
