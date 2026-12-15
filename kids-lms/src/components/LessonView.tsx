@@ -36,6 +36,7 @@ import { WinningGallery } from "./WinningGallery";
 
 const GALLERY_STRIP_SESSIONS = new Set([
   "session-1",
+  "session-2",
   "session-3",
   "session-4",
   "session-5",
@@ -273,7 +274,7 @@ export function LessonView({ session }: Props) {
         <SessionResourceBank sessionNumber={session.number} />
       ) : null}
 
-      {ageArtworks.length > 0 ? (
+      {session.id !== "session-2" && ageArtworks.length > 0 ? (
         <section className="animate-rise delay-2">
           <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
             {t(uiCopy.artworks)}
