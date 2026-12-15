@@ -16,6 +16,7 @@ import { pickSession1Guidance, requestSession1Guidance } from "@/data/session2Th
 import { uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import { saveSampleStudent } from "@/lib/studentDb";
 import type { Locale, Submission } from "@/lib/types";
 
 type Props = {
@@ -165,11 +166,14 @@ function Session1SubmitPanel({ sessionId }: Props) {
     setSaving(true);
     try {
       const guidance = await requestSession1Guidance(model.request, model.paragraphs);
+      const description = session1DescriptionFromQuiz(quiz);
       submitSession1Text(sessionId, {
-        description: session1DescriptionFromQuiz(quiz),
+        description,
         quizAnswers,
         guidance,
       });
+      // Database is the shared copy. localStorage above still works if this fails.
+      await saveSampleStudent({ description, quizAnswers, guidance });
     } finally {
       setSaving(false);
     }

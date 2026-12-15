@@ -1,35 +1,63 @@
 "use client";
 
-import { readSession1StoredQuiz } from "@/data/session1Quiz";
+import { useEffect, useState } from "react";
+import { readSession1StoredQuiz, type Session1QuizSnapshot } from "@/data/session1Quiz";
 import {
   pickSession1Guidance,
   usableStoredGuidance,
 } from "@/data/session2Theory";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import { loadSampleStudent } from "@/lib/studentDb";
+import type { StoredSessionGuidance } from "@/lib/types";
 
 const SESSION1_ID = "session-1";
 
+type RemoteNotes = {
+  guidance: StoredSessionGuidance;
+  quizAnswers: Session1QuizSnapshot;
+};
+
 /**
- * Session 2 theory card. Shows the guidance saved when Session 1 was submitted.
- * Does not call Gemini. If nothing was saved, shows the local template.
+ * Session 2 theory card. Reads guidance saved for the sample student.
+ * Order: database, then localStorage, then the template. Never calls Gemini.
  */
 export function Session2TheoryGuide() {
   const { t } = useAppUi();
   const { getSubmission, hydrated } = useProgress();
   const submission = getSubmission(SESSION1_ID);
+  const [remote, setRemote] = useState<RemoteNotes | null>(null);
+
+  useEffect(() => {
+    let cancel = false;
+    loadSampleStudent().then((data) => {
+      if (cancel || !data?.submission) return;
+      const guidance = usableStoredGuidance(data.submission.guidance);
+      if (!guidance) return;
+      setRemote({ guidance, quizAnswers: data.submission.quizAnswers });
+    });
+    return () => {
+      cancel = true;
+    };
+  }, []);
 
   if (!hydrated) return null;
 
-  const model = pickSession1Guidance(submission?.quizAnswers, readSession1StoredQuiz());
-  const stored = usableStoredGuidance(submission?.guidance);
+  const model = pickSession1Guidance(
+    remote?.quizAnswers ?? submission?.quizAnswers,
+    readSession1StoredQuiz(),
+  );
+  const local = usableStoredGuidance(submission?.guidance);
+  const stored = remote?.guidance ?? local;
   const paragraphs = stored?.paragraphs ?? model.paragraphs;
   const source = stored?.source ?? "template";
+  const store = remote ? "db" : local ? "local" : "template";
 
   return (
     <div
       className="mt-5 rounded-2xl border border-[var(--line)] bg-[var(--mint)]/70 px-4 py-4 sm:px-5"
       data-guidance={source}
+      data-guidance-store={store}
     >
       <h3 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
         {t({

@@ -48,6 +48,17 @@ export function TopBar() {
         <div className="flex items-center gap-2 sm:gap-3">
           <BookingLauncher />
 
+          <span
+            className="hidden max-w-[9rem] truncate rounded-full bg-[var(--mint)] px-2.5 py-1 text-[11px] font-semibold text-[var(--teal-dark)] sm:inline"
+            data-student="sample"
+            title={t({
+              vi: "Tài khoản mẫu, tự đăng nhập",
+              en: "Sample account, signed in automatically",
+            })}
+          >
+            {t({ vi: "Học sinh mẫu", en: "Sample student" })}
+          </span>
+
           <div
             className="flex shrink-0 rounded-full border border-[var(--line)] bg-white/70 p-0.5 text-xs font-medium"
             role="group"
