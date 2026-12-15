@@ -27,6 +27,7 @@ import type { SessionContent } from "@/lib/types";
 import { ArtworkLightbox, type LightboxSlide } from "./ArtworkLightbox";
 import { SessionResourceBank } from "./ResourceHub";
 import { Session1Quiz } from "./Session1Quiz";
+import { Session2TheoryGuide } from "./Session2TheoryGuide";
 import { Session6BookingCard } from "./Session6BookingCard";
 import { StaticLink } from "./StaticLink";
 import { TeacherGradePanel } from "./TeacherGradePanel";
@@ -149,6 +150,7 @@ export function LessonView({ session }: Props) {
         <h2 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--navy)]">
           {t(uiCopy.theory)}
         </h2>
+        {session.id === "session-2" ? <Session2TheoryGuide /> : null}
         <ol className="mt-5 space-y-4">
           {session.theory.map((item, i) => {
             const isBriefLink = session.id === "session-1" && i === 0;

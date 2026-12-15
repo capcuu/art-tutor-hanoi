@@ -52,6 +52,8 @@ type ProgressContextValue = {
   passedCount: number;
   studioPassedCount: number;
   resetDemo: () => void;
+  /** False until localStorage progress has been read. */
+  hydrated: boolean;
 };
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
@@ -236,6 +238,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       passedCount,
       studioPassedCount,
       resetDemo,
+      hydrated: ready,
     }),
     [
       state,
@@ -248,11 +251,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       passedCount,
       studioPassedCount,
       resetDemo,
+      ready,
     ],
   );
-
-  // Always render; progress hydrates from localStorage after mount.
-  void ready;
 
   return (
     <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>

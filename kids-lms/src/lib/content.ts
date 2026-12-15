@@ -588,8 +588,8 @@ export const sessions: SessionContent[] = [
         en: "Lock the subject and content from session 1. Clarify form you can draw: body proportions, working pose, materials it uses.",
       },
       {
-        vi: "Chưa xếp trang bài chính. Chưa tô màu. Ảnh tham chiếu do giáo viên chọn theo loài học viên đã khoanh.",
-        en: "No final page layout yet. No color. Reference photos chosen by the teacher for the circled species.",
+        vi: "Chưa xếp trang bài chính. Chưa tô màu. Tự tìm ảnh tham chiếu đúng loài đã chọn ở buổi 1: loài đang làm việc, tương tác với cây cối hoặc môi trường của nó.",
+        en: "No final page layout yet. No color. Search reference photos of the species you chose in session 1: the animal at work, interacting with trees or its environment.",
       },
       {
         vi: "Tranh thắng cuộc cho thấy chủ thể rõ và hành động đọc được — đó là mục tiêu nghiên cứu buổi này.",
