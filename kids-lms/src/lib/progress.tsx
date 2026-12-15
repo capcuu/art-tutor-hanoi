@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import { maxSessionNumber, sessions, studioSessions } from "./content";
-import type { GradeStatus, ProgressState, Submission } from "./types";
+import type { GradeStatus, ProgressState, StoredSessionGuidance, Submission } from "./types";
 
 const STORAGE_KEY = "kids-lms-progress-v1";
 
@@ -41,6 +41,7 @@ type ProgressContextValue = {
     payload: {
       description: string;
       quizAnswers: Record<string, string | number>;
+      guidance: StoredSessionGuidance;
     },
   ) => void;
   gradeSubmission: (
@@ -139,6 +140,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       payload: {
         description: string;
         quizAnswers: Record<string, string | number>;
+        guidance: StoredSessionGuidance;
       },
     ) => {
       setState((prev) => ({
@@ -149,6 +151,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
             sessionId,
             description: payload.description.trim(),
             quizAnswers: payload.quizAnswers,
+            guidance: payload.guidance,
             uploadedAt: new Date().toISOString(),
             status: "pending",
             comment: "",

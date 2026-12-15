@@ -12,6 +12,7 @@ import {
   session1QuizQuestions,
   toSession1QuizSnapshot,
 } from "@/data/session1Quiz";
+import { pickSession1Guidance, requestSession1Guidance } from "@/data/session2Theory";
 import { uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
@@ -127,6 +128,7 @@ function Session1SubmitPanel({ sessionId }: Props) {
   const { getSubmission, submitSession1Text } = useProgress();
   const submission = getSubmission(sessionId);
   const [quizReady, setQuizReady] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -144,7 +146,8 @@ function Session1SubmitPanel({ sessionId }: Props) {
 
   const status = submission?.status ?? "none";
 
-  function onSubmit() {
+  async function onSubmit() {
+    if (saving) return;
     setError("");
     const quiz = readSession1StoredQuiz();
     if (!isSession1QuizComplete(quiz)) {
@@ -157,10 +160,19 @@ function Session1SubmitPanel({ sessionId }: Props) {
       setQuizReady(false);
       return;
     }
-    submitSession1Text(sessionId, {
-      description: session1DescriptionFromQuiz(quiz),
-      quizAnswers: toSession1QuizSnapshot(quiz),
-    });
+    const quizAnswers = toSession1QuizSnapshot(quiz);
+    const model = pickSession1Guidance(quizAnswers, quiz);
+    setSaving(true);
+    try {
+      const guidance = await requestSession1Guidance(model.request, model.paragraphs);
+      submitSession1Text(sessionId, {
+        description: session1DescriptionFromQuiz(quiz),
+        quizAnswers,
+        guidance,
+      });
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -198,11 +210,17 @@ function Session1SubmitPanel({ sessionId }: Props) {
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <button
             type="button"
-            disabled={!quizReady}
-            onClick={onSubmit}
+            disabled={!quizReady || saving}
+            onClick={() => {
+              void onSubmit();
+            }}
             className="rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(61,184,176,0.9)] transition hover:bg-[var(--teal-dark)] hover:shadow-[0_14px_28px_-12px_rgba(47,163,156,0.95)] disabled:cursor-not-allowed disabled:bg-[var(--muted)] disabled:shadow-none"
           >
-            {submission ? t(uiCopy.session1Resubmit) : t(uiCopy.session1SubmitButton)}
+            {saving
+              ? t({ vi: "Đang lưu gợi ý…", en: "Saving guidance…" })
+              : submission
+                ? t(uiCopy.session1Resubmit)
+                : t(uiCopy.session1SubmitButton)}
           </button>
           {!quizReady ? (
             <p className="text-sm text-[var(--muted)]">

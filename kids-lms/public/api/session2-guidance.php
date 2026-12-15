@@ -2,9 +2,9 @@
 /**
  * Session 2 sketch notes from Gemini.
  *
- * The browser sends the student's Session 1 choices. This script calls Gemini
- * and returns Vietnamese + English paragraphs. The API key is never sent to
- * the browser.
+ * Called once, when the student submits Session 1. The browser stores the
+ * VI+EN paragraphs on that submission. Session 2 only reads the saved text
+ * and must not call this script again. The API key is never sent to the browser.
  *
  * Key lookup, in order (do not commit a key):
  * 1. Environment variable GEMINI_API_KEY

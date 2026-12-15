@@ -50,6 +50,12 @@ export type SessionContent = {
   note?: LocalizedString;
 };
 
+/** Sketch notes saved with the Session 1 submission. Session 2 only reads this. */
+export type StoredSessionGuidance = {
+  source: "gemini" | "template";
+  paragraphs: LocalizedString[];
+};
+
 export type Submission = {
   sessionId: string;
   /** Artwork image (sessions that still upload a drawing). Optional for Session 1 text submit. */
@@ -59,6 +65,8 @@ export type Submission = {
   description?: string;
   /** Session 1: snapshot of quiz answers + description fields. */
   quizAnswers?: Record<string, string | number>;
+  /** Session 1: Gemini notes, or the template if that call failed. Not refetched later. */
+  guidance?: StoredSessionGuidance;
   uploadedAt: string;
   status: GradeStatus;
   comment: string;

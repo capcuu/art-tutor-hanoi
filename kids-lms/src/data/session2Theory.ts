@@ -9,7 +9,7 @@ import {
   type Session1QuizSnapshot,
   type Session1StoredQuiz,
 } from "@/data/session1Quiz";
-import type { LocalizedString } from "@/lib/types";
+import type { LocalizedString, StoredSessionGuidance } from "@/lib/types";
 
 /** Fields sent to the server so Gemini can write richer sketch notes. No API key. */
 export type Session2GuidanceRequest = {
@@ -327,4 +327,54 @@ export function pickSession1Guidance(
     return fromSubmitted;
   }
   return fromLive.rows.length > 0 ? fromLive : fromSubmitted;
+}
+
+const GUIDANCE_URL = "/api/session2-guidance.php";
+
+/** Read guidance saved on the Session 1 submission. Never calls the network. */
+export function usableStoredGuidance(
+  value: StoredSessionGuidance | undefined,
+): StoredSessionGuidance | null {
+  if (!value || (value.source !== "gemini" && value.source !== "template")) return null;
+  if (!Array.isArray(value.paragraphs) || value.paragraphs.length < 1) return null;
+  for (const paragraph of value.paragraphs) {
+    if (!paragraph || typeof paragraph.vi !== "string" || typeof paragraph.en !== "string") {
+      return null;
+    }
+    if (!paragraph.vi.trim() || !paragraph.en.trim()) return null;
+  }
+  return value;
+}
+
+/**
+ * One Gemini request at Session 1 submit. Any failure stores the template
+ * so Session 2 still has text and does not call Gemini again.
+ */
+export async function requestSession1Guidance(
+  request: Session2GuidanceRequest | null,
+  template: LocalizedString[],
+): Promise<StoredSessionGuidance> {
+  const fallback: StoredSessionGuidance = { source: "template", paragraphs: template };
+  if (!request) return fallback;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 16000);
+  try {
+    const res = await fetch(GUIDANCE_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(request),
+      signal: ctrl.signal,
+    });
+    if (!res.ok) return fallback;
+    const paragraphs = paragraphsFromGemini(await res.json(), request);
+    if (!paragraphs) return fallback;
+    return { source: "gemini", paragraphs };
+  } catch {
+    return fallback;
+  } finally {
+    clearTimeout(timer);
+  }
 }
