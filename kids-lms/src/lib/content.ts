@@ -75,6 +75,18 @@ export const uiCopy = {
     vi: "Chụp hoặc scan bài của buổi này (JPG/PNG). Tiến độ lưu trên trình duyệt của bạn.",
     en: "Photo or scan this session’s work (JPG/PNG). Progress is saved in your browser.",
   },
+  /** Session 1 text submit (quiz + description; no artwork upload). */
+  session1Submit: { vi: "Nộp bài", en: "Submit" },
+  session1SubmitHint: {
+    vi: "Buổi 1 không cần upload tranh. Hoàn thành quiz và phần mô tả ở trên, rồi bấm nộp. Bài nộp là câu trả lời quiz + mô tả.",
+    en: "Session 1 does not need an artwork upload. Finish the quiz and descriptions above, then submit. Your submission is the quiz answers + description.",
+  },
+  session1SubmitButton: { vi: "Nộp bài", en: "Submit" },
+  session1Resubmit: { vi: "Nộp lại", en: "Resubmit" },
+  session1SubmitDisabled: {
+    vi: "Điền đủ quiz và mô tả (câu 4–5) để mở nút nộp.",
+    en: "Complete the quiz and descriptions (Q4–5) to enable submit.",
+  },
   chooseFile: { vi: "Chọn ảnh", en: "Choose image" },
   replaceFile: { vi: "Đổi ảnh", en: "Replace image" },
   waitingReview: { vi: "Đang chờ giáo viên xem", en: "Waiting for teacher review" },
@@ -494,8 +506,8 @@ export const sessions: SessionContent[] = [
       },
     },
     exercise: {
-      vi: "Chọn một đáp án cho mỗi câu nhé. (Kế hoạch vẽ — không có đáp án đúng/sai.)",
-      en: "Choose one answer for each question. (Planning choices — no right or wrong answers.)",
+      vi: "Trả lời quiz và điền mô tả. Buổi 1 nộp quiz + mô tả — không cần upload tranh. (Kế hoạch vẽ — không có đáp án đúng/sai.)",
+      en: "Answer the quiz and write the descriptions. Session 1 submits quiz + description — no artwork upload. (Planning choices — no right or wrong answers.)",
     },
     difficulty: {
       "6-9": {

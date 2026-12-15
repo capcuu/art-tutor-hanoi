@@ -2,22 +2,20 @@
 
 import { useEffect, useState } from "react";
 import {
+  SESSION1_Q2_OTHER_KEY,
+  SESSION1_Q2_OTHER_OPTION_INDEX,
+  SESSION1_Q3_OTHER_KEY,
+  SESSION1_Q3_OTHER_OPTION_INDEX,
+  SESSION1_Q4_TEXT_KEY,
+  SESSION1_Q5_TEXT_KEY,
   SESSION1_QUIZ_STORAGE_KEY,
+  readSession1StoredQuiz,
   session1QuizHint,
   session1QuizQuestions,
+  type Session1QuizAnswers,
 } from "@/data/session1Quiz";
 import { useAppUi } from "@/lib/i18n";
 import type { LocalizedString } from "@/lib/types";
-
-type Answers = Record<string, number>;
-
-const Q2_OTHER_KEY = "q2Other";
-const Q3_OTHER_KEY = "q3Other";
-const Q4_TEXT_KEY = "q4Text";
-const Q5_TEXT_KEY = "q5Text";
-
-const Q2_OTHER_OPTION_INDEX = 2;
-const Q3_OTHER_OPTION_INDEX = 5;
 
 type OtherFieldConfig = {
   storageKey: string;
@@ -29,8 +27,8 @@ type OtherFieldConfig = {
 
 const otherFieldsByQuestion: Record<string, OtherFieldConfig> = {
   q2: {
-    storageKey: Q2_OTHER_KEY,
-    optionIndex: Q2_OTHER_OPTION_INDEX,
+    storageKey: SESSION1_Q2_OTHER_KEY,
+    optionIndex: SESSION1_Q2_OTHER_OPTION_INDEX,
     maxLength: 60,
     placeholder: {
       vi: "Ví dụ: 250 × 350 mm",
@@ -42,8 +40,8 @@ const otherFieldsByQuestion: Record<string, OtherFieldConfig> = {
     },
   },
   q3: {
-    storageKey: Q3_OTHER_KEY,
-    optionIndex: Q3_OTHER_OPTION_INDEX,
+    storageKey: SESSION1_Q3_OTHER_KEY,
+    optionIndex: SESSION1_Q3_OTHER_OPTION_INDEX,
     maxLength: 60,
     placeholder: {
       vi: "Ví dụ: Rái cá",
@@ -56,73 +54,15 @@ const otherFieldsByQuestion: Record<string, OtherFieldConfig> = {
   },
 };
 
-type StoredQuiz = {
-  answers: Answers;
-  otherTexts: Record<string, string>;
-  freeTexts: Record<string, string>;
-};
-
-function readStoredQuiz(): StoredQuiz {
-  const empty: StoredQuiz = { answers: {}, otherTexts: {}, freeTexts: {} };
-  if (typeof localStorage === "undefined") {
-    return empty;
-  }
-  try {
-    const raw = localStorage.getItem(SESSION1_QUIZ_STORAGE_KEY);
-    if (!raw) return empty;
-    const parsed = JSON.parse(raw) as unknown;
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return empty;
-    }
-    const record = parsed as Record<string, unknown>;
-    const answers: Answers = {};
-    const otherTexts: Record<string, string> = {};
-    const freeTexts: Record<string, string> = {};
-
-    const otherKeyToQuestion: Record<string, string> = {
-      [Q2_OTHER_KEY]: "q2",
-      [Q3_OTHER_KEY]: "q3",
-    };
-    const freeTextKeys = new Set([Q4_TEXT_KEY, Q5_TEXT_KEY]);
-
-    for (const [key, value] of Object.entries(record)) {
-      if (key in otherKeyToQuestion) {
-        if (typeof value === "string") {
-          const questionId = otherKeyToQuestion[key];
-          const max = otherFieldsByQuestion[questionId]?.maxLength ?? 60;
-          otherTexts[questionId] = value.slice(0, max);
-        }
-        continue;
-      }
-      if (freeTextKeys.has(key)) {
-        if (typeof value === "string") {
-          freeTexts[key] = value.slice(0, 500);
-        }
-        continue;
-      }
-      // Skip legacy numeric choices for free-text questions.
-      if (key === "q4" || key === "q5") {
-        continue;
-      }
-      if (typeof value === "number" && Number.isInteger(value) && value >= 0) {
-        answers[key] = value;
-      }
-    }
-    return { answers, otherTexts, freeTexts };
-  } catch {
-    return empty;
-  }
-}
-
 export function Session1Quiz() {
   const { t } = useAppUi();
-  const [answers, setAnswers] = useState<Answers>({});
+  const [answers, setAnswers] = useState<Session1QuizAnswers>({});
   const [otherTexts, setOtherTexts] = useState<Record<string, string>>({});
   const [freeTexts, setFreeTexts] = useState<Record<string, string>>({});
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    const stored = readStoredQuiz();
+    const stored = readSession1StoredQuiz();
     setAnswers(stored.answers);
     setOtherTexts(stored.otherTexts);
     setFreeTexts(stored.freeTexts);
@@ -146,6 +86,8 @@ export function Session1Quiz() {
         }
       }
       localStorage.setItem(SESSION1_QUIZ_STORAGE_KEY, JSON.stringify(payload));
+      // Notify Session 1 submit panel that quiz completeness may have changed.
+      window.dispatchEvent(new Event("kids-lms-session1-quiz-changed"));
     } catch {
       // Ignore quota / private-mode failures.
     }
@@ -180,9 +122,9 @@ export function Session1Quiz() {
           const textareaId = `${name}-text`;
           const storageKey =
             question.id === "q4"
-              ? Q4_TEXT_KEY
+              ? SESSION1_Q4_TEXT_KEY
               : question.id === "q5"
-                ? Q5_TEXT_KEY
+                ? SESSION1_Q5_TEXT_KEY
                 : `${question.id}Text`;
           const textValue = freeTexts[storageKey] ?? "";
           return (

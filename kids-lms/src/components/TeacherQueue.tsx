@@ -124,7 +124,7 @@ export function TeacherQueue() {
                     Open →
                   </StaticLink>
                 </div>
-                {sub?.imageDataUrl && (
+                {sub?.imageDataUrl ? (
                   <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--mint)]">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
@@ -133,7 +133,28 @@ export function TeacherQueue() {
                       className="max-h-64 w-full object-contain"
                     />
                   </div>
-                )}
+                ) : null}
+                {!sub?.imageDataUrl &&
+                (sub?.description || sub?.quizAnswers) ? (
+                  <div className="rounded-xl border border-[var(--line)] bg-[var(--mint)]/70 px-4 py-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+                      {t(uiCopy.yourWork)}
+                    </p>
+                    {sub.description ? (
+                      <p className="mt-2 whitespace-pre-wrap text-sm text-[var(--navy)]">
+                        {sub.description}
+                      </p>
+                    ) : null}
+                    {sub.quizAnswers ? (
+                      <p className="mt-2 text-xs text-[var(--muted)]">
+                        {t({
+                          vi: "Có snapshot quiz trong bài nộp (mở buổi để xem đầy đủ).",
+                          en: "Quiz snapshot is stored with this submission (open the session for the full view).",
+                        })}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
                 <TeacherGradePanel sessionId={session.id} />
               </div>
             );

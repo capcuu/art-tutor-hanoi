@@ -35,6 +35,14 @@ type ProgressContextValue = {
   isUnlocked: (sessionNumber: number) => boolean;
   getSubmission: (sessionId: string) => Submission | undefined;
   uploadArtwork: (sessionId: string, imageDataUrl: string, fileName: string) => void;
+  /** Session 1: submit quiz answers + description (no image). */
+  submitSession1Text: (
+    sessionId: string,
+    payload: {
+      description: string;
+      quizAnswers: Record<string, string | number>;
+    },
+  ) => void;
   gradeSubmission: (
     sessionId: string,
     status: Extract<GradeStatus, "pass" | "fail">,
@@ -123,6 +131,32 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     [],
   );
 
+  const submitSession1Text = useCallback(
+    (
+      sessionId: string,
+      payload: {
+        description: string;
+        quizAnswers: Record<string, string | number>;
+      },
+    ) => {
+      setState((prev) => ({
+        ...prev,
+        submissions: {
+          ...prev.submissions,
+          [sessionId]: {
+            sessionId,
+            description: payload.description.trim(),
+            quizAnswers: payload.quizAnswers,
+            uploadedAt: new Date().toISOString(),
+            status: "pending",
+            comment: "",
+          },
+        },
+      }));
+    },
+    [],
+  );
+
   const gradeSubmission = useCallback(
     (
       sessionId: string,
@@ -196,6 +230,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       isUnlocked,
       getSubmission,
       uploadArtwork,
+      submitSession1Text,
       gradeSubmission,
       pendingCount,
       passedCount,
@@ -207,6 +242,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       isUnlocked,
       getSubmission,
       uploadArtwork,
+      submitSession1Text,
       gradeSubmission,
       pendingCount,
       passedCount,

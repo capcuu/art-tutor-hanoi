@@ -52,8 +52,13 @@ export type SessionContent = {
 
 export type Submission = {
   sessionId: string;
-  imageDataUrl: string;
-  fileName: string;
+  /** Artwork image (sessions that still upload a drawing). Optional for Session 1 text submit. */
+  imageDataUrl?: string;
+  fileName?: string;
+  /** Session 1: free-text description (quiz q4 + q5). */
+  description?: string;
+  /** Session 1: snapshot of quiz answers + description fields. */
+  quizAnswers?: Record<string, string | number>;
   uploadedAt: string;
   status: GradeStatus;
   comment: string;
