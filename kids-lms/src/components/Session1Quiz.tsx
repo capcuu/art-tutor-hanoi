@@ -12,6 +12,7 @@ import type { LocalizedString } from "@/lib/types";
 type Answers = Record<string, number>;
 
 const Q2_OTHER_KEY = "q2Other";
+const Q4_TEXT_KEY = "q4Text";
 const Q2_OTHER_OPTION_INDEX = 2;
 
 const q2OtherPlaceholder: LocalizedString = {
@@ -27,22 +28,24 @@ const q2OtherLabel: LocalizedString = {
 type StoredQuiz = {
   answers: Answers;
   q2Other: string;
+  q4Text: string;
 };
 
 function readStoredQuiz(): StoredQuiz {
   if (typeof localStorage === "undefined") {
-    return { answers: {}, q2Other: "" };
+    return { answers: {}, q2Other: "", q4Text: "" };
   }
   try {
     const raw = localStorage.getItem(SESSION1_QUIZ_STORAGE_KEY);
-    if (!raw) return { answers: {}, q2Other: "" };
+    if (!raw) return { answers: {}, q2Other: "", q4Text: "" };
     const parsed = JSON.parse(raw) as unknown;
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return { answers: {}, q2Other: "" };
+      return { answers: {}, q2Other: "", q4Text: "" };
     }
     const record = parsed as Record<string, unknown>;
     const answers: Answers = {};
     let q2Other = "";
+    let q4Text = "";
     for (const [key, value] of Object.entries(record)) {
       if (key === Q2_OTHER_KEY) {
         if (typeof value === "string") {
@@ -50,13 +53,23 @@ function readStoredQuiz(): StoredQuiz {
         }
         continue;
       }
+      if (key === Q4_TEXT_KEY) {
+        if (typeof value === "string") {
+          q4Text = value.slice(0, 500);
+        }
+        continue;
+      }
+      // Skip legacy q4 numeric choice from the old multiple-choice version.
+      if (key === "q4") {
+        continue;
+      }
       if (typeof value === "number" && Number.isInteger(value) && value >= 0) {
         answers[key] = value;
       }
     }
-    return { answers, q2Other };
+    return { answers, q2Other, q4Text };
   } catch {
-    return { answers: {}, q2Other: "" };
+    return { answers: {}, q2Other: "", q4Text: "" };
   }
 }
 
@@ -64,12 +77,14 @@ export function Session1Quiz() {
   const { t } = useAppUi();
   const [answers, setAnswers] = useState<Answers>({});
   const [q2Other, setQ2Other] = useState("");
+  const [q4Text, setQ4Text] = useState("");
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     const stored = readStoredQuiz();
     setAnswers(stored.answers);
     setQ2Other(stored.q2Other);
+    setQ4Text(stored.q4Text);
     setHydrated(true);
   }, []);
 
@@ -80,11 +95,14 @@ export function Session1Quiz() {
       if (q2Other) {
         payload[Q2_OTHER_KEY] = q2Other;
       }
+      if (q4Text) {
+        payload[Q4_TEXT_KEY] = q4Text;
+      }
       localStorage.setItem(SESSION1_QUIZ_STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // Ignore quota / private-mode failures.
     }
-  }, [answers, q2Other, hydrated]);
+  }, [answers, q2Other, q4Text, hydrated]);
 
   function selectAnswer(questionId: string, optionIndex: number) {
     setAnswers((prev) => ({ ...prev, [questionId]: optionIndex }));
@@ -98,6 +116,39 @@ export function Session1Quiz() {
         const name = `session1-quiz-${question.id}`;
         const showQ2Other =
           question.id === "q2" && selected === Q2_OTHER_OPTION_INDEX;
+        const isFreeText = question.options.length === 0;
+
+        if (isFreeText) {
+          const example = question.freeTextExample
+            ? t(question.freeTextExample)
+            : "";
+          const textareaId = `${name}-text`;
+          return (
+            <fieldset key={question.id} className="min-w-0 border-0 p-0">
+              <legend className="text-sm font-semibold leading-snug text-white sm:text-base">
+                <span className="mr-1.5 text-white/70">{qIndex + 1}.</span>
+                {t(question.prompt)}
+              </legend>
+              {example ? (
+                <p className="mt-2 text-sm leading-snug text-white/75">{example}</p>
+              ) : null}
+              <textarea
+                id={textareaId}
+                rows={4}
+                value={q4Text}
+                placeholder={example}
+                aria-label={t(question.prompt)}
+                onChange={(event) => setQ4Text(event.target.value.slice(0, 500))}
+                className={[
+                  "mt-2 box-border w-full min-h-11 resize-y rounded-xl border border-white/25 bg-white/10 px-3 py-2.5",
+                  "text-sm leading-snug text-white placeholder:text-white/45",
+                  "outline-none focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[var(--accent)]",
+                ].join(" ")}
+              />
+            </fieldset>
+          );
+        }
+
         return (
           <fieldset key={question.id} className="min-w-0 border-0 p-0">
             <legend className="text-sm font-semibold leading-snug text-white sm:text-base">

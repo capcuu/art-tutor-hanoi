@@ -3,7 +3,10 @@ import type { LocalizedString } from "@/lib/types";
 export type Session1QuizQuestion = {
   id: string;
   prompt: LocalizedString;
+  /** Multiple-choice options. Empty for free-text questions. */
   options: LocalizedString[];
+  /** Optional free-text example shown under the prompt (and as textarea placeholder). */
+  freeTextExample?: LocalizedString;
 };
 
 /** Planning choices for Session 1 — no correct/incorrect answers. */
@@ -54,12 +57,11 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
       vi: "Loài vật của em đang làm gì nhỉ?",
       en: "What is your animal doing?",
     },
-    options: [
-      { vi: "Đang ăn cây", en: "Eating trees" },
-      { vi: "Đang đẩy phân", en: "Rolling dung" },
-      { vi: "Đang bơi với đàn con", en: "Swimming with its babies" },
-      { vi: "Đang gõ vào thân cây thật mạnh", en: "Knocking hard on a tree trunk" },
-    ],
+    options: [],
+    freeTextExample: {
+      vi: "Ví dụ: Con hải ly đang đứng ăn cây để chuẩn bị làm con đập ngăn dòng sông.",
+      en: "e.g. The beaver is standing and eating a tree to get ready to build a dam across the river.",
+    },
   },
   {
     id: "q5",
