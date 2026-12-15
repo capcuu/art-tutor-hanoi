@@ -1191,7 +1191,7 @@
     if (!s || !s.examples || !s.examples.length) return "";
     var html = '<figure class="session-examples">';
     s.examples.forEach(function (img) {
-      html += '<img src="' + img.src + '" alt="' + img.alt + '" width="500" height="375">';
+      html += '<img src="' + img.src + '" alt="' + img.alt + '" width="500" height="375" loading="lazy">';
     });
     html += "<figcaption>Example pictures</figcaption></figure>";
     return html;
@@ -1990,7 +1990,7 @@
       if (pics.length) {
         html += '<figure class="session-examples">';
         pics.forEach(function (img) {
-          html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375">';
+          html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375" loading="lazy">';
         });
         html += "<figcaption>Prepare pictures</figcaption></figure>";
       }
@@ -2064,7 +2064,7 @@
       if (pics.length) {
         html += '<figure class="session-examples">';
         pics.forEach(function (img) {
-          html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375">';
+          html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375" loading="lazy">';
         });
         html += "<figcaption>Prepare pictures</figcaption></figure>";
       }

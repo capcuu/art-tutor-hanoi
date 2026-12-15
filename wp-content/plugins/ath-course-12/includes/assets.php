@@ -13,10 +13,10 @@ defined( 'ABSPATH' ) || exit;
  * @param array<string, mixed> $config Front config for localize.
  */
 function ath_c12_enqueue_assets( $config ) {
-	static $done = false;
+	static $printed = null;
 
-	$css_path = ATH_C12_DIR . 'assets/css/course.css';
-	$js_path  = ATH_C12_DIR . 'assets/js/course-roadmap.js';
+	$css_path  = ATH_C12_DIR . 'assets/css/course.css';
+	$js_path   = ATH_C12_DIR . 'assets/js/course-roadmap.js';
 	$css_stamp = is_readable( $css_path ) ? (string) filemtime( $css_path ) : '';
 	$js_stamp  = is_readable( $js_path ) ? (string) filemtime( $js_path ) : '';
 	$css_ver   = ATH_C12_VERSION . ( $css_stamp !== '' ? '.' . $css_stamp : '' );
@@ -37,20 +37,27 @@ function ath_c12_enqueue_assets( $config ) {
 		true
 	);
 
-	if ( ! $done ) {
+	$json = wp_json_encode( $config );
+	if ( null === $printed ) {
 		wp_add_inline_script(
 			'ath-course-12-roadmap',
-			'window.ATH_COURSE_12 = ' . wp_json_encode( $config ) . ';',
+			'window.ATH_COURSE_12 = ' . $json . ';',
 			'before'
 		);
-		$done = true;
+		$printed = $json;
 		return;
 	}
 
-	// Second block on the same page: overwrite config before re-render.
+	// Same catalog already printed (early enqueue plus the block). Do not send it again.
+	if ( $printed === $json ) {
+		return;
+	}
+
+	// A later block on this page is a different student. Replace the config, then redraw.
 	wp_add_inline_script(
 		'ath-course-12-roadmap',
-		'window.ATH_COURSE_12 = ' . wp_json_encode( $config ) . '; if (window.ATH_renderRoadmap) { window.ATH_renderRoadmap(); }',
+		'window.ATH_COURSE_12 = ' . $json . '; if (window.ATH_renderRoadmap) { window.ATH_renderRoadmap(); }',
 		'after'
 	);
+	$printed = $json;
 }
