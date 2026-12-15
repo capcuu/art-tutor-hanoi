@@ -36,6 +36,7 @@ import { WinningGallery } from "./WinningGallery";
 
 const GALLERY_STRIP_SESSIONS = new Set([
   "session-1",
+  "session-2",
   "session-3",
   "session-4",
   "session-5",
