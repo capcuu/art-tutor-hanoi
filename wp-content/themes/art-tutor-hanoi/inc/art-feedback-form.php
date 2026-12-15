@@ -469,11 +469,16 @@ function ath_art_feedback_hub_form41_footer() {
 	?>
 <script>
 (function ($) {
-  if (window.__athAfForm41HubV1) { return; }
-  window.__athAfForm41HubV1 = 1;
+  // V2: no MutationObserver feedback loop; poll + idempotent DOM + hard timeout.
+  if (window.__athAfForm41HubV2) { return; }
+  window.__athAfForm41HubV2 = 1;
   var formId = <?php echo (int) $form_id; ?>;
   var reasons = {};
   var origLabel = '';
+  var fluentSeen = false;
+  var hardTimer = null;
+  var pollTimer = null;
+  var HARD_MS = 45000;
 
   function root() {
     return document.getElementById('fluentform_' + formId);
@@ -490,47 +495,64 @@ function ath_art_feedback_hub_form41_footer() {
     }
     return false;
   }
+  function clearHardTimer() {
+    if (hardTimer) {
+      window.clearTimeout(hardTimer);
+      hardTimer = null;
+    }
+  }
+  function armHardTimer() {
+    clearHardTimer();
+    hardTimer = window.setTimeout(function () {
+      hardTimer = null;
+      reasons = {};
+      fluentSeen = false;
+      applyLock();
+    }, HARD_MS);
+  }
+  // Idempotent: never rewrite the same DOM state (avoids observer / layout thrash).
   function applyLock() {
     var btn = submitBtn();
     if (!btn) { return; }
-    if (locked()) {
-      if (!origLabel) { origLabel = (btn.textContent || '').trim() || 'Submit Your Art'; }
-      btn.disabled = true;
-      btn.setAttribute('aria-busy', 'true');
-      btn.setAttribute('aria-disabled', 'true');
-      btn.textContent = 'Uploading…';
-      btn.classList.add('ath-af-uploading');
+    var should = locked();
+    if (should) {
+      if (!origLabel) {
+        var cur = (btn.textContent || '').trim();
+        origLabel = (cur && cur !== 'Uploading…') ? cur : 'Submit Your Art';
+      }
+      if (!btn.disabled) { btn.disabled = true; }
+      if (btn.getAttribute('aria-busy') !== 'true') { btn.setAttribute('aria-busy', 'true'); }
+      if (btn.getAttribute('aria-disabled') !== 'true') { btn.setAttribute('aria-disabled', 'true'); }
+      if ((btn.textContent || '') !== 'Uploading…') { btn.textContent = 'Uploading…'; }
+      if (!btn.classList.contains('ath-af-uploading')) { btn.classList.add('ath-af-uploading'); }
     } else {
-      btn.disabled = false;
-      btn.removeAttribute('aria-busy');
-      btn.removeAttribute('aria-disabled');
-      if (origLabel) { btn.textContent = origLabel; }
-      btn.classList.remove('ath-af-uploading');
+      if (btn.disabled) { btn.disabled = false; }
+      if (btn.hasAttribute('aria-busy')) { btn.removeAttribute('aria-busy'); }
+      if (btn.hasAttribute('aria-disabled')) { btn.removeAttribute('aria-disabled'); }
+      if (origLabel && (btn.textContent || '') !== origLabel) { btn.textContent = origLabel; }
+      if (btn.classList.contains('ath-af-uploading')) { btn.classList.remove('ath-af-uploading'); }
+      clearHardTimer();
     }
   }
-  var fluentSeen = false;
-  var fluentSafety = null;
 
   window.athAfUploadLock = function (reason) {
     reasons[String(reason || 'upload')] = 1;
-    if (String(reason) === 'fluent') {
-      fluentSeen = false;
-      if (fluentSafety) { window.clearTimeout(fluentSafety); }
-      // If Fluent never paints .ff_uploading, release after a grace window.
-      fluentSafety = window.setTimeout(function () {
-        if (!fluentSeen) {
-          window.athAfUploadUnlock('fluent');
-        }
-      }, 12000);
-    }
+    armHardTimer();
     applyLock();
   };
   window.athAfUploadUnlock = function (reason) {
     delete reasons[String(reason || 'upload')];
-    if (String(reason) === 'fluent' && fluentSafety) {
-      window.clearTimeout(fluentSafety);
-      fluentSafety = null;
+    if (locked()) {
+      armHardTimer();
+    } else {
+      clearHardTimer();
     }
+    applyLock();
+  };
+  window.athAfUploadUnlockAll = function () {
+    reasons = {};
+    fluentSeen = false;
+    clearHardTimer();
     applyLock();
   };
 
@@ -538,32 +560,38 @@ function ath_art_feedback_hub_form41_footer() {
     var r = root();
     var up = !!(r && r.querySelector('.ff_uploading'));
     if (up) {
-      fluentSeen = true;
-      reasons.fluent = 1;
-      applyLock();
+      if (!fluentSeen || !reasons.fluent) {
+        fluentSeen = true;
+        if (!reasons.fluent) {
+          reasons.fluent = 1;
+          armHardTimer();
+          applyLock();
+        }
+      }
       return;
     }
-    // Only unlock after Fluent actually entered .ff_uploading (not before it starts).
-    if (fluentSeen) {
+    if (fluentSeen || reasons.fluent) {
       fluentSeen = false;
       window.athAfUploadUnlock('fluent');
     }
   }
 
-  var mo = null;
-  function watchRoot() {
-    var r = root();
-    if (!r || mo) { return; }
-    mo = new MutationObserver(function () { syncFluentUploading(); });
-    mo.observe(r, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+  // Lightweight poll — never couples DOM writes back into a sync observer loop.
+  function startPoll() {
+    if (pollTimer) { return; }
+    pollTimer = window.setInterval(syncFluentUploading, 250);
   }
-  watchRoot();
+  startPoll();
   if ($) {
-    $(document).on('fluentform_init_' + formId, watchRoot);
+    $(document).on('fluentform_init_' + formId, startPoll);
+    $(document).on('fluentform_submission_failed', function (event, data, failedFormId) {
+      var id = String(failedFormId || (data && (data.form_id || data.formId)) || '');
+      if (id && id !== String(formId)) { return; }
+      window.athAfUploadUnlockAll();
+    });
   }
-  document.addEventListener('ff_after_load', watchRoot);
+  document.addEventListener('ff_after_load', startPoll);
 
-  // Hard-block submit while locked (Fluent otherwise shows "This field is required").
   document.addEventListener('click', function (e) {
     var btn = e.target && e.target.closest
       ? e.target.closest('#fluentform_' + formId + ' .ff-btn-submit, #fluentform_' + formId + ' button[type="submit"]')
@@ -574,11 +602,11 @@ function ath_art_feedback_hub_form41_footer() {
     e.stopImmediatePropagation();
   }, true);
 
-  // GA4: one success event for free form #41.
   if ($) {
     $(document).on('fluentform_submission_success', function (event, data, successFormId) {
       var id = String(successFormId || (data && (data.form_id || data.formId)) || '');
       if (id !== String(formId)) { return; }
+      window.athAfUploadUnlockAll();
       var params = {
         event_category: 'art_feedback',
         form_id: String(formId),
