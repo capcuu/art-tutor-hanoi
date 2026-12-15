@@ -689,12 +689,37 @@
     if (changed) savePools();
   }
 
+  function catalogIsSaved() {
+    return !!(window.ATH_COURSE_12 && window.ATH_COURSE_12.catalogSaved);
+  }
+
+  function applyCourseNames() {
+    var rows = cfg.courses;
+    if (!Array.isArray(rows) || !rows.length) return;
+    var next = [];
+    rows.forEach(function (row) {
+      if (!row || !row.id || !row.name) return;
+      next.push({ id: String(row.id), name: String(row.name) });
+    });
+    if (next.length) COURSES = next;
+  }
+
   function loadBank() {
     try {
       var fromServer = (window.ATH_COURSE_12 && window.ATH_COURSE_12.bank) || null;
-      var applied = applyBankTemplates(fromServer);
-      if (applied) {
-        if (applied === "stamp" || ensureKidsCurriculum()) saveBank();
+      if (catalogIsSaved()) {
+        var applied = applyBankTemplates(fromServer);
+        if (applied) {
+          if (applied === "stamp" || ensureKidsCurriculum()) saveBank();
+          return;
+        }
+        templates = DEFAULT_TEMPLATES.map(cloneLesson);
+        rebuildCatalog();
+        return;
+      }
+      var serverApplied = applyBankTemplates(fromServer);
+      if (serverApplied) {
+        if (serverApplied === "stamp" || ensureKidsCurriculum()) saveBank();
         return;
       }
       var stored = JSON.parse(localStorage.getItem(BANK_KEY) || "null");
@@ -800,15 +825,60 @@
     sessions.forEach(function (s, i) { s.n = String(i + 1); });
   }
 
+  var activeSaveTimer = 0;
+  var todayMigrateSent = false;
+
+  function activePayload() {
+    return sessions.map(function (s) {
+      return { sid: s.sid, lessonId: s.lessonId, artworkId: s.artworkId };
+    });
+  }
+
+  function persistActiveToServer() {
+    activeSaveTimer = 0;
+    var course = window.ATH_COURSE_12 || {};
+    var postId = parseInt(course.postId, 10) || 0;
+    var root = course.restUrl || "";
+    var nonce = course.restNonce || "";
+    if (!postId || !root || !nonce || course.role !== "admin") return;
+    if (!sessions.length) return;
+    var url = root.replace(/\/?$/, "/") + "ath-course-12/v1/posts/" + postId + "/active";
+    try {
+      fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        keepalive: true,
+        headers: {
+          "Content-Type": "application/json",
+          "X-WP-Nonce": nonce
+        },
+        body: JSON.stringify({ active: activePayload() })
+      }).then(function (res) {
+        if (!res.ok) throw new Error("active-" + res.status);
+        return res.json();
+      }).then(function (json) {
+        if (!json || !Array.isArray(json.active)) return;
+        course.active = json.active;
+        course.activeSaved = true;
+        cfg.active = json.active;
+        cfg.activeSaved = true;
+      }).catch(function () {});
+    } catch (err) {}
+  }
+
+  function queueActiveSave() {
+    if (activeSaveTimer) clearTimeout(activeSaveTimer);
+    activeSaveTimer = setTimeout(persistActiveToServer, 200);
+  }
+
   function savePools() {
     try {
       localStorage.setItem(POOL_KEY, JSON.stringify({
         v: 3,
-        active: sessions.map(function (s) {
-          return { sid: s.sid, lessonId: s.lessonId, artworkId: s.artworkId };
-        })
+        active: activePayload()
       }));
     } catch (err) {}
+    queueActiveSave();
   }
 
   function defaultActive() {
@@ -845,20 +915,33 @@
   }
 
   function loadPools() {
-    // Prefer WordPress post meta active slots when present.
-    if (cfg.active && applyActive(cfg.active)) return;
+    // Saved post meta wins for every browser. Do not replace it from localStorage.
+    if (cfg.activeSaved) {
+      if (applyActive(cfg.active)) return;
+      sessions = defaultActive();
+      return;
+    }
     try {
       var stored = JSON.parse(localStorage.getItem(POOL_KEY) || "null");
-      if (stored && stored.v === 3 && applyActive(stored.active)) return;
+      if (stored && stored.v === 3 && applyActive(stored.active)) {
+        persistActiveToServer();
+        return;
+      }
       // Migrate older unique-id pools / order lists into slots.
       var legacy = JSON.parse(localStorage.getItem("ath-sample-suki-pools") || "null");
       if (legacy && Array.isArray(legacy.active) && applyActive(legacy.active.map(function (id) {
         return { lessonId: id };
-      }))) return;
+      }))) {
+        persistActiveToServer();
+        return;
+      }
       var order = JSON.parse(localStorage.getItem(ORDER_KEY) || "null");
       if (Array.isArray(order) && order.length >= 1 && applyActive(order.map(function (id) {
         return { lessonId: id };
-      }))) return;
+      }))) {
+        persistActiveToServer();
+        return;
+      }
     } catch (err) {}
     sessions = defaultActive();
   }
@@ -1046,6 +1129,10 @@
             mode: stored.mode === "new" ? "new" : "continue",
             session: String(stored.session)
           };
+          if (!cfg.todaySaved && !todayMigrateSent) {
+            todayMigrateSent = true;
+            persistTodayToServer(saved);
+          }
         }
       } catch (err) { saved = { mode: fallbackMode, session: fallbackToday }; }
     }
@@ -1178,11 +1265,24 @@
     } catch (err) {}
   }
 
+  function applyServerReviews(fromServer) {
+    if (!fromServer || typeof fromServer !== "object" || Array.isArray(fromServer)) return;
+    Object.keys(fromServer).forEach(function (id) {
+      if (reviewComplete(fromServer[id])) afterClassById[id] = fromServer[id];
+    });
+  }
+
   function loadAfterClass() {
     afterClassById = {};
     Object.keys(reviews).forEach(function (id) {
       if (reviewComplete(reviews[id])) afterClassById[id] = JSON.parse(JSON.stringify(reviews[id]));
     });
+    var fromServer = (window.ATH_COURSE_12 && window.ATH_COURSE_12.reviews) || null;
+    var reviewsSaved = !!(window.ATH_COURSE_12 && window.ATH_COURSE_12.reviewsSaved);
+    if (reviewsSaved) {
+      applyServerReviews(fromServer);
+      return;
+    }
     try {
       var stored = JSON.parse(localStorage.getItem(AFTER_KEY) || "null");
       if (stored && stored.v === 1 && stored.reviews && typeof stored.reviews === "object") {
@@ -1191,12 +1291,7 @@
         });
       }
     } catch (err) {}
-    var fromServer = (window.ATH_COURSE_12 && window.ATH_COURSE_12.reviews) || null;
-    if (fromServer && typeof fromServer === "object" && !Array.isArray(fromServer)) {
-      Object.keys(fromServer).forEach(function (id) {
-        if (reviewComplete(fromServer[id])) afterClassById[id] = fromServer[id];
-      });
-    }
+    applyServerReviews(fromServer);
   }
 
   function saveAfterClass() {
@@ -1512,11 +1607,14 @@
     try {
       // Older saves stored only steps/video/tip. Overlay those keys onto the
       // built-in guide so a missing Prepare list stays visible for teacher and admin.
-      var stored = JSON.parse(localStorage.getItem(GUIDE_KEY) || "null");
-      if (stored && (stored.v === 3) && stored.guides && typeof stored.guides === "object") {
-        Object.keys(stored.guides).forEach(function (id) {
-          overlayGuide(id, stored.guides[id]);
-        });
+      // Once the shared catalog is saved, ignore this browser's copy.
+      if (!catalogIsSaved()) {
+        var stored = JSON.parse(localStorage.getItem(GUIDE_KEY) || "null");
+        if (stored && (stored.v === 3) && stored.guides && typeof stored.guides === "object") {
+          Object.keys(stored.guides).forEach(function (id) {
+            overlayGuide(id, stored.guides[id]);
+          });
+        }
       }
       var fromServer = (window.ATH_COURSE_12 && window.ATH_COURSE_12.guides) || null;
       if (fromServer && typeof fromServer === "object") {
@@ -1528,6 +1626,7 @@
   }
 
   function bootPoolsAndGuides() {
+    applyCourseNames();
     loadBankSort();
     loadBankCourseFilter();
     loadBank();
@@ -1863,7 +1962,7 @@
     html += "<h2>" + esc(displayName({ name: guide.title || s.name, nameVi: s.nameVi }, isAdmin ? "admin" : role)) + "</h2>";
     if (isAdmin) {
       html += '<div class="guide-mock-tools"><button type="button" class="btn btn--small" data-edit-bank="' + esc(s.lessonId || s.id) + '">Edit session</button>';
-      html += '<span class="guide-mock-note">Edits the Sessions bank template (saved in this browser)</span></div>';
+      html += '<span class="guide-mock-note">Edits the shared session card (every student)</span></div>';
     }
     html += '<p class="lesson-goal"><strong>Goal.</strong> ' + esc(guide.goal || s.goal) + "</p>";
     if (guide.done) html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(guide.done) + "</p>";
@@ -2045,7 +2144,7 @@
     } else if (bankInUse(lesson.id)) {
       html += '<span class="guide-mock-note">In Active — remove from Active before deleting</span>';
     }
-    html += '<span class="guide-mock-note">Mock — saved in this browser only</span>';
+    html += '<span class="guide-mock-note">Saved for every student</span>';
     html += "</div></form></article>";
     return html;
   }
@@ -3264,6 +3363,10 @@
     bootPoolsAndGuides();
     render();
   }
+
+  window.addEventListener("pagehide", function () {
+    if (activeSaveTimer) persistActiveToServer();
+  });
 
   Object.defineProperty(window, "ATH_SESSIONS", {
     get: function () {
