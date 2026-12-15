@@ -49,6 +49,7 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
       { vi: "Hải ly", en: "Beaver" },
       { vi: "Chim gõ kiến", en: "Woodpecker" },
       { vi: "San hô", en: "Coral" },
+      { vi: "Khác (tự điền loài vật)", en: "Other (write your animal)" },
     ],
   },
   {
@@ -69,13 +70,11 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
       vi: "Hãy tưởng tượng xem loài vật của em đang ở nơi như thế nào nhé?",
       en: "Imagine where your animal is. What is that place like?",
     },
-    options: [
-      { vi: "Rừng rậm", en: "Dense forest" },
-      { vi: "Bãi đất trống", en: "Open land" },
-      { vi: "Ao hồ", en: "Pond or lake" },
-      { vi: "Giữa đại dương", en: "In the middle of the ocean" },
-      { vi: "Trên các thân cây", en: "On tree trunks" },
-    ],
+    options: [],
+    freeTextExample: {
+      vi: "Ví dụ: Con hải ly đang ở bên bờ ao giữa vũ trụ bao la.",
+      en: "e.g. The beaver is by the edge of a pond in the middle of the vast universe.",
+    },
   },
 ];
 

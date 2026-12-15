@@ -12,79 +12,120 @@ import type { LocalizedString } from "@/lib/types";
 type Answers = Record<string, number>;
 
 const Q2_OTHER_KEY = "q2Other";
+const Q3_OTHER_KEY = "q3Other";
 const Q4_TEXT_KEY = "q4Text";
-const Q2_OTHER_OPTION_INDEX = 2;
+const Q5_TEXT_KEY = "q5Text";
 
-const q2OtherPlaceholder: LocalizedString = {
-  vi: "Ví dụ: 250 × 350 mm",
-  en: "e.g. 250 × 350 mm",
+const Q2_OTHER_OPTION_INDEX = 2;
+const Q3_OTHER_OPTION_INDEX = 5;
+
+type OtherFieldConfig = {
+  storageKey: string;
+  optionIndex: number;
+  maxLength: number;
+  placeholder: LocalizedString;
+  label: LocalizedString;
 };
 
-const q2OtherLabel: LocalizedString = {
-  vi: "Kích thước khác của em",
-  en: "Your other picture size",
+const otherFieldsByQuestion: Record<string, OtherFieldConfig> = {
+  q2: {
+    storageKey: Q2_OTHER_KEY,
+    optionIndex: Q2_OTHER_OPTION_INDEX,
+    maxLength: 60,
+    placeholder: {
+      vi: "Ví dụ: 250 × 350 mm",
+      en: "e.g. 250 × 350 mm",
+    },
+    label: {
+      vi: "Kích thước khác của em",
+      en: "Your other picture size",
+    },
+  },
+  q3: {
+    storageKey: Q3_OTHER_KEY,
+    optionIndex: Q3_OTHER_OPTION_INDEX,
+    maxLength: 60,
+    placeholder: {
+      vi: "Ví dụ: Rái cá",
+      en: "e.g. Otter",
+    },
+    label: {
+      vi: "Loài vật khác của em",
+      en: "Your other animal",
+    },
+  },
 };
 
 type StoredQuiz = {
   answers: Answers;
-  q2Other: string;
-  q4Text: string;
+  otherTexts: Record<string, string>;
+  freeTexts: Record<string, string>;
 };
 
 function readStoredQuiz(): StoredQuiz {
+  const empty: StoredQuiz = { answers: {}, otherTexts: {}, freeTexts: {} };
   if (typeof localStorage === "undefined") {
-    return { answers: {}, q2Other: "", q4Text: "" };
+    return empty;
   }
   try {
     const raw = localStorage.getItem(SESSION1_QUIZ_STORAGE_KEY);
-    if (!raw) return { answers: {}, q2Other: "", q4Text: "" };
+    if (!raw) return empty;
     const parsed = JSON.parse(raw) as unknown;
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      return { answers: {}, q2Other: "", q4Text: "" };
+      return empty;
     }
     const record = parsed as Record<string, unknown>;
     const answers: Answers = {};
-    let q2Other = "";
-    let q4Text = "";
+    const otherTexts: Record<string, string> = {};
+    const freeTexts: Record<string, string> = {};
+
+    const otherKeyToQuestion: Record<string, string> = {
+      [Q2_OTHER_KEY]: "q2",
+      [Q3_OTHER_KEY]: "q3",
+    };
+    const freeTextKeys = new Set([Q4_TEXT_KEY, Q5_TEXT_KEY]);
+
     for (const [key, value] of Object.entries(record)) {
-      if (key === Q2_OTHER_KEY) {
+      if (key in otherKeyToQuestion) {
         if (typeof value === "string") {
-          q2Other = value.slice(0, 60);
+          const questionId = otherKeyToQuestion[key];
+          const max = otherFieldsByQuestion[questionId]?.maxLength ?? 60;
+          otherTexts[questionId] = value.slice(0, max);
         }
         continue;
       }
-      if (key === Q4_TEXT_KEY) {
+      if (freeTextKeys.has(key)) {
         if (typeof value === "string") {
-          q4Text = value.slice(0, 500);
+          freeTexts[key] = value.slice(0, 500);
         }
         continue;
       }
-      // Skip legacy q4 numeric choice from the old multiple-choice version.
-      if (key === "q4") {
+      // Skip legacy numeric choices for free-text questions.
+      if (key === "q4" || key === "q5") {
         continue;
       }
       if (typeof value === "number" && Number.isInteger(value) && value >= 0) {
         answers[key] = value;
       }
     }
-    return { answers, q2Other, q4Text };
+    return { answers, otherTexts, freeTexts };
   } catch {
-    return { answers: {}, q2Other: "", q4Text: "" };
+    return empty;
   }
 }
 
 export function Session1Quiz() {
   const { t } = useAppUi();
   const [answers, setAnswers] = useState<Answers>({});
-  const [q2Other, setQ2Other] = useState("");
-  const [q4Text, setQ4Text] = useState("");
+  const [otherTexts, setOtherTexts] = useState<Record<string, string>>({});
+  const [freeTexts, setFreeTexts] = useState<Record<string, string>>({});
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
     const stored = readStoredQuiz();
     setAnswers(stored.answers);
-    setQ2Other(stored.q2Other);
-    setQ4Text(stored.q4Text);
+    setOtherTexts(stored.otherTexts);
+    setFreeTexts(stored.freeTexts);
     setHydrated(true);
   }, []);
 
@@ -92,20 +133,35 @@ export function Session1Quiz() {
     if (!hydrated) return;
     try {
       const payload: Record<string, number | string> = { ...answers };
-      if (q2Other) {
-        payload[Q2_OTHER_KEY] = q2Other;
+      for (const [questionId, text] of Object.entries(otherTexts)) {
+        if (!text) continue;
+        const storageKey = otherFieldsByQuestion[questionId]?.storageKey;
+        if (storageKey) {
+          payload[storageKey] = text;
+        }
       }
-      if (q4Text) {
-        payload[Q4_TEXT_KEY] = q4Text;
+      for (const [key, text] of Object.entries(freeTexts)) {
+        if (text) {
+          payload[key] = text;
+        }
       }
       localStorage.setItem(SESSION1_QUIZ_STORAGE_KEY, JSON.stringify(payload));
     } catch {
       // Ignore quota / private-mode failures.
     }
-  }, [answers, q2Other, q4Text, hydrated]);
+  }, [answers, otherTexts, freeTexts, hydrated]);
 
   function selectAnswer(questionId: string, optionIndex: number) {
     setAnswers((prev) => ({ ...prev, [questionId]: optionIndex }));
+  }
+
+  function setOtherText(questionId: string, value: string) {
+    const max = otherFieldsByQuestion[questionId]?.maxLength ?? 60;
+    setOtherTexts((prev) => ({ ...prev, [questionId]: value.slice(0, max) }));
+  }
+
+  function setFreeText(storageKey: string, value: string) {
+    setFreeTexts((prev) => ({ ...prev, [storageKey]: value.slice(0, 500) }));
   }
 
   return (
@@ -114,8 +170,7 @@ export function Session1Quiz() {
       {session1QuizQuestions.map((question, qIndex) => {
         const selected = answers[question.id];
         const name = `session1-quiz-${question.id}`;
-        const showQ2Other =
-          question.id === "q2" && selected === Q2_OTHER_OPTION_INDEX;
+        const otherConfig = otherFieldsByQuestion[question.id];
         const isFreeText = question.options.length === 0;
 
         if (isFreeText) {
@@ -123,6 +178,13 @@ export function Session1Quiz() {
             ? t(question.freeTextExample)
             : "";
           const textareaId = `${name}-text`;
+          const storageKey =
+            question.id === "q4"
+              ? Q4_TEXT_KEY
+              : question.id === "q5"
+                ? Q5_TEXT_KEY
+                : `${question.id}Text`;
+          const textValue = freeTexts[storageKey] ?? "";
           return (
             <fieldset key={question.id} className="min-w-0 border-0 p-0">
               <legend className="text-sm font-semibold leading-snug text-white sm:text-base">
@@ -135,10 +197,10 @@ export function Session1Quiz() {
               <textarea
                 id={textareaId}
                 rows={4}
-                value={q4Text}
+                value={textValue}
                 placeholder={example}
                 aria-label={t(question.prompt)}
-                onChange={(event) => setQ4Text(event.target.value.slice(0, 500))}
+                onChange={(event) => setFreeText(storageKey, event.target.value)}
                 className={[
                   "mt-2 box-border w-full min-h-11 resize-y rounded-xl border border-white/25 bg-white/10 px-3 py-2.5",
                   "text-sm leading-snug text-white placeholder:text-white/45",
@@ -164,7 +226,9 @@ export function Session1Quiz() {
                 const isSelected = selected === optionIndex;
                 const optionId = `${name}-${optionIndex}`;
                 const isOtherOption =
-                  question.id === "q2" && optionIndex === Q2_OTHER_OPTION_INDEX;
+                  !!otherConfig && optionIndex === otherConfig.optionIndex;
+                const showOtherInput =
+                  isOtherOption && selected === otherConfig.optionIndex;
                 return (
                   <div key={optionId} className="min-w-0">
                     <label
@@ -188,16 +252,16 @@ export function Session1Quiz() {
                       />
                       <span className="min-w-0 break-words">{t(option)}</span>
                     </label>
-                    {isOtherOption && showQ2Other ? (
+                    {showOtherInput && otherConfig ? (
                       <input
                         id={`${name}-other-text`}
                         type="text"
-                        value={q2Other}
-                        maxLength={60}
-                        placeholder={t(q2OtherPlaceholder)}
-                        aria-label={t(q2OtherLabel)}
+                        value={otherTexts[question.id] ?? ""}
+                        maxLength={otherConfig.maxLength}
+                        placeholder={t(otherConfig.placeholder)}
+                        aria-label={t(otherConfig.label)}
                         onChange={(event) =>
-                          setQ2Other(event.target.value.slice(0, 60))
+                          setOtherText(question.id, event.target.value)
                         }
                         className={[
                           "mt-2 box-border w-full min-h-11 rounded-xl border border-white/25 bg-white/10 px-3 py-2.5",
