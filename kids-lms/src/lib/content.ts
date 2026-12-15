@@ -1,4 +1,5 @@
-import type { LocalizedString, SessionContent } from "./types";
+import type { ArtworkExample, LocalizedString, SessionContent } from "./types";
+import { winningGallery } from "./gallery";
 import { artworkUrl, beaverDemoVideo, introVideoUrl } from "./media";
 
 export const courseMeta = {
@@ -380,6 +381,47 @@ export const session6TeacherReviewCopy = {
   } satisfies LocalizedString,
 };
 
+/** Session 2 sample artworks: full individual winning gallery, age-filterable. */
+const session2CarsonXu: ArtworkExample = {
+  url: artworkUrl("2026/04/1st-place-2428.Carson-Xu.jpeg"),
+  alt: {
+    vi: "Tác phẩm Carson Xu",
+    en: "Artwork by Carson Xu",
+  },
+  credit: "Carson Xu · Global Canvas 2026 · 1st, 12–16 Individual",
+  ageGroup: "12–16",
+  note: {
+    vi: "Chủ thể lớn, tư thế và nội dung rõ. Nghiên cứu đủ góc để vẽ được khối.",
+    en: "Large subject, clear pose and content. Study enough angles to draw the mass.",
+  },
+};
+
+const session2ElaineFan: ArtworkExample = {
+  url: artworkUrl("2026/04/3rd-PLace-155.Elaine-Fan.jpeg"),
+  alt: {
+    vi: "It's Not Just About Us của Elaine Fan",
+    en: "It's Not Just About Us by Elaine Fan",
+  },
+  credit: "Elaine Fan · Global Canvas 2026 · 3rd, 4–7 Individual",
+  ageGroup: "4–7",
+  note: {
+    vi: "Hình đơn giản vẫn kể được mối quan hệ loài–môi trường.",
+    en: "Simple shapes can still tell the species–environment relationship.",
+  },
+};
+
+const session2SampleArtworks: ArtworkExample[] = winningGallery.map((item) => {
+  if (item.id === "gc-1st-12-16") return session2CarsonXu;
+  if (item.id === "gc-3rd-4-7") return session2ElaineFan;
+  return {
+    url: item.src,
+    ageGroup: item.ageGroup,
+    alt: { vi: item.awardVi, en: item.awardEn },
+    credit: item.credit,
+    note: { vi: item.studyTipVi, en: item.studyTipEn },
+  };
+});
+
 export const sessions: SessionContent[] = [
   {
     id: "session-intro",
@@ -629,34 +671,7 @@ export const sessions: SessionContent[] = [
         en: "Subject, content, and environment tied to session 1; no fur or scales yet.",
       },
     },
-    artworks: [
-      {
-        url: artworkUrl("2026/04/1st-place-2428.Carson-Xu.jpeg"),
-        alt: {
-          vi: "Tác phẩm Carson Xu",
-          en: "Artwork by Carson Xu",
-        },
-        credit: "Carson Xu · Global Canvas 2026 · 1st, 12–16 Individual",
-        ageGroup: "12–16",
-        note: {
-          vi: "Chủ thể lớn, tư thế và nội dung rõ. Nghiên cứu đủ góc để vẽ được khối.",
-          en: "Large subject, clear pose and content. Study enough angles to draw the mass.",
-        },
-      },
-      {
-        url: artworkUrl("2026/04/3rd-PLace-155.Elaine-Fan.jpeg"),
-        alt: {
-          vi: "It's Not Just About Us của Elaine Fan",
-          en: "It's Not Just About Us by Elaine Fan",
-        },
-        credit: "Elaine Fan · Global Canvas 2026 · 3rd, 4–7 Individual",
-        ageGroup: "4–7",
-        note: {
-          vi: "Hình đơn giản vẫn kể được mối quan hệ loài–môi trường.",
-          en: "Simple shapes can still tell the species–environment relationship.",
-        },
-      },
-    ],
+    artworks: session2SampleArtworks,
   },
   {
     id: "session-3",
