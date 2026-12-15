@@ -1,29 +1,74 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { readSession1StoredQuiz } from "@/data/session1Quiz";
-import { pickSession1Guidance } from "@/data/session2Theory";
+import {
+  paragraphsFromGemini,
+  pickSession1Guidance,
+  type Session2GuidanceRequest,
+} from "@/data/session2Theory";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import type { LocalizedString } from "@/lib/types";
 
 const SESSION1_ID = "session-1";
 
+type GeminiNotes = {
+  key: string;
+  paragraphs: LocalizedString[];
+};
+
 /**
- * Session 2 theory card. Reads the Session 1 submission snapshot, then the
- * in-progress quiz, and restates that animal with a sketch plan.
- * Waits until progress has hydrated so the fallback does not flash, and so
- * localStorage is read only in the browser.
+ * Session 2 theory card. Restates Session 1 choices, then asks the server
+ * for Gemini notes. The template stays on screen if that call fails.
  */
 export function Session2TheoryGuide() {
   const { t } = useAppUi();
   const { getSubmission, hydrated } = useProgress();
   const submission = getSubmission(SESSION1_ID);
+  const [gemini, setGemini] = useState<GeminiNotes | null>(null);
 
-  if (!hydrated) return null;
+  const model = hydrated
+    ? pickSession1Guidance(submission?.quizAnswers, readSession1StoredQuiz())
+    : null;
+  const requestKey = model?.request ? JSON.stringify(model.request) : "";
 
-  const model = pickSession1Guidance(submission?.quizAnswers, readSession1StoredQuiz());
+  useEffect(() => {
+    if (!requestKey) return;
+    const request = JSON.parse(requestKey) as Session2GuidanceRequest;
+    const ctrl = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch("/api/session2-guidance.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: requestKey,
+          signal: ctrl.signal,
+        });
+        if (!res.ok) return;
+        const data: unknown = await res.json();
+        const paragraphs = paragraphsFromGemini(data, request);
+        if (paragraphs) setGemini({ key: requestKey, paragraphs });
+      } catch {
+        /* Keep the template paragraphs. */
+      }
+    })();
+    return () => ctrl.abort();
+  }, [requestKey]);
+
+  if (!model) return null;
+
+  const fromGemini = gemini !== null && gemini.key === requestKey;
+  const paragraphs = fromGemini ? gemini.paragraphs : model.paragraphs;
 
   return (
-    <div className="mt-5 rounded-2xl border border-[var(--line)] bg-[var(--mint)]/70 px-4 py-4 sm:px-5">
+    <div
+      className="mt-5 rounded-2xl border border-[var(--line)] bg-[var(--mint)]/70 px-4 py-4 sm:px-5"
+      data-guidance={fromGemini ? "gemini" : "template"}
+    >
       <h3 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
         {t({
           vi: "Gợi ý từ lựa chọn buổi 1",
@@ -45,8 +90,11 @@ export function Session2TheoryGuide() {
           </ul>
         </>
       ) : null}
-      <div className="mt-3 space-y-2 text-sm leading-7 text-[var(--ink)] sm:text-base sm:leading-7">
-        {model.paragraphs.map((paragraph, index) => (
+      <div
+        className="mt-3 space-y-2 text-sm leading-7 text-[var(--ink)] sm:text-base sm:leading-7"
+        aria-live="polite"
+      >
+        {paragraphs.map((paragraph, index) => (
           <p key={index}>{t(paragraph)}</p>
         ))}
       </div>

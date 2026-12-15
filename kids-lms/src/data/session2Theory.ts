@@ -11,11 +11,26 @@ import {
 } from "@/data/session1Quiz";
 import type { LocalizedString } from "@/lib/types";
 
+/** Fields sent to the server so Gemini can write richer sketch notes. No API key. */
+export type Session2GuidanceRequest = {
+  subjectVi: string;
+  subjectEn: string;
+  action: string;
+  place: string;
+  mediumVi: string;
+  mediumEn: string;
+  sizeVi: string;
+  sizeEn: string;
+};
+
 export type Session2TheoryModel = {
   /** True when Session 1 has a usable main animal (including a filled Other). */
   hasSubject: boolean;
   rows: { label: LocalizedString; value: LocalizedString }[];
+  /** Template copy. Shown immediately, and kept if Gemini is unavailable. */
   paragraphs: LocalizedString[];
+  /** Null when Session 1 has no animal yet. */
+  request: Session2GuidanceRequest | null;
 };
 
 type SubjectBits = {
@@ -219,7 +234,54 @@ function modelFrom(answers: NormalizedAnswers): Session2TheoryModel {
     hasSubject: subject !== null,
     rows,
     paragraphs: paragraphsFor(subject, answers.action, answers.place),
+    request:
+      subject && animal
+        ? {
+            subjectVi: animal.vi,
+            subjectEn: animal.en,
+            action: answers.action,
+            place: answers.place,
+            mediumVi: medium?.vi ?? "",
+            mediumEn: medium?.en ?? "",
+            sizeVi: size?.vi ?? "",
+            sizeEn: size?.en ?? "",
+          }
+        : null,
   };
+}
+
+function cleanGeminiParagraphs(value: unknown): string[] | null {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 4) return null;
+  const paragraphs: string[] = [];
+  for (const item of value) {
+    if (typeof item !== "string") return null;
+    const text = item.trim();
+    if (text.length < 40 || text.length > 800) return null;
+    if (/https?:\/\//i.test(text) || /<script/i.test(text)) return null;
+    paragraphs.push(text);
+  }
+  return paragraphs;
+}
+
+/**
+ * Accept a Gemini JSON body only when both languages name the chosen animal.
+ * Otherwise the caller keeps the template paragraphs.
+ */
+export function paragraphsFromGemini(
+  data: unknown,
+  request: Session2GuidanceRequest,
+): LocalizedString[] | null {
+  if (!data || typeof data !== "object") return null;
+  const record = data as Record<string, unknown>;
+  const vi = cleanGeminiParagraphs(record.vi);
+  const en = cleanGeminiParagraphs(record.en);
+  if (!vi || !en || vi.length !== en.length) return null;
+  const subjectVi = request.subjectVi.trim().toLowerCase();
+  const subjectEn = request.subjectEn.trim().toLowerCase();
+  if (!subjectVi || !subjectEn) return null;
+  if (!vi.join(" ").toLowerCase().includes(subjectVi)) return null;
+  if (!en.join(" ").toLowerCase().includes(subjectEn)) return null;
+  return vi.map((paragraph, index) => ({ vi: paragraph, en: en[index] }));
 }
 
 function fromSnapshot(snapshot: Session1QuizSnapshot): NormalizedAnswers {
