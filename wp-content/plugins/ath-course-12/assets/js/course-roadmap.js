@@ -882,25 +882,34 @@
   }
 
   function defaultActive() {
-    return course1.map(function (lesson) {
-      return makeSlot(lesson.id);
+    var rows = [];
+    course1.forEach(function (lesson) {
+      if (lesson && catalog[String(lesson.id)]) rows.push(makeSlot(lesson.id));
     });
+    if (rows.length) return rows;
+    templates.forEach(function (lesson) {
+      if (!lesson || !catalog[String(lesson.id)]) return;
+      if (normalizeCourse(lesson.course, lesson.id) === "kids") return;
+      rows.push(makeSlot(lesson.id));
+    });
+    return rows;
   }
 
   function applyActive(raw) {
-    // Active strip is not capped at 12 — accept any non-empty list of known lessons.
+    // Keep every known lesson. A missing catalog id must not drop the whole strip.
     if (!Array.isArray(raw) || raw.length < 1) return false;
     var next = [];
     for (var i = 0; i < raw.length; i++) {
       var row = raw[i];
       var lessonId = row && (row.lessonId || row.id);
-      if (!lessonId || !catalog[String(lessonId)]) return false;
+      if (!lessonId || !catalog[String(lessonId)]) continue;
       next.push({
         sid: (row && row.sid) ? String(row.sid) : nextId("slot"),
         lessonId: String(lessonId),
         artworkId: (row && row.artworkId) ? String(row.artworkId) : nextId("art")
       });
     }
+    if (!next.length) return false;
     sessions = next;
     return true;
   }
@@ -2365,6 +2374,7 @@
   }
 
   function cardHtml(s, role, state, openN, bank, index) {
+    if (!s) return "";
     if (bank) {
       var tools = '<div class="track__bank-tools">' +
         '<button type="button" class="track__bank-dup" data-duplicate-bank="' + esc(s.id) + '" title="Duplicate template" aria-label="Duplicate ' + esc(displayName(s, role)) + '">⧉</button>' +
@@ -3262,7 +3272,9 @@
     }
     html += '<ol class="track track--twelve' + (canSort ? " track--sortable" : "") + '" data-pool="active" aria-label="' + (canSort ? "Active sessions. Drag to reorder, replace from bank, or drag out to remove. Not capped at 12." : "Active sessions") + '">';
     sessions.forEach(function (slot, index) {
-      html += cardHtml(lessonOf(slot), role, state, openN, false, index);
+      var lesson = lessonOf(slot);
+      if (!lesson) return;
+      html += cardHtml(lesson, role, state, openN, false, index);
     });
     html += "</ol>";
     if (canSort) {
