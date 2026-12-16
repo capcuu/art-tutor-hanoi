@@ -31,6 +31,9 @@ const KTH_TEST_POST_B = 'c32876d0-6afe-4fae-a73a-f2cd2308c000';
 const KTH_TEST_GRADE_AT = '2026-12-16T05:43:57+00:00';
 const KTH_CLEANUP_MIGRATION = 'thread_cleanup_test_posts_20261216';
 const KTH_CLAIM_MIGRATION = 'claim_sample_thread_for_test';
+const KTH_VERIFY_POST = 'b2f69de2-60d6-4460-9aba-92fef1e73d8a';
+const KTH_VERIFY_GRADE_AT = '2026-12-16T06:20:15+00:00';
+const KTH_CLEANUP2_MIGRATION = 'thread_cleanup_verify_post_20261216';
 
 function kth_path(): string
 {
@@ -133,6 +136,7 @@ function kth_db(): PDO
     );
     $insert->execute([KTH_SAMPLE_STUDENT_ID, KTH_NAME_VI, KTH_NAME_EN, gmdate('c')]);
     kth_cleanup_test_posts($pdo);
+    kth_cleanup_verify_post($pdo);
     kth_ensure_test_account($pdo);
     @chmod($path, 0600);
     return $pdo;
@@ -246,6 +250,36 @@ function kth_cleanup_test_posts(PDO $pdo): void
             );
             $deleteGrade->execute([KTH_SAMPLE_STUDENT_ID, 'session-2', KTH_TEST_GRADE_AT]);
             kth_mark_migration($pdo, KTH_CLEANUP_MIGRATION);
+        }
+        $pdo->commit();
+    } catch (Throwable $error) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $error;
+    }
+}
+
+/** One-time removal of the verification entry "TEST grok verify login" and its trial pass mark. */
+function kth_cleanup_verify_post(PDO $pdo): void
+{
+    if (kth_migration_applied($pdo, KTH_CLEANUP2_MIGRATION)) {
+        return;
+    }
+    $pdo->beginTransaction();
+    try {
+        if (!kth_migration_applied($pdo, KTH_CLEANUP2_MIGRATION)) {
+            $deletePost = $pdo->prepare(
+                "DELETE FROM thread_posts WHERE session_id = ? AND id = ? AND text LIKE 'TEST grok verify login%'"
+            );
+            $deletePost->execute(['session-2', KTH_VERIFY_POST]);
+            $deleteGrade = $pdo->prepare(
+                "DELETE FROM thread_grades
+                 WHERE session_id = ? AND graded_at = ? AND status = 'pass'
+                   AND student_id IN (SELECT id FROM thread_accounts WHERE username = 'test' COLLATE NOCASE)"
+            );
+            $deleteGrade->execute(['session-2', KTH_VERIFY_GRADE_AT]);
+            kth_mark_migration($pdo, KTH_CLEANUP2_MIGRATION);
         }
         $pdo->commit();
     } catch (Throwable $error) {
