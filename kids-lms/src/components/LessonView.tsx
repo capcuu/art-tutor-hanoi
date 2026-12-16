@@ -41,6 +41,7 @@ const GALLERY_STRIP_SESSIONS = new Set([
   "session-3",
   "session-4",
   "session-5",
+  "session-6",
 ]);
 
 const RUBRIC_NUDGE_SESSIONS = new Set(["session-3", "session-5"]);

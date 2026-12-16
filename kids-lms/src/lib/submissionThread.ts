@@ -1,7 +1,13 @@
 import type { Submission } from "./types";
 
 /** Sessions that submit work as a post thread. Add an id here to enable it. */
-export const THREAD_SUBMISSION_SESSIONS: readonly string[] = ["session-2"];
+export const THREAD_SUBMISSION_SESSIONS: readonly string[] = [
+  "session-2",
+  "session-3",
+  "session-4",
+  "session-5",
+  "session-6",
+];
 
 export function usesSubmissionThread(sessionId: string): boolean {
   return THREAD_SUBMISSION_SESSIONS.includes(sessionId);
