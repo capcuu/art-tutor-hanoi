@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   session6TeacherReviewCopy,
   session6TeacherScale,
@@ -9,28 +9,23 @@ import {
   uiCopy,
 } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
-import {
-  readProgressState,
-  useProgress,
-  withThreadGrade,
-  writeProgressState,
-} from "@/lib/progress";
+import { useProgress } from "@/lib/progress";
 import { judgingCriteriaFromHub } from "@/lib/resources";
+import { formatThreadStamp, usesSubmissionThread, type ThreadPost } from "@/lib/submissionThread";
 import {
-  formatThreadStamp,
-  mergeServerThread,
-  readSubmissionThread,
-  usesSubmissionThread,
-  writeSubmissionThread,
-  type ThreadPost,
-} from "@/lib/submissionThread";
-import { gradeSubmissionThread, pullSubmissionThread } from "@/lib/threadServer";
+  THREAD_USERNAME_PATTERN,
+  addThreadStudent,
+  gradeSubmissionThread,
+  loadTeacherThread,
+  threadPasswordOk,
+  type ThreadGradeRecord,
+  type ThreadStudent,
+  type ThreadStudentBundle,
+} from "@/lib/threadServer";
 import type { SessionContent } from "@/lib/types";
 import { StaticLink } from "./StaticLink";
 import { TeacherBookings } from "./TeacherBookings";
 import { TeacherGradePanel } from "./TeacherGradePanel";
-
-type ThreadMeta = { ready: boolean; count: number };
 
 function threadByline(name: string, iso: string | undefined): string {
   const stamp = iso ? formatThreadStamp(iso) : "";
@@ -49,42 +44,145 @@ function seedThreadComments(
   return next;
 }
 
-function commentForGrade(posts: ThreadPost[]): string {
-  let best = "";
-  let bestAt = "";
-  for (const post of posts) {
-    const comment = post.teacherComment?.trim() ?? "";
-    if (!comment) continue;
-    const at = post.teacherCommentAt ?? "";
-    if (at >= bestAt) {
-      best = comment;
-      bestAt = at;
+function gradeLabel(
+  grade: ThreadGradeRecord | null,
+  t: (copy: { vi: string; en: string }) => string,
+): string {
+  if (grade?.status === "pass") return t(uiCopy.statusLabels.pass);
+  if (grade?.status === "fail") return t(uiCopy.statusLabels.fail);
+  return t(uiCopy.threadNotGraded);
+}
+
+function AddStudentForm({
+  accounts,
+  onAdded,
+}: {
+  accounts: ThreadStudent[];
+  onAdded: (student: ThreadStudent) => void;
+}) {
+  const { t } = useAppUi();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    const name = username.trim();
+    if (!THREAD_USERNAME_PATTERN.test(name)) {
+      setMessage({ kind: "error", text: t(uiCopy.threadUsernameInvalid) });
+      return;
     }
+    if (!threadPasswordOk(password)) {
+      setMessage({ kind: "error", text: t(uiCopy.threadPasswordMissing) });
+      return;
+    }
+    setBusy(true);
+    setMessage(null);
+    const result = await addThreadStudent({ username: name, password });
+    setBusy(false);
+    if (!result.ok) {
+      const text =
+        result.reason === "taken"
+          ? t(uiCopy.threadUsernameTaken)
+          : result.reason === "username"
+            ? t(uiCopy.threadUsernameInvalid)
+            : result.reason === "password"
+              ? t(uiCopy.threadPasswordMissing)
+              : t(uiCopy.threadGradeServerFailed);
+      setMessage({ kind: "error", text });
+      return;
+    }
+    setUsername("");
+    setPassword("");
+    setMessage({
+      kind: "ok",
+      text: `${t(uiCopy.threadAdded)} (${result.data.username})`,
+    });
+    onAdded(result.data);
   }
-  return best;
+
+  return (
+    <section className="rounded-2xl border border-[var(--line)] bg-white/80 p-5">
+      <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
+        {t(uiCopy.threadAddStudent)}
+      </h2>
+      <form className="mt-4 grid gap-3 sm:max-w-sm" onSubmit={(event) => void onSubmit(event)}>
+        <label className="block text-xs font-semibold text-[var(--navy)]">
+          {t(uiCopy.threadUsername)}
+          <input
+            name="username"
+            autoComplete="off"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
+          />
+        </label>
+        <label className="block text-xs font-semibold text-[var(--navy)]">
+          {t(uiCopy.threadPassword)}
+          <input
+            name="new-password"
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
+          />
+        </label>
+        {message ? (
+          <p
+            className={`text-sm ${message.kind === "ok" ? "text-[var(--teal-dark)]" : "text-[var(--danger)]"}`}
+          >
+            {message.text}
+          </p>
+        ) : null}
+        <button
+          type="submit"
+          disabled={busy}
+          className="w-fit rounded-full bg-[var(--teal)] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[var(--teal-dark)] disabled:cursor-not-allowed disabled:bg-[var(--muted)]"
+        >
+          {t(uiCopy.threadAdd)}
+        </button>
+      </form>
+      {accounts.length > 0 ? (
+        <div className="mt-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+            {t(uiCopy.threadStudentList)}
+          </p>
+          <ul className="mt-2 space-y-1 text-sm text-[var(--navy)]">
+            {accounts.map((account) => (
+              <li key={account.id}>
+                {account.username}
+                {account.displayName !== account.username ? ` · ${account.displayName}` : ""}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </section>
+  );
 }
 
 function ThreadTeacherCard({
   session,
-  onMeta,
+  reloadKey,
+  onAccounts,
 }: {
   session: SessionContent;
-  onMeta: (sessionId: string, meta: ThreadMeta) => void;
+  reloadKey: number;
+  onAccounts: (students: ThreadStudent[]) => void;
 }) {
   const { t } = useAppUi();
-  const { hydrated, commitProgressState } = useProgress();
-  const [posts, setPosts] = useState<ThreadPost[]>([]);
+  const [bundles, setBundles] = useState<ThreadStudentBundle[]>([]);
   const [comments, setComments] = useState<Record<string, string>>({});
   const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState(false);
   const [savedId, setSavedId] = useState<string | null>(null);
   const [errorId, setErrorId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const dirty = useRef<Set<string>>(new Set());
   const savedTimer = useRef<number | null>(null);
-
-  useEffect(() => {
-    onMeta(session.id, { ready, count: posts.length });
-  }, [onMeta, session.id, ready, posts.length]);
 
   useEffect(() => {
     return () => {
@@ -93,78 +191,57 @@ function ThreadTeacherCard({
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
     let cancel = false;
-    const cached = readSubmissionThread(session.id);
-    const hadStored = cached !== null;
-    const localPosts = cached ?? [];
-    setPosts(localPosts);
-    setComments((current) => seedThreadComments(current, localPosts, dirty.current));
-
+    setLoadError(false);
     void (async () => {
-      const pulled = await pullSubmissionThread(session.id, localPosts, hadStored);
+      const loaded = await loadTeacherThread(session.id);
       if (cancel) return;
-      if (pulled) {
-        const merged = mergeServerThread(pulled.posts, readSubmissionThread(session.id) ?? localPosts);
-        writeSubmissionThread(session.id, merged);
-        setPosts(merged);
-        setComments((current) => seedThreadComments(current, merged, dirty.current));
-        if (pulled.grade) {
-          const localStatus = readProgressState().submissions[session.id]?.status;
-          if (localStatus !== pulled.grade.status) {
-            const latest = merged[merged.length - 1];
-            const next = withThreadGrade(
-              readProgressState(),
-              session.id,
-              pulled.grade.status,
-              commentForGrade(merged),
-              {
-                uploadedAt: latest?.createdAt ?? pulled.grade.gradedAt,
-                fileName: latest?.fileName,
-              },
-            );
-            writeProgressState(next);
-            commitProgressState(next);
-          }
-        }
+      if (!loaded.ok) {
+        setLoadError(true);
+        setReady(true);
+        return;
       }
-      if (!cancel) setReady(true);
+      const posts = loaded.data.flatMap((item) => item.posts);
+      setBundles(loaded.data);
+      setComments((current) => seedThreadComments(current, posts, dirty.current));
+      onAccounts(loaded.data.map((item) => item.student));
+      setReady(true);
     })();
-
     return () => {
       cancel = true;
     };
-  }, [hydrated, session.id, commitProgressState]);
+  }, [onAccounts, reloadKey, session.id]);
 
-  async function onGrade(post: ThreadPost, status: "pass" | "fail") {
+  async function onGrade(studentId: string, post: ThreadPost, status: "pass" | "fail") {
     if (busyId) return;
     const typed = (comments[post.id] ?? "").trim();
     setBusyId(post.id);
     setErrorId(null);
     const saved = await gradeSubmissionThread({
       sessionId: session.id,
+      studentId,
       status,
       comment: typed,
       postId: post.id,
     });
     setBusyId(null);
-    if (!saved) {
+    if (!saved.ok) {
       setErrorId(post.id);
       return;
     }
-    const merged = mergeServerThread(saved.posts, readSubmissionThread(session.id) ?? posts);
-    writeSubmissionThread(session.id, merged);
-    setPosts(merged);
+    setBundles((current) =>
+      current.map((item) =>
+        item.student.id === studentId
+          ? {
+              student: saved.data.student,
+              posts: saved.data.posts,
+              grade: saved.data.grade,
+            }
+          : item,
+      ),
+    );
     dirty.current.delete(post.id);
-    setComments((current) => seedThreadComments(current, merged, dirty.current));
-    const updated = merged.find((item) => item.id === post.id);
-    const storedComment = updated?.teacherComment?.trim() || typed;
-    const next = withThreadGrade(readProgressState(), session.id, status, storedComment, {
-      uploadedAt: post.createdAt,
-      fileName: post.fileName,
-    });
-    writeProgressState(next);
-    commitProgressState(next);
+    setComments((current) => seedThreadComments(current, saved.data.posts, dirty.current));
     setSavedId(post.id);
     if (savedTimer.current) window.clearTimeout(savedTimer.current);
     savedTimer.current = window.setTimeout(() => {
@@ -172,10 +249,8 @@ function ThreadTeacherCard({
     }, 1800);
   }
 
-  if (posts.length === 0) return null;
-
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
@@ -190,69 +265,105 @@ function ThreadTeacherCard({
           Open →
         </StaticLink>
       </div>
-      {posts.map((post) => (
-        <article key={post.id} className="space-y-3">
-          <p className="text-xs font-semibold text-[var(--navy)]">
-            {threadByline(t(uiCopy.session2Student), post.createdAt)}
-          </p>
-          <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--mint)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={post.imageDataUrl}
-              alt={post.fileName || t(uiCopy.yourWork)}
-              className="max-h-64 w-full object-contain"
-            />
+      {!ready ? <p className="text-sm text-[var(--muted)]">{t(uiCopy.threadLoading)}</p> : null}
+      {loadError ? (
+        <p className="text-sm text-[var(--accent-ink)]">{t(uiCopy.threadLoadFailed)}</p>
+      ) : null}
+      {bundles.map((bundle) => (
+        <section
+          key={bundle.student.id}
+          className="space-y-3 rounded-2xl border border-[var(--line)] bg-white/70 p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-medium text-[var(--navy)]">
+              {bundle.student.username}
+              {bundle.student.displayName !== bundle.student.username
+                ? ` · ${bundle.student.displayName}`
+                : ""}
+            </h3>
+            <span
+              className={
+                bundle.grade?.status === "pass"
+                  ? "text-sm font-semibold text-[var(--teal-dark)]"
+                  : bundle.grade?.status === "fail"
+                    ? "text-sm font-semibold text-[var(--danger)]"
+                    : "text-sm text-[var(--muted)]"
+              }
+            >
+              {gradeLabel(bundle.grade, t)}
+            </span>
           </div>
-          {post.text.trim() ? (
-            <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--navy)]">
-              {post.text}
-            </p>
-          ) : null}
-          <div className="rounded-2xl border border-dashed border-[var(--teal)]/50 bg-[var(--mint)]/80 p-5">
-            <label className="block">
-              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
-                {t(uiCopy.teacherComment)}
-              </span>
-              <textarea
-                value={comments[post.id] ?? ""}
-                onChange={(event) => {
-                  dirty.current.add(post.id);
-                  setComments((current) => ({ ...current, [post.id]: event.target.value }));
-                }}
-                rows={3}
-                maxLength={2000}
-                placeholder={t(uiCopy.commentPlaceholder)}
-                className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
-              />
-            </label>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={busyId !== null}
-                onClick={() => void onGrade(post, "pass")}
-                className="rounded-full bg-[var(--teal)] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[var(--teal-dark)] disabled:cursor-not-allowed disabled:bg-[var(--muted)]"
-              >
-                {t(uiCopy.pass)}
-              </button>
-              <button
-                type="button"
-                disabled={busyId !== null}
-                onClick={() => void onGrade(post, "fail")}
-                className="rounded-full border border-[var(--danger)]/40 bg-white px-5 py-2 text-sm font-semibold text-[var(--danger)] transition hover:bg-[var(--danger)]/5 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {t(uiCopy.fail)}
-              </button>
-              {savedId === post.id ? (
-                <span className="self-center text-sm text-[var(--teal-dark)]">
-                  {t(uiCopy.saveGrade)} ✓
-                </span>
-              ) : null}
-            </div>
-            {errorId === post.id ? (
-              <p className="mt-3 text-sm text-[var(--accent-ink)]">{t(uiCopy.threadGradeServerFailed)}</p>
-            ) : null}
-          </div>
-        </article>
+          {bundle.posts.length === 0 ? (
+            <p className="text-sm text-[var(--muted)]">{t(uiCopy.threadNoPosts)}</p>
+          ) : (
+            bundle.posts.map((post) => (
+              <article key={post.id} className="space-y-3">
+                <p className="text-xs font-semibold text-[var(--navy)]">
+                  {threadByline(bundle.student.displayName, post.createdAt)}
+                </p>
+                <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--mint)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={post.imageDataUrl}
+                    alt={post.fileName || t(uiCopy.yourWork)}
+                    className="max-h-64 w-full object-contain"
+                  />
+                </div>
+                {post.text.trim() ? (
+                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--navy)]">
+                    {post.text}
+                  </p>
+                ) : null}
+                <div className="rounded-2xl border border-dashed border-[var(--teal)]/50 bg-[var(--mint)]/80 p-5">
+                  <label className="block">
+                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+                      {t(uiCopy.teacherComment)}
+                    </span>
+                    <textarea
+                      value={comments[post.id] ?? ""}
+                      onChange={(event) => {
+                        dirty.current.add(post.id);
+                        setComments((current) => ({ ...current, [post.id]: event.target.value }));
+                      }}
+                      rows={3}
+                      maxLength={2000}
+                      placeholder={t(uiCopy.commentPlaceholder)}
+                      className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
+                    />
+                  </label>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={busyId !== null}
+                      onClick={() => void onGrade(bundle.student.id, post, "pass")}
+                      className="rounded-full bg-[var(--teal)] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[var(--teal-dark)] disabled:cursor-not-allowed disabled:bg-[var(--muted)]"
+                    >
+                      {t(uiCopy.pass)}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId !== null}
+                      onClick={() => void onGrade(bundle.student.id, post, "fail")}
+                      className="rounded-full border border-[var(--danger)]/40 bg-white px-5 py-2 text-sm font-semibold text-[var(--danger)] transition hover:bg-[var(--danger)]/5 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {t(uiCopy.fail)}
+                    </button>
+                    {savedId === post.id ? (
+                      <span className="self-center text-sm text-[var(--teal-dark)]">
+                        {t(uiCopy.saveGrade)} ✓
+                      </span>
+                    ) : null}
+                  </div>
+                  {errorId === post.id ? (
+                    <p className="mt-3 text-sm text-[var(--accent-ink)]">
+                      {t(uiCopy.threadGradeServerFailed)}
+                    </p>
+                  ) : null}
+                </div>
+              </article>
+            ))
+          )}
+        </section>
       ))}
     </div>
   );
@@ -261,28 +372,28 @@ function ThreadTeacherCard({
 export function TeacherQueue() {
   const { t, role, setRole } = useAppUi();
   const { state } = useProgress();
-  const [threadMeta, setThreadMeta] = useState<Record<string, ThreadMeta>>({});
-  const onThreadMeta = useCallback((sessionId: string, meta: ThreadMeta) => {
-    setThreadMeta((prev) => {
-      const current = prev[sessionId];
-      if (current?.ready === meta.ready && current.count === meta.count) return prev;
-      return { ...prev, [sessionId]: meta };
+  const [accounts, setAccounts] = useState<ThreadStudent[]>([]);
+  const [reloadKey, setReloadKey] = useState(0);
+  const onAccounts = useCallback((students: ThreadStudent[]) => {
+    setAccounts(students);
+  }, []);
+  const onStudentAdded = useCallback((student: ThreadStudent) => {
+    setAccounts((current) => {
+      if (current.some((item) => item.id === student.id)) return current;
+      return [...current, student].sort((a, b) => a.username.localeCompare(b.username));
     });
+    setReloadKey((key) => key + 1);
   }, []);
 
   const threadSessions = sessions.filter((session) => usesSubmissionThread(session.id));
-  const threadReady = threadSessions.every((session) => threadMeta[session.id]?.ready);
-  const threadActive = threadSessions.some((session) => (threadMeta[session.id]?.count ?? 0) > 0);
 
   const pending = sessions.filter((session) => {
-    if (usesSubmissionThread(session.id)) {
-      const meta = threadMeta[session.id];
-      if (!meta?.ready || meta.count > 0) return false;
-    }
+    if (usesSubmissionThread(session.id)) return false;
     return state.submissions[session.id]?.status === "pending";
   });
-  const reviewed = sessions.filter((s) => {
-    const status = state.submissions[s.id]?.status;
+  const reviewed = sessions.filter((session) => {
+    if (usesSubmissionThread(session.id)) return false;
+    const status = state.submissions[session.id]?.status;
     return status === "pass" || status === "fail";
   });
 
@@ -358,15 +469,18 @@ export function TeacherQueue() {
         </p>
       </section>
 
+      <AddStudentForm accounts={accounts} onAdded={onStudentAdded} />
+
       {threadSessions.map((session) => (
-        <ThreadTeacherCard key={session.id} session={session} onMeta={onThreadMeta} />
+        <ThreadTeacherCard
+          key={session.id}
+          session={session}
+          reloadKey={reloadKey}
+          onAccounts={onAccounts}
+        />
       ))}
 
-      {!threadReady && !threadActive ? (
-        <p className="text-sm text-[var(--muted)]">{t(uiCopy.threadLoading)}</p>
-      ) : null}
-
-      {threadReady && !threadActive && pending.length === 0 ? (
+      {threadSessions.length === 0 && pending.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-[var(--line)] bg-white/60 px-5 py-8 text-center text-sm text-[var(--muted)]">
           {t(uiCopy.teacherEmpty)}
         </p>

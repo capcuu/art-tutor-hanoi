@@ -7,7 +7,6 @@ import {
   readProgressState,
   useProgress,
   withThreadLatestPost,
-  withThreadTeacherComment,
   writeProgressState,
 } from "@/lib/progress";
 import {
@@ -15,9 +14,13 @@ import {
   clearThreadDraft,
   createThreadPostId,
   formatThreadStamp,
+  markLegacyThreadOwner,
   mergeServerThread,
+  readLegacyThreadDraft,
+  readLegacyThreadOwner,
   readSubmissionThread,
   readThreadDraft,
+  readUnscopedThread,
   threadPostFromLegacy,
   threadStorageKey,
   writeSubmissionThread,
@@ -26,14 +29,21 @@ import {
 } from "@/lib/submissionThread";
 import {
   addSubmissionThreadPost,
-  commentSubmissionThreadPost,
+  loadThreadSession,
+  loginThreadStudent,
+  logoutThreadStudent,
   pullSubmissionThread,
+  type ThreadStudent,
 } from "@/lib/threadServer";
+import { StaticLink } from "./StaticLink";
 
 const chooseButtonClass =
   "rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(61,184,176,0.9)] transition hover:bg-[var(--teal-dark)] hover:shadow-[0_14px_28px_-12px_rgba(47,163,156,0.95)]";
 
 const updateButtonClass = `${chooseButtonClass} disabled:cursor-not-allowed disabled:bg-[var(--muted)] disabled:shadow-none disabled:hover:bg-[var(--muted)] disabled:hover:shadow-none`;
+
+const fieldClass =
+  "mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2";
 
 function postedComment(post: ThreadPost): string {
   return post.teacherComment?.trim() ?? "";
@@ -68,29 +78,9 @@ function byline(name: string, iso: string | undefined): string {
   return stamp ? `${name} · ${stamp}` : name;
 }
 
-function ThreadPostCard({
-  sessionId,
-  post,
-  isEditing,
-  draft,
-  onDraft,
-  onStartEdit,
-  onCancelEdit,
-  onSubmit,
-}: {
-  sessionId: string;
-  post: ThreadPost;
-  isEditing: boolean;
-  draft: string;
-  onDraft: (value: string) => void;
-  onStartEdit: () => void;
-  onCancelEdit: () => void;
-  onSubmit: () => void;
-}) {
-  const { t, role } = useAppUi();
+function ThreadPostCard({ post }: { post: ThreadPost }) {
+  const { t } = useAppUi();
   const comment = postedComment(post);
-  const showForm = role === "teacher" && (!comment || isEditing);
-  const fieldId = `${sessionId}-comment-${post.id}`;
 
   return (
     <article className="rounded-xl border border-[var(--line)] bg-white p-3">
@@ -112,7 +102,7 @@ function ThreadPostCard({
       ) : null}
 
       <div className="mt-3 border-t border-[var(--line)] pt-3">
-        {comment && !showForm ? (
+        {comment ? (
           <div className="rounded-xl bg-[var(--sky)]/70 px-4 py-3">
             <p className="text-xs font-semibold text-[var(--teal-dark)]">
               {byline(t(uiCopy.roleTeacher), post.teacherCommentAt)}
@@ -120,62 +110,19 @@ function ThreadPostCard({
             <p className="mt-1 whitespace-pre-wrap break-words text-sm text-[var(--navy)]">
               {comment}
             </p>
-            {role === "teacher" ? (
-              <button
-                type="button"
-                onClick={onStartEdit}
-                className="mt-2 text-sm font-semibold text-[var(--teal-dark)] hover:underline"
-              >
-                {t(uiCopy.session2EditComment)}
-              </button>
-            ) : null}
           </div>
-        ) : null}
-
-        {role === "learner" && !comment ? (
+        ) : (
           <p className="text-sm text-[var(--muted)]">{t(uiCopy.session2WaitingComment)}</p>
-        ) : null}
-
-        {showForm ? (
-          <div>
-            <label htmlFor={fieldId} className="block">
-              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
-                {t(uiCopy.teacherComment)}
-              </span>
-              <textarea
-                id={fieldId}
-                value={draft}
-                onChange={(event) => onDraft(event.target.value)}
-                rows={3}
-                placeholder={t(uiCopy.commentPlaceholder)}
-                className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
-              />
-            </label>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                disabled={!draft.trim()}
-                onClick={onSubmit}
-                className="rounded-full bg-[var(--teal)] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[var(--teal-dark)] disabled:cursor-not-allowed disabled:bg-[var(--muted)] disabled:hover:bg-[var(--muted)]"
-              >
-                {t(uiCopy.session2PostComment)}
-              </button>
-              {comment ? (
-                <button
-                  type="button"
-                  onClick={onCancelEdit}
-                  className="text-sm font-semibold text-[var(--muted)] hover:underline"
-                >
-                  {t(uiCopy.session2Cancel)}
-                </button>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
+        )}
       </div>
     </article>
   );
 }
+
+type AuthState =
+  | { status: "loading" }
+  | { status: "out" }
+  | { status: "in"; student: ThreadStudent };
 
 export function SubmissionThread({ sessionId }: { sessionId: string }) {
   const { t, role } = useAppUi();
@@ -188,10 +135,16 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   const postsRef = useRef<ThreadPost[]>([]);
   const syncSeq = useRef(0);
   const mounted = useRef(true);
+  const studentIdRef = useRef<string | null>(null);
 
+  const [auth, setAuth] = useState<AuthState>({ status: "loading" });
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [loginError, setLoginError] = useState(false);
+  const [loginBusy, setLoginBusy] = useState(false);
   const [ready, setReady] = useState(false);
   const [posts, setPosts] = useState<ThreadPost[]>([]);
-  const [serverNotice, setServerNotice] = useState<"post" | "comment" | null>(null);
+  const [serverNotice, setServerNotice] = useState<"post" | "auth" | null>(null);
   const [text, setText] = useState("");
   const [draftImage, setDraftImage] = useState<{ dataUrl: string; fileName: string } | null>(
     null,
@@ -199,8 +152,10 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   const [reading, setReading] = useState(false);
   const [fileError, setFileError] = useState("");
   const [storageError, setStorageError] = useState(false);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
+
+  const student = auth.status === "in" ? auth.student : null;
+  const studentId = student?.id ?? null;
+  studentIdRef.current = studentId;
 
   useEffect(() => {
     mounted.current = true;
@@ -210,26 +165,63 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   }, []);
 
   useEffect(() => {
-    if (!hydrated || didInit.current === sessionId) return;
-    didInit.current = sessionId;
+    let cancel = false;
+    void (async () => {
+      const result = await loadThreadSession();
+      if (cancel || !mounted.current) return;
+      if (!result.ok) {
+        setServerNotice("auth");
+        setAuth({ status: "out" });
+        return;
+      }
+      setAuth(result.student ? { status: "in", student: result.student } : { status: "out" });
+    })();
+    return () => {
+      cancel = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (role === "teacher" || !hydrated || !studentId) return;
+    const token = `${sessionId}:${studentId}`;
+    if (didInit.current === token) return;
+    didInit.current = token;
     let localPosts: ThreadPost[] = [];
     let hadStored = false;
     let consumedDraft = false;
     try {
-      const existing = readSubmissionThread(sessionId);
+      const existing = readSubmissionThread(sessionId, studentId);
+      const owner = readLegacyThreadOwner(sessionId);
+      if (owner === null) markLegacyThreadOwner(sessionId, studentId);
       if (existing) {
         hadStored = true;
         localPosts = existing;
-        setText(readThreadDraft(sessionId));
-      } else {
-        const legacy = threadPostFromLegacy(sessionId, submissionRef.current);
-        if (legacy) {
-          localPosts = [legacy];
-          consumedDraft = true;
-          setText("");
+        setText(readThreadDraft(sessionId, studentId));
+      } else if (owner === null || owner === studentId) {
+        const unscoped = readUnscopedThread(sessionId);
+        if (unscoped !== null) {
+          hadStored = true;
+          localPosts = unscoped;
+          const ownDraft = readThreadDraft(sessionId, studentId);
+          const draft = ownDraft || readLegacyThreadDraft(sessionId);
+          setText(draft);
+          if (!ownDraft && draft) writeThreadDraft(sessionId, studentId, draft);
         } else {
-          setText(readThreadDraft(sessionId));
+          const legacyDraft = readLegacyThreadDraft(sessionId);
+          const legacy = threadPostFromLegacy(submissionRef.current, legacyDraft);
+          if (legacy) {
+            localPosts = [legacy];
+            consumedDraft = true;
+            setText("");
+          } else {
+            const ownDraft = readThreadDraft(sessionId, studentId);
+            const draft = ownDraft || legacyDraft;
+            setText(draft);
+            if (!ownDraft && draft) writeThreadDraft(sessionId, studentId, draft);
+          }
         }
+      } else {
+        setText(readThreadDraft(sessionId, studentId));
       }
     } catch {
       setStorageError(true);
@@ -241,55 +233,66 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
     const seq = ++syncSeq.current;
     let cancel = false;
     void (async () => {
-      const pulled = await pullSubmissionThread(sessionId, localPosts, hadStored);
+      const pulled = await pullSubmissionThread(sessionId, studentId, localPosts, hadStored);
       if (cancel || seq !== syncSeq.current || !mounted.current) return;
-      if (!pulled) {
+      if (studentIdRef.current !== studentId) return;
+      if (!pulled.ok) {
+        if (pulled.reason === "login") {
+          setAuth({ status: "out" });
+          setReady(false);
+          postsRef.current = [];
+          setPosts([]);
+          return;
+        }
         if (!hadStored && localPosts.length > 0) {
-          if (writeSubmissionThread(sessionId, localPosts)) {
-            if (consumedDraft) clearThreadDraft(sessionId);
+          if (writeSubmissionThread(sessionId, studentId, localPosts)) {
+            if (consumedDraft) clearThreadDraft(sessionId, studentId);
           } else {
             setStorageError(true);
           }
         }
+        setServerNotice("auth");
         return;
       }
       const provisionalId = !hadStored && localPosts.length > 0 ? localPosts[0]?.id : undefined;
       const extras = postsRef.current.filter((post) => {
         if (provisionalId && post.id === provisionalId) {
-          return pulled.posts.some((item) => item.id === post.id);
+          return pulled.data.posts.some((item) => item.id === post.id);
         }
         return true;
       });
-      const next = mergeServerThread(pulled.posts, extras);
+      const next = mergeServerThread(pulled.data.posts, extras);
       const droppedProvisional = Boolean(
         provisionalId && !next.some((post) => post.id === provisionalId),
       );
       postsRef.current = next;
       setPosts(next);
-      writeSubmissionThread(sessionId, next);
+      writeSubmissionThread(sessionId, studentId, next);
       if (droppedProvisional) {
-        setText(readThreadDraft(sessionId));
+        setText(readThreadDraft(sessionId, studentId));
       } else if (consumedDraft) {
-        clearThreadDraft(sessionId);
+        clearThreadDraft(sessionId, studentId);
       }
+      setServerNotice(null);
     })();
     return () => {
       cancel = true;
-      if (didInit.current === sessionId) didInit.current = null;
+      if (didInit.current === token) didInit.current = null;
     };
-  }, [hydrated, sessionId]);
+  }, [hydrated, role, sessionId, studentId]);
 
   useEffect(() => {
-    const key = threadStorageKey(sessionId);
+    if (!studentId) return;
+    const key = threadStorageKey(sessionId, studentId);
     function onStorage(event: StorageEvent) {
-      if (event.key !== key) return;
-      const next = readSubmissionThread(sessionId) ?? [];
+      if (event.key !== key || !studentId) return;
+      const next = readSubmissionThread(sessionId, studentId) ?? [];
       postsRef.current = next;
       setPosts(next);
     }
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, [sessionId]);
+  }, [sessionId, studentId]);
 
   function clearNotices() {
     setFileError("");
@@ -297,9 +300,10 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   }
 
   function onIdea(value: string) {
+    if (!studentId) return;
     const next = value.slice(0, THREAD_IDEA_MAX);
     setText(next);
-    writeThreadDraft(sessionId, next);
+    writeThreadDraft(sessionId, studentId, next);
   }
 
   function onFile(file: File | undefined) {
@@ -334,7 +338,8 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   }
 
   function onUpdate() {
-    if (postLock.current || !draftImage || reading) return;
+    const currentStudent = studentIdRef.current;
+    if (postLock.current || !draftImage || reading || !currentStudent) return;
     postLock.current = true;
     let posted: ThreadPost | null = null;
     try {
@@ -347,7 +352,10 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
         createdAt,
       };
       const nextPosts = [
-        ...mergeServerThread(readSubmissionThread(sessionId) ?? [], postsRef.current),
+        ...mergeServerThread(
+          readSubmissionThread(sessionId, currentStudent) ?? [],
+          postsRef.current,
+        ),
         post,
       ];
       const baseProgress = readProgressState();
@@ -361,13 +369,13 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
         setStorageError(true);
         return;
       }
-      if (!writeSubmissionThread(sessionId, nextPosts)) {
+      if (!writeSubmissionThread(sessionId, currentStudent, nextPosts)) {
         writeProgressState(baseProgress);
         setFileError("");
         setStorageError(true);
         return;
       }
-      clearThreadDraft(sessionId);
+      clearThreadDraft(sessionId, currentStudent);
       postsRef.current = nextPosts;
       setPosts(nextPosts);
       setText("");
@@ -382,85 +390,77 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
     if (!posted) return;
     syncSeq.current += 1;
     const sent = posted;
+    const sentStudent = currentStudent;
     void (async () => {
       const saved = await addSubmissionThreadPost(sessionId, sent);
-      if (!mounted.current) return;
-      if (!saved) {
+      if (!mounted.current || studentIdRef.current !== sentStudent) return;
+      if (!saved.ok) {
+        if (saved.reason === "login") {
+          setAuth({ status: "out" });
+          setReady(false);
+          postsRef.current = [];
+          setPosts([]);
+          return;
+        }
         setServerNotice("post");
         return;
       }
-      const next = mergeServerThread(saved.posts, postsRef.current);
+      const next = mergeServerThread(saved.data.posts, postsRef.current);
       postsRef.current = next;
       setPosts(next);
-      writeSubmissionThread(sessionId, next);
+      writeSubmissionThread(sessionId, sentStudent, next);
       setServerNotice(null);
     })();
   }
 
-  function onPostComment(postId: string) {
-    const draft = (commentDrafts[postId] ?? "").trim();
-    if (!draft) return;
-    const base = mergeServerThread(readSubmissionThread(sessionId) ?? [], postsRef.current);
-    const index = base.findIndex((item) => item.id === postId);
-    if (index < 0) return;
-    const now = new Date().toISOString();
-    const nextPosts = base.map((item, itemIndex) =>
-      itemIndex === index
-        ? { ...item, teacherComment: draft, teacherCommentAt: now }
-        : item,
-    );
-    const isLatest = index === base.length - 1;
-    const baseProgress = readProgressState();
-    const nextProgress = isLatest
-      ? withThreadTeacherComment(baseProgress, sessionId, draft)
-      : baseProgress;
-    const wroteProgress = isLatest && nextProgress !== baseProgress;
-    if (wroteProgress && !writeProgressState(nextProgress)) {
-      setFileError("");
-      setStorageError(true);
+  async function onLogin() {
+    setLoginError(false);
+    setLoginBusy(true);
+    const result = await loginThreadStudent(username.trim(), password);
+    if (!mounted.current) return;
+    setLoginBusy(false);
+    if (!result.ok) {
+      if (result.reason === "invalid") setLoginError(true);
+      else setServerNotice("auth");
       return;
     }
-    if (!writeSubmissionThread(sessionId, nextPosts)) {
-      if (wroteProgress) writeProgressState(baseProgress);
-      setFileError("");
-      setStorageError(true);
-      return;
-    }
-    postsRef.current = nextPosts;
-    setPosts(nextPosts);
-    setEditingId((current) => (current === postId ? null : current));
-    setCommentDrafts((current) => {
-      const next = { ...current };
-      delete next[postId];
-      return next;
-    });
-    if (wroteProgress) commitProgressState(nextProgress);
-    clearNotices();
+    setPassword("");
+    setLoginError(false);
     setServerNotice(null);
+    setAuth({ status: "in", student: result.student });
+  }
+
+  async function onLogout() {
     syncSeq.current += 1;
-    void (async () => {
-      const saved = await commentSubmissionThreadPost(sessionId, postId, draft);
-      if (!mounted.current) return;
-      if (!saved) {
-        setServerNotice("comment");
-        return;
-      }
-      const next = mergeServerThread(saved.posts, postsRef.current);
-      postsRef.current = next;
-      setPosts(next);
-      writeSubmissionThread(sessionId, next);
-      setServerNotice(null);
-    })();
+    const previous = studentIdRef.current;
+    studentIdRef.current = null;
+    const ok = await logoutThreadStudent();
+    if (!mounted.current) return;
+    if (!ok) {
+      studentIdRef.current = previous;
+      setServerNotice("auth");
+      return;
+    }
+    didInit.current = null;
+    postsRef.current = [];
+    setPosts([]);
+    setReady(false);
+    setText("");
+    setDraftImage(null);
+    setAuth({ status: "out" });
   }
 
   const message = storageError ? t(uiCopy.session2StorageFull) : fileError;
   const serverNoticeText =
     serverNotice === "post"
       ? t(uiCopy.session2ServerPending)
-      : serverNotice === "comment"
-        ? t(uiCopy.session2ServerCommentPending)
+      : serverNotice === "auth"
+        ? t(uiCopy.threadLoadFailed)
         : "";
   const ideaId = `${sessionId}-idea`;
+  const usernameId = `${sessionId}-username`;
+  const passwordId = `${sessionId}-password`;
+  const showLearner = role === "learner";
 
   return (
     <section className="animate-rise rounded-2xl border border-[var(--line)] bg-white/80 p-5 shadow-[0_18px_40px_-28px_rgba(26,58,92,0.35)]">
@@ -471,7 +471,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
           </h2>
           <p className="mt-1 text-sm text-[var(--muted)]">{t(uiCopy.uploadHint)}</p>
         </div>
-        {ready ? <ThreadStatusBadge posts={posts} /> : null}
+        {ready && showLearner && student ? <ThreadStatusBadge posts={posts} /> : null}
       </div>
 
       {message ? <p className="mt-3 text-sm text-[var(--danger)]">{message}</p> : null}
@@ -479,7 +479,85 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
         <p className="mt-3 text-sm text-[var(--accent-ink)]">{serverNoticeText}</p>
       ) : null}
 
-      {ready && role === "learner" ? (
+      {role === "teacher" ? (
+        <p className="mt-4 text-sm text-[var(--navy)]">
+          {t(uiCopy.threadTeacherBeforeLink)}{" "}
+          <StaticLink
+            href="/teacher/"
+            className="font-semibold text-[var(--teal-dark)] hover:underline"
+          >
+            {t(uiCopy.threadTeacherLink)}
+          </StaticLink>
+          .
+        </p>
+      ) : null}
+
+      {showLearner && auth.status === "loading" ? (
+        <p className="mt-4 text-sm text-[var(--muted)]">{t(uiCopy.threadLoading)}</p>
+      ) : null}
+
+      {showLearner && auth.status === "out" ? (
+        <form
+          className="mt-4 max-w-sm space-y-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void onLogin();
+          }}
+        >
+          <label htmlFor={usernameId} className="block text-xs font-semibold text-[var(--navy)]">
+            {t(uiCopy.threadUsername)}
+            <input
+              id={usernameId}
+              name="username"
+              autoComplete="username"
+              value={username}
+              onChange={(event) => {
+                setLoginError(false);
+                setUsername(event.target.value);
+              }}
+              className={fieldClass}
+            />
+          </label>
+          <label htmlFor={passwordId} className="block text-xs font-semibold text-[var(--navy)]">
+            {t(uiCopy.threadPassword)}
+            <input
+              id={passwordId}
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(event) => {
+                setLoginError(false);
+                setPassword(event.target.value);
+              }}
+              className={fieldClass}
+            />
+          </label>
+          {loginError ? (
+            <p className="text-sm text-[var(--danger)]">{t(uiCopy.threadSignInFailed)}</p>
+          ) : null}
+          <button type="submit" disabled={loginBusy} className={updateButtonClass}>
+            {t(uiCopy.threadSignIn)}
+          </button>
+        </form>
+      ) : null}
+
+      {showLearner && student ? (
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <p className="text-sm font-semibold text-[var(--navy)]">
+            {t(uiCopy.threadHello)} {student.displayName}
+          </p>
+          <button
+            type="button"
+            onClick={() => void onLogout()}
+            className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
+          >
+            {t(uiCopy.threadSignOut)}
+          </button>
+        </div>
+      ) : null}
+
+      {ready && showLearner && student ? (
         <div className="mt-4">
           <div className="flex flex-wrap items-center gap-3">
             <input
@@ -531,7 +609,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
             value={text}
             placeholder={t(uiCopy.session2IdeaPlaceholder)}
             onChange={(event) => onIdea(event.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
+            className={fieldClass}
           />
           <p className="mt-1 text-right text-xs text-[var(--muted)]">
             {text.length}/{THREAD_IDEA_MAX}
@@ -552,39 +630,12 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
         </div>
       ) : null}
 
-      {ready && posts.length > 0 ? (
+      {ready && showLearner && student && posts.length > 0 ? (
         <div className="mt-5 space-y-4">
-          {posts.map((post) => {
-            const comment = postedComment(post);
-            const isEditing = editingId === post.id;
-            const draft = commentDrafts[post.id] ?? (isEditing ? comment : "");
-            return (
-              <ThreadPostCard
-                key={post.id}
-                sessionId={sessionId}
-                post={post}
-                isEditing={isEditing}
-                draft={draft}
-                onDraft={(value) =>
-                  setCommentDrafts((current) => ({ ...current, [post.id]: value }))
-                }
-                onStartEdit={() => {
-                  setEditingId(post.id);
-                  setCommentDrafts((current) => ({
-                    ...current,
-                    [post.id]: post.teacherComment ?? "",
-                  }));
-                }}
-                onCancelEdit={() => setEditingId((current) => (current === post.id ? null : current))}
-                onSubmit={() => onPostComment(post.id)}
-              />
-            );
-          })}
+          {posts.map((post) => (
+            <ThreadPostCard key={post.id} post={post} />
+          ))}
         </div>
-      ) : null}
-
-      {ready && role === "teacher" && posts.length === 0 ? (
-        <p className="mt-4 text-sm text-[var(--muted)]">{t(uiCopy.teacherEmpty)}</p>
       ) : null}
     </section>
   );

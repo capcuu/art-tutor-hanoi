@@ -10,8 +10,14 @@ export function usesSubmissionThread(sessionId: string): boolean {
 /** Saved before the thread key included the hyphen in "session-2". Never delete this. */
 const LEGACY_SESSION2_THREAD_KEY = "kids-lms-session2-thread";
 const LEGACY_SESSION2_ID = "session-2";
-/** In-progress composer text for Session 2. Also the legacy idea note used for one-time migration. */
+/** In-progress composer text for Session 2 before drafts were stored per student. Never delete this. */
 const LEGACY_SESSION2_DRAFT_KEY = "kids-lms-session2-idea";
+
+/** December 2026 trial rows. Never show or upload them again. */
+const REMOVED_TEST_POST_IDS = new Set([
+  "5d9072e0-cc4f-446c-939c-4794b3e9895a",
+  "c32876d0-6afe-4fae-a73a-f2cd2308c000",
+]);
 
 export const THREAD_IDEA_MAX = 500;
 
@@ -25,13 +31,24 @@ export type ThreadPost = {
   teacherCommentAt?: string;
 };
 
-export function threadStorageKey(sessionId: string): string {
-  return `kids-lms-${sessionId}-thread`;
+function stripRemovedTestPosts(posts: ThreadPost[]): ThreadPost[] {
+  return posts.filter((post) => !REMOVED_TEST_POST_IDS.has(post.id));
 }
 
-export function threadDraftKey(sessionId: string): string {
-  if (sessionId === LEGACY_SESSION2_ID) return LEGACY_SESSION2_DRAFT_KEY;
-  return `kids-lms-${sessionId}-idea`;
+export function threadStorageKey(sessionId: string, studentId: string): string {
+  return `kids-lms-${sessionId}-thread-${studentId}`;
+}
+
+export function threadDraftKey(sessionId: string, studentId: string): string {
+  return `kids-lms-${sessionId}-idea-${studentId}`;
+}
+
+function legacyOwnerKey(sessionId: string): string {
+  return `kids-lms-${sessionId}-thread-legacy-owner`;
+}
+
+function unscopedThreadKey(sessionId: string): string {
+  return `kids-lms-${sessionId}-thread`;
 }
 
 function isThreadPost(value: unknown): value is ThreadPost {
@@ -51,68 +68,105 @@ function isThreadPost(value: unknown): value is ThreadPost {
 function parseThreadPosts(raw: string): ThreadPost[] | null {
   const parsed: unknown = JSON.parse(raw);
   if (!Array.isArray(parsed) || !parsed.every(isThreadPost)) return null;
-  return parsed;
+  return stripRemovedTestPosts(parsed);
+}
+
+function readStoredPosts(key: string): ThreadPost[] | null {
+  const raw = localStorage.getItem(key);
+  if (raw === null) return null;
+  return parseThreadPosts(raw);
 }
 
 /**
- * Copy Session 2 posts from kids-lms-session2-thread when the new key is absent.
- * Leaves the old key in place so existing student data is not removed.
+ * Browser cache from before logins. Does not copy or delete the old keys.
+ * null when neither key exists. An empty array means the saved thread has no posts left.
  */
-function readLegacySession2Thread(sessionId: string, key: string): ThreadPost[] | null {
-  if (sessionId !== LEGACY_SESSION2_ID || key === LEGACY_SESSION2_THREAD_KEY) return null;
-  const legacyRaw = localStorage.getItem(LEGACY_SESSION2_THREAD_KEY);
-  if (!legacyRaw) return null;
-  const legacy = parseThreadPosts(legacyRaw);
-  if (!legacy) return null;
+export function readUnscopedThread(sessionId: string): ThreadPost[] | null {
   try {
-    localStorage.setItem(key, legacyRaw);
-  } catch {
-    /* Still show the posts when the new key cannot be written. */
-  }
-  return legacy;
-}
-
-/** null when the key is missing or unreadable. An empty array means a saved thread with no posts. */
-export function readSubmissionThread(sessionId: string): ThreadPost[] | null {
-  try {
-    const key = threadStorageKey(sessionId);
-    const raw = localStorage.getItem(key);
-    if (raw) return parseThreadPosts(raw);
-    return readLegacySession2Thread(sessionId, key);
+    const currentKey = unscopedThreadKey(sessionId);
+    if (localStorage.getItem(currentKey) !== null) return readStoredPosts(currentKey) ?? [];
+    if (sessionId !== LEGACY_SESSION2_ID) return null;
+    if (localStorage.getItem(LEGACY_SESSION2_THREAD_KEY) === null) return null;
+    return readStoredPosts(LEGACY_SESSION2_THREAD_KEY) ?? [];
   } catch {
     return null;
   }
 }
 
-export function writeSubmissionThread(sessionId: string, posts: ThreadPost[]): boolean {
+export function readLegacyThreadOwner(sessionId: string): string | null {
   try {
-    localStorage.setItem(threadStorageKey(sessionId), JSON.stringify(posts));
-    return true;
+    const owner = localStorage.getItem(legacyOwnerKey(sessionId));
+    return owner && owner.length > 0 ? owner : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
-export function readThreadDraft(sessionId: string): string {
+export function markLegacyThreadOwner(sessionId: string, studentId: string): void {
   try {
-    const raw = localStorage.getItem(threadDraftKey(sessionId));
+    localStorage.setItem(legacyOwnerKey(sessionId), studentId);
+  } catch {
+    /* The server still receives the import when the request succeeds. */
+  }
+}
+
+/** Old composer text with no student id. Left in place. */
+export function readLegacyThreadDraft(sessionId: string): string {
+  try {
+    const key =
+      sessionId === LEGACY_SESSION2_ID ? LEGACY_SESSION2_DRAFT_KEY : `kids-lms-${sessionId}-idea`;
+    const raw = localStorage.getItem(key);
     return typeof raw === "string" ? raw.slice(0, THREAD_IDEA_MAX) : "";
   } catch {
     return "";
   }
 }
 
-export function writeThreadDraft(sessionId: string, text: string): void {
+/** null when this student's key is missing or unreadable. An empty array means a saved thread with no posts. */
+export function readSubmissionThread(sessionId: string, studentId: string): ThreadPost[] | null {
   try {
-    localStorage.setItem(threadDraftKey(sessionId), text.slice(0, THREAD_IDEA_MAX));
+    return readStoredPosts(threadStorageKey(sessionId, studentId));
+  } catch {
+    return null;
+  }
+}
+
+export function writeSubmissionThread(
+  sessionId: string,
+  studentId: string,
+  posts: ThreadPost[],
+): boolean {
+  try {
+    localStorage.setItem(
+      threadStorageKey(sessionId, studentId),
+      JSON.stringify(stripRemovedTestPosts(posts)),
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function readThreadDraft(sessionId: string, studentId: string): string {
+  try {
+    const raw = localStorage.getItem(threadDraftKey(sessionId, studentId));
+    return typeof raw === "string" ? raw.slice(0, THREAD_IDEA_MAX) : "";
+  } catch {
+    return "";
+  }
+}
+
+export function writeThreadDraft(sessionId: string, studentId: string, text: string): void {
+  try {
+    localStorage.setItem(threadDraftKey(sessionId, studentId), text.slice(0, THREAD_IDEA_MAX));
   } catch {
     /* Draft text is a convenience; a full quota should not break the page. */
   }
 }
 
-export function clearThreadDraft(sessionId: string): void {
+export function clearThreadDraft(sessionId: string, studentId: string): void {
   try {
-    localStorage.removeItem(threadDraftKey(sessionId));
+    localStorage.removeItem(threadDraftKey(sessionId, studentId));
   } catch {
     /* ignore */
   }
@@ -177,6 +231,7 @@ export function normalizeThreadPost(value: unknown): ThreadPost | null {
   if (!value || typeof value !== "object") return null;
   const raw = value as Record<string, unknown>;
   if (typeof raw.id !== "string" || raw.id.length < 1 || raw.id.length > 80) return null;
+  if (REMOVED_TEST_POST_IDS.has(raw.id)) return null;
   if (typeof raw.imageDataUrl !== "string" || !raw.imageDataUrl.startsWith("data:image/")) {
     return null;
   }
@@ -219,8 +274,8 @@ export function formatThreadStamp(iso: string): string {
  * Keeps uploadedAt and any teacher comment. The first post's text is the saved idea draft.
  */
 export function threadPostFromLegacy(
-  sessionId: string,
   submission: Submission | undefined,
+  draftText: string,
 ): ThreadPost | null {
   if (!submission?.imageDataUrl) return null;
   const comment = (submission.comment ?? "").trim();
@@ -228,7 +283,7 @@ export function threadPostFromLegacy(
     id: createThreadPostId(),
     imageDataUrl: submission.imageDataUrl,
     fileName: submission.fileName ?? "",
-    text: readThreadDraft(sessionId).trim(),
+    text: draftText.trim().slice(0, THREAD_IDEA_MAX),
     createdAt: submission.uploadedAt,
   };
   if (comment) {

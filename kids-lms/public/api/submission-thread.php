@@ -1,20 +1,36 @@
 <?php
 /**
- * Submission thread for the sample student (sessions such as session-2).
+ * Submission thread for Kids LMS (session-2 and any later thread session).
  *
- * Same SQLite file and same single student as student-progress.php.
- * This script does not read or write the Session 1 submissions table.
+ * Same SQLite file as student-progress.php. This script does not read or
+ * write the Session 1 submissions table. The sample student row in `students`
+ * stays so Session 1 can keep using it.
+ *
+ * Students sign in with thread_accounts. The cookie stores a random token;
+ * the database stores only its SHA-256 hash. Passwords are stored with
+ * password_hash() and checked with password_verify().
+ *
+ * Teacher actions (list, comment, grade, add student) trust role=teacher
+ * from the browser. There is no teacher password. Anyone who can reach this
+ * API can send that parameter.
  *
  * Database file (outside the web root):
  *   /home1/zmuxibmy/.secrets/kids-lms.sqlite
  */
 declare(strict_types=1);
 
-const KTH_STUDENT_ID = 'sample';
+const KTH_SAMPLE_STUDENT_ID = 'sample';
 const KTH_NAME_VI = 'Học sinh mẫu';
 const KTH_NAME_EN = 'Sample student';
+const KTH_THREAD_COOKIE = 'kids_lms_thread';
+const KTH_SESSION_TTL = 86400 * 30;
 const KTH_IMAGE_MAX = 9437184; // ~9MB data URL
 const KTH_BODY_MAX = 12582912; // one image, or a browser cache import
+const KTH_TEST_POST_A = '5d9072e0-cc4f-446c-939c-4794b3e9895a';
+const KTH_TEST_POST_B = 'c32876d0-6afe-4fae-a73a-f2cd2308c000';
+const KTH_TEST_GRADE_AT = '2026-12-16T05:43:57+00:00';
+const KTH_CLEANUP_MIGRATION = 'thread_cleanup_test_posts_20261216';
+const KTH_CLAIM_MIGRATION = 'claim_sample_thread_for_test';
 
 function kth_path(): string
 {
@@ -40,6 +56,11 @@ function kth_origin_ok(): bool
     return in_array(strtolower($host), ['kids.arttutorhanoi.com', 'localhost', '127.0.0.1'], true);
 }
 
+function kth_https(): bool
+{
+    return !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+}
+
 function kth_json(int $status, array $body): void
 {
     http_response_code($status);
@@ -49,18 +70,49 @@ function kth_json(int $status, array $body): void
     echo $json === false ? '{"error":"unavailable"}' : $json;
 }
 
-function kth_login_cookie(): void
+/** @return array{0:int,1:array<string,mixed>} */
+function kth_result(int $status, array $body): array
 {
+    return [$status, $body];
+}
+
+function kth_issue_cookie(string $token, int $expires): void
+{
+    $_COOKIE[KTH_THREAD_COOKIE] = $token;
     if (PHP_SAPI === 'cli' || headers_sent()) {
         return;
     }
-    setcookie('kids_lms_student', KTH_STUDENT_ID, [
-        'expires' => time() + 86400 * 365,
+    setcookie(KTH_THREAD_COOKIE, $token, [
+        'expires' => $expires,
         'path' => '/',
-        'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
+        'secure' => kth_https(),
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
+}
+
+function kth_clear_cookie(): void
+{
+    unset($_COOKIE[KTH_THREAD_COOKIE]);
+    if (PHP_SAPI === 'cli' || headers_sent()) {
+        return;
+    }
+    setcookie(KTH_THREAD_COOKIE, '', [
+        'expires' => time() - 3600,
+        'path' => '/',
+        'secure' => kth_https(),
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+}
+
+function kth_cookie_token(): ?string
+{
+    $token = $_COOKIE[KTH_THREAD_COOKIE] ?? '';
+    if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) {
+        return null;
+    }
+    return $token;
 }
 
 function kth_db(): PDO
@@ -75,6 +127,19 @@ function kth_db(): PDO
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
     ]);
     $pdo->exec('PRAGMA busy_timeout = 3000');
+    kth_schema($pdo);
+    $insert = $pdo->prepare(
+        'INSERT OR IGNORE INTO students (id, name_vi, name_en, created_at) VALUES (?, ?, ?, ?)'
+    );
+    $insert->execute([KTH_SAMPLE_STUDENT_ID, KTH_NAME_VI, KTH_NAME_EN, gmdate('c')]);
+    kth_cleanup_test_posts($pdo);
+    kth_ensure_test_account($pdo);
+    @chmod($path, 0600);
+    return $pdo;
+}
+
+function kth_schema(PDO $pdo): void
+{
     $pdo->exec(
         'CREATE TABLE IF NOT EXISTS students (
             id TEXT PRIMARY KEY,
@@ -109,22 +174,334 @@ function kth_db(): PDO
             PRIMARY KEY (student_id, session_id)
         )'
     );
-    $insert = $pdo->prepare(
-        'INSERT OR IGNORE INTO students (id, name_vi, name_en, created_at) VALUES (?, ?, ?, ?)'
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS kids_migrations (
+            name TEXT PRIMARY KEY,
+            applied_at TEXT NOT NULL
+        )'
     );
-    $insert->execute([KTH_STUDENT_ID, KTH_NAME_VI, KTH_NAME_EN, gmdate('c')]);
-    @chmod($path, 0600);
-    return $pdo;
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS thread_accounts (
+            id TEXT PRIMARY KEY,
+            username TEXT NOT NULL COLLATE NOCASE,
+            password_hash TEXT NOT NULL,
+            display_name TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )'
+    );
+    $pdo->exec(
+        'CREATE UNIQUE INDEX IF NOT EXISTS thread_accounts_username
+         ON thread_accounts (username COLLATE NOCASE)'
+    );
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS thread_sessions (
+            token_hash TEXT PRIMARY KEY,
+            account_id TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            expires_at TEXT NOT NULL
+        )'
+    );
+    $pdo->exec(
+        'CREATE INDEX IF NOT EXISTS thread_sessions_account
+         ON thread_sessions (account_id)'
+    );
 }
 
-/** @return array{id: string, nameVi: string, nameEn: string} */
-function kth_student(): array
+function kth_migration_applied(PDO $pdo, string $name): bool
 {
+    $stmt = $pdo->prepare('SELECT 1 FROM kids_migrations WHERE name = ?');
+    $stmt->execute([$name]);
+    return $stmt->fetchColumn() !== false;
+}
+
+function kth_mark_migration(PDO $pdo, string $name): void
+{
+    $stmt = $pdo->prepare(
+        'INSERT OR IGNORE INTO kids_migrations (name, applied_at) VALUES (?, ?)'
+    );
+    $stmt->execute([$name, gmdate('c')]);
+}
+
+function kth_blocked_post(string $id): bool
+{
+    return $id === KTH_TEST_POST_A || $id === KTH_TEST_POST_B;
+}
+
+/** One-time removal of the two agreed trial posts and the trial fail mark. */
+function kth_cleanup_test_posts(PDO $pdo): void
+{
+    if (kth_migration_applied($pdo, KTH_CLEANUP_MIGRATION)) {
+        return;
+    }
+    $pdo->beginTransaction();
+    try {
+        if (!kth_migration_applied($pdo, KTH_CLEANUP_MIGRATION)) {
+            $deletePosts = $pdo->prepare(
+                'DELETE FROM thread_posts WHERE session_id = ? AND id IN (?, ?)'
+            );
+            $deletePosts->execute(['session-2', KTH_TEST_POST_A, KTH_TEST_POST_B]);
+            $deleteGrade = $pdo->prepare(
+                'DELETE FROM thread_grades
+                 WHERE student_id = ? AND session_id = ? AND graded_at = ?'
+            );
+            $deleteGrade->execute([KTH_SAMPLE_STUDENT_ID, 'session-2', KTH_TEST_GRADE_AT]);
+            kth_mark_migration($pdo, KTH_CLEANUP_MIGRATION);
+        }
+        $pdo->commit();
+    } catch (Throwable $error) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $error;
+    }
+}
+
+function kth_ensure_test_account(PDO $pdo): void
+{
+    $existing = kth_account_row($pdo, 'test');
+    if ($existing !== null) {
+        return;
+    }
+    $hash = password_hash('test', PASSWORD_DEFAULT);
+    if (!is_string($hash) || $hash === '') {
+        throw new RuntimeException('password hash failed');
+    }
+    $stmt = $pdo->prepare(
+        'INSERT INTO thread_accounts (id, username, password_hash, display_name, created_at)
+         VALUES (?, ?, ?, ?, ?)'
+    );
+    try {
+        $stmt->execute([bin2hex(random_bytes(16)), 'test', $hash, 'test', gmdate('c')]);
+    } catch (PDOException $error) {
+        if (!str_contains($error->getMessage(), 'UNIQUE')) {
+            throw $error;
+        }
+    }
+}
+
+/**
+ * Move leftover sample-student thread rows onto the test account once.
+ * Skips the two trial post ids and does not keep the trial fail mark.
+ *
+ * @param array{id: string, username: string, displayName: string} $account
+ */
+function kth_claim_sample_for_test(PDO $pdo, array $account): void
+{
+    if (strcasecmp($account['username'], 'test') !== 0) {
+        return;
+    }
+    if (kth_migration_applied($pdo, KTH_CLAIM_MIGRATION)) {
+        return;
+    }
+    $pdo->beginTransaction();
+    try {
+        if (!kth_migration_applied($pdo, KTH_CLAIM_MIGRATION)) {
+            $movePosts = $pdo->prepare(
+                'UPDATE thread_posts
+                 SET student_id = ?
+                 WHERE student_id = ? AND id NOT IN (?, ?)'
+            );
+            $movePosts->execute([
+                $account['id'],
+                KTH_SAMPLE_STUDENT_ID,
+                KTH_TEST_POST_A,
+                KTH_TEST_POST_B,
+            ]);
+            $grades = $pdo->prepare(
+                'SELECT session_id, status, graded_at FROM thread_grades WHERE student_id = ?'
+            );
+            $grades->execute([KTH_SAMPLE_STUDENT_ID]);
+            $gradeRows = $grades->fetchAll();
+            $hasGrade = $pdo->prepare(
+                'SELECT 1 FROM thread_grades WHERE student_id = ? AND session_id = ?'
+            );
+            $insertGrade = $pdo->prepare(
+                'INSERT OR IGNORE INTO thread_grades (student_id, session_id, status, graded_at)
+                 VALUES (?, ?, ?, ?)'
+            );
+            $deleteGrade = $pdo->prepare(
+                'DELETE FROM thread_grades WHERE student_id = ? AND session_id = ?'
+            );
+            foreach ($gradeRows as $gradeRow) {
+                if (!is_array($gradeRow)) {
+                    continue;
+                }
+                $sessionId = (string) $gradeRow['session_id'];
+                $gradedAt = (string) $gradeRow['graded_at'];
+                $status = (string) $gradeRow['status'];
+                $isTrial = $sessionId === 'session-2' && $gradedAt === KTH_TEST_GRADE_AT;
+                if (!$isTrial && ($status === 'pass' || $status === 'fail')) {
+                    $hasGrade->execute([$account['id'], $sessionId]);
+                    if ($hasGrade->fetchColumn() === false) {
+                        $insertGrade->execute([$account['id'], $sessionId, $status, $gradedAt]);
+                    }
+                }
+                $deleteGrade->execute([KTH_SAMPLE_STUDENT_ID, $sessionId]);
+            }
+            kth_mark_migration($pdo, KTH_CLAIM_MIGRATION);
+        }
+        $pdo->commit();
+    } catch (Throwable $error) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $error;
+    }
+}
+
+/** @return array<string, mixed>|null */
+function kth_account_row(PDO $pdo, string $username): ?array
+{
+    $stmt = $pdo->prepare(
+        'SELECT id, username, password_hash, display_name
+         FROM thread_accounts WHERE username = ?'
+    );
+    $stmt->execute([$username]);
+    $row = $stmt->fetch();
+    return is_array($row) ? $row : null;
+}
+
+/**
+ * @param array<string, mixed> $row
+ * @return array{id: string, username: string, displayName: string}
+ */
+function kth_public_account(array $row): array
+{
+    $username = (string) ($row['username'] ?? '');
+    $display = '';
+    if (isset($row['displayName']) && is_string($row['displayName'])) {
+        $display = trim($row['displayName']);
+    } elseif (isset($row['display_name']) && is_string($row['display_name'])) {
+        $display = trim($row['display_name']);
+    }
+    if ($display === '') {
+        $display = $username;
+    }
     return [
-        'id' => KTH_STUDENT_ID,
-        'nameVi' => KTH_NAME_VI,
-        'nameEn' => KTH_NAME_EN,
+        'id' => (string) $row['id'],
+        'username' => $username,
+        'displayName' => $display,
     ];
+}
+
+/** @return array{id: string, username: string, displayName: string}|null */
+function kth_account_by_id(PDO $pdo, string $id): ?array
+{
+    $stmt = $pdo->prepare(
+        'SELECT id, username, display_name FROM thread_accounts WHERE id = ?'
+    );
+    $stmt->execute([$id]);
+    $row = $stmt->fetch();
+    if (!is_array($row)) {
+        return null;
+    }
+    return kth_public_account($row);
+}
+
+/** @return array{id: string, username: string, displayName: string}|null */
+function kth_login_account(PDO $pdo, string $username, string $password): ?array
+{
+    $row = kth_account_row($pdo, $username);
+    $dummy = '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi';
+    $hash = is_array($row) ? (string) $row['password_hash'] : $dummy;
+    $matches = password_verify($password, $hash);
+    if (!is_array($row) || !$matches) {
+        return null;
+    }
+    return kth_public_account($row);
+}
+
+function kth_start_session(PDO $pdo, string $accountId): void
+{
+    $token = bin2hex(random_bytes(32));
+    $now = time();
+    $expires = $now + KTH_SESSION_TTL;
+    $stmt = $pdo->prepare(
+        'INSERT INTO thread_sessions (token_hash, account_id, created_at, expires_at)
+         VALUES (?, ?, ?, ?)'
+    );
+    $stmt->execute([
+        hash('sha256', $token),
+        $accountId,
+        gmdate('c', $now),
+        gmdate('c', $expires),
+    ]);
+    kth_issue_cookie($token, $expires);
+}
+
+function kth_logout(PDO $pdo): void
+{
+    $token = kth_cookie_token();
+    if ($token !== null) {
+        $stmt = $pdo->prepare('DELETE FROM thread_sessions WHERE token_hash = ?');
+        $stmt->execute([hash('sha256', $token)]);
+    }
+    kth_clear_cookie();
+}
+
+/** @return array{id: string, username: string, displayName: string}|null */
+function kth_current_account(PDO $pdo): ?array
+{
+    $token = kth_cookie_token();
+    if ($token === null) {
+        return null;
+    }
+    $stmt = $pdo->prepare(
+        'SELECT a.id, a.username, a.display_name
+         FROM thread_sessions s
+         JOIN thread_accounts a ON a.id = s.account_id
+         WHERE s.token_hash = ? AND s.expires_at > ?'
+    );
+    $stmt->execute([hash('sha256', $token), gmdate('c')]);
+    $row = $stmt->fetch();
+    if (!is_array($row)) {
+        return null;
+    }
+    return kth_public_account($row);
+}
+
+/** @return array{id: string, username: string, displayName: string}|null */
+function kth_require_student(PDO $pdo): ?array
+{
+    $account = kth_current_account($pdo);
+    if ($account === null) {
+        return null;
+    }
+    kth_claim_sample_for_test($pdo, $account);
+    return $account;
+}
+
+/** @return array{id: string, username: string, displayName: string}|null */
+function kth_add_account(PDO $pdo, string $username, string $password, string $displayName): ?array
+{
+    $hash = password_hash($password, PASSWORD_DEFAULT);
+    if (!is_string($hash) || $hash === '') {
+        throw new RuntimeException('password hash failed');
+    }
+    $id = bin2hex(random_bytes(16));
+    $stmt = $pdo->prepare(
+        'INSERT INTO thread_accounts (id, username, password_hash, display_name, created_at)
+         VALUES (?, ?, ?, ?, ?)'
+    );
+    try {
+        $stmt->execute([$id, $username, $hash, $displayName, gmdate('c')]);
+    } catch (PDOException $error) {
+        if (str_contains($error->getMessage(), 'UNIQUE')) {
+            return null;
+        }
+        throw $error;
+    }
+    return [
+        'id' => $id,
+        'username' => $username,
+        'displayName' => $displayName,
+    ];
+}
+
+/** @param array<string, mixed> $source */
+function kth_role_is_teacher(array $source): bool
+{
+    return ($source['role'] ?? null) === 'teacher';
 }
 
 function kth_clip(mixed $value, int $max): string
@@ -159,6 +536,35 @@ function kth_id(mixed $value): ?string
     return $value;
 }
 
+function kth_username(mixed $value): ?string
+{
+    if (!is_string($value)) {
+        return null;
+    }
+    $name = trim($value);
+    if (!preg_match('/^[A-Za-z0-9._-]{2,40}$/', $name)) {
+        return null;
+    }
+    return $name;
+}
+
+function kth_password(mixed $value): ?string
+{
+    if (!is_string($value) || $value === '' || strlen($value) > 200 || str_contains($value, "\0")) {
+        return null;
+    }
+    return $value;
+}
+
+function kth_display_name(mixed $value, string $username): string
+{
+    if (!is_string($value)) {
+        return $username;
+    }
+    $name = kth_clip($value, 80);
+    return $name === '' ? $username : $name;
+}
+
 function kth_time(mixed $value): string
 {
     if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/', $value)) {
@@ -185,14 +591,6 @@ function kth_image(mixed $value): ?string
     }
     $meta = substr($value, 0, $comma);
     if (!str_contains($meta, ';base64')) {
-        return null;
-    }
-    return $value;
-}
-
-function kth_test_prefix(mixed $value): ?string
-{
-    if (!is_string($value) || !preg_match('/^test-[A-Za-z0-9_-]{0,60}$/', $value)) {
         return null;
     }
     return $value;
@@ -246,8 +644,11 @@ function kth_parse_post(mixed $post, bool $withComment): ?array
 }
 
 /** @param array{id: string, image: string, fileName: string, text: string, createdAt: string, comment: ?string, commentAt: ?string} $fields */
-function kth_insert_post(PDO $pdo, string $sessionId, array $fields): void
+function kth_insert_post(PDO $pdo, string $sessionId, string $studentId, array $fields): void
 {
+    if (kth_blocked_post($fields['id'])) {
+        return;
+    }
     $stmt = $pdo->prepare(
         'INSERT OR IGNORE INTO thread_posts (
             id, student_id, session_id, image_data, file_name, text, created_at, teacher_comment, teacher_comment_at
@@ -255,7 +656,7 @@ function kth_insert_post(PDO $pdo, string $sessionId, array $fields): void
     );
     $stmt->execute([
         $fields['id'],
-        KTH_STUDENT_ID,
+        $studentId,
         $sessionId,
         $fields['image'],
         $fields['fileName'],
@@ -266,16 +667,16 @@ function kth_insert_post(PDO $pdo, string $sessionId, array $fields): void
     ]);
 }
 
-function kth_post_exists(PDO $pdo, string $sessionId, string $id): bool
+function kth_post_exists(PDO $pdo, string $sessionId, string $studentId, string $id): bool
 {
     $stmt = $pdo->prepare(
         'SELECT 1 FROM thread_posts WHERE id = ? AND student_id = ? AND session_id = ?'
     );
-    $stmt->execute([$id, KTH_STUDENT_ID, $sessionId]);
+    $stmt->execute([$id, $studentId, $sessionId]);
     return $stmt->fetchColumn() !== false;
 }
 
-function kth_latest_id(PDO $pdo, string $sessionId): ?string
+function kth_latest_id(PDO $pdo, string $sessionId, string $studentId): ?string
 {
     $stmt = $pdo->prepare(
         'SELECT id FROM thread_posts
@@ -283,14 +684,14 @@ function kth_latest_id(PDO $pdo, string $sessionId): ?string
          ORDER BY created_at DESC, id DESC
          LIMIT 1'
     );
-    $stmt->execute([KTH_STUDENT_ID, $sessionId]);
+    $stmt->execute([$studentId, $sessionId]);
     $id = $stmt->fetchColumn();
     return is_string($id) ? $id : null;
 }
 
-function kth_save_comment(PDO $pdo, string $sessionId, string $postId, string $comment): bool
+function kth_save_comment(PDO $pdo, string $sessionId, string $studentId, string $postId, string $comment): bool
 {
-    if (!kth_post_exists($pdo, $sessionId, $postId)) {
+    if (!kth_post_exists($pdo, $sessionId, $studentId, $postId)) {
         return false;
     }
     $stmt = $pdo->prepare(
@@ -298,12 +699,18 @@ function kth_save_comment(PDO $pdo, string $sessionId, string $postId, string $c
          SET teacher_comment = ?, teacher_comment_at = ?
          WHERE id = ? AND student_id = ? AND session_id = ?'
     );
-    $stmt->execute([$comment, gmdate('c'), $postId, KTH_STUDENT_ID, $sessionId]);
+    $stmt->execute([$comment, gmdate('c'), $postId, $studentId, $sessionId]);
     return true;
 }
 
-function kth_apply_grade(PDO $pdo, string $sessionId, string $status, string $comment, ?string $postId): void
-{
+function kth_apply_grade(
+    PDO $pdo,
+    string $sessionId,
+    string $studentId,
+    string $status,
+    string $comment,
+    ?string $postId
+): void {
     $pdo->beginTransaction();
     try {
         $stmt = $pdo->prepare(
@@ -313,14 +720,15 @@ function kth_apply_grade(PDO $pdo, string $sessionId, string $status, string $co
                 status = excluded.status,
                 graded_at = excluded.graded_at'
         );
-        $stmt->execute([KTH_STUDENT_ID, $sessionId, $status, gmdate('c')]);
+        $stmt->execute([$studentId, $sessionId, $status, gmdate('c')]);
+        $comment = trim($comment);
         if ($comment !== '') {
             $target = $postId;
-            if ($target === null || !kth_post_exists($pdo, $sessionId, $target)) {
-                $target = kth_latest_id($pdo, $sessionId);
+            if ($target === null || !kth_post_exists($pdo, $sessionId, $studentId, $target)) {
+                $target = kth_latest_id($pdo, $sessionId, $studentId);
             }
             if ($target !== null) {
-                kth_save_comment($pdo, $sessionId, $target, $comment);
+                kth_save_comment($pdo, $sessionId, $studentId, $target, $comment);
             }
         }
         $pdo->commit();
@@ -332,18 +740,8 @@ function kth_apply_grade(PDO $pdo, string $sessionId, string $status, string $co
     }
 }
 
-function kth_delete_test(PDO $pdo, string $sessionId, string $prefix): void
-{
-    $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $prefix);
-    $stmt = $pdo->prepare(
-        "DELETE FROM thread_posts
-         WHERE student_id = ? AND session_id = ? AND id LIKE ? ESCAPE '\\'"
-    );
-    $stmt->execute([KTH_STUDENT_ID, $sessionId, $escaped . '%']);
-}
-
-/** @return array<string, mixed> */
-function kth_load(PDO $pdo, string $sessionId): array
+/** @return array{posts: array<int, array<string, mixed>>, grade: ?array{status: string, gradedAt: string}} */
+function kth_thread_for_student(PDO $pdo, string $sessionId, string $studentId): array
 {
     $stmt = $pdo->prepare(
         'SELECT id, image_data, file_name, text, created_at, teacher_comment, teacher_comment_at
@@ -351,7 +749,7 @@ function kth_load(PDO $pdo, string $sessionId): array
          WHERE student_id = ? AND session_id = ?
          ORDER BY created_at ASC, id ASC'
     );
-    $stmt->execute([KTH_STUDENT_ID, $sessionId]);
+    $stmt->execute([$studentId, $sessionId]);
     $posts = [];
     foreach ($stmt->fetchAll() as $row) {
         if (!is_array($row)) {
@@ -374,7 +772,7 @@ function kth_load(PDO $pdo, string $sessionId): array
     $gradeStmt = $pdo->prepare(
         'SELECT status, graded_at FROM thread_grades WHERE student_id = ? AND session_id = ?'
     );
-    $gradeStmt->execute([KTH_STUDENT_ID, $sessionId]);
+    $gradeStmt->execute([$studentId, $sessionId]);
     $gradeRow = $gradeStmt->fetch();
     $grade = null;
     if (is_array($gradeRow)) {
@@ -387,10 +785,51 @@ function kth_load(PDO $pdo, string $sessionId): array
         }
     }
     return [
-        'student' => kth_student(),
-        'sessionId' => $sessionId,
         'posts' => $posts,
         'grade' => $grade,
+    ];
+}
+
+/**
+ * @param array{id: string, username: string, displayName: string} $account
+ * @return array<string, mixed>
+ */
+function kth_load(PDO $pdo, string $sessionId, array $account): array
+{
+    $body = kth_thread_for_student($pdo, $sessionId, $account['id']);
+    return [
+        'student' => kth_public_account($account),
+        'sessionId' => $sessionId,
+        'posts' => $body['posts'],
+        'grade' => $body['grade'],
+    ];
+}
+
+/** @return array<string, mixed> */
+function kth_load_all(PDO $pdo, string $sessionId): array
+{
+    $stmt = $pdo->query(
+        'SELECT id, username, display_name
+         FROM thread_accounts
+         ORDER BY username COLLATE NOCASE, id'
+    );
+    $students = [];
+    $rows = $stmt === false ? [] : $stmt->fetchAll();
+    foreach ($rows as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+        $account = kth_public_account($row);
+        $body = kth_thread_for_student($pdo, $sessionId, $account['id']);
+        $students[] = [
+            'student' => $account,
+            'posts' => $body['posts'],
+            'grade' => $body['grade'],
+        ];
+    }
+    return [
+        'sessionId' => $sessionId,
+        'students' => $students,
     ];
 }
 
@@ -402,6 +841,195 @@ function kth_read_body(): ?array
     }
     $body = json_decode($raw, true);
     return is_array($body) ? $body : null;
+}
+
+/** @param array<string, mixed> $query @param array<string, mixed>|null $body @return array{0:int,1:array<string,mixed>} */
+function kth_dispatch(PDO $pdo, string $method, array $query, ?array $body): array
+{
+    if ($method === 'GET') {
+        return kth_dispatch_get($pdo, $query);
+    }
+    if ($method !== 'POST') {
+        return kth_result(405, ['error' => 'method']);
+    }
+    if ($body === null) {
+        return kth_result(400, ['error' => 'body']);
+    }
+    return kth_dispatch_post($pdo, $body);
+}
+
+/** @param array<string, mixed> $query @return array{0:int,1:array<string,mixed>} */
+function kth_dispatch_get(PDO $pdo, array $query): array
+{
+    $action = $query['action'] ?? '';
+    $me = $query['me'] ?? '';
+    if ($action === 'me' || $me === '1') {
+        $account = kth_current_account($pdo);
+        if ($account !== null) {
+            kth_claim_sample_for_test($pdo, $account);
+        }
+        return kth_result(200, ['student' => $account]);
+    }
+    if ($action === 'all') {
+        if (!kth_role_is_teacher($query)) {
+            return kth_result(403, ['error' => 'role']);
+        }
+        $sessionId = kth_session_id($query['sessionId'] ?? null);
+        if ($sessionId === null) {
+            return kth_result(400, ['error' => 'session']);
+        }
+        return kth_result(200, kth_load_all($pdo, $sessionId));
+    }
+    $sessionId = kth_session_id($query['sessionId'] ?? null);
+    if ($sessionId === null) {
+        return kth_result(400, ['error' => 'session']);
+    }
+    $account = kth_require_student($pdo);
+    if ($account === null) {
+        return kth_result(401, ['error' => 'login_required']);
+    }
+    return kth_result(200, kth_load($pdo, $sessionId, $account));
+}
+
+/** @param array<string, mixed> $body @return array{0:int,1:array<string,mixed>} */
+function kth_dispatch_post(PDO $pdo, array $body): array
+{
+    $action = $body['action'] ?? '';
+    if ($action === 'login') {
+        $username = kth_username($body['username'] ?? null);
+        $password = kth_password($body['password'] ?? null);
+        if ($username === null || $password === null) {
+            return kth_result(401, ['error' => 'invalid']);
+        }
+        $account = kth_login_account($pdo, $username, $password);
+        if ($account === null) {
+            return kth_result(401, ['error' => 'invalid']);
+        }
+        kth_start_session($pdo, $account['id']);
+        kth_claim_sample_for_test($pdo, $account);
+        return kth_result(200, ['student' => $account]);
+    }
+    if ($action === 'logout') {
+        kth_logout($pdo);
+        return kth_result(200, ['ok' => true]);
+    }
+    if ($action === 'addStudent') {
+        if (!kth_role_is_teacher($body)) {
+            return kth_result(403, ['error' => 'role']);
+        }
+        $username = kth_username($body['username'] ?? null);
+        if ($username === null) {
+            return kth_result(400, ['error' => 'username']);
+        }
+        $password = kth_password($body['password'] ?? null);
+        if ($password === null) {
+            return kth_result(400, ['error' => 'password']);
+        }
+        $created = kth_add_account(
+            $pdo,
+            $username,
+            $password,
+            kth_display_name($body['displayName'] ?? null, $username)
+        );
+        if ($created === null) {
+            return kth_result(409, ['error' => 'username_taken']);
+        }
+        return kth_result(200, ['student' => $created]);
+    }
+    $sessionId = kth_session_id($body['sessionId'] ?? null);
+    if ($sessionId === null) {
+        return kth_result(400, ['error' => 'session']);
+    }
+    if ($action === 'add' || $action === 'import') {
+        $account = kth_require_student($pdo);
+        if ($account === null) {
+            return kth_result(401, ['error' => 'login_required']);
+        }
+        if ($action === 'add') {
+            $fields = kth_parse_post($body['post'] ?? null, false);
+            if ($fields === null) {
+                return kth_result(400, ['error' => 'image']);
+            }
+            kth_insert_post($pdo, $sessionId, $account['id'], $fields);
+            return kth_result(200, kth_load($pdo, $sessionId, $account));
+        }
+        $posts = $body['posts'] ?? null;
+        if (!is_array($posts) || count($posts) > 40) {
+            return kth_result(400, ['error' => 'post']);
+        }
+        $parsed = [];
+        foreach ($posts as $post) {
+            $fields = kth_parse_post($post, true);
+            if ($fields === null) {
+                return kth_result(400, ['error' => 'image']);
+            }
+            $parsed[] = $fields;
+        }
+        $pdo->beginTransaction();
+        try {
+            foreach ($parsed as $fields) {
+                kth_insert_post($pdo, $sessionId, $account['id'], $fields);
+            }
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+        return kth_result(200, kth_load($pdo, $sessionId, $account));
+    }
+    if ($action === 'comment' || $action === 'grade') {
+        if (!kth_role_is_teacher($body)) {
+            return kth_result(403, ['error' => 'role']);
+        }
+        $studentId = kth_id($body['studentId'] ?? null);
+        if ($studentId === null) {
+            return kth_result(400, ['error' => 'student']);
+        }
+        $account = kth_account_by_id($pdo, $studentId);
+        if ($account === null) {
+            return kth_result(404, ['error' => 'student']);
+        }
+        if ($action === 'comment') {
+            $postId = kth_id($body['postId'] ?? null);
+            if ($postId === null) {
+                return kth_result(400, ['error' => 'post']);
+            }
+            if (!isset($body['comment']) || !is_string($body['comment'])) {
+                return kth_result(400, ['error' => 'comment']);
+            }
+            $comment = kth_clip($body['comment'], 2000);
+            if ($comment === '') {
+                return kth_result(400, ['error' => 'comment']);
+            }
+            if (!kth_save_comment($pdo, $sessionId, $account['id'], $postId, $comment)) {
+                return kth_result(404, ['error' => 'post']);
+            }
+            return kth_result(200, kth_load($pdo, $sessionId, $account));
+        }
+        $status = $body['status'] ?? '';
+        if ($status !== 'pass' && $status !== 'fail') {
+            return kth_result(400, ['error' => 'grade']);
+        }
+        $comment = '';
+        if (array_key_exists('comment', $body) && $body['comment'] !== null) {
+            if (!is_string($body['comment'])) {
+                return kth_result(400, ['error' => 'comment']);
+            }
+            $comment = kth_clip($body['comment'], 2000);
+        }
+        $postId = null;
+        if (array_key_exists('postId', $body) && $body['postId'] !== null && $body['postId'] !== '') {
+            $postId = kth_id($body['postId']);
+            if ($postId === null) {
+                return kth_result(400, ['error' => 'post']);
+            }
+        }
+        kth_apply_grade($pdo, $sessionId, $account['id'], $status, $comment, $postId);
+        return kth_result(200, kth_load($pdo, $sessionId, $account));
+    }
+    return kth_result(400, ['error' => 'action']);
 }
 
 function kth_handle(): void
@@ -417,131 +1045,17 @@ function kth_handle(): void
         kth_json(503, ['error' => 'unavailable']);
         return;
     }
-    kth_login_cookie();
     try {
-        if ($method === 'GET') {
-            $sessionId = kth_session_id($_GET['sessionId'] ?? null);
-            if ($sessionId === null) {
-                kth_json(400, ['error' => 'session']);
+        $body = null;
+        if ($method === 'POST') {
+            $body = kth_read_body();
+            if ($body === null) {
+                kth_json(400, ['error' => 'body']);
                 return;
             }
-            kth_json(200, kth_load($pdo, $sessionId));
-            return;
         }
-        if ($method !== 'POST') {
-            kth_json(405, ['error' => 'method']);
-            return;
-        }
-        $body = kth_read_body();
-        if ($body === null) {
-            kth_json(400, ['error' => 'body']);
-            return;
-        }
-        $sessionId = kth_session_id($body['sessionId'] ?? null);
-        if ($sessionId === null) {
-            kth_json(400, ['error' => 'session']);
-            return;
-        }
-        $action = $body['action'] ?? '';
-        if ($action === 'add') {
-            $fields = kth_parse_post($body['post'] ?? null, false);
-            if ($fields === null) {
-                kth_json(400, ['error' => 'image']);
-                return;
-            }
-            kth_insert_post($pdo, $sessionId, $fields);
-            kth_json(200, kth_load($pdo, $sessionId));
-            return;
-        }
-        if ($action === 'import') {
-            $posts = $body['posts'] ?? null;
-            if (!is_array($posts) || count($posts) > 40) {
-                kth_json(400, ['error' => 'post']);
-                return;
-            }
-            $parsed = [];
-            foreach ($posts as $post) {
-                $fields = kth_parse_post($post, true);
-                if ($fields === null) {
-                    kth_json(400, ['error' => 'image']);
-                    return;
-                }
-                $parsed[] = $fields;
-            }
-            $pdo->beginTransaction();
-            try {
-                foreach ($parsed as $fields) {
-                    kth_insert_post($pdo, $sessionId, $fields);
-                }
-                $pdo->commit();
-            } catch (Throwable $error) {
-                if ($pdo->inTransaction()) {
-                    $pdo->rollBack();
-                }
-                throw $error;
-            }
-            kth_json(200, kth_load($pdo, $sessionId));
-            return;
-        }
-        if ($action === 'comment') {
-            $postId = kth_id($body['postId'] ?? null);
-            if ($postId === null) {
-                kth_json(400, ['error' => 'post']);
-                return;
-            }
-            if (!isset($body['comment']) || !is_string($body['comment'])) {
-                kth_json(400, ['error' => 'comment']);
-                return;
-            }
-            $comment = kth_clip($body['comment'], 2000);
-            if ($comment === '') {
-                kth_json(400, ['error' => 'comment']);
-                return;
-            }
-            if (!kth_save_comment($pdo, $sessionId, $postId, $comment)) {
-                kth_json(404, ['error' => 'post']);
-                return;
-            }
-            kth_json(200, kth_load($pdo, $sessionId));
-            return;
-        }
-        if ($action === 'grade') {
-            $status = $body['status'] ?? '';
-            if ($status !== 'pass' && $status !== 'fail') {
-                kth_json(400, ['error' => 'grade']);
-                return;
-            }
-            $comment = '';
-            if (array_key_exists('comment', $body) && $body['comment'] !== null) {
-                if (!is_string($body['comment'])) {
-                    kth_json(400, ['error' => 'comment']);
-                    return;
-                }
-                $comment = kth_clip($body['comment'], 2000);
-            }
-            $postId = null;
-            if (array_key_exists('postId', $body) && $body['postId'] !== null && $body['postId'] !== '') {
-                $postId = kth_id($body['postId']);
-                if ($postId === null) {
-                    kth_json(400, ['error' => 'post']);
-                    return;
-                }
-            }
-            kth_apply_grade($pdo, $sessionId, $status, $comment, $postId);
-            kth_json(200, kth_load($pdo, $sessionId));
-            return;
-        }
-        if ($action === 'deleteTest') {
-            $prefix = kth_test_prefix($body['prefix'] ?? null);
-            if ($prefix === null) {
-                kth_json(400, ['error' => 'prefix']);
-                return;
-            }
-            kth_delete_test($pdo, $sessionId, $prefix);
-            kth_json(200, kth_load($pdo, $sessionId));
-            return;
-        }
-        kth_json(400, ['error' => 'action']);
+        [$status, $payload] = kth_dispatch($pdo, is_string($method) ? $method : 'GET', $_GET, $body);
+        kth_json($status, $payload);
     } catch (Throwable $error) {
         kth_json(503, ['error' => 'unavailable']);
     }
@@ -558,27 +1072,165 @@ function kth_self_test(): int
     $path = sys_get_temp_dir() . '/kids-lms-thread-' . getmypid() . '.sqlite';
     putenv('KIDS_LMS_DB=' . $path);
     $image = 'data:image/png;base64,iVBORw0KGgo=';
+    unset($_COOKIE[KTH_THREAD_COOKIE]);
     try {
-        if (kth_session_id('session-2') !== 'session-2') {
-            return kth_fail('session');
+        $previousOrigin = $_SERVER['HTTP_ORIGIN'] ?? null;
+        $_SERVER['HTTP_ORIGIN'] = 'https://kids.arttutorhanoi.com';
+        if (!kth_origin_ok()) {
+            return kth_fail('origin site');
         }
-        if (kth_session_id('session-intro') !== 'session-intro') {
-            return kth_fail('session intro');
+        $_SERVER['HTTP_ORIGIN'] = 'https://evil.example';
+        if (kth_origin_ok()) {
+            return kth_fail('origin evil');
+        }
+        $_SERVER['HTTP_ORIGIN'] = 'http://localhost:3000';
+        if (!kth_origin_ok()) {
+            return kth_fail('origin local');
+        }
+        if ($previousOrigin === null) {
+            unset($_SERVER['HTTP_ORIGIN']);
+        } else {
+            $_SERVER['HTTP_ORIGIN'] = $previousOrigin;
+        }
+        if (kth_session_id('session-2') !== 'session-2' || kth_session_id('session-intro') !== 'session-intro') {
+            return kth_fail('session');
         }
         if (kth_session_id('nope') !== null || kth_session_id('session-2;drop') !== null) {
             return kth_fail('session rejected');
         }
-        if (kth_image('https://example.test/a.png') !== null) {
-            return kth_fail('image url');
+        if (kth_username('test') !== 'test' || kth_username('ab') !== 'ab' || kth_username('hoa.1_b') !== 'hoa.1_b') {
+            return kth_fail('username ok');
         }
-        if (kth_image($image) !== $image) {
-            return kth_fail('image ok');
+        if (kth_username('a') !== null || kth_username('bad name') !== null || kth_username('x@y') !== null) {
+            return kth_fail('username rejected');
+        }
+        if (kth_password('x') !== 'x' || kth_password('') !== null) {
+            return kth_fail('password');
+        }
+        if (kth_image('https://example.test/a.png') !== null || kth_image($image) !== $image) {
+            return kth_fail('image');
         }
         $tooBig = 'data:image/png;base64,' . str_repeat('A', KTH_IMAGE_MAX);
         if (kth_image($tooBig) !== null) {
             return kth_fail('image size');
         }
+
         $pdo = kth_db();
+        if (!kth_migration_applied($pdo, KTH_CLEANUP_MIGRATION)) {
+            return kth_fail('cleanup marked');
+        }
+        $raw = $pdo->prepare(
+            'INSERT INTO thread_posts (
+                id, student_id, session_id, image_data, file_name, text, created_at, teacher_comment, teacher_comment_at
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL)'
+        );
+        $raw->execute([
+            'keep-real',
+            KTH_SAMPLE_STUDENT_ID,
+            'session-2',
+            $image,
+            'real.png',
+            'real work',
+            '2026-12-01T00:00:00+00:00',
+        ]);
+        $raw->execute([
+            KTH_TEST_POST_A,
+            KTH_SAMPLE_STUDENT_ID,
+            'session-2',
+            $image,
+            'a.png',
+            'TEST học sinh: bài 1 con hải ly',
+            '2026-12-16T05:00:00+00:00',
+        ]);
+        $raw->execute([
+            KTH_TEST_POST_B,
+            KTH_SAMPLE_STUDENT_ID,
+            'session-2',
+            $image,
+            'b.png',
+            'TEST học sinh: bài 2 sửa lại',
+            '2026-12-16T05:10:00+00:00',
+        ]);
+        $raw->execute([
+            'other-keep',
+            'pupil-1',
+            'session-2',
+            $image,
+            'p.png',
+            'pupil',
+            '2026-12-01T00:00:00+00:00',
+        ]);
+        $grade = $pdo->prepare(
+            'INSERT INTO thread_grades (student_id, session_id, status, graded_at) VALUES (?, ?, ?, ?)'
+        );
+        $grade->execute([KTH_SAMPLE_STUDENT_ID, 'session-2', 'fail', KTH_TEST_GRADE_AT]);
+        $grade->execute([KTH_SAMPLE_STUDENT_ID, 'session-3', 'pass', '2026-12-01T00:00:00+00:00']);
+        $grade->execute(['pupil-1', 'session-2', 'fail', KTH_TEST_GRADE_AT]);
+        $pdo->prepare('DELETE FROM kids_migrations WHERE name = ?')->execute([KTH_CLEANUP_MIGRATION]);
+        kth_cleanup_test_posts($pdo);
+        $left = $pdo->query('SELECT id FROM thread_posts')->fetchAll(PDO::FETCH_COLUMN);
+        if (!is_array($left) || in_array(KTH_TEST_POST_A, $left, true) || in_array(KTH_TEST_POST_B, $left, true)) {
+            return kth_fail('cleanup posts');
+        }
+        if (!in_array('keep-real', $left, true) || !in_array('other-keep', $left, true)) {
+            return kth_fail('cleanup kept');
+        }
+        $sampleGrade = $pdo->prepare(
+            'SELECT 1 FROM thread_grades WHERE student_id = ? AND session_id = ? AND graded_at = ?'
+        );
+        $sampleGrade->execute([KTH_SAMPLE_STUDENT_ID, 'session-2', KTH_TEST_GRADE_AT]);
+        if ($sampleGrade->fetchColumn() !== false) {
+            return kth_fail('cleanup grade');
+        }
+        $keptGrade = $pdo->prepare(
+            'SELECT status FROM thread_grades WHERE student_id = ? AND session_id = ?'
+        );
+        $keptGrade->execute([KTH_SAMPLE_STUDENT_ID, 'session-3']);
+        if ($keptGrade->fetchColumn() !== 'pass') {
+            return kth_fail('cleanup other grade');
+        }
+        $pupilGrade = $pdo->prepare(
+            'SELECT 1 FROM thread_grades WHERE student_id = ? AND session_id = ? AND graded_at = ?'
+        );
+        $pupilGrade->execute(['pupil-1', 'session-2', KTH_TEST_GRADE_AT]);
+        if ($pupilGrade->fetchColumn() === false) {
+            return kth_fail('cleanup other student');
+        }
+        $raw->execute([
+            KTH_TEST_POST_A,
+            KTH_SAMPLE_STUDENT_ID,
+            'session-3',
+            $image,
+            'a.png',
+            'stay',
+            '2026-12-02T00:00:00+00:00',
+        ]);
+        $pdo->prepare('DELETE FROM kids_migrations WHERE name = ?')->execute([KTH_CLEANUP_MIGRATION]);
+        kth_cleanup_test_posts($pdo);
+        $stay = $pdo->prepare('SELECT session_id FROM thread_posts WHERE id = ?');
+        $stay->execute([KTH_TEST_POST_A]);
+        if ($stay->fetchColumn() !== 'session-3') {
+            return kth_fail('cleanup session filter');
+        }
+        $pdo->prepare('DELETE FROM thread_posts WHERE id = ?')->execute([KTH_TEST_POST_A]);
+        $blocked = kth_parse_post([
+            'id' => KTH_TEST_POST_B,
+            'imageDataUrl' => $image,
+            'fileName' => 'b.png',
+            'text' => 'nope',
+            'createdAt' => '2026-12-16T05:10:00+00:00',
+        ], false);
+        if ($blocked === null) {
+            return kth_fail('parse blocked');
+        }
+        kth_insert_post($pdo, 'session-2', KTH_SAMPLE_STUDENT_ID, $blocked);
+        $blockedCount = $pdo->prepare('SELECT COUNT(*) FROM thread_posts WHERE id = ?');
+        $blockedCount->execute([KTH_TEST_POST_B]);
+        if ((int) $blockedCount->fetchColumn() !== 0) {
+            return kth_fail('insert blocked');
+        }
+
+        $pupil = ['id' => 'pupil-1', 'username' => 'pupil', 'displayName' => 'Pupil'];
         $first = kth_parse_post([
             'id' => 'post-a',
             'imageDataUrl' => $image,
@@ -589,8 +1241,8 @@ function kth_self_test(): int
         if ($first === null || strlen($first['text']) !== 500) {
             return kth_fail('clip');
         }
-        kth_insert_post($pdo, 'session-2', $first);
-        kth_insert_post($pdo, 'session-2', $first);
+        kth_insert_post($pdo, 'session-4', $pupil['id'], $first);
+        kth_insert_post($pdo, 'session-4', $pupil['id'], $first);
         $second = kth_parse_post([
             'id' => 'post-b',
             'imageDataUrl' => $image,
@@ -601,22 +1253,22 @@ function kth_self_test(): int
         if ($second === null) {
             return kth_fail('parse b');
         }
-        kth_insert_post($pdo, 'session-2', $second);
-        $loaded = kth_load($pdo, 'session-2');
+        kth_insert_post($pdo, 'session-4', $pupil['id'], $second);
+        $loaded = kth_load($pdo, 'session-4', $pupil);
         if (count($loaded['posts']) !== 2 || $loaded['posts'][0]['id'] !== 'post-a') {
             return kth_fail('order');
         }
         if ($loaded['grade'] !== null) {
             return kth_fail('grade empty');
         }
-        if (!kth_save_comment($pdo, 'session-2', 'post-a', 'Nhận xét')) {
+        if (!kth_save_comment($pdo, 'session-4', $pupil['id'], 'post-a', 'Nhận xét')) {
             return kth_fail('comment');
         }
-        if (kth_save_comment($pdo, 'session-2', 'missing', 'x')) {
+        if (kth_save_comment($pdo, 'session-4', $pupil['id'], 'missing', 'x')) {
             return kth_fail('comment missing');
         }
-        kth_apply_grade($pdo, 'session-2', 'pass', 'Đạt rồi', null);
-        $loaded = kth_load($pdo, 'session-2');
+        kth_apply_grade($pdo, 'session-4', $pupil['id'], 'pass', 'Đạt rồi', null);
+        $loaded = kth_load($pdo, 'session-4', $pupil);
         if (($loaded['grade']['status'] ?? '') !== 'pass') {
             return kth_fail('grade');
         }
@@ -626,8 +1278,8 @@ function kth_self_test(): int
         if (($loaded['posts'][0]['teacherComment'] ?? '') !== 'Nhận xét') {
             return kth_fail('kept comment');
         }
-        kth_apply_grade($pdo, 'session-2', 'fail', '   ', 'post-a');
-        $loaded = kth_load($pdo, 'session-2');
+        kth_apply_grade($pdo, 'session-4', $pupil['id'], 'fail', '   ', 'post-a');
+        $loaded = kth_load($pdo, 'session-4', $pupil);
         if (($loaded['grade']['status'] ?? '') !== 'fail') {
             return kth_fail('fail');
         }
@@ -645,9 +1297,9 @@ function kth_self_test(): int
         if ($overwrite === null) {
             return kth_fail('parse overwrite');
         }
-        kth_insert_post($pdo, 'session-2', $overwrite);
+        kth_insert_post($pdo, 'session-4', $pupil['id'], $overwrite);
         $imported = kth_parse_post([
-            'id' => 'test-new',
+            'id' => 'post-c',
             'imageDataUrl' => $image,
             'fileName' => 'n.png',
             'text' => 'imported',
@@ -657,35 +1309,203 @@ function kth_self_test(): int
         if ($imported === null) {
             return kth_fail('parse import');
         }
-        kth_insert_post($pdo, 'session-2', $imported);
-        $loaded = kth_load($pdo, 'session-2');
+        kth_insert_post($pdo, 'session-4', $pupil['id'], $imported);
+        $loaded = kth_load($pdo, 'session-4', $pupil);
         if (($loaded['posts'][0]['text'] ?? '') === 'changed' || ($loaded['posts'][0]['fileName'] ?? '') === 'changed.png') {
             return kth_fail('overwrite');
         }
         $found = false;
         foreach ($loaded['posts'] as $post) {
-            if ($post['id'] === 'test-new' && ($post['teacherComment'] ?? '') === 'from browser') {
+            if (is_array($post) && $post['id'] === 'post-c' && ($post['teacherComment'] ?? '') === 'from browser') {
                 $found = true;
             }
         }
         if (!$found) {
             return kth_fail('import');
         }
-        if (kth_test_prefix('nope-') !== null || kth_test_prefix('test') !== null || kth_test_prefix('test-%') !== null) {
-            return kth_fail('prefix');
+
+        [$status, $payload] = kth_dispatch($pdo, 'GET', ['sessionId' => 'session-2'], null);
+        if ($status !== 401 || ($payload['error'] ?? '') !== 'login_required') {
+            return kth_fail('login required');
         }
-        if (kth_test_prefix('test-') !== 'test-') {
-            return kth_fail('prefix ok');
+        [$status, $payload] = kth_dispatch($pdo, 'GET', ['action' => 'me'], null);
+        if ($status !== 200 || !array_key_exists('student', $payload) || $payload['student'] !== null) {
+            return kth_fail('me out');
         }
-        kth_delete_test($pdo, 'session-2', 'test-');
-        $loaded = kth_load($pdo, 'session-2');
-        if (count($loaded['posts']) !== 2) {
-            return kth_fail('delete kept');
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'login',
+            'username' => 'test',
+            'password' => 'nope',
+        ]);
+        if ($status !== 401 || ($payload['error'] ?? '') !== 'invalid' || isset($_COOKIE[KTH_THREAD_COOKIE])) {
+            return kth_fail('bad login');
         }
-        foreach ($loaded['posts'] as $post) {
-            if (strncmp((string) $post['id'], 'test-', 5) === 0) {
-                return kth_fail('delete');
+        if (isset($payload['password']) || isset($payload['password_hash'])) {
+            return kth_fail('password leaked');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'login',
+            'username' => 'Test',
+            'password' => 'test',
+        ]);
+        if ($status !== 200 || !is_array($payload['student'] ?? null)) {
+            return kth_fail('login');
+        }
+        $student = $payload['student'];
+        if (($student['username'] ?? '') !== 'test' || isset($student['password']) || isset($student['password_hash'])) {
+            return kth_fail('login shape');
+        }
+        $testId = (string) $student['id'];
+        $owner = $pdo->prepare('SELECT student_id FROM thread_posts WHERE id = ?');
+        $owner->execute(['keep-real']);
+        if ($owner->fetchColumn() !== $testId) {
+            return kth_fail('claim post');
+        }
+        $movedGrade = $pdo->prepare(
+            'SELECT student_id, status FROM thread_grades WHERE session_id = ?'
+        );
+        $movedGrade->execute(['session-3']);
+        $moved = $movedGrade->fetch();
+        if (!is_array($moved) || $moved['student_id'] !== $testId || $moved['status'] !== 'pass') {
+            return kth_fail('claim grade');
+        }
+        $trial = $pdo->prepare(
+            'SELECT 1 FROM thread_grades WHERE student_id = ? AND session_id = ?'
+        );
+        $trial->execute([$testId, 'session-2']);
+        if ($trial->fetchColumn() !== false) {
+            return kth_fail('trial grade moved');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'GET', ['sessionId' => 'session-2'], null);
+        if ($status !== 200 || !is_array($payload['posts'] ?? null)) {
+            return kth_fail('get thread');
+        }
+        $seenKeep = false;
+        foreach ($payload['posts'] as $post) {
+            if (!is_array($post)) {
+                continue;
             }
+            if ($post['id'] === 'other-keep' || $post['id'] === KTH_TEST_POST_A || $post['id'] === KTH_TEST_POST_B) {
+                return kth_fail('get isolated');
+            }
+            if ($post['id'] === 'keep-real') {
+                $seenKeep = true;
+            }
+        }
+        if (!$seenKeep) {
+            return kth_fail('get keep');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'deleteTest',
+            'sessionId' => 'session-2',
+            'prefix' => 'test-',
+        ]);
+        if ($status !== 400 || ($payload['error'] ?? '') !== 'action') {
+            return kth_fail('deleteTest locked');
+        }
+        $owner->execute(['keep-real']);
+        if ($owner->fetchColumn() !== $testId) {
+            return kth_fail('deleteTest removed');
+        }
+        [$status] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'add',
+            'sessionId' => 'session-2',
+            'post' => [
+                'id' => KTH_TEST_POST_A,
+                'imageDataUrl' => $image,
+                'fileName' => 'a.png',
+                'text' => 'back',
+                'createdAt' => '2026-12-16T05:00:00+00:00',
+            ],
+        ]);
+        if ($status !== 200) {
+            return kth_fail('add blocked status');
+        }
+        $blockedCount->execute([KTH_TEST_POST_A]);
+        if ((int) $blockedCount->fetchColumn() !== 0) {
+            return kth_fail('add blocked');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'addStudent',
+            'username' => 'hoa',
+            'password' => 'x',
+        ]);
+        if ($status !== 403) {
+            return kth_fail('add student role');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'addStudent',
+            'role' => 'teacher',
+            'username' => 'Test',
+            'password' => 'x',
+        ]);
+        if ($status !== 409 || ($payload['error'] ?? '') !== 'username_taken') {
+            return kth_fail('username taken');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'addStudent',
+            'role' => 'teacher',
+            'username' => 'h',
+            'password' => 'x',
+        ]);
+        if ($status !== 400 || ($payload['error'] ?? '') !== 'username') {
+            return kth_fail('username invalid');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'addStudent',
+            'role' => 'teacher',
+            'username' => 'hoa',
+            'password' => 'x',
+        ]);
+        if ($status !== 200 || ($payload['student']['username'] ?? '') !== 'hoa' || isset($payload['student']['password_hash'])) {
+            return kth_fail('add student');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'GET', [
+            'action' => 'all',
+            'sessionId' => 'session-2',
+            'role' => 'teacher',
+        ], null);
+        if ($status !== 200 || !is_array($payload['students'] ?? null)) {
+            return kth_fail('all');
+        }
+        $names = [];
+        foreach ($payload['students'] as $item) {
+            if (is_array($item) && is_array($item['student'] ?? null)) {
+                $names[] = $item['student']['username'];
+                if ($item['student']['username'] === 'hoa' && $item['posts'] !== []) {
+                    return kth_fail('hoa empty');
+                }
+            }
+        }
+        if (!in_array('test', $names, true) || !in_array('hoa', $names, true)) {
+            return kth_fail('all names');
+        }
+        $encoded = json_encode($payload);
+        if (!is_string($encoded) || str_contains($encoded, 'password_hash')) {
+            return kth_fail('all leaked');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'grade',
+            'role' => 'teacher',
+            'sessionId' => 'session-2',
+            'studentId' => $testId,
+            'status' => 'pass',
+            'comment' => 'Tốt',
+            'postId' => 'keep-real',
+        ]);
+        if ($status !== 200 || ($payload['grade']['status'] ?? '') !== 'pass') {
+            return kth_fail('teacher grade');
+        }
+        if (($payload['posts'][0]['teacherComment'] ?? '') !== 'Tốt') {
+            return kth_fail('teacher comment');
+        }
+        [$status] = kth_dispatch($pdo, 'POST', [], ['action' => 'logout']);
+        if ($status !== 200 || isset($_COOKIE[KTH_THREAD_COOKIE])) {
+            return kth_fail('logout');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'GET', ['sessionId' => 'session-2'], null);
+        if ($status !== 401) {
+            return kth_fail('logged out');
         }
         $tables = $pdo->query("SELECT name FROM sqlite_master WHERE type='table'")->fetchAll(PDO::FETCH_COLUMN);
         if (in_array('submissions', $tables, true)) {
@@ -694,10 +1514,13 @@ function kth_self_test(): int
         fwrite(STDOUT, "self-test ok\n");
         return 0;
     } catch (Throwable $error) {
-        fwrite(STDERR, "self-test failed\n");
+        fwrite(STDERR, 'self-test failed: ' . $error->getMessage() . "\n");
         return 1;
     } finally {
+        unset($_COOKIE[KTH_THREAD_COOKIE]);
         @unlink($path);
+        @unlink($path . '-wal');
+        @unlink($path . '-shm');
     }
 }
 
