@@ -8,13 +8,9 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Enqueue course assets once when a block will render.
- *
- * @param array<string, mixed> $config Front config for localize.
+ * Register the course stylesheet and script. Does not build the catalog.
  */
-function ath_c12_enqueue_assets( $config ) {
-	static $printed = null;
-
+function ath_c12_enqueue_handles() {
 	$css_path  = ATH_C12_DIR . 'assets/css/course.css';
 	$js_path   = ATH_C12_DIR . 'assets/js/course-roadmap.js';
 	$css_stamp = is_readable( $css_path ) ? (string) filemtime( $css_path ) : '';
@@ -36,6 +32,17 @@ function ath_c12_enqueue_assets( $config ) {
 		$js_ver,
 		true
 	);
+}
+
+/**
+ * Enqueue course assets once when a block will render.
+ *
+ * @param array<string, mixed> $config Front config for localize.
+ */
+function ath_c12_enqueue_assets( $config ) {
+	static $printed = null;
+
+	ath_c12_enqueue_handles();
 
 	$json = wp_json_encode( $config );
 	if ( null === $printed ) {

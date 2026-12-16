@@ -12,9 +12,11 @@ defined( 'ABSPATH' ) || exit;
  */
 function ath_c12_register_hooks() {
 	add_filter( 'the_content', 'ath_c12_prepend_to_content', 8 );
+	add_filter( 'the_content', 'ath_c12_defer_chartjs', 12 );
 	add_action( 'ath_course_12_render', 'ath_c12_do_render_action', 10, 2 );
 	add_filter( 'body_class', 'ath_c12_body_class' );
 	add_action( 'wp_enqueue_scripts', 'ath_c12_maybe_enqueue_on_singular', 20 );
+	add_action( 'wp_enqueue_scripts', 'ath_c12_dequeue_unused_student_css', 100 );
 }
 
 /**
@@ -28,7 +30,47 @@ function ath_c12_maybe_enqueue_on_singular() {
 	if ( $post_id < 1 || ! ath_c12_is_student_post( $post_id ) || ! ath_c12_is_enabled( $post_id ) ) {
 		return;
 	}
-	ath_c12_enqueue_assets( ath_c12_front_config( $post_id, ath_c12_resolve_role() ) );
+	// Styles and the script only. The block render attaches the catalog once.
+	ath_c12_enqueue_handles();
+}
+
+/**
+ * Drop Bluehost/Newfold utility CSS on student pages. The markup does not use it.
+ */
+function ath_c12_dequeue_unused_student_css() {
+	if ( ! is_singular( 'post' ) ) {
+		return;
+	}
+	$post_id = (int) get_queried_object_id();
+	if ( $post_id < 1 || ! ath_c12_is_student_post( $post_id ) || ! ath_c12_is_enabled( $post_id ) ) {
+		return;
+	}
+	wp_dequeue_style( 'nfd-wonder-blocks-utilities' );
+	wp_deregister_style( 'nfd-wonder-blocks-utilities' );
+	wp_dequeue_script( 'nfd-wonder-blocks-utilities' );
+	wp_deregister_script( 'nfd-wonder-blocks-utilities' );
+}
+
+/**
+ * The score chart boots on window load, so the library does not need to block parsing.
+ *
+ * @param string $content Post content.
+ * @return string
+ */
+function ath_c12_defer_chartjs( $content ) {
+	if ( ! is_singular( 'post' ) || ! in_the_loop() || ! is_main_query() ) {
+		return $content;
+	}
+	$post_id = (int) get_the_ID();
+	if ( $post_id < 1 || ! ath_c12_is_enabled( $post_id ) ) {
+		return $content;
+	}
+	return (string) preg_replace(
+		'#<script src="https://cdn\.jsdelivr\.net/npm/chart\.js"></script>#',
+		'<script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>',
+		$content,
+		1
+	);
 }
 
 /**
