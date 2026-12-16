@@ -90,6 +90,15 @@ export const uiCopy = {
   },
   chooseFile: { vi: "Chọn ảnh", en: "Choose image" },
   replaceFile: { vi: "Đổi ảnh", en: "Replace image" },
+  /** Session 2 only: optional idea note under the artwork upload button. */
+  session2IdeaLabel: {
+    vi: "Mô tả ý tưởng của em",
+    en: "Describe your idea",
+  },
+  session2IdeaPlaceholder: {
+    vi: "Ví dụ: Con hải ly đang xây đập trên dòng sông, giúp cả khu rừng có thêm nước.",
+    en: "Example: A beaver building a dam on the river so the whole forest gets more water.",
+  },
   waitingReview: { vi: "Đang chờ giáo viên xem", en: "Waiting for teacher review" },
   passed: { vi: "Đạt — buổi sau đã mở", en: "Pass — next session unlocked" },
   failed: { vi: "Chưa đạt — sửa và nộp lại", en: "Not yet — revise and resubmit" },

@@ -24,6 +24,9 @@ type Props = {
 };
 
 const SESSION1_ID = "session-1";
+const SESSION2_ID = "session-2";
+const SESSION2_IDEA_KEY = "kids-lms-session2-idea";
+const SESSION2_IDEA_MAX = 500;
 
 export function UploadPanel({ sessionId }: Props) {
   if (sessionId === SESSION1_ID) {
@@ -117,10 +120,60 @@ function ArtworkUploadPanel({ sessionId }: Props) {
         </div>
       )}
 
+      {sessionId === SESSION2_ID ? <Session2IdeaField /> : null}
+
       {role === "teacher" && !submission && (
         <p className="mt-4 text-sm text-[var(--muted)]">{t(uiCopy.teacherEmpty)}</p>
       )}
     </section>
+  );
+}
+
+function Session2IdeaField() {
+  const { t, role } = useAppUi();
+  const [idea, setIdea] = useState("");
+  const ideaId = "session-2-idea";
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(SESSION2_IDEA_KEY);
+      if (typeof saved === "string") {
+        setIdea(saved.slice(0, SESSION2_IDEA_MAX));
+      }
+    } catch {
+      /* ignore private mode / blocked storage */
+    }
+  }, []);
+
+  function onChange(value: string) {
+    const next = value.slice(0, SESSION2_IDEA_MAX);
+    setIdea(next);
+    try {
+      localStorage.setItem(SESSION2_IDEA_KEY, next);
+    } catch {
+      /* ignore private mode / blocked storage */
+    }
+  }
+
+  return (
+    <div className="mt-4">
+      <label htmlFor={ideaId} className="block text-xs font-semibold text-[var(--navy)]">
+        {t(uiCopy.session2IdeaLabel)}
+      </label>
+      <textarea
+        id={ideaId}
+        rows={3}
+        maxLength={SESSION2_IDEA_MAX}
+        value={idea}
+        readOnly={role === "teacher"}
+        placeholder={t(uiCopy.session2IdeaPlaceholder)}
+        onChange={(event) => onChange(event.target.value)}
+        className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
+      />
+      <p className="mt-1 text-right text-xs text-[var(--muted)]">
+        {idea.length}/{SESSION2_IDEA_MAX}
+      </p>
+    </div>
   );
 }
 
