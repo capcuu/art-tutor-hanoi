@@ -1,5 +1,4 @@
 import type { ArtworkExample, LocalizedString, SessionContent } from "./types";
-import { winningGallery } from "./gallery";
 import { artworkUrl, beaverDemoVideo, introVideoUrl } from "./media";
 
 export const courseMeta = {
@@ -68,7 +67,7 @@ export const uiCopy = {
   introVideo: { vi: "Video hướng dẫn", en: "Intro video" },
   theory: { vi: "Lý thuyết", en: "Theory" },
   examples: { vi: "Ví dụ theo nhóm tuổi", en: "Examples by age group" },
-  artworks: { vi: "Tranh mẫu / thắng cuộc", en: "Sample / winning artworks" },
+  artworks: { vi: "Tranh mẫu", en: "Sample artwork" },
   exercise: { vi: "Bài tập", en: "Exercise" },
   difficulty: { vi: "Độ khó", en: "Difficulty" },
   upload: { vi: "Nộp bài", en: "Submit artwork" },
@@ -461,7 +460,6 @@ export const session6TeacherReviewCopy = {
   } satisfies LocalizedString,
 };
 
-/** Session 2 sample artworks: full individual winning gallery, age-filterable. */
 const session2CarsonXu: ArtworkExample = {
   url: artworkUrl("2026/04/1st-place-2428.Carson-Xu.jpeg"),
   alt: {
@@ -489,18 +487,6 @@ const session2ElaineFan: ArtworkExample = {
     en: "Simple shapes can still tell the species–environment relationship.",
   },
 };
-
-const session2SampleArtworks: ArtworkExample[] = winningGallery.map((item) => {
-  if (item.id === "gc-1st-12-16") return session2CarsonXu;
-  if (item.id === "gc-3rd-4-7") return session2ElaineFan;
-  return {
-    url: item.src,
-    ageGroup: item.ageGroup,
-    alt: { vi: item.awardVi, en: item.awardEn },
-    credit: item.credit,
-    note: { vi: item.studyTipVi, en: item.studyTipEn },
-  };
-});
 
 export const sessions: SessionContent[] = [
   {
@@ -751,7 +737,7 @@ export const sessions: SessionContent[] = [
         en: "Subject, content, and environment tied to session 1; no fur or scales yet.",
       },
     },
-    artworks: session2SampleArtworks,
+    artworks: [session2CarsonXu, session2ElaineFan],
   },
   {
     id: "session-3",
