@@ -129,7 +129,7 @@ function ath_c12_get_mode( $post_id ) {
  * @return array<int, array<string, string>>
  */
 /**
- * Lesson ids. Course002013 stays cased; older ids stay lowercase keys.
+ * Lesson ids. Plain numbers stay as they are. A Course###### id keeps its casing.
  *
  * @param mixed $id Raw id.
  * @return string
