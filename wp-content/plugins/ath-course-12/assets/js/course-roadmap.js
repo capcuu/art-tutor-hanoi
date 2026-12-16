@@ -654,26 +654,29 @@
   }
 
   function kidsBankMatchesCurriculum(list) {
-    var kids = [];
+    var have = {};
     list.forEach(function (lesson) {
-      if (isKidsBankCard(lesson)) kids.push(lesson);
+      var id = String(lesson && lesson.id || "");
+      if (/^a\d+$/.test(id)) have[id] = true;
     });
-    if (kids.length !== KIDS_LESSONS.length) return false;
     var i;
     for (i = 0; i < KIDS_LESSONS.length; i++) {
-      if (kids[i].id !== KIDS_LESSONS[i].id || kids[i].name !== KIDS_LESSONS[i].name) return false;
+      if (!have[KIDS_LESSONS[i].id]) return false;
     }
     return true;
   }
 
   function ensureKidsCurriculum() {
     if (kidsBankMatchesCurriculum(templates)) return false;
-    var kept = [];
-    templates.forEach(function (lesson) {
-      if (!isKidsBankCard(lesson)) kept.push(lesson);
+    var have = {};
+    templates.forEach(function (lesson) { have[String(lesson.id)] = true; });
+    var added = false;
+    course2.forEach(function (lesson) {
+      if (have[lesson.id]) return;
+      templates.push(cloneLesson(lesson));
+      added = true;
     });
-    course2.forEach(function (lesson) { kept.push(cloneLesson(lesson)); });
-    templates = kept;
+    if (!added) return false;
     rebuildCatalog();
     return true;
   }
