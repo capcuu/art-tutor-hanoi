@@ -7,6 +7,10 @@ if (!process.env.NEXT_PUBLIC_UNLOCK_ALL) {
 }
 
 const nextConfig: NextConfig = {
+  // Stable id so unchanged pages export byte-for-byte across builds.
+  generateBuildId: async () => "kids-lms",
+  // One worker so <head> metadata order is deterministic across builds.
+  experimental: { cpus: 1 },
   // Prototype uses client localStorage gates; keep classic App Router behavior.
   cacheComponents: false,
   // Static export for kids.arttutorhanoi.com (Bluehost Apache, no Node).
