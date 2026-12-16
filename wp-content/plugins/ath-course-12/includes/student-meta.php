@@ -128,6 +128,23 @@ function ath_c12_get_mode( $post_id ) {
  * @param mixed $slots Raw slots.
  * @return array<int, array<string, string>>
  */
+/**
+ * Lesson ids. Course002013 stays cased; older ids stay lowercase keys.
+ *
+ * @param mixed $id Raw id.
+ * @return string
+ */
+function ath_c12_sanitize_lesson_id( $id ) {
+	$id = trim( (string) $id );
+	if ( preg_match( '/^Course\d{6,}$/', $id ) ) {
+		return $id;
+	}
+	if ( preg_match( '/^course(\d{6,})$/i', $id, $match ) ) {
+		return 'Course' . $match[1];
+	}
+	return sanitize_key( $id );
+}
+
 function ath_c12_sanitize_active_slots( $slots ) {
 	if ( ! is_array( $slots ) ) {
 		return array();
@@ -139,9 +156,9 @@ function ath_c12_sanitize_active_slots( $slots ) {
 		}
 		$lesson_id = '';
 		if ( isset( $row['lessonId'] ) ) {
-			$lesson_id = sanitize_key( (string) $row['lessonId'] );
+			$lesson_id = ath_c12_sanitize_lesson_id( $row['lessonId'] );
 		} elseif ( isset( $row['id'] ) ) {
-			$lesson_id = sanitize_key( (string) $row['id'] );
+			$lesson_id = ath_c12_sanitize_lesson_id( $row['id'] );
 		}
 		if ( $lesson_id === '' ) {
 			continue;
@@ -236,7 +253,7 @@ function ath_c12_sanitize_guides( $guides ) {
 	}
 	$out = array();
 	foreach ( $guides as $lesson_id => $guide ) {
-		$id = sanitize_key( (string) $lesson_id );
+		$id = ath_c12_sanitize_lesson_id( $lesson_id );
 		if ( $id === '' || ! is_array( $guide ) ) {
 			continue;
 		}
@@ -320,7 +337,7 @@ function ath_c12_sanitize_bank( $templates ) {
 		if ( ! is_array( $row ) ) {
 			continue;
 		}
-		$id = isset( $row['id'] ) ? sanitize_key( (string) $row['id'] ) : '';
+		$id = isset( $row['id'] ) ? ath_c12_sanitize_lesson_id( $row['id'] ) : '';
 		if ( $id === '' ) {
 			continue;
 		}
@@ -685,7 +702,7 @@ function ath_c12_sanitize_reviews( $reviews ) {
 	}
 	$out = array();
 	foreach ( $reviews as $lesson_id => $review ) {
-		$id = sanitize_key( (string) $lesson_id );
+		$id = ath_c12_sanitize_lesson_id( $lesson_id );
 		if ( $id === '' || ! is_array( $review ) ) {
 			continue;
 		}

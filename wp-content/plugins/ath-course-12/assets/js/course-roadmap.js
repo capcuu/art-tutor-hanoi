@@ -554,6 +554,71 @@
     return "kids";
   }
 
+  // Sheet course codes. Known courses stay put if the list is reordered.
+  var COURSE_CODES = {
+    kids: "Course001",
+    "pencil-basic-1": "Course002"
+  };
+
+  function padNumber(n, width) {
+    var s = String(n);
+    while (s.length < width) s = "0" + s;
+    return s;
+  }
+
+  function courseCode(courseId) {
+    var id = String(courseId || "");
+    if (COURSE_CODES[id]) return COURSE_CODES[id];
+    var used = {};
+    var key;
+    for (key in COURSE_CODES) {
+      if (Object.prototype.hasOwnProperty.call(COURSE_CODES, key)) used[COURSE_CODES[key]] = true;
+    }
+    var n = 1;
+    var i;
+    for (i = 0; i < COURSES.length; i++) {
+      var cid = COURSES[i].id;
+      var code = COURSE_CODES[cid];
+      if (!code) {
+        do {
+          code = "Course" + padNumber(n, 3);
+          n += 1;
+        } while (used[code]);
+        COURSE_CODES[cid] = code;
+      }
+      used[code] = true;
+      if (cid === id) return code;
+    }
+    var extra;
+    do {
+      extra = "Course" + padNumber(n, 3);
+      n += 1;
+    } while (used[extra]);
+    return extra;
+  }
+
+  // Legacy kids a1–a12 and pencil 1–12 already occupy 001–012.
+  function lessonNumberInCourse(courseId, lessonId) {
+    var id = String(lessonId || "");
+    var prefixed = new RegExp("^" + courseCode(courseId) + "(\\d{3,})$").exec(id);
+    if (prefixed) return parseInt(prefixed[1], 10);
+    if (courseId === "pencil-basic-1" && /^\d+$/.test(id)) return parseInt(id, 10);
+    var kids = /^a(\d+)$/.exec(id);
+    if (courseId === "kids" && kids) return parseInt(kids[1], 10);
+    return 0;
+  }
+
+  function nextLessonId(courseId) {
+    var course = normalizeCourse(courseId, "");
+    var max = 0;
+    templates.forEach(function (t) {
+      if (normalizeCourse(t.course, t.id) !== course) return;
+      var n = lessonNumberInCourse(course, t.id);
+      if (n > max) max = n;
+    });
+    return courseCode(course) + padNumber(max + 1, 3);
+  }
+
   function loadBankSort() {
     try {
       var saved = localStorage.getItem(BANK_SORT_KEY);
@@ -1665,8 +1730,9 @@
   }
 
   function addBankTemplate(courseId) {
-    var id = nextId("tpl");
     var requested = courseId === "1" ? "" : courseId;
+    var course = normalizeCourse(requested, "");
+    var id = nextLessonId(course);
     var lesson = {
       id: id,
       name: "New session",
@@ -1674,7 +1740,7 @@
       goal: "",
       done: "",
       examples: [],
-      course: normalizeCourse(requested, id)
+      course: course
     };
     templates.push(lesson);
     catalog[id] = lesson;
@@ -1707,7 +1773,7 @@
     var id = String(lessonId);
     var source = catalog[id];
     if (!source) return null;
-    var newId = nextId("tpl");
+    var newId = nextLessonId(normalizeCourse(source.course, source.id));
     var lesson = cloneLesson(source);
     lesson.id = newId;
     lesson.name = uniqueBankTitle(source.name, "name");
