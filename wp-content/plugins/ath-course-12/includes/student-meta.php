@@ -583,31 +583,27 @@ function ath_c12_get_guides( $post_id ) {
 }
 
 /**
- * Whether the saved bank already has kids cards A1–A12 in order.
+ * Whether the saved bank already has a card for every kids id A1–A12.
+ *
+ * Name and order are the editor's. A renamed or reordered card is still current.
+ * Requiring the built-in title used to delete every kids card's goal, done, and pictures.
  *
  * @param array<int, array<string, mixed>> $templates Templates.
  * @return bool
  */
 function ath_c12_bank_kids_current( $templates ) {
-	$kids = array();
+	$ids = array();
 	foreach ( $templates as $row ) {
 		if ( ! is_array( $row ) ) {
 			continue;
 		}
-		$id     = isset( $row['id'] ) ? (string) $row['id'] : '';
-		$course = isset( $row['course'] ) ? (string) $row['course'] : '';
-		if ( 'kids' === $course || strpos( $id, 'c2-' ) === 0 || preg_match( '/^a\d+$/', $id ) ) {
-			$kids[] = $row;
+		$id = isset( $row['id'] ) ? (string) $row['id'] : '';
+		if ( preg_match( '/^a\d+$/', $id ) ) {
+			$ids[ $id ] = true;
 		}
 	}
-	$want = ath_c12_course2_lessons();
-	if ( count( $kids ) !== count( $want ) ) {
-		return false;
-	}
-	foreach ( $want as $i => $lesson ) {
-		$kid_id   = isset( $kids[ $i ]['id'] ) ? (string) $kids[ $i ]['id'] : '';
-		$kid_name = isset( $kids[ $i ]['name'] ) ? (string) $kids[ $i ]['name'] : '';
-		if ( $kid_id !== $lesson['id'] || $kid_name !== $lesson['name'] ) {
+	foreach ( ath_c12_course2_lessons() as $lesson ) {
+		if ( empty( $ids[ $lesson['id'] ] ) ) {
 			return false;
 		}
 	}
@@ -615,25 +611,37 @@ function ath_c12_bank_kids_current( $templates ) {
 }
 
 /**
- * Drop saved kids cards and append the A1–A12 curriculum. Pencil basic 1 stays.
+ * Keep saved A1–A12 cards. Add a curriculum card only for an id that is missing.
+ * Pencil basic 1 stays. Old c2- kids rows are left out.
  *
  * @param array<int, array<string, mixed>> $templates Templates.
  * @return array<int, array<string, mixed>>
  */
 function ath_c12_replace_kids_bank( $templates ) {
-	$kept = array();
+	$kept  = array();
+	$by_id = array();
 	foreach ( $templates as $row ) {
 		if ( ! is_array( $row ) ) {
 			continue;
 		}
 		$id     = isset( $row['id'] ) ? (string) $row['id'] : '';
 		$course = isset( $row['course'] ) ? (string) $row['course'] : '';
-		if ( 'kids' === $course || strpos( $id, 'c2-' ) === 0 || preg_match( '/^a\d+$/', $id ) ) {
+		if ( preg_match( '/^a\d+$/', $id ) ) {
+			if ( ! isset( $by_id[ $id ] ) ) {
+				$by_id[ $id ] = $row;
+			}
+			continue;
+		}
+		if ( 'kids' === $course || strpos( $id, 'c2-' ) === 0 ) {
 			continue;
 		}
 		$kept[] = $row;
 	}
-	return array_merge( $kept, ath_c12_course2_lessons() );
+	foreach ( ath_c12_course2_lessons() as $lesson ) {
+		$id = $lesson['id'];
+		$kept[] = isset( $by_id[ $id ] ) ? $by_id[ $id ] : $lesson;
+	}
+	return $kept;
 }
 
 /**

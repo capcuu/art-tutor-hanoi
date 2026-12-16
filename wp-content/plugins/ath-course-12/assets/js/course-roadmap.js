@@ -654,26 +654,29 @@
   }
 
   function kidsBankMatchesCurriculum(list) {
-    var kids = [];
+    var have = {};
     list.forEach(function (lesson) {
-      if (isKidsBankCard(lesson)) kids.push(lesson);
+      var id = String(lesson && lesson.id || "");
+      if (/^a\d+$/.test(id)) have[id] = true;
     });
-    if (kids.length !== KIDS_LESSONS.length) return false;
     var i;
     for (i = 0; i < KIDS_LESSONS.length; i++) {
-      if (kids[i].id !== KIDS_LESSONS[i].id || kids[i].name !== KIDS_LESSONS[i].name) return false;
+      if (!have[KIDS_LESSONS[i].id]) return false;
     }
     return true;
   }
 
   function ensureKidsCurriculum() {
     if (kidsBankMatchesCurriculum(templates)) return false;
-    var kept = [];
-    templates.forEach(function (lesson) {
-      if (!isKidsBankCard(lesson)) kept.push(lesson);
+    var have = {};
+    templates.forEach(function (lesson) { have[String(lesson.id)] = true; });
+    var added = false;
+    course2.forEach(function (lesson) {
+      if (have[lesson.id]) return;
+      templates.push(cloneLesson(lesson));
+      added = true;
     });
-    course2.forEach(function (lesson) { kept.push(cloneLesson(lesson)); });
-    templates = kept;
+    if (!added) return false;
     rebuildCatalog();
     return true;
   }
@@ -1548,7 +1551,14 @@
   function getGuide(lesson) {
     if (!lesson) return null;
     var id = String(lesson.lessonId || lesson.id);
-    return completeGuide(lesson, defaultGuides[id]);
+    var guide = completeGuide(lesson, defaultGuides[id]);
+    // Edit shows the session card for title, goal, and done. The saved guide
+    // can still hold an older copy of those three. The outside view reads this
+    // same object, so a fresh load shows the text that is in the edit form.
+    if (lesson.name) guide.title = lesson.name;
+    if (lesson.goal) guide.goal = lesson.goal;
+    if (lesson.done) guide.done = lesson.done;
+    return guide;
   }
 
   function saveGuides() {
@@ -1958,26 +1968,14 @@
     return true;
   }
 
-  function sessionGuideHtml(s, role, today) {
-    var guide = getGuide(s);
-    var word = statusWord(s, today);
-    var idx = Number(s.n) - 1;
-    var meta = continueMeta(idx);
-    var isAdmin = role === "admin";
-    var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
-    var html = '<article class="roadmap__item lesson guide-view ' + cls + '" id="session-detail">';
-    html += '<div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span></div>';
-    html += '<p class="section-label">Teacher guide / Giáo án</p>';
-    html += "<h2>" + esc(displayName({ name: guide.title || s.name, nameVi: s.nameVi }, isAdmin ? "admin" : role)) + "</h2>";
-    if (isAdmin) {
-      html += '<div class="guide-mock-tools"><button type="button" class="btn btn--small" data-edit-bank="' + esc(s.lessonId || s.id) + '">Edit session</button>';
-      html += '<span class="guide-mock-note">Edits the shared session card (every student)</span></div>';
-    }
-    html += '<p class="lesson-goal"><strong>Goal.</strong> ' + esc(guide.goal || s.goal) + "</p>";
+  function guideBodyHtml(lesson) {
+    var guide = getGuide(lesson) || {};
+    var html = "";
+    if (guide.goal) html += '<p class="lesson-goal"><strong>Goal.</strong> ' + esc(guide.goal) + "</p>";
     if (guide.done) html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(guide.done) + "</p>";
     if (guide.unfinished) html += "<p><strong>If it is not finished.</strong> " + esc(guide.unfinished) + "</p>";
 
-    var pics = (guide.examples && guide.examples.length) ? guide.examples : (s.examples || []);
+    var pics = (guide.examples && guide.examples.length) ? guide.examples : ((lesson && lesson.examples) || []);
     if ((guide.prepare && guide.prepare.length) || pics.length) {
       html += '<section class="guide-section"><p class="section-label">Prepare</p>';
       if (guide.prepare && guide.prepare.length) {
@@ -2018,6 +2016,25 @@
       });
       html += "</ol></section>";
     }
+    return html;
+  }
+
+  function sessionGuideHtml(s, role, today) {
+    var guide = getGuide(s);
+    var word = statusWord(s, today);
+    var idx = Number(s.n) - 1;
+    var meta = continueMeta(idx);
+    var isAdmin = role === "admin";
+    var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
+    var html = '<article class="roadmap__item lesson guide-view ' + cls + '" id="session-detail">';
+    html += '<div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span></div>';
+    html += '<p class="section-label">Teacher guide / Giáo án</p>';
+    html += "<h2>" + esc(displayName({ name: guide.title || s.name, nameVi: s.nameVi }, isAdmin ? "admin" : role)) + "</h2>";
+    if (isAdmin) {
+      html += '<div class="guide-mock-tools"><button type="button" class="btn btn--small" data-edit-bank="' + esc(s.lessonId || s.id) + '">Edit session</button>';
+      html += '<span class="guide-mock-note">Edits the shared session card (every student)</span></div>';
+    }
+    html += guideBodyHtml(s);
 
     if (isAdmin) {
       html += '<div class="admin-session-tools">';
@@ -2042,56 +2059,13 @@
 
   function templateGuideHtml(lesson) {
     if (!lesson) return "";
-    var guide = getGuide(lesson);
     var html = '<article class="roadmap__item lesson guide-view bank-view" id="session-detail">';
     html += '<p class="section-label">Teacher guide / Giáo án</p>';
     html += "<h2>" + esc(displayName(lesson, "admin")) + "</h2>";
     html += '<p class="guide-course">Course: ' + esc(courseName(lesson.course)) + "</p>";
     html += '<div class="guide-mock-tools"><button type="button" class="btn btn--small" data-edit-bank="' + esc(lesson.id) + '">Edit session</button>';
     html += '<span class="guide-mock-note">Viewing Sessions bank template</span></div>';
-    if (guide.goal || lesson.goal) html += '<p class="lesson-goal"><strong>Goal.</strong> ' + esc(guide.goal || lesson.goal) + "</p>";
-    if (guide.done || lesson.done) html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(guide.done || lesson.done) + "</p>";
-    if (guide.unfinished) html += "<p><strong>If it is not finished.</strong> " + esc(guide.unfinished) + "</p>";
-
-    if ((guide.prepare && guide.prepare.length) || (guide.examples && guide.examples.length) || (lesson.examples && lesson.examples.length)) {
-      html += '<section class="guide-section"><p class="section-label">Prepare</p>';
-      if (guide.prepare && guide.prepare.length) {
-        html += '<ul class="plain-list">';
-        guide.prepare.forEach(function (item) { html += "<li>" + esc(item) + "</li>"; });
-        html += "</ul>";
-      }
-      var pics = (guide.examples && guide.examples.length) ? guide.examples : (lesson.examples || []);
-      if (pics.length) {
-        html += '<figure class="session-examples">';
-        pics.forEach(function (img) {
-          html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375" loading="lazy">';
-        });
-        html += "<figcaption>Prepare pictures</figcaption></figure>";
-      }
-      html += "</section>";
-    }
-
-    if (guide.steps && guide.steps.length) {
-      html += '<section class="guide-section"><p class="section-label">In class</p><ol class="steps">';
-      guide.steps.forEach(function (step, i) {
-        html += '<li><span class="steps__n">' + (i + 1) + '</span><details class="explain"' + (i === 0 ? " open" : "") + ">";
-        html += "<summary>" + esc(step.summary || ("Step " + (i + 1))) + "</summary>";
-        html += '<div class="explain__body">';
-        if (step.body) html += "<p>" + esc(step.body) + "</p>";
-        if (step.video) {
-          html += '<div class="explain__video"><iframe src="' + esc(step.video) + '" title="' + esc(step.summary || "Step video") + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
-        }
-        if (step.images && step.images.length) {
-          html += '<figure class="explain__figs">';
-          step.images.forEach(function (img) {
-            html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="800" height="500" loading="lazy">';
-          });
-          html += "</figure>";
-        }
-        html += "</div></details></li>";
-      });
-      html += "</ol></section>";
-    }
+    html += guideBodyHtml(lesson);
     html += "</article>";
     return html;
   }
@@ -2113,8 +2087,8 @@
     html += '<label>Course<select name="course">' + courseOptionsHtml(normalizeCourse(lesson.course, lesson.id)) + "</select></label>";
     html += '<label>Title (EN)<input name="name" type="text" value="' + esc(lesson.name || "") + '" required></label>';
     html += '<label>Title (VI)<input name="nameVi" type="text" value="' + esc(lesson.nameVi || "") + '"></label>';
-    html += '<label>Goal<textarea name="goal" rows="3">' + esc(lesson.goal || guide.goal || "") + "</textarea></label>";
-    html += '<label>Done when<textarea name="done" rows="2">' + esc(lesson.done || guide.done || "") + "</textarea></label>";
+    html += '<label>Goal<textarea name="goal" rows="3">' + esc(guide.goal || "") + "</textarea></label>";
+    html += '<label>Done when<textarea name="done" rows="2">' + esc(guide.done || "") + "</textarea></label>";
     html += '<label>If unfinished<textarea name="unfinished" rows="2">' + esc(guide.unfinished || "") + "</textarea></label>";
     html += "</div></section>";
 
@@ -2167,7 +2141,7 @@
     var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
     var idx = Number(s.n) - 1;
     var meta = continueMeta(idx);
-    var html = '<article class="roadmap__item ' + cls + '" id="session-detail"><div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span></div><h2>' + esc(displayName(s, role)) + '</h2><p>' + esc(s.goal) + '</p>';
+    var html = '<article class="roadmap__item ' + cls + '" id="session-detail"><div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span></div><h2>' + esc(displayName(s, role)) + "</h2>";
     if (meta.continuing) {
       html += meta.laterOfPair
         ? '<p class="continue-note">Continue / Làm nốt — same artwork as session ' + (idx) + ".</p>"
@@ -2175,7 +2149,8 @@
     } else if (idx > 0 && sessions[idx - 1] && sessions[idx - 1].lessonId === s.lessonId && sessions[idx - 1].artworkId !== s.artworkId) {
       html += '<p class="continue-note continue-note--split">New artwork, same skill / Tác phẩm mới, cùng kỹ năng.</p>';
     }
-    html += (role === "parent" && word === "Done") ? artworkHtml(s) : exampleHtml(s);
+    html += guideBodyHtml(s);
+    if (role === "parent" && word === "Done") html += artworkHtml(s);
     if (role === "parent") html += afterClassReadHtml(s);
     html += "</article>";
     return html;
