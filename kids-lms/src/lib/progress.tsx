@@ -10,7 +10,6 @@ import {
   type ReactNode,
 } from "react";
 import { maxSessionNumber, sessions, studioSessions } from "./content";
-import { SESSION2_ID } from "./session2Thread";
 import type { GradeStatus, ProgressState, StoredSessionGuidance, Submission } from "./types";
 
 const STORAGE_KEY = "kids-lms-progress-v1";
@@ -24,17 +23,18 @@ export function writeProgressState(state: ProgressState): boolean {
   }
 }
 
-/** Latest Session 2 post becomes the pending submission and clears the previous comment. */
-export function withSession2LatestPost(
+/** Latest thread post becomes the pending submission and clears the previous comment. */
+export function withThreadLatestPost(
   prev: ProgressState,
+  sessionId: string,
   payload: { imageDataUrl: string; fileName: string; uploadedAt: string },
 ): ProgressState {
   return {
     ...prev,
     submissions: {
       ...prev.submissions,
-      [SESSION2_ID]: {
-        sessionId: SESSION2_ID,
+      [sessionId]: {
+        sessionId,
         imageDataUrl: payload.imageDataUrl,
         fileName: payload.fileName,
         uploadedAt: payload.uploadedAt,
@@ -45,18 +45,19 @@ export function withSession2LatestPost(
   };
 }
 
-/** Store a teacher comment on Session 2 without grading or changing unlockedThrough. */
-export function withSession2TeacherComment(
+/** Store a teacher comment on a thread session without grading or changing unlockedThrough. */
+export function withThreadTeacherComment(
   prev: ProgressState,
+  sessionId: string,
   comment: string,
 ): ProgressState {
-  const existing = prev.submissions[SESSION2_ID];
+  const existing = prev.submissions[sessionId];
   if (!existing) return prev;
   return {
     ...prev,
     submissions: {
       ...prev.submissions,
-      [SESSION2_ID]: {
+      [sessionId]: {
         ...existing,
         comment,
       },
@@ -99,7 +100,7 @@ type ProgressContextValue = {
     status: Extract<GradeStatus, "pass" | "fail">,
     comment: string,
   ) => void;
-  /** Replace progress after Session 2 has already written this snapshot to localStorage. */
+  /** Replace progress after a submission thread has already written this snapshot to localStorage. */
   commitProgressState: (next: ProgressState) => void;
   pendingCount: number;
   passedCount: number;

@@ -17,9 +17,9 @@ import { uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { saveSampleStudent } from "@/lib/studentDb";
-import { SESSION2_ID } from "@/lib/session2Thread";
+import { usesSubmissionThread } from "@/lib/submissionThread";
 import type { Locale, Submission } from "@/lib/types";
-import { Session2Thread } from "./Session2Thread";
+import { SubmissionThread } from "./SubmissionThread";
 
 type Props = {
   sessionId: string;
@@ -31,8 +31,8 @@ export function UploadPanel({ sessionId }: Props) {
   if (sessionId === SESSION1_ID) {
     return <Session1SubmitPanel sessionId={sessionId} />;
   }
-  if (sessionId === SESSION2_ID) {
-    return <Session2Thread />;
+  if (usesSubmissionThread(sessionId)) {
+    return <SubmissionThread sessionId={sessionId} />;
   }
   return <ArtworkUploadPanel sessionId={sessionId} />;
 }

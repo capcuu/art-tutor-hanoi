@@ -6,35 +6,34 @@ import { useAppUi } from "@/lib/i18n";
 import {
   readProgressState,
   useProgress,
-  withSession2LatestPost,
-  withSession2TeacherComment,
+  withThreadLatestPost,
+  withThreadTeacherComment,
   writeProgressState,
 } from "@/lib/progress";
 import {
-  SESSION2_ID,
-  SESSION2_IDEA_MAX,
-  SESSION2_THREAD_KEY,
-  clearSession2Draft,
-  createSession2PostId,
-  formatSession2Stamp,
-  readSession2Draft,
-  readSession2Thread,
-  session2PostFromLegacy,
-  writeSession2Draft,
-  writeSession2Thread,
-  type Session2Post,
-} from "@/lib/session2Thread";
+  THREAD_IDEA_MAX,
+  clearThreadDraft,
+  createThreadPostId,
+  formatThreadStamp,
+  readSubmissionThread,
+  readThreadDraft,
+  threadPostFromLegacy,
+  threadStorageKey,
+  writeSubmissionThread,
+  writeThreadDraft,
+  type ThreadPost,
+} from "@/lib/submissionThread";
 
 const chooseButtonClass =
   "rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(61,184,176,0.9)] transition hover:bg-[var(--teal-dark)] hover:shadow-[0_14px_28px_-12px_rgba(47,163,156,0.95)]";
 
 const updateButtonClass = `${chooseButtonClass} disabled:cursor-not-allowed disabled:bg-[var(--muted)] disabled:shadow-none disabled:hover:bg-[var(--muted)] disabled:hover:shadow-none`;
 
-function postedComment(post: Session2Post): string {
+function postedComment(post: ThreadPost): string {
   return post.teacherComment?.trim() ?? "";
 }
 
-function Session2StatusBadge({ posts }: { posts: Session2Post[] }) {
+function ThreadStatusBadge({ posts }: { posts: ThreadPost[] }) {
   const { t } = useAppUi();
   const latest = posts[posts.length - 1];
   const kind = !latest ? "none" : postedComment(latest) ? "commented" : "waiting";
@@ -59,11 +58,12 @@ function Session2StatusBadge({ posts }: { posts: Session2Post[] }) {
 }
 
 function byline(name: string, iso: string | undefined): string {
-  const stamp = iso ? formatSession2Stamp(iso) : "";
+  const stamp = iso ? formatThreadStamp(iso) : "";
   return stamp ? `${name} · ${stamp}` : name;
 }
 
-function Session2PostCard({
+function ThreadPostCard({
+  sessionId,
   post,
   isEditing,
   draft,
@@ -72,7 +72,8 @@ function Session2PostCard({
   onCancelEdit,
   onSubmit,
 }: {
-  post: Session2Post;
+  sessionId: string;
+  post: ThreadPost;
   isEditing: boolean;
   draft: string;
   onDraft: (value: string) => void;
@@ -83,7 +84,7 @@ function Session2PostCard({
   const { t, role } = useAppUi();
   const comment = postedComment(post);
   const showForm = role === "teacher" && (!comment || isEditing);
-  const fieldId = `session-2-comment-${post.id}`;
+  const fieldId = `${sessionId}-comment-${post.id}`;
 
   return (
     <article className="rounded-xl border border-[var(--line)] bg-white p-3">
@@ -170,17 +171,17 @@ function Session2PostCard({
   );
 }
 
-export function Session2Thread() {
+export function SubmissionThread({ sessionId }: { sessionId: string }) {
   const { t, role } = useAppUi();
   const { hydrated, getSubmission, commitProgressState } = useProgress();
-  const submissionRef = useRef(getSubmission(SESSION2_ID));
-  submissionRef.current = getSubmission(SESSION2_ID);
+  const submissionRef = useRef(getSubmission(sessionId));
+  submissionRef.current = getSubmission(sessionId);
   const inputRef = useRef<HTMLInputElement>(null);
   const didInit = useRef(false);
   const postLock = useRef(false);
 
   const [ready, setReady] = useState(false);
-  const [posts, setPosts] = useState<Session2Post[]>([]);
+  const [posts, setPosts] = useState<ThreadPost[]>([]);
   const [text, setText] = useState("");
   const [draftImage, setDraftImage] = useState<{ dataUrl: string; fileName: string } | null>(
     null,
@@ -195,25 +196,25 @@ export function Session2Thread() {
     if (!hydrated || didInit.current) return;
     didInit.current = true;
     try {
-      const existing = readSession2Thread();
+      const existing = readSubmissionThread(sessionId);
       if (existing) {
         setPosts(existing);
-        setText(readSession2Draft());
+        setText(readThreadDraft(sessionId));
         return;
       }
-      const legacy = session2PostFromLegacy(submissionRef.current);
+      const legacy = threadPostFromLegacy(sessionId, submissionRef.current);
       if (!legacy) {
         setPosts([]);
-        setText(readSession2Draft());
+        setText(readThreadDraft(sessionId));
         return;
       }
-      if (!writeSession2Thread([legacy])) {
+      if (!writeSubmissionThread(sessionId, [legacy])) {
         setPosts([legacy]);
         setText("");
         setStorageError(true);
         return;
       }
-      clearSession2Draft();
+      clearThreadDraft(sessionId);
       setPosts([legacy]);
       setText("");
     } catch {
@@ -221,16 +222,17 @@ export function Session2Thread() {
     } finally {
       setReady(true);
     }
-  }, [hydrated]);
+  }, [hydrated, sessionId]);
 
   useEffect(() => {
+    const key = threadStorageKey(sessionId);
     function onStorage(event: StorageEvent) {
-      if (event.key !== SESSION2_THREAD_KEY) return;
-      setPosts(readSession2Thread() ?? []);
+      if (event.key !== key) return;
+      setPosts(readSubmissionThread(sessionId) ?? []);
     }
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
-  }, []);
+  }, [sessionId]);
 
   function clearNotices() {
     setFileError("");
@@ -238,9 +240,9 @@ export function Session2Thread() {
   }
 
   function onIdea(value: string) {
-    const next = value.slice(0, SESSION2_IDEA_MAX);
+    const next = value.slice(0, THREAD_IDEA_MAX);
     setText(next);
-    writeSession2Draft(next);
+    writeThreadDraft(sessionId, next);
   }
 
   function onFile(file: File | undefined) {
@@ -279,16 +281,16 @@ export function Session2Thread() {
     postLock.current = true;
     try {
       const createdAt = new Date().toISOString();
-      const post: Session2Post = {
-        id: createSession2PostId(),
+      const post: ThreadPost = {
+        id: createThreadPostId(),
         imageDataUrl: draftImage.dataUrl,
         fileName: draftImage.fileName,
         text: text.trim(),
         createdAt,
       };
-      const nextPosts = [...(readSession2Thread() ?? posts), post];
+      const nextPosts = [...(readSubmissionThread(sessionId) ?? posts), post];
       const baseProgress = readProgressState();
-      const nextProgress = withSession2LatestPost(baseProgress, {
+      const nextProgress = withThreadLatestPost(baseProgress, sessionId, {
         imageDataUrl: post.imageDataUrl,
         fileName: post.fileName,
         uploadedAt: createdAt,
@@ -298,13 +300,13 @@ export function Session2Thread() {
         setStorageError(true);
         return;
       }
-      if (!writeSession2Thread(nextPosts)) {
+      if (!writeSubmissionThread(sessionId, nextPosts)) {
         writeProgressState(baseProgress);
         setFileError("");
         setStorageError(true);
         return;
       }
-      clearSession2Draft();
+      clearThreadDraft(sessionId);
       setPosts(nextPosts);
       setText("");
       setDraftImage(null);
@@ -318,7 +320,7 @@ export function Session2Thread() {
   function onPostComment(postId: string) {
     const draft = (commentDrafts[postId] ?? "").trim();
     if (!draft) return;
-    const base = readSession2Thread() ?? posts;
+    const base = readSubmissionThread(sessionId) ?? posts;
     const index = base.findIndex((item) => item.id === postId);
     if (index < 0) return;
     const now = new Date().toISOString();
@@ -330,7 +332,7 @@ export function Session2Thread() {
     const isLatest = index === base.length - 1;
     const baseProgress = readProgressState();
     const nextProgress = isLatest
-      ? withSession2TeacherComment(baseProgress, draft)
+      ? withThreadTeacherComment(baseProgress, sessionId, draft)
       : baseProgress;
     const wroteProgress = isLatest && nextProgress !== baseProgress;
     if (wroteProgress && !writeProgressState(nextProgress)) {
@@ -338,7 +340,7 @@ export function Session2Thread() {
       setStorageError(true);
       return;
     }
-    if (!writeSession2Thread(nextPosts)) {
+    if (!writeSubmissionThread(sessionId, nextPosts)) {
       if (wroteProgress) writeProgressState(baseProgress);
       setFileError("");
       setStorageError(true);
@@ -356,7 +358,7 @@ export function Session2Thread() {
   }
 
   const message = storageError ? t(uiCopy.session2StorageFull) : fileError;
-  const ideaId = "session-2-idea";
+  const ideaId = `${sessionId}-idea`;
 
   return (
     <section className="animate-rise rounded-2xl border border-[var(--line)] bg-white/80 p-5 shadow-[0_18px_40px_-28px_rgba(26,58,92,0.35)]">
@@ -367,7 +369,7 @@ export function Session2Thread() {
           </h2>
           <p className="mt-1 text-sm text-[var(--muted)]">{t(uiCopy.uploadHint)}</p>
         </div>
-        {ready ? <Session2StatusBadge posts={posts} /> : null}
+        {ready ? <ThreadStatusBadge posts={posts} /> : null}
       </div>
 
       {message ? <p className="mt-3 text-sm text-[var(--danger)]">{message}</p> : null}
@@ -420,14 +422,14 @@ export function Session2Thread() {
           <textarea
             id={ideaId}
             rows={3}
-            maxLength={SESSION2_IDEA_MAX}
+            maxLength={THREAD_IDEA_MAX}
             value={text}
             placeholder={t(uiCopy.session2IdeaPlaceholder)}
             onChange={(event) => onIdea(event.target.value)}
             className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
           />
           <p className="mt-1 text-right text-xs text-[var(--muted)]">
-            {text.length}/{SESSION2_IDEA_MAX}
+            {text.length}/{THREAD_IDEA_MAX}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button
@@ -452,8 +454,9 @@ export function Session2Thread() {
             const isEditing = editingId === post.id;
             const draft = commentDrafts[post.id] ?? (isEditing ? comment : "");
             return (
-              <Session2PostCard
+              <ThreadPostCard
                 key={post.id}
+                sessionId={sessionId}
                 post={post}
                 isEditing={isEditing}
                 draft={draft}
