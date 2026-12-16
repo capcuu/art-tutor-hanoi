@@ -3269,6 +3269,9 @@
     if (role === "teacher") {
       html += '<p class="assign-note">Today you teach only the assigned session: session ' + state.session + ". Opening another session shows its full teacher guide. It does not change today’s lesson.</p>";
     }
+    if (canSort && cfg.canSaveSheet) {
+      html += '<p class="sheet-save"><button type="button" class="btn btn--small" data-save-sheet>Save to Google Sheet</button> <span data-save-sheet-status></span></p>';
+    }
     if (canSort) {
       html += '<p class="pool-label">Active (' + sessions.length + ')</p>';
     }
@@ -3298,6 +3301,7 @@
     html += '<div data-session-detail>' + detail + "</div>";
     root.innerHTML = html;
     if (canSort) {
+      bindSheetBackup(root);
       var bankFold = root.querySelector("details.pool-bank");
       if (bankFold) {
         bankFold.addEventListener("toggle", function () {
@@ -3307,6 +3311,33 @@
       bindAdminSort(root, role, state, here, openSid);
     } else bindTrackClicks(root, role, state, here, openSid);
     bindAfterClass();
+  }
+
+  function bindSheetBackup(root) {
+    var btn = root.querySelector("[data-save-sheet]");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var status = root.querySelector("[data-save-sheet-status]");
+      btn.disabled = true;
+      if (status) status.textContent = "Saving…";
+      var url = String(cfg.restUrl || "").replace(/\/?$/, "/") + "ath-course-12/v1/sheet-backup";
+      fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-WP-Nonce": cfg.restNonce || "" }
+      }).then(function (res) {
+        return res.json().then(function (body) {
+          if (!res.ok || !body || body.ok === false) {
+            throw new Error((body && body.message) || "sheet");
+          }
+          if (status) status.textContent = "Saved " + (body.date || "");
+        });
+      }).catch(function () {
+        if (status) status.textContent = "Could not save";
+      }).then(function () {
+        btn.disabled = false;
+      });
+    });
   }
 
   function bindAfterClass() {

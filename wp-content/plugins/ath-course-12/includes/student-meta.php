@@ -915,6 +915,7 @@ function ath_c12_front_config( $post_id, $role ) {
 		'courseTitle'     => ath_c12_course_title(),
 		'restUrl'         => esc_url_raw( rest_url() ),
 		'restNonce'       => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
+		'canSaveSheet'    => current_user_can( 'edit_posts' ),
 		'mockAssignment'  => false,
 		'canGrowActive'   => true,
 		'cloudinary'      => apply_filters(
