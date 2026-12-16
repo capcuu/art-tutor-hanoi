@@ -8,13 +8,16 @@ export type LocalizedString = { vi: string; en: string };
 /** Global Canvas contest age group on sample artworks. */
 export type ContestAgeGroup = "4–7" | "8–11" | "12–16";
 
+/** Contest band, or "all" when a sample is shown for every age in LessonView. */
+export type ArtworkAgeGroup = ContestAgeGroup | "all";
+
 export type ArtworkExample = {
   url: string;
   alt: LocalizedString;
   credit: string;
   note: LocalizedString;
-  /** Contest age band for TopBar ageBand filtering. */
-  ageGroup: ContestAgeGroup;
+  /** Contest age band. "all" passes every LessonView age filter. */
+  ageGroup: ArtworkAgeGroup;
 };
 
 export type SessionContent = {

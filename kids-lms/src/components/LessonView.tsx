@@ -62,7 +62,9 @@ export function LessonView({ session }: Props) {
   const ageArtworks =
     contestAge === "all"
       ? session.artworks
-      : session.artworks.filter((art) => art.ageGroup === contestAge);
+      : session.artworks.filter(
+          (art) => art.ageGroup === "all" || art.ageGroup === contestAge,
+        );
   const artworkSlides: LightboxSlide[] = useMemo(
     () =>
       ageArtworks.map((art, i) => ({
@@ -282,30 +284,45 @@ export function LessonView({ session }: Props) {
             {t(uiCopy.artworks)}
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {ageArtworks.map((art, i) => (
-              <button
-                key={art.url}
-                type="button"
-                onClick={() => setLightboxIndex(i)}
-                className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white/80 text-left transition hover:border-[var(--teal)]"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={art.url}
-                  alt={t(art.alt)}
-                  className="aspect-[4/3] w-full object-cover transition duration-500 hover:scale-[1.02]"
-                  loading="lazy"
-                />
-                <span className="block space-y-1.5 px-3 py-3">
-                  <span className="block text-xs text-[var(--muted)]">
-                    {t(uiCopy.credit)}: {art.credit}
-                  </span>
-                  <span className="block text-sm text-[var(--ink)]">
-                    {t(art.note)}
-                  </span>
-                </span>
-              </button>
-            ))}
+            {ageArtworks.map((art, i) => {
+              const showWhole = art.ageGroup === "all";
+              const credit = art.credit.trim();
+              const note = t(art.note).trim();
+              return (
+                <button
+                  key={art.url}
+                  type="button"
+                  onClick={() => setLightboxIndex(i)}
+                  className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white/80 text-left transition hover:border-[var(--teal)]"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={art.url}
+                    alt={t(art.alt)}
+                    className={
+                      showWhole
+                        ? "w-full bg-white object-contain"
+                        : "aspect-[4/3] w-full object-cover transition duration-500 hover:scale-[1.02]"
+                    }
+                    loading="lazy"
+                  />
+                  {credit || note ? (
+                    <span className="block space-y-1.5 px-3 py-3">
+                      {credit ? (
+                        <span className="block text-xs text-[var(--muted)]">
+                          {t(uiCopy.credit)}: {art.credit}
+                        </span>
+                      ) : null}
+                      {note ? (
+                        <span className="block text-sm text-[var(--ink)]">
+                          {t(art.note)}
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
           </div>
           {lightboxIndex !== null && (
             <ArtworkLightbox

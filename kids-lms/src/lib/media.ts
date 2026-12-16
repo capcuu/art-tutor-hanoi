@@ -13,6 +13,14 @@ export const introVideoUrl = {
   en: `${CLD}/video/upload/v1797158597/kid-contest/kids-lms-intro-en-1080p-r2.mp4`,
 };
 
+/** Session 2 sample pencil sketches. Shown for every contest age. */
+export const session2SampleUrls = {
+  buffalo: `${CLD}/image/upload/v1797406068/kid-contest/s2-sample-1-buffalo.jpg`,
+  buffaloDragonfly: `${CLD}/image/upload/v1797406072/kid-contest/s2-sample-2-buffalo-dragonfly.jpg`,
+  horses: `${CLD}/image/upload/v1797406075/kid-contest/s2-sample-3-horses.jpg`,
+  beaver: `${CLD}/image/upload/v1797406078/kid-contest/s2-sample-4-beaver.jpg`,
+} as const;
+
 /** Session 2 exercise demo: teacher sketches a beaver (portrait 9:16). */
 export const beaverDemoVideo = {
   url: {
