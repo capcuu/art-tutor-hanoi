@@ -23,6 +23,7 @@ import {
   sessionsWithResourceBank,
   termsPageUrl,
 } from "@/lib/resources";
+import { SESSION2_ID } from "@/lib/session2Thread";
 import type { SessionContent } from "@/lib/types";
 import { ArtworkLightbox, type LightboxSlide } from "./ArtworkLightbox";
 import { SessionResourceBank } from "./ResourceHub";
@@ -370,7 +371,9 @@ export function LessonView({ session }: Props) {
 
       {session.id === bookingConfig.session6LessonId ? <Session6BookingCard /> : null}
       <UploadPanel sessionId={session.id} />
-      <TeacherGradePanel sessionId={session.id} />
+      {session.id !== SESSION2_ID ? (
+        <TeacherGradePanel sessionId={session.id} />
+      ) : null}
 
       <nav className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-6">
         {prev ? (

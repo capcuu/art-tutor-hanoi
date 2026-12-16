@@ -17,64 +17,22 @@ import { uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { saveSampleStudent } from "@/lib/studentDb";
+import { SESSION2_ID } from "@/lib/session2Thread";
 import type { Locale, Submission } from "@/lib/types";
+import { Session2Thread } from "./Session2Thread";
 
 type Props = {
   sessionId: string;
 };
 
 const SESSION1_ID = "session-1";
-const SESSION2_ID = "session-2";
-const SESSION2_IDEA_KEY = "kids-lms-session2-idea";
-const SESSION2_SAVED_KEY = "kids-lms-session2-saved";
-const SESSION2_IDEA_MAX = 500;
-
-type Session2SavedRecord = {
-  idea: string;
-  imageKey: string;
-  savedAt: string;
-};
-
-function session2ImageKey(submission: Submission | undefined): string {
-  if (!submission?.imageDataUrl) return "";
-  return `${submission.uploadedAt}${submission.fileName ?? ""}`;
-}
-
-function readSession2Saved(): Session2SavedRecord | null {
-  try {
-    const raw = localStorage.getItem(SESSION2_SAVED_KEY);
-    if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return null;
-    const record = parsed as Partial<Session2SavedRecord>;
-    if (
-      typeof record.idea !== "string" ||
-      typeof record.imageKey !== "string" ||
-      typeof record.savedAt !== "string"
-    ) {
-      return null;
-    }
-    return {
-      idea: record.idea,
-      imageKey: record.imageKey,
-      savedAt: record.savedAt,
-    };
-  } catch {
-    return null;
-  }
-}
-
-function formatSavedClock(iso: string): string | null {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return null;
-  const hours = String(date.getHours()).padStart(2, "0");
-  const minutes = String(date.getMinutes()).padStart(2, "0");
-  return `${hours}:${minutes}`;
-}
 
 export function UploadPanel({ sessionId }: Props) {
   if (sessionId === SESSION1_ID) {
     return <Session1SubmitPanel sessionId={sessionId} />;
+  }
+  if (sessionId === SESSION2_ID) {
+    return <Session2Thread />;
   }
   return <ArtworkUploadPanel sessionId={sessionId} />;
 }
@@ -164,111 +122,10 @@ function ArtworkUploadPanel({ sessionId }: Props) {
         </div>
       )}
 
-      {sessionId === SESSION2_ID ? (
-        <Session2IdeaField submission={submission} />
-      ) : null}
-
       {role === "teacher" && !submission && (
         <p className="mt-4 text-sm text-[var(--muted)]">{t(uiCopy.teacherEmpty)}</p>
       )}
     </section>
-  );
-}
-
-function Session2IdeaField({
-  submission,
-}: {
-  submission: Submission | undefined;
-}) {
-  const { t, role } = useAppUi();
-  const [idea, setIdea] = useState("");
-  const [saved, setSaved] = useState<Session2SavedRecord | null>(null);
-  const [storageReady, setStorageReady] = useState(false);
-  const ideaId = "session-2-idea";
-  const imageKey = session2ImageKey(submission);
-
-  useEffect(() => {
-    try {
-      const draft = localStorage.getItem(SESSION2_IDEA_KEY);
-      if (typeof draft === "string") {
-        setIdea(draft.slice(0, SESSION2_IDEA_MAX));
-      }
-    } catch {
-      /* ignore private mode / blocked storage */
-    }
-    setSaved(readSession2Saved());
-    setStorageReady(true);
-  }, []);
-
-  function onChange(value: string) {
-    const next = value.slice(0, SESSION2_IDEA_MAX);
-    setIdea(next);
-    try {
-      localStorage.setItem(SESSION2_IDEA_KEY, next);
-    } catch {
-      /* ignore private mode / blocked storage */
-    }
-  }
-
-  function onSave() {
-    const record: Session2SavedRecord = {
-      idea,
-      imageKey,
-      savedAt: new Date().toISOString(),
-    };
-    try {
-      localStorage.setItem(SESSION2_IDEA_KEY, idea);
-      localStorage.setItem(SESSION2_SAVED_KEY, JSON.stringify(record));
-      setSaved(record);
-    } catch {
-      /* ignore private mode / blocked storage */
-    }
-  }
-
-  const hasDraft = idea.length > 0 || imageKey !== "";
-  const dirty = saved
-    ? saved.idea !== idea || saved.imageKey !== imageKey
-    : hasDraft;
-  const savedClock = saved ? formatSavedClock(saved.savedAt) : null;
-
-  return (
-    <div className="mt-4">
-      <label htmlFor={ideaId} className="block text-xs font-semibold text-[var(--navy)]">
-        {t(uiCopy.session2IdeaLabel)}
-      </label>
-      <textarea
-        id={ideaId}
-        rows={3}
-        maxLength={SESSION2_IDEA_MAX}
-        value={idea}
-        readOnly={role === "teacher"}
-        placeholder={t(uiCopy.session2IdeaPlaceholder)}
-        onChange={(event) => onChange(event.target.value)}
-        className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
-      />
-      <p className="mt-1 text-right text-xs text-[var(--muted)]">
-        {idea.length}/{SESSION2_IDEA_MAX}
-      </p>
-      {role === "learner" ? (
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={onSave}
-            className="rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(61,184,176,0.9)] transition hover:bg-[var(--teal-dark)] hover:shadow-[0_14px_28px_-12px_rgba(47,163,156,0.95)]"
-          >
-            {t(uiCopy.session2Save)}
-          </button>
-          {storageReady && dirty ? (
-            <p className="text-xs text-[var(--accent-ink)]">{t(uiCopy.session2Unsaved)}</p>
-          ) : null}
-          {storageReady && !dirty && savedClock ? (
-            <p className="text-xs text-[var(--teal-dark)]">
-              {t(uiCopy.session2SavedAt)} {savedClock}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-    </div>
   );
 }
 

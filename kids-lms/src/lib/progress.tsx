@@ -10,9 +10,59 @@ import {
   type ReactNode,
 } from "react";
 import { maxSessionNumber, sessions, studioSessions } from "./content";
+import { SESSION2_ID } from "./session2Thread";
 import type { GradeStatus, ProgressState, StoredSessionGuidance, Submission } from "./types";
 
 const STORAGE_KEY = "kids-lms-progress-v1";
+
+export function writeProgressState(state: ProgressState): boolean {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Latest Session 2 post becomes the pending submission and clears the previous comment. */
+export function withSession2LatestPost(
+  prev: ProgressState,
+  payload: { imageDataUrl: string; fileName: string; uploadedAt: string },
+): ProgressState {
+  return {
+    ...prev,
+    submissions: {
+      ...prev.submissions,
+      [SESSION2_ID]: {
+        sessionId: SESSION2_ID,
+        imageDataUrl: payload.imageDataUrl,
+        fileName: payload.fileName,
+        uploadedAt: payload.uploadedAt,
+        status: "pending",
+        comment: "",
+      },
+    },
+  };
+}
+
+/** Store a teacher comment on Session 2 without grading or changing unlockedThrough. */
+export function withSession2TeacherComment(
+  prev: ProgressState,
+  comment: string,
+): ProgressState {
+  const existing = prev.submissions[SESSION2_ID];
+  if (!existing) return prev;
+  return {
+    ...prev,
+    submissions: {
+      ...prev.submissions,
+      [SESSION2_ID]: {
+        ...existing,
+        comment,
+      },
+    },
+  };
+}
 
 /**
  * UI review unlock for the kids subdomain static export.
@@ -49,6 +99,8 @@ type ProgressContextValue = {
     status: Extract<GradeStatus, "pass" | "fail">,
     comment: string,
   ) => void;
+  /** Replace progress after Session 2 has already written this snapshot to localStorage. */
+  commitProgressState: (next: ProgressState) => void;
   pendingCount: number;
   passedCount: number;
   studioPassedCount: number;
@@ -83,6 +135,10 @@ function loadState(): ProgressState {
   }
 }
 
+export function readProgressState(): ProgressState {
+  return loadState();
+}
+
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<ProgressState>(defaultState);
   const [ready, setReady] = useState(false);
@@ -93,9 +149,20 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    function onStorage(event: StorageEvent) {
+      if (event.key !== STORAGE_KEY) return;
+      setState(loadState());
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  useEffect(() => {
     if (!ready) return;
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const next = JSON.stringify(state);
+      if (localStorage.getItem(STORAGE_KEY) === next) return;
+      localStorage.setItem(STORAGE_KEY, next);
     } catch {
       /* ignore quota */
     }
@@ -161,6 +228,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     },
     [],
   );
+
+  const commitProgressState = useCallback((next: ProgressState) => {
+    setState(next);
+  }, []);
 
   const gradeSubmission = useCallback(
     (
@@ -237,6 +308,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       uploadArtwork,
       submitSession1Text,
       gradeSubmission,
+      commitProgressState,
       pendingCount,
       passedCount,
       studioPassedCount,
@@ -250,6 +322,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       uploadArtwork,
       submitSession1Text,
       gradeSubmission,
+      commitProgressState,
       pendingCount,
       passedCount,
       studioPassedCount,

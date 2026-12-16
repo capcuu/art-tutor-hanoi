@@ -90,7 +90,7 @@ export const uiCopy = {
   },
   chooseFile: { vi: "Chọn ảnh", en: "Choose image" },
   replaceFile: { vi: "Đổi ảnh", en: "Replace image" },
-  /** Session 2 only: optional idea note under the artwork upload button. */
+  /** Session 2 thread: idea text posted with each artwork update. */
   session2IdeaLabel: {
     vi: "Mô tả ý tưởng của em",
     en: "Describe your idea",
@@ -99,9 +99,28 @@ export const uiCopy = {
     vi: "Ví dụ: Con hải ly đang xây đập trên dòng sông, giúp cả khu rừng có thêm nước.",
     en: "Example: A beaver building a dam on the river so the whole forest gets more water.",
   },
-  session2Save: { vi: "Lưu bài", en: "Save" },
-  session2SavedAt: { vi: "Đã lưu lúc", en: "Saved at" },
-  session2Unsaved: { vi: "Chưa lưu thay đổi", en: "Unsaved changes" },
+  session2Update: { vi: "Cập nhật", en: "Update" },
+  session2NeedImage: {
+    vi: "Hãy chọn ảnh bài vẽ trước khi cập nhật.",
+    en: "Choose your artwork image before updating.",
+  },
+  session2RemoveImage: { vi: "Bỏ ảnh", en: "Remove image" },
+  session2Student: { vi: "Học sinh", en: "Student" },
+  session2PostComment: { vi: "Gửi nhận xét", en: "Post comment" },
+  session2EditComment: { vi: "Sửa", en: "Edit" },
+  session2Cancel: { vi: "Hủy", en: "Cancel" },
+  session2WaitingComment: {
+    vi: "Đang chờ giáo viên nhận xét",
+    en: "Waiting for teacher comment",
+  },
+  session2TeacherCommented: {
+    vi: "Giáo viên đã nhận xét",
+    en: "Teacher commented",
+  },
+  session2StorageFull: {
+    vi: "Không lưu được vì bộ nhớ trình duyệt đã đầy. Hãy chọn ảnh nhỏ hơn.",
+    en: "Couldn't save because browser storage is full. Choose a smaller image.",
+  },
   waitingReview: { vi: "Đang chờ giáo viên xem", en: "Waiting for teacher review" },
   passed: { vi: "Đạt — buổi sau đã mở", en: "Pass — next session unlocked" },
   failed: { vi: "Chưa đạt — sửa và nộp lại", en: "Not yet — revise and resubmit" },
