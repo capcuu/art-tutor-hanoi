@@ -45,6 +45,51 @@ export function withThreadLatestPost(
   };
 }
 
+/**
+ * Pass/Fail for a thread session. Creates a stub submission when this browser
+ * has no local row, keeps an existing image, and only raises unlockedThrough.
+ */
+export function withThreadGrade(
+  prev: ProgressState,
+  sessionId: string,
+  status: Extract<GradeStatus, "pass" | "fail">,
+  comment: string,
+  fallback?: { uploadedAt: string; fileName?: string },
+): ProgressState {
+  const existing = prev.submissions[sessionId];
+  const session = sessions.find((item) => item.id === sessionId);
+  let unlockedThrough = prev.unlockedThrough;
+  if (status === "pass" && session) {
+    unlockedThrough = Math.max(
+      unlockedThrough,
+      Math.min(session.number + 1, maxSessionNumber),
+    );
+  }
+  const gradedAt = new Date().toISOString();
+  const nextSubmission: Submission = existing
+    ? {
+        ...existing,
+        status,
+        comment: comment.trim(),
+        gradedAt,
+      }
+    : {
+        sessionId,
+        fileName: fallback?.fileName,
+        uploadedAt: fallback?.uploadedAt ?? gradedAt,
+        status,
+        comment: comment.trim(),
+        gradedAt,
+      };
+  return {
+    unlockedThrough,
+    submissions: {
+      ...prev.submissions,
+      [sessionId]: nextSubmission,
+    },
+  };
+}
+
 /** Store a teacher comment on a thread session without grading or changing unlockedThrough. */
 export function withThreadTeacherComment(
   prev: ProgressState,

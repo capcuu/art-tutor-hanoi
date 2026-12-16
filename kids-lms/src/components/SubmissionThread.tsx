@@ -15,6 +15,7 @@ import {
   clearThreadDraft,
   createThreadPostId,
   formatThreadStamp,
+  mergeServerThread,
   readSubmissionThread,
   readThreadDraft,
   threadPostFromLegacy,
@@ -23,6 +24,11 @@ import {
   writeThreadDraft,
   type ThreadPost,
 } from "@/lib/submissionThread";
+import {
+  addSubmissionThreadPost,
+  commentSubmissionThreadPost,
+  pullSubmissionThread,
+} from "@/lib/threadServer";
 
 const chooseButtonClass =
   "rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(61,184,176,0.9)] transition hover:bg-[var(--teal-dark)] hover:shadow-[0_14px_28px_-12px_rgba(47,163,156,0.95)]";
@@ -177,11 +183,15 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   const submissionRef = useRef(getSubmission(sessionId));
   submissionRef.current = getSubmission(sessionId);
   const inputRef = useRef<HTMLInputElement>(null);
-  const didInit = useRef(false);
+  const didInit = useRef<string | null>(null);
   const postLock = useRef(false);
+  const postsRef = useRef<ThreadPost[]>([]);
+  const syncSeq = useRef(0);
+  const mounted = useRef(true);
 
   const [ready, setReady] = useState(false);
   const [posts, setPosts] = useState<ThreadPost[]>([]);
+  const [serverNotice, setServerNotice] = useState<"post" | "comment" | null>(null);
   const [text, setText] = useState("");
   const [draftImage, setDraftImage] = useState<{ dataUrl: string; fileName: string } | null>(
     null,
@@ -193,42 +203,89 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   const [commentDrafts, setCommentDrafts] = useState<Record<string, string>>({});
 
   useEffect(() => {
-    if (!hydrated || didInit.current) return;
-    didInit.current = true;
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated || didInit.current === sessionId) return;
+    didInit.current = sessionId;
+    let localPosts: ThreadPost[] = [];
+    let hadStored = false;
+    let consumedDraft = false;
     try {
       const existing = readSubmissionThread(sessionId);
       if (existing) {
-        setPosts(existing);
+        hadStored = true;
+        localPosts = existing;
         setText(readThreadDraft(sessionId));
-        return;
+      } else {
+        const legacy = threadPostFromLegacy(sessionId, submissionRef.current);
+        if (legacy) {
+          localPosts = [legacy];
+          consumedDraft = true;
+          setText("");
+        } else {
+          setText(readThreadDraft(sessionId));
+        }
       }
-      const legacy = threadPostFromLegacy(sessionId, submissionRef.current);
-      if (!legacy) {
-        setPosts([]);
-        setText(readThreadDraft(sessionId));
-        return;
-      }
-      if (!writeSubmissionThread(sessionId, [legacy])) {
-        setPosts([legacy]);
-        setText("");
-        setStorageError(true);
-        return;
-      }
-      clearThreadDraft(sessionId);
-      setPosts([legacy]);
-      setText("");
     } catch {
       setStorageError(true);
-    } finally {
-      setReady(true);
     }
+    postsRef.current = localPosts;
+    setPosts(localPosts);
+    setReady(true);
+
+    const seq = ++syncSeq.current;
+    let cancel = false;
+    void (async () => {
+      const pulled = await pullSubmissionThread(sessionId, localPosts, hadStored);
+      if (cancel || seq !== syncSeq.current || !mounted.current) return;
+      if (!pulled) {
+        if (!hadStored && localPosts.length > 0) {
+          if (writeSubmissionThread(sessionId, localPosts)) {
+            if (consumedDraft) clearThreadDraft(sessionId);
+          } else {
+            setStorageError(true);
+          }
+        }
+        return;
+      }
+      const provisionalId = !hadStored && localPosts.length > 0 ? localPosts[0]?.id : undefined;
+      const extras = postsRef.current.filter((post) => {
+        if (provisionalId && post.id === provisionalId) {
+          return pulled.posts.some((item) => item.id === post.id);
+        }
+        return true;
+      });
+      const next = mergeServerThread(pulled.posts, extras);
+      const droppedProvisional = Boolean(
+        provisionalId && !next.some((post) => post.id === provisionalId),
+      );
+      postsRef.current = next;
+      setPosts(next);
+      writeSubmissionThread(sessionId, next);
+      if (droppedProvisional) {
+        setText(readThreadDraft(sessionId));
+      } else if (consumedDraft) {
+        clearThreadDraft(sessionId);
+      }
+    })();
+    return () => {
+      cancel = true;
+      if (didInit.current === sessionId) didInit.current = null;
+    };
   }, [hydrated, sessionId]);
 
   useEffect(() => {
     const key = threadStorageKey(sessionId);
     function onStorage(event: StorageEvent) {
       if (event.key !== key) return;
-      setPosts(readSubmissionThread(sessionId) ?? []);
+      const next = readSubmissionThread(sessionId) ?? [];
+      postsRef.current = next;
+      setPosts(next);
     }
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
@@ -279,6 +336,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   function onUpdate() {
     if (postLock.current || !draftImage || reading) return;
     postLock.current = true;
+    let posted: ThreadPost | null = null;
     try {
       const createdAt = new Date().toISOString();
       const post: ThreadPost = {
@@ -288,7 +346,10 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
         text: text.trim(),
         createdAt,
       };
-      const nextPosts = [...(readSubmissionThread(sessionId) ?? posts), post];
+      const nextPosts = [
+        ...mergeServerThread(readSubmissionThread(sessionId) ?? [], postsRef.current),
+        post,
+      ];
       const baseProgress = readProgressState();
       const nextProgress = withThreadLatestPost(baseProgress, sessionId, {
         imageDataUrl: post.imageDataUrl,
@@ -307,20 +368,39 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
         return;
       }
       clearThreadDraft(sessionId);
+      postsRef.current = nextPosts;
       setPosts(nextPosts);
       setText("");
       setDraftImage(null);
       commitProgressState(nextProgress);
       clearNotices();
+      setServerNotice(null);
+      posted = post;
     } finally {
       postLock.current = false;
     }
+    if (!posted) return;
+    syncSeq.current += 1;
+    const sent = posted;
+    void (async () => {
+      const saved = await addSubmissionThreadPost(sessionId, sent);
+      if (!mounted.current) return;
+      if (!saved) {
+        setServerNotice("post");
+        return;
+      }
+      const next = mergeServerThread(saved.posts, postsRef.current);
+      postsRef.current = next;
+      setPosts(next);
+      writeSubmissionThread(sessionId, next);
+      setServerNotice(null);
+    })();
   }
 
   function onPostComment(postId: string) {
     const draft = (commentDrafts[postId] ?? "").trim();
     if (!draft) return;
-    const base = readSubmissionThread(sessionId) ?? posts;
+    const base = mergeServerThread(readSubmissionThread(sessionId) ?? [], postsRef.current);
     const index = base.findIndex((item) => item.id === postId);
     if (index < 0) return;
     const now = new Date().toISOString();
@@ -346,6 +426,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
       setStorageError(true);
       return;
     }
+    postsRef.current = nextPosts;
     setPosts(nextPosts);
     setEditingId((current) => (current === postId ? null : current));
     setCommentDrafts((current) => {
@@ -355,9 +436,30 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
     });
     if (wroteProgress) commitProgressState(nextProgress);
     clearNotices();
+    setServerNotice(null);
+    syncSeq.current += 1;
+    void (async () => {
+      const saved = await commentSubmissionThreadPost(sessionId, postId, draft);
+      if (!mounted.current) return;
+      if (!saved) {
+        setServerNotice("comment");
+        return;
+      }
+      const next = mergeServerThread(saved.posts, postsRef.current);
+      postsRef.current = next;
+      setPosts(next);
+      writeSubmissionThread(sessionId, next);
+      setServerNotice(null);
+    })();
   }
 
   const message = storageError ? t(uiCopy.session2StorageFull) : fileError;
+  const serverNoticeText =
+    serverNotice === "post"
+      ? t(uiCopy.session2ServerPending)
+      : serverNotice === "comment"
+        ? t(uiCopy.session2ServerCommentPending)
+        : "";
   const ideaId = `${sessionId}-idea`;
 
   return (
@@ -373,6 +475,9 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
       </div>
 
       {message ? <p className="mt-3 text-sm text-[var(--danger)]">{message}</p> : null}
+      {serverNoticeText ? (
+        <p className="mt-3 text-sm text-[var(--accent-ink)]">{serverNoticeText}</p>
+      ) : null}
 
       {ready && role === "learner" ? (
         <div className="mt-4">

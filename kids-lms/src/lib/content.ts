@@ -121,6 +121,22 @@ export const uiCopy = {
     vi: "Không lưu được vì bộ nhớ trình duyệt đã đầy. Hãy chọn ảnh nhỏ hơn.",
     en: "Couldn't save because browser storage is full. Choose a smaller image.",
   },
+  session2ServerPending: {
+    vi: "Chưa lưu được lên máy chủ, bài vẫn lưu trên trình duyệt này.",
+    en: "Couldn't save to the server yet. This post is still saved in this browser.",
+  },
+  session2ServerCommentPending: {
+    vi: "Chưa lưu được nhận xét lên máy chủ, nhận xét vẫn lưu trên trình duyệt này.",
+    en: "Couldn't save the comment to the server yet. It is still saved in this browser.",
+  },
+  threadLoading: {
+    vi: "Đang tải bài nộp…",
+    en: "Loading submissions…",
+  },
+  threadGradeServerFailed: {
+    vi: "Chưa lưu được lên máy chủ. Hãy thử lại.",
+    en: "Couldn't save to the server. Please try again.",
+  },
   waitingReview: { vi: "Đang chờ giáo viên xem", en: "Waiting for teacher review" },
   passed: { vi: "Đạt — buổi sau đã mở", en: "Pass — next session unlocked" },
   failed: { vi: "Chưa đạt — sửa và nộp lại", en: "Not yet — revise and resubmit" },

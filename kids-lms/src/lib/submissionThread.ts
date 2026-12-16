@@ -125,6 +125,83 @@ export function createThreadPostId(): string {
   return `post-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+/** Keep server order, then any post that exists only in this browser. */
+export function mergeServerThread(serverPosts: ThreadPost[], localPosts: ThreadPost[]): ThreadPost[] {
+  const localById = new Map(localPosts.map((post) => [post.id, post]));
+  const merged = serverPosts.map((post) => {
+    const local = localById.get(post.id);
+    if (!local) return post;
+    const serverComment = post.teacherComment?.trim() ?? "";
+    const localComment = local.teacherComment?.trim() ?? "";
+    if (!serverComment && localComment) {
+      return {
+        ...post,
+        teacherComment: localComment,
+        ...(local.teacherCommentAt ? { teacherCommentAt: local.teacherCommentAt } : {}),
+      };
+    }
+    return post;
+  });
+  const serverIds = new Set(serverPosts.map((post) => post.id));
+  const extras = localPosts.filter((post) => !serverIds.has(post.id));
+  return orderThreadPosts([...merged, ...extras]);
+}
+
+/**
+ * Posts to upload once. A row minted on this page load (no saved thread yet)
+ * is sent only when that image is not already on the server.
+ */
+export function postsToImport(
+  hadStoredThread: boolean,
+  localPosts: ThreadPost[],
+  serverPosts: ThreadPost[],
+): ThreadPost[] {
+  if (!hadStoredThread) {
+    return localPosts.filter(
+      (post) => !serverPosts.some((item) => item.imageDataUrl === post.imageDataUrl),
+    );
+  }
+  const serverIds = new Set(serverPosts.map((post) => post.id));
+  return localPosts.filter((post) => !serverIds.has(post.id));
+}
+
+export function orderThreadPosts(posts: ThreadPost[]): ThreadPost[] {
+  return [...posts].sort((a, b) => {
+    const byTime = a.createdAt.localeCompare(b.createdAt);
+    return byTime !== 0 ? byTime : a.id.localeCompare(b.id);
+  });
+}
+
+/** Accept a server post. Drops anything that is not an image data URL. */
+export function normalizeThreadPost(value: unknown): ThreadPost | null {
+  if (!value || typeof value !== "object") return null;
+  const raw = value as Record<string, unknown>;
+  if (typeof raw.id !== "string" || raw.id.length < 1 || raw.id.length > 80) return null;
+  if (typeof raw.imageDataUrl !== "string" || !raw.imageDataUrl.startsWith("data:image/")) {
+    return null;
+  }
+  if (typeof raw.fileName !== "string" || typeof raw.text !== "string" || typeof raw.createdAt !== "string") {
+    return null;
+  }
+  const post: ThreadPost = {
+    id: raw.id,
+    imageDataUrl: raw.imageDataUrl,
+    fileName: raw.fileName.slice(0, 180),
+    text: raw.text.slice(0, THREAD_IDEA_MAX),
+    createdAt: raw.createdAt.slice(0, 40),
+  };
+  if (typeof raw.teacherComment === "string") {
+    const comment = raw.teacherComment.trim();
+    if (comment) {
+      post.teacherComment = comment.slice(0, 2000);
+      if (typeof raw.teacherCommentAt === "string" && raw.teacherCommentAt) {
+        post.teacherCommentAt = raw.teacherCommentAt.slice(0, 40);
+      }
+    }
+  }
+  return post;
+}
+
 /** Local dd/mm/yyyy, HH:MM (24h). */
 export function formatThreadStamp(iso: string): string {
   const date = new Date(iso);
