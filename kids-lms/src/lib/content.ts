@@ -321,6 +321,11 @@ export const uiCopy = {
     vi: "Chưa có tin nhắn. Hãy gửi câu hỏi cho giáo viên.",
     en: "No messages yet. Send your teacher a question.",
   },
+  chatWelcomeLabel: { vi: "Cô giáo", en: "Teacher" },
+  chatWelcome: {
+    vi: "Chào em! Em có thắc mắc gì về bài học hay bài vẽ thì nhắn cho cô ở đây nhé. Cô sẽ trả lời em trong khoảng 1–2 tiếng (trong giờ làm việc tại Việt Nam).",
+    en: "Hi! If you have any questions about the lesson or your artwork, feel free to message me here. I'll reply within 1–2 hours (Vietnam working hours).",
+  },
   chatYou: { vi: "Bạn", en: "You" },
   chatTeacher: { vi: "Giáo viên", en: "Teacher" },
   chatFailed: { vi: "Không gửi được. Thử lại.", en: "Couldn't send. Try again." },

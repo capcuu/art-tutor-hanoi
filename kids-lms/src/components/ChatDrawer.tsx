@@ -229,58 +229,65 @@ function ChatDrawer() {
         </header>
 
         {status === "loading" ? (
-          <p className="px-4 py-4 text-sm text-[var(--muted)]">{t(uiCopy.threadLoading)}</p>
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
+            <ChatWelcome />
+            <p className="text-sm text-[var(--muted)]">{t(uiCopy.threadLoading)}</p>
+          </div>
         ) : null}
 
         {status === "out" ? (
-          <form className="space-y-3 overflow-y-auto px-4 py-4" onSubmit={(event) => void onLogin(event)}>
-            <p className="text-sm leading-relaxed text-[var(--muted)]">{t(uiCopy.chatSignInHint)}</p>
-            {unavailable ? (
-              <p className="text-sm text-[var(--accent-ink)]">{t(uiCopy.threadLoadFailed)}</p>
-            ) : null}
-            <label className="block text-xs font-semibold text-[var(--navy)]">
-              {t(uiCopy.threadUsername)}
-              <input
-                name="username"
-                autoComplete="username"
-                value={username}
-                onChange={(event) => {
-                  setLoginError(false);
-                  setUsername(event.target.value);
-                }}
-                className={fieldClass}
-              />
-            </label>
-            <label className="block text-xs font-semibold text-[var(--navy)]">
-              {t(uiCopy.threadPassword)}
-              <input
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) => {
-                  setLoginError(false);
-                  setPassword(event.target.value);
-                }}
-                className={fieldClass}
-              />
-            </label>
-            {loginError ? (
-              <p className="text-sm text-[var(--danger)]">{t(uiCopy.threadSignInFailed)}</p>
-            ) : null}
-            <button
-              type="submit"
-              disabled={loginBusy}
-              className="rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--teal-dark)] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {t(uiCopy.threadSignIn)}
-            </button>
-          </form>
+          <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
+            <ChatWelcome />
+            <form className="space-y-3" onSubmit={(event) => void onLogin(event)}>
+              <p className="text-sm leading-relaxed text-[var(--muted)]">{t(uiCopy.chatSignInHint)}</p>
+              {unavailable ? (
+                <p className="text-sm text-[var(--accent-ink)]">{t(uiCopy.threadLoadFailed)}</p>
+              ) : null}
+              <label className="block text-xs font-semibold text-[var(--navy)]">
+                {t(uiCopy.threadUsername)}
+                <input
+                  name="username"
+                  autoComplete="username"
+                  value={username}
+                  onChange={(event) => {
+                    setLoginError(false);
+                    setUsername(event.target.value);
+                  }}
+                  className={fieldClass}
+                />
+              </label>
+              <label className="block text-xs font-semibold text-[var(--navy)]">
+                {t(uiCopy.threadPassword)}
+                <input
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(event) => {
+                    setLoginError(false);
+                    setPassword(event.target.value);
+                  }}
+                  className={fieldClass}
+                />
+              </label>
+              {loginError ? (
+                <p className="text-sm text-[var(--danger)]">{t(uiCopy.threadSignInFailed)}</p>
+              ) : null}
+              <button
+                type="submit"
+                disabled={loginBusy}
+                className="rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--teal-dark)] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {t(uiCopy.threadSignIn)}
+              </button>
+            </form>
+          </div>
         ) : null}
 
         {status === "in" && student ? (
           <>
             <div ref={scrollerRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
+              <ChatWelcome />
               {loadError ? (
                 <p className="text-sm text-[var(--accent-ink)]">{t(uiCopy.chatLoadFailed)}</p>
               ) : null}
@@ -333,6 +340,18 @@ function ChatDrawer() {
       </section>
     </div>,
     document.body,
+  );
+}
+
+function ChatWelcome() {
+  const { t } = useAppUi();
+  return (
+    <article className="flex justify-start">
+      <div className="max-w-[85%] rounded-2xl bg-[var(--mint)] px-3 py-2 text-[var(--navy)]">
+        <p className="text-[10px] font-semibold text-[var(--teal-dark)]">{t(uiCopy.chatWelcomeLabel)}</p>
+        <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed">{t(uiCopy.chatWelcome)}</p>
+      </div>
+    </article>
   );
 }
 
