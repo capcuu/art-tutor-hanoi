@@ -29,6 +29,11 @@ export const session3SampleUrls = {
   compositionValues: `${CLD}/image/upload/v1797501590/kid-contest/s3-sample-4-composition-values.jpg`,
 } as const;
 
+/** Session 4 sample colored-pencil blocking. Shown for every contest age. */
+export const session4SampleUrls = {
+  colorBlocking: `${CLD}/image/upload/v1797504479/kid-contest/s4-sample-1-color-blocking.jpg`,
+} as const;
+
 /** Session 2 exercise demo: teacher sketches a beaver (portrait 9:16). */
 export const beaverDemoVideo = {
   url: {

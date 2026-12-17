@@ -275,7 +275,13 @@ export function LessonView({ session }: Props) {
           <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
             {t(uiCopy.artworks)}
           </h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div
+            className={
+              session.artworks.length === 1
+                ? "mx-auto mt-4 grid max-w-md gap-4"
+                : "mt-4 grid gap-4 sm:grid-cols-2"
+            }
+          >
             {session.artworks.map((art, i) => {
               const showWhole = art.ageGroup === "all";
               const credit = art.credit.trim();

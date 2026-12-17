@@ -5,6 +5,7 @@ import {
   introVideoUrl,
   session2SampleUrls,
   session3SampleUrls,
+  session4SampleUrls,
 } from "./media";
 
 export const courseMeta = {
@@ -604,6 +605,19 @@ const session3SampleArtworks: ArtworkExample[] = [
   },
 ];
 
+const session4SampleArtworks: ArtworkExample[] = [
+  {
+    url: session4SampleUrls.colorBlocking,
+    alt: {
+      vi: "Tranh mẫu Bài 4: tô màu chì cho bức hai chú hải ly đắp đập bên suối trong rừng",
+      en: "Session 4 sample: colored-pencil painting of two beavers building a dam by a forest stream",
+    },
+    credit: "",
+    ageGroup: "all",
+    note: { vi: "", en: "" },
+  },
+];
+
 export const sessions: SessionContent[] = [
   {
     id: "session-intro",
@@ -831,34 +845,7 @@ export const sessions: SessionContent[] = [
       vi: "Ít màu, hình vẫn rõ từ xa. Phân được màu loài và màu chỗ nó sửa. Có quan hệ sáng–tối tổng thể; nền không tranh với ý chính.",
       en: "Few colors, and the shapes still read from afar. Species color is distinct from the place it is shaping. An overall light–dark relationship; the background does not fight the idea.",
     },
-    artworks: [
-      {
-        url: artworkUrl("2026/04/Josue-1st-place-4-7-individual.jpg"),
-        alt: {
-          vi: "My Book of All Creatures — Josue",
-          en: "My Book of All Creatures — Josue",
-        },
-        credit: "Josue · Global Canvas 2026 · 1st, 4–7 Individual",
-        ageGroup: "4–7",
-        note: {
-          vi: "Màu lớn rõ, ít vùng tranh nhau. Giữ 2–4 vùng màu chính.",
-          en: "Clear big colors, little conflict. Keep 2–4 main color areas.",
-        },
-      },
-      {
-        url: artworkUrl("2026/04/1st-place-2428.Carson-Xu.jpeg"),
-        alt: {
-          vi: "Tác phẩm Carson Xu",
-          en: "Artwork by Carson Xu",
-        },
-        credit: "Carson Xu · Global Canvas 2026 · 1st, 12–16 Individual",
-        ageGroup: "12–16",
-        note: {
-          vi: "Sáng–tối dẫn mắt trước khi thấy chi tiết. Đừng nhảy sang buổi 5 sớm.",
-          en: "Light–dark leads the eye before detail. Don’t jump to session 5 early.",
-        },
-      },
-    ],
+    artworks: session4SampleArtworks,
   },
   {
     id: "session-5",
