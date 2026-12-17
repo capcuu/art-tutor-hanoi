@@ -21,6 +21,14 @@ export const session2SampleUrls = {
   beaver: `${CLD}/image/upload/v1797406078/kid-contest/s2-sample-4-beaver.jpg`,
 } as const;
 
+/** Session 3 sample line drawings and composition sketches. Shown for every contest age. */
+export const session3SampleUrls = {
+  lineDrawing: `${CLD}/image/upload/v1797501582/kid-contest/s3-sample-1-line-drawing.jpg`,
+  compositionCloseup: `${CLD}/image/upload/v1797501585/kid-contest/s3-sample-2-composition-closeup.jpg`,
+  compositionStream: `${CLD}/image/upload/v1797501588/kid-contest/s3-sample-3-composition-stream.jpg`,
+  compositionValues: `${CLD}/image/upload/v1797501590/kid-contest/s3-sample-4-composition-values.jpg`,
+} as const;
+
 /** Session 2 exercise demo: teacher sketches a beaver (portrait 9:16). */
 export const beaverDemoVideo = {
   url: {

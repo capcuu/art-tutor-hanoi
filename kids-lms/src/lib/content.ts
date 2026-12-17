@@ -1,5 +1,11 @@
 import type { ArtworkExample, LocalizedString, SessionContent } from "./types";
-import { artworkUrl, beaverDemoVideo, introVideoUrl, session2SampleUrls } from "./media";
+import {
+  artworkUrl,
+  beaverDemoVideo,
+  introVideoUrl,
+  session2SampleUrls,
+  session3SampleUrls,
+} from "./media";
 
 export const courseMeta = {
   id: "global-canvas-2027",
@@ -555,6 +561,49 @@ const session2SampleArtworks: ArtworkExample[] = [
   },
 ];
 
+const session3SampleArtworks: ArtworkExample[] = [
+  {
+    url: session3SampleUrls.lineDrawing,
+    alt: {
+      vi: "Bản nét chì: hai chú hải ly gặm cây và đắp đập trong rừng thông",
+      en: "Pencil line drawing: two beavers gnawing trees and building a dam in a pine forest",
+    },
+    credit: "",
+    ageGroup: "all",
+    note: { vi: "", en: "" },
+  },
+  {
+    url: session3SampleUrls.compositionCloseup,
+    alt: {
+      vi: "Phác bố cục cận cảnh: hai chú hải ly bên thân cây và khúc gỗ",
+      en: "Close-up composition sketch: two beavers by a tree trunk and logs",
+    },
+    credit: "",
+    ageGroup: "all",
+    note: { vi: "", en: "" },
+  },
+  {
+    url: session3SampleUrls.compositionStream,
+    alt: {
+      vi: "Phác bố cục: hải ly gặm gỗ bên dòng suối và rừng thông",
+      en: "Composition sketch: beaver gnawing wood by a stream and pine forest",
+    },
+    credit: "",
+    ageGroup: "all",
+    note: { vi: "", en: "" },
+  },
+  {
+    url: session3SampleUrls.compositionValues,
+    alt: {
+      vi: "Phác bố cục mảng sáng tối: ba chú hải ly dưới tán cây",
+      en: "Value composition sketch: three beavers under trees",
+    },
+    credit: "",
+    ageGroup: "all",
+    note: { vi: "", en: "" },
+  },
+];
+
 export const sessions: SessionContent[] = [
   {
     id: "session-intro",
@@ -745,34 +794,7 @@ export const sessions: SessionContent[] = [
       vi: "Một hình chính, bản nét rõ, ít vật phụ. Hai khối — loài và chỗ nó đang đổi — chỉ đen trắng. Có khoảng trống và hướng nhìn; bản nét đủ cho buổi 4.",
       en: "One main form, clear line, few extras. Two masses — the species and the place it changes — in black and white only. Breathing space and an eye path; the line is ready for session 4.",
     },
-    artworks: [
-      {
-        url: artworkUrl("2026/04/1st-place-2428.Carson-Xu.jpeg"),
-        alt: {
-          vi: "Tác phẩm Carson Xu — khối lớn",
-          en: "Artwork by Carson Xu — big masses",
-        },
-        credit: "Carson Xu · Global Canvas 2026 · 1st, 12–16 Individual",
-        ageGroup: "12–16",
-        note: {
-          vi: "Hai khối lớn chia trang, khoảng trống có chủ đích.",
-          en: "Two big masses divide the page; empty space is intentional.",
-        },
-      },
-      {
-        url: artworkUrl("2026/05/Caroline-12-17-2nd-place-520.jpg"),
-        alt: {
-          vi: "Wild Jungle Life in My Dream của Caroline",
-          en: "Wild Jungle Life in My Dream by Caroline",
-        },
-        credit: "Caroline · Global Canvas 2026 · 2nd, 12–16 Individual",
-        ageGroup: "12–16",
-        note: {
-          vi: "Hướng nhìn và mật độ chi tiết có tầng bậc — giữ tầng bậc đó trên bản nét.",
-          en: "Eye path and detail density are layered — keep that layering in the line drawing.",
-        },
-      },
-    ],
+    artworks: session3SampleArtworks,
   },
   {
     id: "session-4",
