@@ -658,47 +658,7 @@ export const sessions: SessionContent[] = [
       vi: "Một hành động, hình rõ, không thêm loài thứ hai. Có khối của loài và khối của việc nó đang làm. Phác đã gợi hướng sáng và chỗ tiếp xúc với môi trường.",
       en: "One action, clear shapes, no second species. Mass for the animal and mass for what it is building. The sketches already suggest light and where it meets the environment.",
     },
-    artworks: [
-      {
-        url: artworkUrl("2026/04/Josue-1st-place-4-7-individual.jpg"),
-        alt: {
-          vi: "My Book of All Creatures của Josue",
-          en: "My Book of All Creatures by Josue",
-        },
-        credit: "Josue · Global Canvas 2026 · 1st, 4–7 Individual",
-        ageGroup: "4–7",
-        note: {
-          vi: "Ý đề rõ từ xa. Với Ecosystem Engineers, một hành động xây môi trường cũng phải đọc được ngay.",
-          en: "The idea reads from afar. For Ecosystem Engineers, the building action must read just as fast.",
-        },
-      },
-      {
-        url: artworkUrl("2026/04/1st-place-1728.Dylan-Zhang.jpeg"),
-        alt: {
-          vi: "Who Will Save the Humans? của Dylan Zhang",
-          en: "Who Will Save the Humans? by Dylan Zhang",
-        },
-        credit: "Dylan Zhang · Global Canvas 2026 · 1st, 8–11 Individual",
-        ageGroup: "8–11",
-        note: {
-          vi: "Một khoảnh khắc kể chuyện. Buổi 1: chọn một khoảnh khắc loài kỹ sư đang làm việc.",
-          en: "One storytelling moment. Session 1: pick one moment of the engineer at work.",
-        },
-      },
-      {
-        url: artworkUrl("2026/04/1st-place-1728.Dylan-Zhang.jpeg"),
-        alt: {
-          vi: "Who Will Save the Humans? — Dylan Zhang (chi tiết ý)",
-          en: "Who Will Save the Humans? — Dylan Zhang (idea detail)",
-        },
-        credit: "Dylan Zhang · Global Canvas 2026 · 1st, 8–11 Individual",
-        ageGroup: "8–11",
-        note: {
-          vi: "Loài gắn với hệ quả môi trường. Ecosystem Engineers cần loài + chỗ nó đang đổi.",
-          en: "Species tied to an environmental outcome. Ecosystem Engineers need species + the place being changed.",
-        },
-      },
-    ],
+    artworks: [],
   },
   {
     id: "session-2",
