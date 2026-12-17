@@ -863,6 +863,21 @@
     });
   }
 
+  function saveHeaders(nonce) {
+    var course = window.ATH_COURSE_12 || {};
+    return {
+      "Content-Type": "application/json",
+      "X-WP-Nonce": nonce,
+      "X-ATH-C12-Client": String(course.version || "")
+    };
+  }
+
+  function saveBody(payload) {
+    var course = window.ATH_COURSE_12 || {};
+    payload.clientVersion = String(course.version || "");
+    return JSON.stringify(payload);
+  }
+
   function persistActiveToServer() {
     activeSaveTimer = 0;
     var course = window.ATH_COURSE_12 || {};
@@ -877,11 +892,8 @@
         method: "POST",
         credentials: "same-origin",
         keepalive: true,
-        headers: {
-          "Content-Type": "application/json",
-          "X-WP-Nonce": nonce
-        },
-        body: JSON.stringify({ active: activePayload() })
+        headers: saveHeaders(nonce),
+        body: saveBody({ active: activePayload() })
       }).then(function (res) {
         if (!res.ok) throw new Error("active-" + res.status);
         return res.json();
@@ -1109,11 +1121,8 @@
       fetch(url, {
         method: "POST",
         credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-          "X-WP-Nonce": nonce
-        },
-        body: JSON.stringify({ today: saved.session, mode: saved.mode })
+        headers: saveHeaders(nonce),
+        body: saveBody({ today: saved.session, mode: saved.mode })
       }).then(function (res) {
         if (!res.ok) throw new Error("today-" + res.status);
         return res.json();
@@ -1289,11 +1298,8 @@
       fetch(url, {
         method: "POST",
         credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-          "X-WP-Nonce": nonce
-        },
-        body: JSON.stringify({ reviews: afterClassById })
+        headers: saveHeaders(nonce),
+        body: saveBody({ reviews: afterClassById })
       }).then(function (res) {
         if (!res.ok) throw new Error("reviews-" + res.status);
         return res.json();
@@ -1605,11 +1611,8 @@
       fetch(url, {
         method: "POST",
         credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-          "X-WP-Nonce": nonce
-        },
-        body: JSON.stringify({ guides: defaultGuides })
+        headers: saveHeaders(nonce),
+        body: saveBody({ guides: defaultGuides })
       }).then(function (res) {
         if (!res.ok) throw new Error("guides-" + res.status);
         return res.json();
@@ -1632,11 +1635,8 @@
       fetch(url, {
         method: "POST",
         credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-          "X-WP-Nonce": nonce
-        },
-        body: JSON.stringify({ templates: templates })
+        headers: saveHeaders(nonce),
+        body: saveBody({ templates: templates })
       }).then(function (res) {
         if (!res.ok) throw new Error("bank-" + res.status);
         return res.json();
