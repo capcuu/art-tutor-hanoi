@@ -155,7 +155,6 @@ export function LessonView({ session }: Props) {
         <h2 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--navy)]">
           {t(uiCopy.theory)}
         </h2>
-        {session.id === "session-2" ? <Session2TheoryGuide /> : null}
         <ol className="mt-5 space-y-4">
           {session.theory.map((item, i) => {
             const isBriefLink = session.id === "session-1" && i === 0;
@@ -183,6 +182,7 @@ export function LessonView({ session }: Props) {
             );
           })}
         </ol>
+        {session.id === "session-2" ? <Session2TheoryGuide /> : null}
       </section>
 
       {session.isIntro ? (
