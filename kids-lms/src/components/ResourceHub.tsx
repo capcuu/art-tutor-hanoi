@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   hubUiCopy,
   itemDesc,
@@ -18,7 +18,6 @@ import {
   rulesTitle,
   contestPageUrl,
   sessionResourceIds,
-  studioBandToFilter,
   teacherOnlyCount,
   teacherOnlyItems,
   templatesForAge,
@@ -111,15 +110,8 @@ function filterByAge(
 }
 
 export function ResourceHub() {
-  const { t, locale, ageBand, role } = useAppUi();
-  const defaultFilter = studioBandToFilter(ageBand);
-  const [filter, setFilter] = useState<ContestAgeGroup | "all">(defaultFilter);
-  const filterPicked = useRef(false);
-
-  useEffect(() => {
-    if (filterPicked.current) return;
-    setFilter(studioBandToFilter(ageBand));
-  }, [ageBand]);
+  const { t, locale, role } = useAppUi();
+  const [filter, setFilter] = useState<ContestAgeGroup | "all">("all");
 
   const mustSeeFiltered = useMemo(
     () => filterByAge(mustSeeItems, filter),
@@ -167,10 +159,7 @@ export function ResourceHub() {
               <button
                 key={key}
                 type="button"
-                onClick={() => {
-                  filterPicked.current = true;
-                  setFilter(key);
-                }}
+                onClick={() => setFilter(key)}
                 className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
                   active
                     ? "bg-[var(--navy)] text-white"
@@ -265,37 +254,48 @@ function TemplatesBlock({
 }: {
   filter: ContestAgeGroup | "all";
 }) {
-  const { t, locale, ageBand } = useAppUi();
-  const age =
-    filter === "all" ? studioBandToFilter(ageBand) : filter;
-  const templates = templatesForAge(age === "all" ? "4–7" : age);
+  const { t, locale } = useAppUi();
+  const templates = templatesForAge(filter);
   if (!templates.length) return null;
-  const tpl = templates[0];
+  const single = templates.length === 1;
   return (
     <section className="animate-rise rounded-2xl border border-[var(--line)] bg-[var(--mint)]/70 px-5 py-5">
       <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
         {t(hubUiCopy.templates)}
-        <span className="ml-2 text-sm font-sans font-medium text-[var(--muted)]">
-          ({tpl.age})
-        </span>
+        {single ? (
+          <span className="ml-2 text-sm font-sans font-medium text-[var(--muted)]">
+            ({templates[0].age})
+          </span>
+        ) : null}
       </h2>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl bg-white/80 px-4 py-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
-            About the Artist · {locale === "vi" ? tpl.nameVi : tpl.nameEn}
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]">
-            {locale === "vi" ? tpl.artistVi : tpl.artistEn}
-          </p>
-        </div>
-        <div className="rounded-xl bg-white/80 px-4 py-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
-            About the Artwork
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]">
-            {locale === "vi" ? tpl.artworkVi : tpl.artworkEn}
-          </p>
-        </div>
+      <div className="mt-4 space-y-5">
+        {templates.map((tpl) => (
+          <div key={tpl.age}>
+            {single ? null : (
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+                {tpl.age}
+              </p>
+            )}
+            <div className={`grid gap-3 sm:grid-cols-2 ${single ? "" : "mt-2"}`}>
+              <div className="rounded-xl bg-white/80 px-4 py-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+                  About the Artist · {locale === "vi" ? tpl.nameVi : tpl.nameEn}
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]">
+                  {locale === "vi" ? tpl.artistVi : tpl.artistEn}
+                </p>
+              </div>
+              <div className="rounded-xl bg-white/80 px-4 py-3">
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+                  About the Artwork
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]">
+                  {locale === "vi" ? tpl.artworkVi : tpl.artworkEn}
+                </p>
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );

@@ -10,7 +10,6 @@ import {
   sessions,
   uiCopy,
 } from "@/lib/content";
-import { studioBandToContestAge } from "@/lib/gallery";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import {
@@ -51,30 +50,23 @@ type Props = {
 };
 
 export function LessonView({ session }: Props) {
-  const { t, locale, ageBand } = useAppUi();
+  const { t, locale } = useAppUi();
   const { isUnlocked } = useProgress();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const unlocked = isUnlocked(session.number);
   const prev = sessions.find((s) => s.number === session.number - 1);
   const next = sessions.find((s) => s.number === session.number + 1);
   const nextUnlocked = next ? isUnlocked(next.number) : false;
-  const contestAge = studioBandToContestAge(ageBand);
-  const ageArtworks =
-    contestAge === "all"
-      ? session.artworks
-      : session.artworks.filter(
-          (art) => art.ageGroup === "all" || art.ageGroup === contestAge,
-        );
   const artworkSlides: LightboxSlide[] = useMemo(
     () =>
-      ageArtworks.map((art, i) => ({
+      session.artworks.map((art, i) => ({
         id: `${session.id}-art-${i}`,
         src: art.url,
         title: t(art.alt),
         credit: art.credit,
         caption: t(art.note),
       })),
-    [ageArtworks, session.id, t],
+    [session.artworks, session.id, t],
   );
 
   if (!unlocked) {
@@ -278,13 +270,13 @@ export function LessonView({ session }: Props) {
         <SessionResourceBank sessionNumber={session.number} />
       ) : null}
 
-      {ageArtworks.length > 0 ? (
+      {session.artworks.length > 0 ? (
         <section className="animate-rise delay-2">
           <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
             {t(uiCopy.artworks)}
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {ageArtworks.map((art, i) => {
+            {session.artworks.map((art, i) => {
               const showWhole = art.ageGroup === "all";
               const credit = art.credit.trim();
               const note = t(art.note).trim();
@@ -341,14 +333,11 @@ export function LessonView({ session }: Props) {
         </h2>
         <div className="mt-3">
           <div className="rounded-xl border border-[var(--line)] bg-white/70 px-4 py-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
-              {t(uiCopy.ageBands[ageBand])}
-            </p>
-            <p className="mt-1 text-sm text-[var(--ink)]">
-              {t(session.examples[ageBand])}
+            <p className="text-sm text-[var(--ink)]">
+              {t(session.examples)}
             </p>
             <p className="mt-2 text-xs text-[var(--muted)]">
-              {t(uiCopy.difficulty)}: {t(session.difficulty[ageBand])}
+              {t(uiCopy.difficulty)}: {t(session.difficulty)}
             </p>
           </div>
         </div>

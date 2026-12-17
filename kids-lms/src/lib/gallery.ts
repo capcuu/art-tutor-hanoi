@@ -79,8 +79,8 @@ export const galleryCopy = {
     en: "Study composition, color and storytelling — never copy.",
   } satisfies LocalizedString,
   stripTitle: {
-    vi: "Tranh đoạt giải cùng bảng tuổi",
-    en: "Winning works in your age band",
+    vi: "Tranh đoạt giải tham khảo",
+    en: "Winning artwork references",
   } satisfies LocalizedString,
   stripEmpty: {
     vi: "Chưa có tranh cho bảng tuổi này.",

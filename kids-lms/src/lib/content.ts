@@ -25,8 +25,8 @@ export const courseMeta = {
     en: "Deadline 16 Feb 2027, 23:59 UK time",
   } satisfies LocalizedString,
   ages: {
-    vi: "Nhóm thi 4–7 · 8–11 · 12–16 (tính tuổi tại 16/2/2027)",
-    en: "Contest ages 4–7 · 8–11 · 12–16 (age on 16 Feb 2027)",
+    vi: "Dành cho học viên 6–16 tuổi",
+    en: "For students aged 6–16",
   } satisfies LocalizedString,
   summary: {
     vi: "Bắt đầu bằng Intro (cách dùng khóa), rồi sáu buổi cho một ý: loài “kỹ sư hệ sinh thái”. Mỗi buổi: lý thuyết → ví dụ → bài tập → nộp → giáo viên đánh giá. Pass mới mở buổi tiếp.",
@@ -66,7 +66,7 @@ export const uiCopy = {
   introLabel: { vi: "Hướng dẫn dùng", en: "How to use" },
   introVideo: { vi: "Video hướng dẫn", en: "Intro video" },
   theory: { vi: "Lý thuyết", en: "Theory" },
-  examples: { vi: "Ví dụ theo nhóm tuổi", en: "Examples by age group" },
+  examples: { vi: "Ví dụ", en: "Example" },
   artworks: { vi: "Tranh mẫu", en: "Sample artwork" },
   exercise: { vi: "Bài tập", en: "Exercise" },
   difficulty: { vi: "Độ khó", en: "Difficulty" },
@@ -404,8 +404,8 @@ export const introContestRules: LocalizedString[] = [
     en: "Artwork must be the child’s original work — do not copy samples or winners.",
   },
   {
-    vi: "Bảng tuổi thi 4–7 / 8–11 / 12–16 tính tại ngày 16/2/2027.",
-    en: "Contest age bands 4–7 / 8–11 / 12–16 are calculated on 16 Feb 2027.",
+    vi: "Cuộc thi dành cho học viên 6–16 tuổi (tính tuổi tại ngày 16/2/2027).",
+    en: "The contest is for students aged 6–16 (age calculated on 16 Feb 2027).",
   },
   {
     vi: "Chỉ nộp ảnh/scan online — không gửi tranh bản cứng cho DSWF.",
@@ -581,8 +581,8 @@ export const sessions: SessionContent[] = [
         en: "The left sidebar lists Intro, then Sessions 1–6. Dot colors: open / pending / Pass / Fail / locked.",
       },
       {
-        vi: "Mở một buổi để đọc lý thuyết, ví dụ theo nhóm tuổi thi (4–7 / 8–11 / 12–16), bài tập. Cuối trang có Nộp bài.",
-        en: "Open a session to read theory, contest age-band examples (4–7 / 8–11 / 12–16), and the exercise. Submit sits at the bottom.",
+        vi: "Mở một buổi để đọc lý thuyết, ví dụ, bài tập. Cuối trang có Nộp bài.",
+        en: "Open a session to read the theory, the example, and the exercise. Submit sits at the bottom.",
       },
       {
         vi: "Học viên: chọn ảnh (JPG/PNG) → Nộp. Trạng thái Chờ chấm. Đổi sang Giáo viên trên thanh trên để chấm.",
@@ -598,36 +598,16 @@ export const sessions: SessionContent[] = [
       },
     ],
     examples: {
-      "6-9": {
-        vi: "Phụ huynh giúp mở Intro, nộp một ảnh bất kỳ để thử, rồi nhờ giáo viên bấm Đạt.",
-        en: "A parent can open Intro, submit any practice photo, then ask the teacher to Pass.",
-      },
-      "10-14": {
-        vi: "Tự mở sidebar, đọc hết Intro, nộp ảnh thử, đổi vai trò Giáo viên để tự Pass demo.",
-        en: "Open the sidebar yourself, finish Intro, upload a practice image, switch to Teacher and Pass the demo.",
-      },
-      "15-18": {
-        vi: "Làm đủ vòng: nộp → Fail thử → nộp lại → Pass → kiểm tra Buổi 1 đã mở.",
-        en: "Run the full loop: submit → try Fail → resubmit → Pass → confirm Session 1 unlocked.",
-      },
+      vi: "Mở Intro ở thanh bên và đọc hết. Nộp một ảnh bất kỳ để thử nút Nộp — bé nhỏ có thể nhờ phụ huynh giúp. Đổi sang Giáo viên, thử Chưa đạt rồi nộp lại, sau đó bấm Đạt và kiểm tra Buổi 1 đã mở.",
+      en: "Open Intro in the sidebar and read it through. Submit any photo to try Submit — younger students can ask a parent to help. Switch to Teacher, try Fail and resubmit, then Pass and check that Session 1 is unlocked.",
     },
     exercise: {
       vi: "Nộp một ảnh bất kỳ (có thể là ảnh bàn học) để thử nút Nộp. Đổi sang Giáo viên → Đạt để mở Buổi 1.",
       en: "Submit any image (even a desk photo) to try Submit. Switch to Teacher → Pass to unlock Session 1.",
     },
     difficulty: {
-      "6-9": {
-        vi: "Chỉ cần nộp được một ảnh và thấy trạng thái Chờ chấm.",
-        en: "Just get one image submitted and see Pending.",
-      },
-      "10-14": {
-        vi: "Hiểu Pass mở buổi sau; Fail phải nộp lại.",
-        en: "Understand Pass unlocks the next session; Fail means resubmit.",
-      },
-      "15-18": {
-        vi: "Tự chấm demo cả Pass và Fail trước khi vào Buổi 1.",
-        en: "Self-grade both Pass and Fail in the demo before Session 1.",
-      },
+      vi: "Nộp được một ảnh và thấy trạng thái Chờ chấm. Biết Đạt thì mở buổi sau, Chưa đạt thì sửa và nộp lại. Tự thử cả hai trước khi vào Buổi 1.",
+      en: "Submit one image and see Pending. Know that Pass unlocks the next session and Fail means revise and resubmit. Try both before Session 1.",
     },
     artworks: [],
   },
@@ -662,41 +642,21 @@ export const sessions: SessionContent[] = [
         en: "Sketch a few directions around one species changing its place. Choose one idea. Don’t paint a “pretty animal” and forget the building / shaping action.",
       },
       {
-        vi: "Chọn nhóm tuổi thi trên thanh trên: 4–7 / 8–11 / 12–16 (tính tại 16/2/2027). Trên 16 tuổi làm bài lớp nhưng không nộp kỳ này.",
-        en: "Pick your contest age band in the top bar: 4–7 / 8–11 / 12–16 (age on 16 Feb 2027). Over 16 may do class work but cannot enter this year.",
+        vi: "Cuộc thi dành cho học viên 6–16 tuổi (tính tuổi tại 16/2/2027).",
+        en: "The contest is for students aged 6–16 (age on 16 Feb 2027).",
       },
     ],
     examples: {
-      "6-9": {
-        vi: "Một loài dễ nhận đang làm một việc: hải ly kéo cành, voi đào hố nước, mối đắp tổ, san hô tạo rạn. Một ý, nền trống.",
-        en: "One clear species doing one action: beaver dragging branches, elephant digging a water hole, termite building, coral forming a reef. One idea, empty background.",
-      },
-      "10-14": {
-        vi: "Loài và chỗ nó đang đổi (đập, đường mòn, tổ, rạn). Thêm khối thân và khối công trình.",
-        en: "Species plus the place it is changing (dam, trail, nest, reef). Add mass for the body and for the structure.",
-      },
-      "15-18": {
-        vi: "Cùng một khoảnh khắc. Thêm hướng sáng và chỗ loài chạm đất, nước, gỗ hoặc đá.",
-        en: "Same single moment. Add light direction and where the animal meets earth, water, wood, or stone.",
-      },
+      vi: "Một loài, một việc, một khoảnh khắc: hải ly kéo cành, voi đào hố nước, mối đắp tổ hoặc san hô tạo rạn. Vẽ loài cùng chỗ nó đang đổi — đập, đường mòn, tổ hoặc rạn — với khối thân và khối công trình. Thêm hướng sáng và chỗ loài chạm đất, nước, gỗ hoặc đá. Giữ một ý, nền đừng nhồi.",
+      en: "One species, one action, one moment: a beaver dragging branches, an elephant digging a water hole, a termite building, or coral forming a reef. Draw the animal with the place it is changing — a dam, trail, nest, or reef — and give mass to both the body and the structure. Add a light direction and where the animal meets earth, water, wood, or stone. Keep one idea and leave the background uncluttered.",
     },
     exercise: {
       vi: "Trả lời quiz và điền mô tả. Buổi 1 nộp quiz + mô tả — không cần upload tranh. (Kế hoạch vẽ — không có đáp án đúng/sai.)",
       en: "Answer the quiz and write the descriptions. Session 1 submits quiz + description — no artwork upload. (Planning choices — no right or wrong answers.)",
     },
     difficulty: {
-      "6-9": {
-        vi: "Một hành động, hình rõ, không thêm loài thứ hai.",
-        en: "One action, clear shapes, no second species.",
-      },
-      "10-14": {
-        vi: "Có khối của loài và khối của việc nó đang làm.",
-        en: "Mass for the animal and mass for what it is building.",
-      },
-      "15-18": {
-        vi: "Phác đã gợi hướng sáng và chỗ tiếp xúc với môi trường.",
-        en: "Thumbnails already suggest light and contact with the environment.",
-      },
+      vi: "Một hành động, hình rõ, không thêm loài thứ hai. Có khối của loài và khối của việc nó đang làm. Phác đã gợi hướng sáng và chỗ tiếp xúc với môi trường.",
+      en: "One action, clear shapes, no second species. Mass for the animal and mass for what it is building. The sketches already suggest light and where it meets the environment.",
     },
     artworks: [
       {
@@ -772,18 +732,8 @@ export const sessions: SessionContent[] = [
       },
     ],
     examples: {
-      "6-9": {
-        vi: "Chọn rõ chủ thể và nội dung. Vẽ 2–3 tư thế: đứng, ngồi/nằm, đang làm việc.",
-        en: "Name subject and content clearly. Draw 2–3 poses: standing, sitting/lying, working.",
-      },
-      "10-14": {
-        vi: "Chủ thể và nội dung trên cùng tờ. Thêm góc: nghiêng, từ phía sau, hoặc khi đang chuyển động.",
-        en: "Subject and content on one study sheet. Add angles: tilted, from behind, or mid-motion.",
-      },
-      "15-18": {
-        vi: "Có tư thế nghỉ, tư thế làm việc, và khối cấu trúc trước khi vào bố cục.",
-        en: "Resting pose, working pose, and structural masses before composition.",
-      },
+      vi: "Ghi rõ chủ thể và nội dung trên cùng một tờ. Vẽ vài tư thế: đứng, ngồi hoặc nằm, đang nghỉ, và đang làm việc. Thêm góc nghiêng, nhìn từ phía sau hoặc lúc đang chuyển động, rồi khối lớn trước khi vào bố cục.",
+      en: "Name the subject and the content on one study sheet. Draw several poses: standing, sitting or lying, resting, and working. Add a tilted view, a view from behind, or mid-motion, then the big structural masses before composition.",
     },
     exercise: {
       vi: "Một tờ nghiên cứu: nhiều phác nhỏ cùng loài, khác tư thế hoặc góc. Chưa màu, chưa xếp trang bài chính.",
@@ -791,18 +741,8 @@ export const sessions: SessionContent[] = [
     },
     demoVideo: beaverDemoVideo,
     difficulty: {
-      "6-9": {
-        vi: "Ít nhất hai tư thế đọc được từ xa.",
-        en: "At least two poses readable from afar.",
-      },
-      "10-14": {
-        vi: "Ít nhất ba biến thể; khối lớn đúng trước chi tiết.",
-        en: "At least three variants; big masses before detail.",
-      },
-      "15-18": {
-        vi: "Chủ thể, nội dung và môi trường gắn với ý buổi 1; chưa vẽ lông, vảy.",
-        en: "Subject, content, and environment tied to session 1; no fur or scales yet.",
-      },
+      vi: "Ít nhất ba tư thế đọc được từ xa, khối lớn đúng trước chi tiết. Chủ thể, nội dung và môi trường gắn với ý buổi 1; chưa vẽ lông hay vảy.",
+      en: "At least three poses readable from afar, with big masses before detail. Subject, content, and environment stay tied to the session 1 idea; no fur or scales yet.",
     },
     artworks: session2SampleArtworks,
   },
@@ -834,36 +774,16 @@ export const sessions: SessionContent[] = [
       },
     ],
     examples: {
-      "6-9": {
-        vi: "Loài lớn, dễ thấy, gần giữa trang; bản nét sạch, ít vật phụ.",
-        en: "Large, clear species near page center; clean line, few extras.",
-      },
-      "10-14": {
-        vi: "Loài và công trình / môi trường chia trang. Bản nét đọc được từ xa.",
-        en: "Species and structure / habitat share the page. Line reads from afar.",
-      },
-      "15-18": {
-        vi: "Chừa khoảng trống phía hướng loài đang làm việc. Hoàn thiện bản nét trước khi lên màu.",
-        en: "Leave breathing space in the direction of the action. Finish line before color.",
-      },
+      vi: "Loài lớn, dễ thấy, gần giữa trang, cùng chia trang với công trình hoặc môi trường. Bản nét sạch, ít vật phụ, đọc được từ xa. Chừa khoảng trống phía hướng loài đang làm việc, và hoàn thiện nét trước khi lên màu.",
+      en: "A large, clear species near the center, sharing the page with the structure or habitat. Clean line, few extras, readable from afar. Leave breathing space in the direction of the action, and finish the line before color.",
     },
     exercise: {
       vi: "Thử hai phương án bố cục, chọn một, hoàn thiện bản nét đen trắng cho ý Ecosystem Engineers.",
       en: "Try two layouts, pick one, finish the black-and-white line drawing for the Ecosystem Engineers idea.",
     },
     difficulty: {
-      "6-9": {
-        vi: "Một hình chính, bản nét rõ, ít vật phụ.",
-        en: "One main form, clear line, few extras.",
-      },
-      "10-14": {
-        vi: "Hai khối: loài và chỗ nó đang đổi. Chỉ đen trắng.",
-        en: "Two masses: species and the place it changes. Black and white only.",
-      },
-      "15-18": {
-        vi: "Có khoảng trống và hướng nhìn. Bản nét đủ cho buổi 4.",
-        en: "Breathing space and eye path. Line ready for session 4.",
-      },
+      vi: "Một hình chính, bản nét rõ, ít vật phụ. Hai khối — loài và chỗ nó đang đổi — chỉ đen trắng. Có khoảng trống và hướng nhìn; bản nét đủ cho buổi 4.",
+      en: "One main form, clear line, few extras. Two masses — the species and the place it changes — in black and white only. Breathing space and an eye path; the line is ready for session 4.",
     },
     artworks: [
       {
@@ -918,36 +838,16 @@ export const sessions: SessionContent[] = [
       },
     ],
     examples: {
-      "6-9": {
-        vi: "Hai hoặc ba màu lớn. Một màu cho loài, một màu cho môi trường hoặc công trình.",
-        en: "Two or three big colors. One for the species, one for habitat or structure.",
-      },
-      "10-14": {
-        vi: "Màu thân khác màu đất, nước hoặc gỗ. Tô đều vùng lớn trước.",
-        en: "Body color differs from earth, water, or wood. Fill large areas evenly first.",
-      },
-      "15-18": {
-        vi: "Khối sáng–tối lớn trước. Chưa vẽ mắt, lông hay họa tiết nhỏ.",
-        en: "Large light–dark masses first. No eyes, fur, or tiny patterns yet.",
-      },
+      vi: "Hai hoặc ba màu lớn: một cho loài, một cho môi trường hoặc công trình, khác màu đất, nước hoặc gỗ. Tô đều vùng lớn và khối sáng–tối trước. Chưa vẽ mắt, lông hay họa tiết nhỏ.",
+      en: "Two or three big colors: one for the species, one for the habitat or structure, different from earth, water, or wood. Fill the large areas evenly and set the light–dark masses first. No eyes, fur, or tiny patterns yet.",
     },
     exercise: {
       vi: "Lên màu cơ bản cho bài chính Ecosystem Engineers. Chỉ tổng thể, chưa chi tiết.",
       en: "Apply base color to the Ecosystem Engineers final piece. Overall only, no detail.",
     },
     difficulty: {
-      "6-9": {
-        vi: "Ít màu, hình vẫn rõ từ xa.",
-        en: "Few colors; shapes still read from afar.",
-      },
-      "10-14": {
-        vi: "Phân được màu loài và màu chỗ nó sửa.",
-        en: "Species color vs. the place it is shaping.",
-      },
-      "15-18": {
-        vi: "Có quan hệ sáng–tối tổng thể. Nền không tranh với ý chính.",
-        en: "Overall light–dark relationship. Background does not fight the idea.",
-      },
+      vi: "Ít màu, hình vẫn rõ từ xa. Phân được màu loài và màu chỗ nó sửa. Có quan hệ sáng–tối tổng thể; nền không tranh với ý chính.",
+      en: "Few colors, and the shapes still read from afar. Species color is distinct from the place it is shaping. An overall light–dark relationship; the background does not fight the idea.",
     },
     artworks: [
       {
@@ -1002,36 +902,16 @@ export const sessions: SessionContent[] = [
       },
     ],
     examples: {
-      "6-9": {
-        vi: "Siết mắt và chỗ đang làm việc. Ít lông, ít vảy, ít họa tiết.",
-        en: "Tighten eyes and the working spot. Little fur, scales, or pattern.",
-      },
-      "10-14": {
-        vi: "Thêm chất bề mặt của da, lông hoặc vảy, và của đất, gỗ hoặc nước.",
-        en: "Add surface quality of skin, fur, or scales — and of earth, wood, or water.",
-      },
-      "15-18": {
-        vi: "Siết chỗ tiếp xúc giữa loài và môi trường. Chi tiết phục vụ ý, không phủ kín.",
-        en: "Tighten contact points between species and habitat. Detail serves the idea, doesn’t fill every inch.",
-      },
+      vi: "Siết mắt, chỗ đang làm việc, và chỗ loài chạm môi trường. Thêm một ít chất bề mặt của da, lông hoặc vảy, và của đất, gỗ hoặc nước. Chi tiết phục vụ ý, không phủ kín trang.",
+      en: "Tighten the eyes, the working spot, and where the species meets its habitat. Add a little surface quality to skin, fur, or scales, and to earth, wood, or water. Detail serves the idea and does not fill the page.",
     },
     exercise: {
       vi: "Lên màu chi tiết trên bài đã có màu cơ bản. Giữ ý Ecosystem Engineers đọc được từ xa.",
       en: "Add detail color on the base-colored piece. Keep the Ecosystem Engineers idea readable from afar.",
     },
     difficulty: {
-      "6-9": {
-        vi: "Một điểm chi tiết chính; giữ màu lớn buổi 4.",
-        en: "One main detail focus; keep session 4’s big colors.",
-      },
-      "10-14": {
-        vi: "Có chất bề mặt ở loài và ở môi trường.",
-        en: "Surface quality on both species and habitat.",
-      },
-      "15-18": {
-        vi: "Chi tiết nằm ở chỗ tiếp xúc và điểm nhìn chính.",
-        en: "Detail sits at contact points and the main gaze path.",
-      },
+      vi: "Một điểm chi tiết chính, vẫn giữ màu lớn buổi 4. Có chất bề mặt ở loài và ở môi trường. Chi tiết nằm ở chỗ tiếp xúc và đường nhìn chính.",
+      en: "One main detail focus, while keeping session 4’s big colors. Surface quality on both the species and the habitat. Detail sits at the contact points and along the main gaze path.",
     },
     artworks: [
       {
@@ -1102,36 +982,16 @@ export const sessions: SessionContent[] = [
       },
     ],
     examples: {
-      "6-9": {
-        vi: "Sửa 1–2 chỗ giáo viên góp ý; ảnh nộp rõ, đủ sáng; phụ huynh giữ form cá nhân.",
-        en: "Fix 1–2 spots the teacher noted; clear bright photo; parent keeps the individual form ready.",
-      },
-      "10-14": {
-        vi: "Chỉnh theo góp ý giáo viên; đủ họ tên, tuổi tại 16/2/2027, quốc tịch cho form cá nhân.",
-        en: "Revise from teacher feedback; have name, age on 16 Feb 2027, nationality for the individual form.",
-      },
-      "15-18": {
-        vi: "Khép bài sau duyệt cuối; file + About the Artist/Artwork sẵn sàng trên form cá nhân.",
-        en: "Close the piece after final approval; file + About the Artist/Artwork ready for the individual form.",
-      },
+      vi: "Sửa một hai chỗ giáo viên góp ý, rồi khép bài sau khi được duyệt cuối. Ảnh nộp rõ, đủ sáng. Phụ huynh giữ form cá nhân, kèm họ tên, tuổi tại 16/2/2027, quốc tịch, và phần About the Artist / About the Artwork.",
+      en: "Fix the one or two spots the teacher noted, then close the piece after final approval. The photo should be clear and bright. A parent keeps the individual form ready, with name, age on 16 Feb 2027, nationality, and About the Artist / About the Artwork.",
     },
     exercise: {
       vi: "Hoàn thiện bài → chờ giáo viên góp ý → sửa theo góp ý → duyệt cuối + chụp/scan → phụ huynh nộp form cá nhân.",
       en: "Finish the piece → wait for teacher feedback → revise → final approval + photo/scan → parent submits the individual form.",
     },
     difficulty: {
-      "6-9": {
-        vi: "Sửa đúng chỗ được góp ý; ảnh rõ.",
-        en: "Fix the noted spots; clear photo.",
-      },
-      "10-14": {
-        vi: "Chỉnh sửa xong; đủ thông tin học viên.",
-        en: "Revisions done; learner info complete.",
-      },
-      "15-18": {
-        vi: "File + hồ sơ sẵn sàng gửi trước hạn.",
-        en: "File + paperwork ready before the deadline.",
-      },
+      vi: "Sửa đúng chỗ được góp ý và ảnh rõ. Chỉnh sửa xong, đủ thông tin học viên. File và hồ sơ sẵn sàng gửi trước hạn.",
+      en: "Fix the noted spots and keep the photo clear. Revisions are done and the learner’s details are complete. File and paperwork are ready before the deadline.",
     },
     artworks: [],
   },

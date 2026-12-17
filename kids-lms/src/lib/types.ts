@@ -8,7 +8,7 @@ export type LocalizedString = { vi: string; en: string };
 /** Global Canvas contest age group on sample artworks. */
 export type ContestAgeGroup = "4–7" | "8–11" | "12–16";
 
-/** Contest band, or "all" when a sample is shown for every age in LessonView. */
+/** Contest band, or "all" for a sketch shown full-frame to every student. */
 export type ArtworkAgeGroup = ContestAgeGroup | "all";
 
 export type ArtworkExample = {
@@ -16,7 +16,7 @@ export type ArtworkExample = {
   alt: LocalizedString;
   credit: string;
   note: LocalizedString;
-  /** Contest age band. "all" passes every LessonView age filter. */
+  /** "all" = white background, object-contain. Other bands stay 4:3 object-cover. */
   ageGroup: ArtworkAgeGroup;
 };
 
@@ -38,17 +38,9 @@ export type SessionContent = {
   subtitle: LocalizedString;
   wildPhases: WildPhase[];
   theory: LocalizedString[];
-  examples: {
-    "6-9": LocalizedString;
-    "10-14": LocalizedString;
-    "15-18": LocalizedString;
-  };
+  examples: LocalizedString;
   exercise: LocalizedString;
-  difficulty: {
-    "6-9": LocalizedString;
-    "10-14": LocalizedString;
-    "15-18": LocalizedString;
-  };
+  difficulty: LocalizedString;
   artworks: ArtworkExample[];
   note?: LocalizedString;
 };

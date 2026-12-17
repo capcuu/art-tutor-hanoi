@@ -1,13 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   awardLabel,
   contestAgeFilters,
   filterGallery,
   galleryCopy,
   studyTip,
-  studioBandToContestAge,
   type ContestAgeGroup,
   type GalleryFilter,
   type GalleryItem,
@@ -20,10 +19,57 @@ import { StaticLink } from "./StaticLink";
 type Props = {
   /** Compact horizontal strip for session pages */
   mode?: "full" | "strip";
-  /** Force filter; strip defaults to mapped studio age band */
+  /** When set, both modes stay on this filter. Otherwise the default is "all". */
   forceFilter?: GalleryFilter;
   className?: string;
 };
+
+function AgeFilterRow({
+  filter,
+  onChange,
+  compact = false,
+}: {
+  filter: GalleryFilter;
+  onChange: (key: GalleryFilter) => void;
+  compact?: boolean;
+}) {
+  const { t } = useAppUi();
+  return (
+    <div
+      className={
+        compact
+          ? "mb-3 flex flex-wrap gap-1.5"
+          : "animate-rise delay-1 flex flex-wrap gap-2"
+      }
+      role="group"
+      aria-label={t(galleryCopy.title)}
+    >
+      {contestAgeFilters.map((key) => {
+        const label =
+          key === "all"
+            ? t(galleryCopy.filterAll)
+            : t(galleryCopy.filters[key as ContestAgeGroup]);
+        const active = filter === key;
+        return (
+          <button
+            key={key}
+            type="button"
+            onClick={() => onChange(key)}
+            className={`rounded-full font-semibold transition ${
+              compact ? "px-2.5 py-1 text-xs" : "px-3.5 py-1.5 text-sm"
+            } ${
+              active
+                ? "bg-[var(--navy)] text-white"
+                : "border border-[var(--line)] bg-white/80 text-[var(--muted)] hover:text-[var(--navy)]"
+            }`}
+          >
+            {label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 function GalleryCard({
   item,
@@ -72,22 +118,15 @@ export function WinningGallery({
   forceFilter,
   className = "",
 }: Props) {
-  const { t, locale, ageBand } = useAppUi();
-  const defaultFilter: GalleryFilter =
-    forceFilter ?? studioBandToContestAge(ageBand);
-
-  const [filter, setFilter] = useState<GalleryFilter>(defaultFilter);
+  const { t, locale } = useAppUi();
+  const [picked, setPicked] = useState<GalleryFilter>("all");
+  const filter = forceFilter ?? picked;
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const filterPicked = useRef(false);
 
-  useEffect(() => {
-    if (mode === "strip" || forceFilter) {
-      setFilter(forceFilter ?? studioBandToContestAge(ageBand));
-      return;
-    }
-    if (filterPicked.current) return;
-    setFilter(studioBandToContestAge(ageBand));
-  }, [ageBand, forceFilter, mode]);
+  const pickFilter = (key: GalleryFilter) => {
+    if (forceFilter) return;
+    setPicked(key);
+  };
 
   const items = useMemo(
     () => filterGallery(winningGallery, filter),
@@ -134,6 +173,8 @@ export function WinningGallery({
             {t(galleryCopy.openGallery)} →
           </StaticLink>
         </div>
+
+        <AgeFilterRow filter={filter} onChange={pickFilter} compact />
 
         {items.length === 0 ? (
           <p className="text-sm text-[var(--muted)]">{t(galleryCopy.stripEmpty)}</p>
@@ -195,36 +236,7 @@ export function WinningGallery({
         </p>
       </header>
 
-      <div
-        className="animate-rise delay-1 flex flex-wrap gap-2"
-        role="group"
-        aria-label={t(galleryCopy.title)}
-      >
-        {contestAgeFilters.map((key) => {
-          const label =
-            key === "all"
-              ? t(galleryCopy.filterAll)
-              : t(galleryCopy.filters[key as ContestAgeGroup]);
-          const active = filter === key;
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => {
-                filterPicked.current = true;
-                setFilter(key);
-              }}
-              className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
-                active
-                  ? "bg-[var(--navy)] text-white"
-                  : "border border-[var(--line)] bg-white/80 text-[var(--muted)] hover:text-[var(--navy)]"
-              }`}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
+      <AgeFilterRow filter={filter} onChange={pickFilter} />
 
       <div className="animate-rise delay-2 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
