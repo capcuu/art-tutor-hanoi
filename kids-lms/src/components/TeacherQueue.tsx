@@ -17,7 +17,9 @@ import {
   addThreadStudent,
   gradeSubmissionThread,
   loadTeacherThread,
+  setThreadStudentAgeGroup,
   threadPasswordOk,
+  type ThreadAgeGroup,
   type ThreadGradeRecord,
   type ThreadStudent,
   type ThreadStudentBundle,
@@ -54,18 +56,29 @@ function gradeLabel(
   return t(uiCopy.threadNotGraded);
 }
 
+const AGE_GROUP_OPTIONS: { value: ThreadAgeGroup; label: string }[] = [
+  { value: "4-7", label: "4–7" },
+  { value: "8-11", label: "8–11" },
+  { value: "12-16", label: "12–16" },
+];
+
 function AddStudentForm({
   accounts,
   onAdded,
+  onAgeSaved,
 }: {
   accounts: ThreadStudent[];
   onAdded: (student: ThreadStudent) => void;
+  onAgeSaved: (student: ThreadStudent) => void;
 }) {
   const { t } = useAppUi();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [ageGroup, setAgeGroup] = useState<ThreadAgeGroup>("4-7");
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [ageBusyId, setAgeBusyId] = useState<string | null>(null);
+  const [ageError, setAgeError] = useState<string | null>(null);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -81,7 +94,7 @@ function AddStudentForm({
     }
     setBusy(true);
     setMessage(null);
-    const result = await addThreadStudent({ username: name, password });
+    const result = await addThreadStudent({ username: name, password, ageGroup });
     setBusy(false);
     if (!result.ok) {
       const text =
@@ -91,17 +104,36 @@ function AddStudentForm({
             ? t(uiCopy.threadUsernameInvalid)
             : result.reason === "password"
               ? t(uiCopy.threadPasswordMissing)
-              : t(uiCopy.threadGradeServerFailed);
+              : result.reason === "age"
+                ? t(uiCopy.threadAgeFailed)
+                : t(uiCopy.threadGradeServerFailed);
       setMessage({ kind: "error", text });
       return;
     }
     setUsername("");
     setPassword("");
+    setAgeGroup("4-7");
     setMessage({
       kind: "ok",
       text: `${t(uiCopy.threadAdded)} (${result.data.username})`,
     });
     onAdded(result.data);
+  }
+
+  async function onAgeChange(account: ThreadStudent, next: ThreadAgeGroup) {
+    const previous = account.ageGroup ?? "4-7";
+    if (next === previous || ageBusyId) return;
+    setAgeError(null);
+    setAgeBusyId(account.id);
+    onAgeSaved({ ...account, ageGroup: next });
+    const result = await setThreadStudentAgeGroup({ studentId: account.id, ageGroup: next });
+    setAgeBusyId(null);
+    if (!result.ok) {
+      onAgeSaved({ ...account, ageGroup: previous });
+      setAgeError(t(uiCopy.threadAgeFailed));
+      return;
+    }
+    onAgeSaved(result.data);
   }
 
   return (
@@ -131,6 +163,20 @@ function AddStudentForm({
             className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
           />
         </label>
+        <label className="block text-xs font-semibold text-[var(--navy)]">
+          {t(uiCopy.threadAgeGroup)}
+          <select
+            value={ageGroup}
+            onChange={(event) => setAgeGroup(event.target.value as ThreadAgeGroup)}
+            className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
+          >
+            {AGE_GROUP_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
         {message ? (
           <p
             className={`text-sm ${message.kind === "ok" ? "text-[var(--teal-dark)]" : "text-[var(--danger)]"}`}
@@ -151,14 +197,37 @@ function AddStudentForm({
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
             {t(uiCopy.threadStudentList)}
           </p>
-          <ul className="mt-2 space-y-1 text-sm text-[var(--navy)]">
+          <ul className="mt-2 space-y-2 text-sm text-[var(--navy)]">
             {accounts.map((account) => (
-              <li key={account.id}>
-                {account.username}
-                {account.displayName !== account.username ? ` · ${account.displayName}` : ""}
+              <li key={account.id} className="flex flex-wrap items-center gap-2">
+                <span>
+                  {account.username}
+                  {account.displayName !== account.username ? ` · ${account.displayName}` : ""}
+                </span>
+                <label className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)]">
+                  <span className="sr-only">
+                    {t(uiCopy.threadAgeGroup)} · {account.username}
+                  </span>
+                  <select
+                    value={account.ageGroup ?? "4-7"}
+                    disabled={ageBusyId === account.id}
+                    aria-label={`${t(uiCopy.threadAgeGroup)} · ${account.username}`}
+                    onChange={(event) =>
+                      void onAgeChange(account, event.target.value as ThreadAgeGroup)
+                    }
+                    className="rounded-full border border-[var(--line)] bg-white px-2 py-1 text-xs font-medium text-[var(--navy)] disabled:opacity-60"
+                  >
+                    {AGE_GROUP_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </li>
             ))}
           </ul>
+          {ageError ? <p className="mt-2 text-sm text-[var(--danger)]">{ageError}</p> : null}
         </div>
       ) : null}
     </section>
@@ -375,8 +444,14 @@ export function TeacherQueue() {
   const { state } = useProgress();
   const [accounts, setAccounts] = useState<ThreadStudent[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
+  const savedAges = useRef<Map<string, ThreadAgeGroup>>(new Map());
   const onAccounts = useCallback((students: ThreadStudent[]) => {
-    setAccounts(students);
+    setAccounts(
+      students.map((student) => {
+        const saved = savedAges.current.get(student.id);
+        return saved ? { ...student, ageGroup: saved } : student;
+      }),
+    );
   }, []);
   const onStudentAdded = useCallback((student: ThreadStudent) => {
     setAccounts((current) => {
@@ -384,6 +459,12 @@ export function TeacherQueue() {
       return [...current, student].sort((a, b) => a.username.localeCompare(b.username));
     });
     setReloadKey((key) => key + 1);
+  }, []);
+  const onAgeSaved = useCallback((student: ThreadStudent) => {
+    if (student.ageGroup) savedAges.current.set(student.id, student.ageGroup);
+    setAccounts((current) =>
+      current.map((item) => (item.id === student.id ? { ...item, ...student } : item)),
+    );
   }, []);
 
   const threadSessions = sessions.filter((session) => usesSubmissionThread(session.id));
@@ -472,7 +553,7 @@ export function TeacherQueue() {
         </p>
       </section>
 
-      <AddStudentForm accounts={accounts} onAdded={onStudentAdded} />
+      <AddStudentForm accounts={accounts} onAdded={onStudentAdded} onAgeSaved={onAgeSaved} />
 
       {threadSessions.map((session) => (
         <ThreadTeacherCard

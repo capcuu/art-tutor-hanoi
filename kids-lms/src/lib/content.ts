@@ -163,6 +163,11 @@ export const uiCopy = {
   },
   threadPasswordMissing: { vi: "Hãy nhập mật khẩu.", en: "Enter a password." },
   threadStudentList: { vi: "Học sinh hiện có", en: "Current students" },
+  threadAgeGroup: { vi: "Bảng tuổi", en: "Age group" },
+  threadAgeFailed: {
+    vi: "Chưa lưu được bảng tuổi.",
+    en: "Couldn't save the age group.",
+  },
   threadNoPosts: { vi: "Chưa nộp bài.", en: "No posts yet." },
   threadNotGraded: { vi: "Chưa chấm", en: "Not graded" },
   threadLoadFailed: {

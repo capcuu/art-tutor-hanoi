@@ -9,7 +9,11 @@ import type { Role } from "@/lib/types";
 import { ChatHeaderButton } from "./ChatDrawer";
 import { StaticLink } from "./StaticLink";
 
-const AGE_BANDS: StudioAgeBand[] = ["6-9", "10-14", "15-18"];
+const TEACHER_AGE_PREVIEW: { band: StudioAgeBand; label: string }[] = [
+  { band: "6-9", label: "4–7" },
+  { band: "10-14", label: "8–11" },
+  { band: "15-18", label: "12–16" },
+];
 
 export function TopBar() {
   const { locale, setLocale, role, setRole, ageBand, setAgeBand, t } = useAppUi();
@@ -80,21 +84,28 @@ export function TopBar() {
             ))}
           </div>
 
-          <label className="hidden items-center gap-1.5 text-[11px] text-[var(--muted)] md:flex">
-            <span className="whitespace-nowrap">{t(galleryCopy.yourAge)}</span>
-            <select
-              value={ageBand}
-              onChange={(e) => setAgeBand(e.target.value as StudioAgeBand)}
-              className="rounded-full border border-[var(--line)] bg-white/80 px-2 py-1 text-xs font-medium text-[var(--navy)]"
+          {role === "teacher" ? (
+            <div
+              className="flex shrink-0 rounded-full border border-[var(--line)] bg-white/70 p-0.5 text-[11px] font-semibold"
+              role="group"
               aria-label={t(galleryCopy.yourAge)}
             >
-              {AGE_BANDS.map((band) => (
-                <option key={band} value={band}>
-                  {t(uiCopy.ageBands[band])}
-                </option>
+              {TEACHER_AGE_PREVIEW.map((item) => (
+                <button
+                  key={item.band}
+                  type="button"
+                  onClick={() => setAgeBand(item.band)}
+                  className={`rounded-full px-1.5 py-1 transition-colors sm:px-2 ${
+                    ageBand === item.band
+                      ? "bg-[var(--navy)] text-white"
+                      : "text-[var(--muted)] hover:text-[var(--navy)]"
+                  }`}
+                >
+                  {item.label}
+                </button>
               ))}
-            </select>
-          </label>
+            </div>
+          ) : null}
 
           <div
             className="flex shrink-0 rounded-full border border-[var(--line)] bg-white/70 p-0.5 text-xs font-medium"

@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { uiCopy } from "@/lib/content";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   awardLabel,
   contestAgeFilters,
@@ -12,14 +11,11 @@ import {
   type ContestAgeGroup,
   type GalleryFilter,
   type GalleryItem,
-  type StudioAgeBand,
   winningGallery,
 } from "@/lib/gallery";
 import { useAppUi } from "@/lib/i18n";
 import { ArtworkLightbox, type LightboxSlide } from "./ArtworkLightbox";
 import { StaticLink } from "./StaticLink";
-
-const STUDIO_BANDS: StudioAgeBand[] = ["6-9", "10-14", "15-18"];
 
 type Props = {
   /** Compact horizontal strip for session pages */
@@ -76,20 +72,22 @@ export function WinningGallery({
   forceFilter,
   className = "",
 }: Props) {
-  const { t, locale, ageBand, setAgeBand } = useAppUi();
+  const { t, locale, ageBand } = useAppUi();
   const defaultFilter: GalleryFilter =
     forceFilter ?? studioBandToContestAge(ageBand);
 
   const [filter, setFilter] = useState<GalleryFilter>(defaultFilter);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const filterPicked = useRef(false);
 
   useEffect(() => {
-    if (forceFilter) {
-      setFilter(forceFilter);
+    if (mode === "strip" || forceFilter) {
+      setFilter(forceFilter ?? studioBandToContestAge(ageBand));
       return;
     }
+    if (filterPicked.current) return;
     setFilter(studioBandToContestAge(ageBand));
-  }, [ageBand, forceFilter]);
+  }, [ageBand, forceFilter, mode]);
 
   const items = useMemo(
     () => filterGallery(winningGallery, filter),
@@ -195,20 +193,6 @@ export function WinningGallery({
         <p className="mt-4 rounded-xl bg-[var(--sky)]/80 px-4 py-3 text-sm leading-relaxed text-[var(--navy)]">
           {t(galleryCopy.tipBar)}
         </p>
-        <label className="mt-4 flex flex-wrap items-center gap-2 text-sm text-[var(--muted)] md:hidden">
-          <span>{t(galleryCopy.yourAge)}</span>
-          <select
-            value={ageBand}
-            onChange={(e) => setAgeBand(e.target.value as StudioAgeBand)}
-            className="rounded-full border border-[var(--line)] bg-white px-3 py-1.5 text-sm font-medium text-[var(--navy)]"
-          >
-            {STUDIO_BANDS.map((band) => (
-              <option key={band} value={band}>
-                {t(uiCopy.ageBands[band])}
-              </option>
-            ))}
-          </select>
-        </label>
       </header>
 
       <div
@@ -226,7 +210,10 @@ export function WinningGallery({
             <button
               key={key}
               type="button"
-              onClick={() => setFilter(key)}
+              onClick={() => {
+                filterPicked.current = true;
+                setFilter(key);
+              }}
               className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
                 active
                   ? "bg-[var(--navy)] text-white"

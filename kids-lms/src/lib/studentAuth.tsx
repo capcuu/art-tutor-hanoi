@@ -10,10 +10,12 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useAppUi } from "@/lib/i18n";
 import {
   loadThreadSession,
   loginThreadStudent,
   logoutThreadStudent,
+  threadAgeToStudioBand,
   type ThreadStudent,
 } from "@/lib/threadServer";
 
@@ -32,6 +34,7 @@ type StudentAuthValue = {
 const StudentAuthContext = createContext<StudentAuthValue | null>(null);
 
 export function StudentAuthProvider({ children }: { children: ReactNode }) {
+  const { role, setAgeBand } = useAppUi();
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [student, setStudent] = useState<ThreadStudent | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -60,6 +63,15 @@ export function StudentAuthProvider({ children }: { children: ReactNode }) {
       cancel = true;
     };
   }, [apply]);
+
+  useEffect(() => {
+    if (role === "teacher" || status === "loading") return;
+    if (status === "in") {
+      setAgeBand(threadAgeToStudioBand(student?.ageGroup));
+      return;
+    }
+    setAgeBand("6-9");
+  }, [role, setAgeBand, status, student?.ageGroup]);
 
   const login = useCallback(
     async (username: string, password: string): Promise<LoginResult> => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   hubUiCopy,
   itemDesc,
@@ -114,8 +114,10 @@ export function ResourceHub() {
   const { t, locale, ageBand, role } = useAppUi();
   const defaultFilter = studioBandToFilter(ageBand);
   const [filter, setFilter] = useState<ContestAgeGroup | "all">(defaultFilter);
+  const filterPicked = useRef(false);
 
   useEffect(() => {
+    if (filterPicked.current) return;
     setFilter(studioBandToFilter(ageBand));
   }, [ageBand]);
 
@@ -165,7 +167,10 @@ export function ResourceHub() {
               <button
                 key={key}
                 type="button"
-                onClick={() => setFilter(key)}
+                onClick={() => {
+                  filterPicked.current = true;
+                  setFilter(key);
+                }}
                 className={`rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${
                   active
                     ? "bg-[var(--navy)] text-white"

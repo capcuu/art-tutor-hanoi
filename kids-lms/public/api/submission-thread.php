@@ -10,9 +10,11 @@
  * the database stores only its SHA-256 hash. Passwords are stored with
  * password_hash() and checked with password_verify().
  *
- * Teacher actions (list, comment, grade, add student) trust role=teacher
- * from the browser. There is no teacher password. Anyone who can reach this
- * API can send that parameter.
+ * Teacher actions (list, comment, grade, add student, set age group) trust
+ * role=teacher from the browser. There is no teacher password. Anyone who can
+ * reach this API can send that parameter.
+ *
+ * thread_accounts.age_group is one of 4-7, 8-11, 12-16 (ASCII hyphen).
  *
  * Database file (outside the web root):
  *   /home1/zmuxibmy/.secrets/kids-lms.sqlite
@@ -190,13 +192,15 @@ function kth_schema(PDO $pdo): void
             username TEXT NOT NULL COLLATE NOCASE,
             password_hash TEXT NOT NULL,
             display_name TEXT NOT NULL,
-            created_at TEXT NOT NULL
+            created_at TEXT NOT NULL,
+            age_group TEXT NOT NULL DEFAULT \'4-7\'
         )'
     );
     $pdo->exec(
         'CREATE UNIQUE INDEX IF NOT EXISTS thread_accounts_username
          ON thread_accounts (username COLLATE NOCASE)'
     );
+    kth_ensure_age_group_column($pdo);
     $pdo->exec(
         'CREATE TABLE IF NOT EXISTS thread_sessions (
             token_hash TEXT PRIMARY KEY,
@@ -208,6 +212,21 @@ function kth_schema(PDO $pdo): void
     $pdo->exec(
         'CREATE INDEX IF NOT EXISTS thread_sessions_account
          ON thread_sessions (account_id)'
+    );
+}
+
+/** Add age_group on databases created before that column. Never drops rows. */
+function kth_ensure_age_group_column(PDO $pdo): void
+{
+    $info = $pdo->query('PRAGMA table_info(thread_accounts)');
+    $rows = $info === false ? [] : $info->fetchAll();
+    foreach ($rows as $row) {
+        if (is_array($row) && ($row['name'] ?? '') === 'age_group') {
+            return;
+        }
+    }
+    $pdo->exec(
+        "ALTER TABLE thread_accounts ADD COLUMN age_group TEXT NOT NULL DEFAULT '4-7'"
     );
 }
 
@@ -301,11 +320,11 @@ function kth_ensure_test_account(PDO $pdo): void
         throw new RuntimeException('password hash failed');
     }
     $stmt = $pdo->prepare(
-        'INSERT INTO thread_accounts (id, username, password_hash, display_name, created_at)
-         VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO thread_accounts (id, username, password_hash, display_name, created_at, age_group)
+         VALUES (?, ?, ?, ?, ?, ?)'
     );
     try {
-        $stmt->execute([bin2hex(random_bytes(16)), 'test', $hash, 'test', gmdate('c')]);
+        $stmt->execute([bin2hex(random_bytes(16)), 'test', $hash, 'test', gmdate('c'), '4-7']);
     } catch (PDOException $error) {
         if (!str_contains($error->getMessage(), 'UNIQUE')) {
             throw $error;
@@ -387,7 +406,7 @@ function kth_claim_sample_for_test(PDO $pdo, array $account): void
 function kth_account_row(PDO $pdo, string $username): ?array
 {
     $stmt = $pdo->prepare(
-        'SELECT id, username, password_hash, display_name
+        'SELECT id, username, password_hash, display_name, age_group
          FROM thread_accounts WHERE username = ?'
     );
     $stmt->execute([$username]);
@@ -395,9 +414,17 @@ function kth_account_row(PDO $pdo, string $username): ?array
     return is_array($row) ? $row : null;
 }
 
+function kth_age_group(mixed $value): ?string
+{
+    if ($value === '4-7' || $value === '8-11' || $value === '12-16') {
+        return $value;
+    }
+    return null;
+}
+
 /**
  * @param array<string, mixed> $row
- * @return array{id: string, username: string, displayName: string}
+ * @return array{id: string, username: string, displayName: string, age_group: string}
  */
 function kth_public_account(array $row): array
 {
@@ -411,10 +438,12 @@ function kth_public_account(array $row): array
     if ($display === '') {
         $display = $username;
     }
+    $age = kth_age_group($row['age_group'] ?? null);
     return [
         'id' => (string) $row['id'],
         'username' => $username,
         'displayName' => $display,
+        'age_group' => $age ?? '4-7',
     ];
 }
 
@@ -422,7 +451,7 @@ function kth_public_account(array $row): array
 function kth_account_by_id(PDO $pdo, string $id): ?array
 {
     $stmt = $pdo->prepare(
-        'SELECT id, username, display_name FROM thread_accounts WHERE id = ?'
+        'SELECT id, username, display_name, age_group FROM thread_accounts WHERE id = ?'
     );
     $stmt->execute([$id]);
     $row = $stmt->fetch();
@@ -481,7 +510,7 @@ function kth_current_account(PDO $pdo): ?array
         return null;
     }
     $stmt = $pdo->prepare(
-        'SELECT a.id, a.username, a.display_name
+        'SELECT a.id, a.username, a.display_name, a.age_group
          FROM thread_sessions s
          JOIN thread_accounts a ON a.id = s.account_id
          WHERE s.token_hash = ? AND s.expires_at > ?'
@@ -505,8 +534,8 @@ function kth_require_student(PDO $pdo): ?array
     return $account;
 }
 
-/** @return array{id: string, username: string, displayName: string}|null */
-function kth_add_account(PDO $pdo, string $username, string $password, string $displayName): ?array
+/** @return array{id: string, username: string, displayName: string, age_group: string}|null */
+function kth_add_account(PDO $pdo, string $username, string $password, string $displayName, string $ageGroup): ?array
 {
     $hash = password_hash($password, PASSWORD_DEFAULT);
     if (!is_string($hash) || $hash === '') {
@@ -514,11 +543,11 @@ function kth_add_account(PDO $pdo, string $username, string $password, string $d
     }
     $id = bin2hex(random_bytes(16));
     $stmt = $pdo->prepare(
-        'INSERT INTO thread_accounts (id, username, password_hash, display_name, created_at)
-         VALUES (?, ?, ?, ?, ?)'
+        'INSERT INTO thread_accounts (id, username, password_hash, display_name, created_at, age_group)
+         VALUES (?, ?, ?, ?, ?, ?)'
     );
     try {
-        $stmt->execute([$id, $username, $hash, $displayName, gmdate('c')]);
+        $stmt->execute([$id, $username, $hash, $displayName, gmdate('c'), $ageGroup]);
     } catch (PDOException $error) {
         if (str_contains($error->getMessage(), 'UNIQUE')) {
             return null;
@@ -529,6 +558,7 @@ function kth_add_account(PDO $pdo, string $username, string $password, string $d
         'id' => $id,
         'username' => $username,
         'displayName' => $displayName,
+        'age_group' => $ageGroup,
     ];
 }
 
@@ -843,7 +873,7 @@ function kth_load(PDO $pdo, string $sessionId, array $account): array
 function kth_load_all(PDO $pdo, string $sessionId): array
 {
     $stmt = $pdo->query(
-        'SELECT id, username, display_name
+        'SELECT id, username, display_name, age_group
          FROM thread_accounts
          ORDER BY username COLLATE NOCASE, id'
     );
@@ -959,16 +989,48 @@ function kth_dispatch_post(PDO $pdo, array $body): array
         if ($password === null) {
             return kth_result(400, ['error' => 'password']);
         }
+        $ageGroup = '4-7';
+        if (array_key_exists('age_group', $body)) {
+            $parsedAge = kth_age_group($body['age_group']);
+            if ($parsedAge === null) {
+                return kth_result(400, ['error' => 'age_group']);
+            }
+            $ageGroup = $parsedAge;
+        }
         $created = kth_add_account(
             $pdo,
             $username,
             $password,
-            kth_display_name($body['displayName'] ?? null, $username)
+            kth_display_name($body['displayName'] ?? null, $username),
+            $ageGroup
         );
         if ($created === null) {
             return kth_result(409, ['error' => 'username_taken']);
         }
         return kth_result(200, ['student' => $created]);
+    }
+    if ($action === 'setAgeGroup') {
+        if (!kth_role_is_teacher($body)) {
+            return kth_result(403, ['error' => 'role']);
+        }
+        $studentId = kth_id($body['studentId'] ?? null);
+        if ($studentId === null) {
+            return kth_result(400, ['error' => 'student']);
+        }
+        $ageGroup = kth_age_group($body['age_group'] ?? null);
+        if ($ageGroup === null) {
+            return kth_result(400, ['error' => 'age_group']);
+        }
+        if (kth_account_by_id($pdo, $studentId) === null) {
+            return kth_result(404, ['error' => 'student']);
+        }
+        $update = $pdo->prepare('UPDATE thread_accounts SET age_group = ? WHERE id = ?');
+        $update->execute([$ageGroup, $studentId]);
+        $updated = kth_account_by_id($pdo, $studentId);
+        if ($updated === null) {
+            return kth_result(404, ['error' => 'student']);
+        }
+        return kth_result(200, ['student' => $updated]);
     }
     $sessionId = kth_session_id($body['sessionId'] ?? null);
     if ($sessionId === null) {
@@ -1149,7 +1211,32 @@ function kth_self_test(): int
             return kth_fail('image size');
         }
 
+        $seed = new PDO('sqlite:' . $path, null, null, [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        ]);
+        $seed->exec(
+            'CREATE TABLE thread_accounts (
+                id TEXT PRIMARY KEY,
+                username TEXT NOT NULL COLLATE NOCASE,
+                password_hash TEXT NOT NULL,
+                display_name TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )'
+        );
+        $seed->exec(
+            "INSERT INTO thread_accounts (id, username, password_hash, display_name, created_at)
+             VALUES ('old-account', 'olduser', 'x', 'Old User', '2020-01-01T00:00:00+00:00')"
+        );
+        $seed = null;
+
         $pdo = kth_db();
+        $migratedAge = $pdo->query(
+            "SELECT age_group FROM thread_accounts WHERE id = 'old-account'"
+        )->fetchColumn();
+        if ($migratedAge !== '4-7') {
+            return kth_fail('migrated age');
+        }
+        kth_schema($pdo);
         if (!kth_migration_applied($pdo, KTH_CLEANUP_MIGRATION)) {
             return kth_fail('cleanup marked');
         }
@@ -1389,6 +1476,9 @@ function kth_self_test(): int
         if (($student['username'] ?? '') !== 'test' || isset($student['password']) || isset($student['password_hash'])) {
             return kth_fail('login shape');
         }
+        if (($student['age_group'] ?? '') !== '4-7') {
+            return kth_fail('login age');
+        }
         $testId = (string) $student['id'];
         $owner = $pdo->prepare('SELECT student_id FROM thread_posts WHERE id = ?');
         $owner->execute(['keep-real']);
@@ -1494,6 +1584,56 @@ function kth_self_test(): int
         if ($status !== 200 || ($payload['student']['username'] ?? '') !== 'hoa' || isset($payload['student']['password_hash'])) {
             return kth_fail('add student');
         }
+        if (($payload['student']['age_group'] ?? '') !== '4-7') {
+            return kth_fail('add student age default');
+        }
+        $hoaId = (string) $payload['student']['id'];
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'addStudent',
+            'role' => 'teacher',
+            'username' => 'lan',
+            'password' => 'x',
+            'age_group' => '8-11',
+        ]);
+        if ($status !== 200 || ($payload['student']['age_group'] ?? '') !== '8-11') {
+            return kth_fail('add student age');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'addStudent',
+            'role' => 'teacher',
+            'username' => 'minh',
+            'password' => 'x',
+            'age_group' => '4–7',
+        ]);
+        if ($status !== 400 || ($payload['error'] ?? '') !== 'age_group') {
+            return kth_fail('add student age invalid');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'setAgeGroup',
+            'studentId' => $hoaId,
+            'age_group' => '12-16',
+        ]);
+        if ($status !== 403) {
+            return kth_fail('set age role');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'setAgeGroup',
+            'role' => 'teacher',
+            'studentId' => $hoaId,
+            'age_group' => '12–16',
+        ]);
+        if ($status !== 400 || ($payload['error'] ?? '') !== 'age_group') {
+            return kth_fail('set age invalid');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'setAgeGroup',
+            'role' => 'teacher',
+            'studentId' => $hoaId,
+            'age_group' => '12-16',
+        ]);
+        if ($status !== 200 || ($payload['student']['username'] ?? '') !== 'hoa' || ($payload['student']['age_group'] ?? '') !== '12-16') {
+            return kth_fail('set age');
+        }
         [$status, $payload] = kth_dispatch($pdo, 'GET', [
             'action' => 'all',
             'sessionId' => 'session-2',
@@ -1508,6 +1648,9 @@ function kth_self_test(): int
                 $names[] = $item['student']['username'];
                 if ($item['student']['username'] === 'hoa' && $item['posts'] !== []) {
                     return kth_fail('hoa empty');
+                }
+                if ($item['student']['username'] === 'hoa' && ($item['student']['age_group'] ?? '') !== '12-16') {
+                    return kth_fail('hoa age');
                 }
             }
         }

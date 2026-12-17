@@ -5,13 +5,24 @@ import {
   postsToImport,
   type ThreadPost,
 } from "@/lib/submissionThread";
+import type { StudioAgeBand } from "@/lib/gallery";
+
+/** Contest bracket stored on thread_accounts (ASCII hyphen). */
+export type ThreadAgeGroup = "4-7" | "8-11" | "12-16";
 
 /** Signed-in student for the submission thread. */
 export type ThreadStudent = {
   id: string;
   username: string;
   displayName: string;
+  ageGroup?: ThreadAgeGroup;
 };
+
+export function threadAgeToStudioBand(age: string | null | undefined): StudioAgeBand {
+  if (age === "8-11") return "10-14";
+  if (age === "12-16") return "15-18";
+  return "6-9";
+}
 
 /** Pass / fail for one student on one session thread. */
 export type ThreadGradeRecord = {
@@ -38,7 +49,7 @@ export type ThreadOpResult<T> =
 
 export type AddStudentResult =
   | { ok: true; data: ThreadStudent }
-  | { ok: false; reason: "taken" | "username" | "password" | "unavailable" };
+  | { ok: false; reason: "taken" | "username" | "password" | "age" | "unavailable" };
 
 /** Same rule as submission-thread.php. */
 export const THREAD_USERNAME_PATTERN = /^[A-Za-z0-9._-]{2,40}$/;
@@ -61,6 +72,11 @@ function parseGrade(value: unknown): ThreadGradeRecord | null {
   return { status: grade.status, gradedAt: grade.gradedAt };
 }
 
+function parseThreadAgeGroup(value: unknown): ThreadAgeGroup | undefined {
+  if (value === "4-7" || value === "8-11" || value === "12-16") return value;
+  return undefined;
+}
+
 export function parseThreadStudent(value: unknown): ThreadStudent | null {
   if (!value || typeof value !== "object") return null;
   const student = value as Record<string, unknown>;
@@ -72,7 +88,13 @@ export function parseThreadStudent(value: unknown): ThreadStudent | null {
     typeof student.displayName === "string" && student.displayName.trim()
       ? student.displayName.trim()
       : student.username;
-  return { id: student.id, username: student.username, displayName };
+  const ageGroup = parseThreadAgeGroup(student.age_group);
+  return {
+    id: student.id,
+    username: student.username,
+    displayName,
+    ...(ageGroup ? { ageGroup } : {}),
+  };
 }
 
 function parseSnapshot(value: unknown, sessionId: string): ThreadServerSnapshot | null {
@@ -325,6 +347,7 @@ export async function addThreadStudent(input: {
   username: string;
   password: string;
   displayName?: string;
+  ageGroup?: ThreadAgeGroup;
 }): Promise<AddStudentResult> {
   const res = await requestThread({
     method: "POST",
@@ -334,6 +357,7 @@ export async function addThreadStudent(input: {
       username: input.username,
       password: input.password,
       ...(input.displayName ? { displayName: input.displayName } : {}),
+      ...(input.ageGroup ? { age_group: input.ageGroup } : {}),
     },
   });
   if (!res) return { ok: false, reason: "unavailable" };
@@ -341,7 +365,29 @@ export async function addThreadStudent(input: {
   if (res.status === 409 || code === "username_taken") return { ok: false, reason: "taken" };
   if (code === "username") return { ok: false, reason: "username" };
   if (code === "password") return { ok: false, reason: "password" };
+  if (code === "age_group") return { ok: false, reason: "age" };
   if (res.status !== 200) return { ok: false, reason: "unavailable" };
+  const student = parseThreadStudent(
+    res.data && typeof res.data === "object" ? (res.data as { student?: unknown }).student : null,
+  );
+  if (!student) return { ok: false, reason: "unavailable" };
+  return { ok: true, data: student };
+}
+
+export async function setThreadStudentAgeGroup(input: {
+  studentId: string;
+  ageGroup: ThreadAgeGroup;
+}): Promise<{ ok: true; data: ThreadStudent } | { ok: false; reason: "unavailable" }> {
+  const res = await requestThread({
+    method: "POST",
+    body: {
+      action: "setAgeGroup",
+      role: "teacher",
+      studentId: input.studentId,
+      age_group: input.ageGroup,
+    },
+  });
+  if (!res || res.status !== 200) return { ok: false, reason: "unavailable" };
   const student = parseThreadStudent(
     res.data && typeof res.data === "object" ? (res.data as { student?: unknown }).student : null,
   );

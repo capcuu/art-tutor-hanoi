@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -37,15 +38,22 @@ export function AppUiProvider({ children }: { children: ReactNode }) {
   const [role, setRoleState] = useState<Role>("learner");
   const [ageBand, setAgeBandState] = useState<StudioAgeBand>("6-9");
   const [ready, setReady] = useState(false);
+  const roleRef = useRef<Role>("learner");
+  roleRef.current = role;
 
   useEffect(() => {
     try {
       const savedLocale = localStorage.getItem(LOCALE_KEY) as Locale | null;
       const savedRole = localStorage.getItem(ROLE_KEY) as Role | null;
-      const savedAge = localStorage.getItem(AGE_BAND_KEY);
       if (savedLocale === "vi" || savedLocale === "en") setLocaleState(savedLocale);
-      if (savedRole === "learner" || savedRole === "teacher") setRoleState(savedRole);
-      if (isStudioAgeBand(savedAge)) setAgeBandState(savedAge);
+      if (savedRole === "teacher") {
+        setRoleState("teacher");
+        roleRef.current = "teacher";
+        const savedAge = localStorage.getItem(AGE_BAND_KEY);
+        if (isStudioAgeBand(savedAge)) setAgeBandState(savedAge);
+      } else if (savedRole === "learner") {
+        setRoleState("learner");
+      }
     } catch {
       /* ignore */
     }
@@ -62,9 +70,17 @@ export function AppUiProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setRole = useCallback((next: Role) => {
+    roleRef.current = next;
     setRoleState(next);
     try {
       localStorage.setItem(ROLE_KEY, next);
+    } catch {
+      /* ignore */
+    }
+    if (next !== "teacher") return;
+    try {
+      const savedAge = localStorage.getItem(AGE_BAND_KEY);
+      if (isStudioAgeBand(savedAge)) setAgeBandState(savedAge);
     } catch {
       /* ignore */
     }
@@ -72,6 +88,7 @@ export function AppUiProvider({ children }: { children: ReactNode }) {
 
   const setAgeBand = useCallback((next: StudioAgeBand) => {
     setAgeBandState(next);
+    if (roleRef.current !== "teacher") return;
     try {
       localStorage.setItem(AGE_BAND_KEY, next);
     } catch {
