@@ -16,7 +16,6 @@ import {
   listBookingDates,
   openSlotsForDate,
   poolForLesson,
-  quotaBadge,
   quotaSnapshot,
   flexibleCounter,
   session6Counter,
@@ -57,17 +56,14 @@ function errorCopy(code: BookingErrorCode) {
   }
 }
 
-export function BookingLauncher() {
-  const { locale, t } = useAppUi();
-  const { bookings } = useBookings();
+/** Listens for the Session 6 "Đặt lịch" button and opens the booking dialog. */
+export function BookingHost() {
   const [open, setOpen] = useState(false);
   const [presetLessonId, setPresetLessonId] = useState("");
   const close = useCallback(() => {
     setOpen(false);
     setPresetLessonId("");
   }, []);
-  const quota = quotaSnapshot(bookings);
-  const badge = quotaBadge(locale, quota.totalLeft, quota.totalMax);
 
   useEffect(() => {
     function onOpen(event: Event) {
@@ -79,50 +75,14 @@ export function BookingLauncher() {
     return () => window.removeEventListener(OPEN_BOOKING_EVENT, onOpen);
   }, []);
 
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => {
-          setPresetLessonId("");
-          setOpen(true);
-        }}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={`${t(uiCopy.bookingButton)}. ${badge}. ${t(uiCopy.bookingButtonHint)}`}
-        title={`${badge}. ${t(uiCopy.bookingButtonHint)}`}
-        className="flex shrink-0 items-center gap-1.5 rounded-full bg-[var(--navy)] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[var(--teal-dark)]"
-      >
-        <svg
-          viewBox="0 0 24 24"
-          aria-hidden
-          className="hidden h-3.5 w-3.5 shrink-0 sm:block"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-        >
-          <rect x="3.5" y="5" width="17" height="15" rx="2" />
-          <path d="M8 3.5v3M16 3.5v3M3.5 10h17" />
-        </svg>
-        {t(uiCopy.bookingButton)}
-        <span className="rounded-full bg-white/20 px-1.5 py-0.5 text-[10px] font-semibold leading-none">
-          <span className="sm:hidden">
-            {quota.totalLeft}/{quota.totalMax}
-          </span>
-          <span className="hidden sm:inline">{badge}</span>
-        </span>
-      </button>
-      {open && typeof document !== "undefined"
-        ? createPortal(
-            <BookingModal
-              key={presetLessonId || "manual"}
-              onClose={close}
-              presetLessonId={presetLessonId}
-            />,
-            document.body,
-          )
-        : null}
-    </>
+  if (!open || typeof document === "undefined") return null;
+  return createPortal(
+    <BookingModal
+      key={presetLessonId || "manual"}
+      onClose={close}
+      presetLessonId={presetLessonId}
+    />,
+    document.body,
   );
 }
 

@@ -6,7 +6,7 @@ import { galleryCopy, type StudioAgeBand } from "@/lib/gallery";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { Role } from "@/lib/types";
-import { BookingLauncher } from "./BookingModal";
+import { ChatHeaderButton } from "./ChatDrawer";
 import { StaticLink } from "./StaticLink";
 
 const AGE_BANDS: StudioAgeBand[] = ["6-9", "10-14", "15-18"];
@@ -46,7 +46,7 @@ export function TopBar() {
         </StaticLink>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <BookingLauncher />
+          <ChatHeaderButton />
 
           <span
             className="hidden max-w-[9rem] truncate rounded-full bg-[var(--mint)] px-2.5 py-1 text-[11px] font-semibold text-[var(--teal-dark)] sm:inline"

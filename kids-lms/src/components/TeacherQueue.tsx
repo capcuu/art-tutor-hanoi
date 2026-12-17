@@ -25,6 +25,7 @@ import {
 import type { SessionContent } from "@/lib/types";
 import { StaticLink } from "./StaticLink";
 import { TeacherBookings } from "./TeacherBookings";
+import { TeacherChat } from "./TeacherChat";
 import { TeacherGradePanel } from "./TeacherGradePanel";
 
 function threadByline(name: string, iso: string | undefined): string {
@@ -426,6 +427,8 @@ export function TeacherQueue() {
         </h1>
         <p className="mt-2 text-sm text-[var(--muted)]">{t(uiCopy.demoNote)}</p>
       </header>
+
+      <TeacherChat />
 
       <TeacherBookings />
 

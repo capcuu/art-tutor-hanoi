@@ -27,14 +27,8 @@ import {
   writeThreadDraft,
   type ThreadPost,
 } from "@/lib/submissionThread";
-import {
-  addSubmissionThreadPost,
-  loadThreadSession,
-  loginThreadStudent,
-  logoutThreadStudent,
-  pullSubmissionThread,
-  type ThreadStudent,
-} from "@/lib/threadServer";
+import { useStudentAuth } from "@/lib/studentAuth";
+import { addSubmissionThreadPost, pullSubmissionThread } from "@/lib/threadServer";
 import { StaticLink } from "./StaticLink";
 
 const chooseButtonClass =
@@ -119,13 +113,16 @@ function ThreadPostCard({ post }: { post: ThreadPost }) {
   );
 }
 
-type AuthState =
-  | { status: "loading" }
-  | { status: "out" }
-  | { status: "in"; student: ThreadStudent };
-
 export function SubmissionThread({ sessionId }: { sessionId: string }) {
   const { t, role } = useAppUi();
+  const {
+    student,
+    status: authStatus,
+    unavailable,
+    login: loginStudent,
+    logout: logoutStudent,
+    markSignedOut,
+  } = useStudentAuth();
   const { hydrated, getSubmission, commitProgressState } = useProgress();
   const submissionRef = useRef(getSubmission(sessionId));
   submissionRef.current = getSubmission(sessionId);
@@ -137,7 +134,6 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   const mounted = useRef(true);
   const studentIdRef = useRef<string | null>(null);
 
-  const [auth, setAuth] = useState<AuthState>({ status: "loading" });
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [loginError, setLoginError] = useState(false);
@@ -153,9 +149,18 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   const [fileError, setFileError] = useState("");
   const [storageError, setStorageError] = useState(false);
 
-  const student = auth.status === "in" ? auth.student : null;
   const studentId = student?.id ?? null;
   studentIdRef.current = studentId;
+  const [trackedStudentId, setTrackedStudentId] = useState<string | null>(studentId);
+  if (studentId !== trackedStudentId) {
+    setTrackedStudentId(studentId);
+    if (!studentId) {
+      setPosts([]);
+      setReady(false);
+      setDraftImage(null);
+      setText("");
+    }
+  }
 
   useEffect(() => {
     mounted.current = true;
@@ -165,24 +170,13 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   }, []);
 
   useEffect(() => {
-    let cancel = false;
-    void (async () => {
-      const result = await loadThreadSession();
-      if (cancel || !mounted.current) return;
-      if (!result.ok) {
-        setServerNotice("auth");
-        setAuth({ status: "out" });
-        return;
+    if (role === "teacher" || !hydrated || !studentId) {
+      if (!studentId) {
+        didInit.current = null;
+        postsRef.current = [];
       }
-      setAuth(result.student ? { status: "in", student: result.student } : { status: "out" });
-    })();
-    return () => {
-      cancel = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (role === "teacher" || !hydrated || !studentId) return;
+      return;
+    }
     const token = `${sessionId}:${studentId}`;
     if (didInit.current === token) return;
     didInit.current = token;
@@ -238,7 +232,8 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
       if (studentIdRef.current !== studentId) return;
       if (!pulled.ok) {
         if (pulled.reason === "login") {
-          setAuth({ status: "out" });
+          studentIdRef.current = null;
+          markSignedOut();
           setReady(false);
           postsRef.current = [];
           setPosts([]);
@@ -279,7 +274,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
       cancel = true;
       if (didInit.current === token) didInit.current = null;
     };
-  }, [hydrated, role, sessionId, studentId]);
+  }, [hydrated, markSignedOut, role, sessionId, studentId]);
 
   useEffect(() => {
     if (!studentId) return;
@@ -396,7 +391,8 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
       if (!mounted.current || studentIdRef.current !== sentStudent) return;
       if (!saved.ok) {
         if (saved.reason === "login") {
-          setAuth({ status: "out" });
+          studentIdRef.current = null;
+          markSignedOut();
           setReady(false);
           postsRef.current = [];
           setPosts([]);
@@ -416,25 +412,24 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   async function onLogin() {
     setLoginError(false);
     setLoginBusy(true);
-    const result = await loginThreadStudent(username.trim(), password);
+    const result = await loginStudent(username.trim(), password);
     if (!mounted.current) return;
     setLoginBusy(false);
-    if (!result.ok) {
-      if (result.reason === "invalid") setLoginError(true);
+    if (result !== "ok") {
+      if (result === "invalid") setLoginError(true);
       else setServerNotice("auth");
       return;
     }
     setPassword("");
     setLoginError(false);
     setServerNotice(null);
-    setAuth({ status: "in", student: result.student });
   }
 
   async function onLogout() {
     syncSeq.current += 1;
     const previous = studentIdRef.current;
     studentIdRef.current = null;
-    const ok = await logoutThreadStudent();
+    const ok = await logoutStudent();
     if (!mounted.current) return;
     if (!ok) {
       studentIdRef.current = previous;
@@ -447,14 +442,13 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
     setReady(false);
     setText("");
     setDraftImage(null);
-    setAuth({ status: "out" });
   }
 
   const message = storageError ? t(uiCopy.session2StorageFull) : fileError;
   const serverNoticeText =
     serverNotice === "post"
       ? t(uiCopy.session2ServerPending)
-      : serverNotice === "auth"
+      : serverNotice === "auth" || unavailable
         ? t(uiCopy.threadLoadFailed)
         : "";
   const ideaId = `${sessionId}-idea`;
@@ -492,11 +486,11 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
         </p>
       ) : null}
 
-      {showLearner && auth.status === "loading" ? (
+      {showLearner && authStatus === "loading" ? (
         <p className="mt-4 text-sm text-[var(--muted)]">{t(uiCopy.threadLoading)}</p>
       ) : null}
 
-      {showLearner && auth.status === "out" ? (
+      {showLearner && authStatus === "out" ? (
         <form
           className="mt-4 max-w-sm space-y-3"
           onSubmit={(event) => {

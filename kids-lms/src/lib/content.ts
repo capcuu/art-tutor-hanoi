@@ -308,6 +308,48 @@ export const uiCopy = {
     en: "This slot is less than 24 hours away.",
   },
   bookingErrLink: { vi: "Dán link http hoặc https.", en: "Paste an http or https link." },
+  chatButton: { vi: "Chat với GV", en: "Chat with Teacher" },
+  chatTitle: { vi: "Chat với GV", en: "Chat with Teacher" },
+  chatClose: { vi: "Đóng", en: "Close" },
+  chatSignInHint: {
+    vi: "Đăng nhập bằng tài khoản học viên để nhắn với giáo viên.",
+    en: "Sign in with your student account to message the teacher.",
+  },
+  chatPlaceholder: { vi: "Nhắn cho giáo viên…", en: "Message your teacher…" },
+  chatSend: { vi: "Gửi", en: "Send" },
+  chatEmpty: {
+    vi: "Chưa có tin nhắn. Hãy gửi câu hỏi cho giáo viên.",
+    en: "No messages yet. Send your teacher a question.",
+  },
+  chatYou: { vi: "Bạn", en: "You" },
+  chatTeacher: { vi: "Giáo viên", en: "Teacher" },
+  chatFailed: { vi: "Không gửi được. Thử lại.", en: "Couldn't send. Try again." },
+  chatRate: {
+    vi: "Bạn gửi hơi nhanh. Đợi một chút rồi thử lại.",
+    en: "That's a bit fast. Wait a moment and try again.",
+  },
+  chatLoadFailed: {
+    vi: "Chưa tải được tin nhắn.",
+    en: "Couldn't load messages.",
+  },
+  chatContextLabel: { vi: "Đang xem", en: "Viewing" },
+  chatContextHome: { vi: "Trang chủ", en: "Home" },
+  chatContextResources: { vi: "Tài nguyên", en: "Resources" },
+  chatContextGallery: { vi: "Thư viện", en: "Gallery" },
+  chatContextTeacher: { vi: "Trang giáo viên", en: "Teacher page" },
+  chatContextOther: { vi: "Trang này", en: "This page" },
+  teacherChatTitle: { vi: "Chat với học viên", en: "Student Chat" },
+  teacherChatEmpty: {
+    vi: "Chưa có học viên nhắn tin.",
+    en: "No student messages yet.",
+  },
+  teacherChatPick: {
+    vi: "Chọn một học viên để xem hội thoại.",
+    en: "Pick a student to read the conversation.",
+  },
+  teacherChatPlaceholder: { vi: "Trả lời học viên…", en: "Reply to the student…" },
+  teacherChatSend: { vi: "Gửi", en: "Send" },
+  chatUnread: { vi: "Mới", en: "New" },
 } as const;
 
 export const checklist: LocalizedString[] = [
