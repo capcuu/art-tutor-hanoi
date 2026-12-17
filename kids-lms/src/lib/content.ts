@@ -616,7 +616,7 @@ export const sessions: SessionContent[] = [
     number: 1,
     slug: "theme-research",
     title: {
-      vi: "Nghiên cứu chủ đề, phát triển ý tưởng",
+      vi: "Nghiên cứu, phát triển ý tưởng",
       en: "Theme research & idea development",
     },
     subtitle: {
