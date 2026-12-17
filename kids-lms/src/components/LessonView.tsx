@@ -278,7 +278,7 @@ export function LessonView({ session }: Props) {
           <div
             className={
               session.artworks.length === 1
-                ? "mx-auto mt-4 grid max-w-md gap-4"
+                ? "mx-auto mt-4 w-full max-w-[280px]"
                 : "mt-4 grid gap-4 sm:grid-cols-2"
             }
           >
