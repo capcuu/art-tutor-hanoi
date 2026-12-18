@@ -52,10 +52,10 @@ export const beaverDemoVideo = {
 
 /** Session 3 exercise demo: teacher draws the beaver composition line drawing (portrait 9:16). */
 export const SESSION3_DEMO_VIDEO_VI = `${CLD}/video/upload/w_720,q_auto,vc_auto/kid-contest/hai-ly-bai3-vi.mp4`;
-/** Swap in the English cut here once it exists (e.g. kid-contest/hai-ly-bai3-en.mp4). Falls back to VI for now. */
-export const SESSION3_DEMO_VIDEO_EN = SESSION3_DEMO_VIDEO_VI;
+/** English cut of the Session 3 demo. */
+export const SESSION3_DEMO_VIDEO_EN = `${CLD}/video/upload/w_720,q_auto,vc_auto/kid-contest/hai-ly-bai3-en.mp4`;
 export const SESSION3_DEMO_POSTER_VI = `${CLD}/video/upload/so_102,w_720,q_auto,f_jpg/kid-contest/hai-ly-bai3-vi.jpg`;
-export const SESSION3_DEMO_POSTER_EN = SESSION3_DEMO_POSTER_VI;
+export const SESSION3_DEMO_POSTER_EN = `${CLD}/video/upload/so_102,w_720,q_auto,f_jpg/kid-contest/hai-ly-bai3-en.jpg`;
 export const session3DemoVideo = {
   url: {
     vi: SESSION3_DEMO_VIDEO_VI,
