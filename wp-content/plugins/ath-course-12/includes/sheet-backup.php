@@ -2,7 +2,7 @@
 /**
  * Snapshot of the live course database for the Google Sheet.
  *
- * The sheet write itself runs in n8n (daily 23:00 Asia/Saigon, and when an
+ * The sheet write itself runs in n8n (daily 12:00 Asia/Ho_Chi_Minh, and when an
  * editor presses Save to Google Sheet). This file only builds the rows and
  * starts that job. It does not rebuild lessons from the curriculum.
  *
@@ -61,28 +61,30 @@ function ath_c12_sheet_image_line( $img ) {
  * Guide text for one saved guide. Empty when no guide is stored.
  *
  * @param array<string, mixed>|null $guide Guide.
- * @return array{goal:string,done:string,prepare:string,inclass:string,images:string}
+ * @return array{goal:string,done:string,prepare:string,inclass:string,prepareImages:string,inclassImages:string}
  */
 function ath_c12_sheet_guide_cells( $guide ) {
 	$empty = array(
-		'goal'    => '',
-		'done'    => '',
-		'prepare' => '',
-		'inclass' => '',
-		'images'  => '',
+		'goal'           => '',
+		'done'           => '',
+		'prepare'        => '',
+		'inclass'        => '',
+		'prepareImages'  => '',
+		'inclassImages'  => '',
 	);
 	if ( ! is_array( $guide ) || ! $guide ) {
 		return $empty;
 	}
-	$urls = array();
+	$prepare_images = array();
 	foreach ( isset( $guide['examples'] ) && is_array( $guide['examples'] ) ? $guide['examples'] : array() as $img ) {
 		$line = ath_c12_sheet_image_line( $img );
-		if ( $line !== '' && ! in_array( $line, $urls, true ) ) {
-			$urls[] = $line;
+		if ( $line !== '' ) {
+			$prepare_images[] = $line;
 		}
 	}
-	$steps = array();
-	$n     = 0;
+	$steps          = array();
+	$inclass_images = array();
+	$n              = 0;
 	foreach ( isset( $guide['steps'] ) && is_array( $guide['steps'] ) ? $guide['steps'] : array() as $step ) {
 		if ( ! is_array( $step ) ) {
 			continue;
@@ -96,8 +98,8 @@ function ath_c12_sheet_guide_cells( $guide ) {
 		$steps[] = $block;
 		foreach ( isset( $step['images'] ) && is_array( $step['images'] ) ? $step['images'] : array() as $img ) {
 			$line = ath_c12_sheet_image_line( $img );
-			if ( $line !== '' && ! in_array( $line, $urls, true ) ) {
-				$urls[] = $line;
+			if ( $line !== '' ) {
+				$inclass_images[] = $n . '. ' . $line;
 			}
 		}
 	}
@@ -111,9 +113,10 @@ function ath_c12_sheet_guide_cells( $guide ) {
 	return array(
 		'goal'    => trim( (string) ( $guide['goal'] ?? '' ) ),
 		'done'    => trim( (string) ( $guide['done'] ?? '' ) ),
-		'prepare' => implode( "\n", $prepare ),
-		'inclass' => implode( "\n\n", $steps ),
-		'images'  => implode( "\n", $urls ),
+		'prepare'        => implode( "\n", $prepare ),
+		'inclass'        => implode( "\n\n", $steps ),
+		'prepareImages'  => implode( "\n", $prepare_images ),
+		'inclassImages'  => implode( "\n", $inclass_images ),
 	);
 }
 
@@ -237,7 +240,7 @@ function ath_c12_sheet_snapshot() {
 		$courses[] = array( ath_c12_sheet_course_code( $id ), (string) ( $row['name'] ?? '' ) );
 	}
 
-	$lessons = array( array( 'Course code', 'Lesson id', 'Name', 'Name (Vietnamese)', 'Goal', 'Done', 'Prepare', 'In class', 'Image URLs' ) );
+	$lessons = array( array( 'Course code', 'Lesson id', 'Name', 'Name (Vietnamese)', 'Goal', 'Done', 'Prepare', 'In class', 'Prepare images', 'In class images' ) );
 	foreach ( $templates as $row ) {
 		$id     = (string) $row['id'];
 		$course = ath_c12_normalize_course( isset( $row['course'] ) ? (string) $row['course'] : '', $id );
@@ -251,7 +254,8 @@ function ath_c12_sheet_snapshot() {
 			$guide['done'],
 			$guide['prepare'],
 			$guide['inclass'],
-			$guide['images'],
+			$guide['prepareImages'],
+			$guide['inclassImages'],
 		);
 	}
 
@@ -289,7 +293,7 @@ function ath_c12_sheet_snapshot() {
 	};
 	$index = array(
 		array( 'Course database' ),
-		array( 'Live WordPress catalog and the learner posts with a saved course. Blank goal, done, prepare, in class, and image cells mean no guide is saved. Snapshot ' . $date . ' Asia/Saigon.' ),
+		array( 'Live WordPress catalog and the learner posts with a saved course. Blank goal, done, prepare, in class, and image cells mean no guide is saved. Prepare images are one URL per line. In class images start with the step number. Snapshot ' . $date . ' Asia/Saigon.' ),
 		array( '' ),
 		array( 'Tables' ),
 		array( 'Table', 'What it holds', 'Open' ),
