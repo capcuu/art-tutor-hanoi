@@ -1,0 +1,20 @@
+{
+  "note": "Record of the dropdown applied in the live Fluent Forms database on 2026-12-18. The theme does not load this file. Restore from ~/ath_backups/referral-source-20261218-081556 on Bluehost if needed.",
+  "name": "referral_source",
+  "label": "Bạn biết studio từ đâu?",
+  "required": true,
+  "placeholder": "- Chọn -",
+  "options": [
+    "Facebook",
+    "Google",
+    "Instagram",
+    "Zalo",
+    "Bạn bè / người quen",
+    "Giáo viên hoặc trường",
+    "Đi ngang qua studio",
+    "Trang du lịch (Tripadvisor, GetYourGuide)",
+    "Khác"
+  ],
+  "inserted_after_email": [39, 40, 21, 44],
+  "options_unified_in_place": [41, 42]
+}
