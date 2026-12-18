@@ -554,6 +554,32 @@
     return "kids";
   }
 
+  // Plain lesson ids. Kids a1–a12 count as 1–12. The course stays on the card, not in the id.
+  function lessonNumberInCourse(courseId, lessonId) {
+    var id = String(lessonId || "");
+    if (/^\d+$/.test(id)) return parseInt(id, 10);
+    var kids = /^a(\d+)$/.exec(id);
+    if (courseId === "kids" && kids) return parseInt(kids[1], 10);
+    var prefixed = /^Course\d{3,}(\d{3,})$/.exec(id);
+    if (prefixed) return parseInt(prefixed[1], 10);
+    return 0;
+  }
+
+  function nextLessonId(courseId) {
+    var course = normalizeCourse(courseId, "");
+    var used = {};
+    var max = 0;
+    templates.forEach(function (t) {
+      used[String(t.id)] = true;
+      if (normalizeCourse(t.course, t.id) !== course) return;
+      var n = lessonNumberInCourse(course, t.id);
+      if (n > max) max = n;
+    });
+    var next = max + 1;
+    while (used[String(next)]) next += 1;
+    return String(next);
+  }
+
   function loadBankSort() {
     try {
       var saved = localStorage.getItem(BANK_SORT_KEY);
@@ -837,6 +863,21 @@
     });
   }
 
+  function saveHeaders(nonce) {
+    var course = window.ATH_COURSE_12 || {};
+    return {
+      "Content-Type": "application/json",
+      "X-WP-Nonce": nonce,
+      "X-ATH-C12-Client": String(course.version || "")
+    };
+  }
+
+  function saveBody(payload) {
+    var course = window.ATH_COURSE_12 || {};
+    payload.clientVersion = String(course.version || "");
+    return JSON.stringify(payload);
+  }
+
   function persistActiveToServer() {
     activeSaveTimer = 0;
     var course = window.ATH_COURSE_12 || {};
@@ -851,11 +892,8 @@
         method: "POST",
         credentials: "same-origin",
         keepalive: true,
-        headers: {
-          "Content-Type": "application/json",
-          "X-WP-Nonce": nonce
-        },
-        body: JSON.stringify({ active: activePayload() })
+        headers: saveHeaders(nonce),
+        body: saveBody({ active: activePayload() })
       }).then(function (res) {
         if (!res.ok) throw new Error("active-" + res.status);
         return res.json();
@@ -1083,11 +1121,8 @@
       fetch(url, {
         method: "POST",
         credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-          "X-WP-Nonce": nonce
-        },
-        body: JSON.stringify({ today: saved.session, mode: saved.mode })
+        headers: saveHeaders(nonce),
+        body: saveBody({ today: saved.session, mode: saved.mode })
       }).then(function (res) {
         if (!res.ok) throw new Error("today-" + res.status);
         return res.json();
@@ -1263,11 +1298,8 @@
       fetch(url, {
         method: "POST",
         credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-          "X-WP-Nonce": nonce
-        },
-        body: JSON.stringify({ reviews: afterClassById })
+        headers: saveHeaders(nonce),
+        body: saveBody({ reviews: afterClassById })
       }).then(function (res) {
         if (!res.ok) throw new Error("reviews-" + res.status);
         return res.json();
@@ -1579,11 +1611,8 @@
       fetch(url, {
         method: "POST",
         credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-          "X-WP-Nonce": nonce
-        },
-        body: JSON.stringify({ guides: defaultGuides })
+        headers: saveHeaders(nonce),
+        body: saveBody({ guides: defaultGuides })
       }).then(function (res) {
         if (!res.ok) throw new Error("guides-" + res.status);
         return res.json();
@@ -1606,11 +1635,8 @@
       fetch(url, {
         method: "POST",
         credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json",
-          "X-WP-Nonce": nonce
-        },
-        body: JSON.stringify({ templates: templates })
+        headers: saveHeaders(nonce),
+        body: saveBody({ templates: templates })
       }).then(function (res) {
         if (!res.ok) throw new Error("bank-" + res.status);
         return res.json();
@@ -1665,8 +1691,9 @@
   }
 
   function addBankTemplate(courseId) {
-    var id = nextId("tpl");
     var requested = courseId === "1" ? "" : courseId;
+    var course = normalizeCourse(requested, "");
+    var id = nextLessonId(course);
     var lesson = {
       id: id,
       name: "New session",
@@ -1674,7 +1701,7 @@
       goal: "",
       done: "",
       examples: [],
-      course: normalizeCourse(requested, id)
+      course: course
     };
     templates.push(lesson);
     catalog[id] = lesson;
@@ -1707,7 +1734,7 @@
     var id = String(lessonId);
     var source = catalog[id];
     if (!source) return null;
-    var newId = nextId("tpl");
+    var newId = nextLessonId(normalizeCourse(source.course, source.id));
     var lesson = cloneLesson(source);
     lesson.id = newId;
     lesson.name = uniqueBankTitle(source.name, "name");
@@ -3242,6 +3269,9 @@
     if (role === "teacher") {
       html += '<p class="assign-note">Today you teach only the assigned session: session ' + state.session + ". Opening another session shows its full teacher guide. It does not change today’s lesson.</p>";
     }
+    if (canSort && cfg.canSaveSheet) {
+      html += '<p class="sheet-save"><button type="button" class="btn btn--small" data-save-sheet>Save to Google Sheet</button> <span data-save-sheet-status></span></p>';
+    }
     if (canSort) {
       html += '<p class="pool-label">Active (' + sessions.length + ')</p>';
     }
@@ -3271,6 +3301,7 @@
     html += '<div data-session-detail>' + detail + "</div>";
     root.innerHTML = html;
     if (canSort) {
+      bindSheetBackup(root);
       var bankFold = root.querySelector("details.pool-bank");
       if (bankFold) {
         bankFold.addEventListener("toggle", function () {
@@ -3280,6 +3311,33 @@
       bindAdminSort(root, role, state, here, openSid);
     } else bindTrackClicks(root, role, state, here, openSid);
     bindAfterClass();
+  }
+
+  function bindSheetBackup(root) {
+    var btn = root.querySelector("[data-save-sheet]");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      var status = root.querySelector("[data-save-sheet-status]");
+      btn.disabled = true;
+      if (status) status.textContent = "Saving…";
+      var url = String(cfg.restUrl || "").replace(/\/?$/, "/") + "ath-course-12/v1/sheet-backup";
+      fetch(url, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-WP-Nonce": cfg.restNonce || "" }
+      }).then(function (res) {
+        return res.json().then(function (body) {
+          if (!res.ok || !body || body.ok === false) {
+            throw new Error((body && body.message) || "sheet");
+          }
+          if (status) status.textContent = "Saved " + (body.date || "");
+        });
+      }).catch(function () {
+        if (status) status.textContent = "Could not save";
+      }).then(function () {
+        btn.disabled = false;
+      });
+    });
   }
 
   function bindAfterClass() {

@@ -187,13 +187,64 @@ function ath_c12_rest_can_read_post( $request ) {
  * @param WP_REST_Request $request Request.
  * @return bool
  */
+/**
+ * Version string on a save request. Old cached scripts send neither.
+ *
+ * @param WP_REST_Request $request Request.
+ * @return string
+ */
+function ath_c12_rest_client_version( $request ) {
+	$header = (string) $request->get_header( 'x-ath-c12-client' );
+	if ( $header !== '' ) {
+		return $header;
+	}
+	$body = $request->get_json_params();
+	if ( is_array( $body ) && isset( $body['clientVersion'] ) ) {
+		return (string) $body['clientVersion'];
+	}
+	return '';
+}
+
+/**
+ * True only when the open page is this plugin build.
+ * A cached older script does not send the current version, so its save is refused.
+ *
+ * @param WP_REST_Request $request Request.
+ * @return bool
+ */
+function ath_c12_rest_client_is_current( $request ) {
+	$sent    = ath_c12_rest_client_version( $request );
+	$current = ATH_C12_VERSION;
+	if ( $sent === '' || strlen( $sent ) !== strlen( $current ) ) {
+		return false;
+	}
+	return hash_equals( $current, $sent );
+}
+
+/**
+ * Admin/editor can write session media into meta.
+ * A save from a script older than this server is refused before any write.
+ *
+ * @param WP_REST_Request $request Request.
+ * @return bool|WP_Error
+ */
 function ath_c12_rest_can_edit_post( $request ) {
 	$post_id = (int) $request['id'];
 	$post    = get_post( $post_id );
 	if ( ! $post || ! ath_c12_is_student_post( $post ) ) {
 		return false;
 	}
-	return current_user_can( 'edit_post', $post_id );
+	if ( ! current_user_can( 'edit_post', $post_id ) ) {
+		return false;
+	}
+	if ( ! ath_c12_rest_client_is_current( $request ) ) {
+		return new WP_Error(
+			'ath_c12_stale_client',
+			__( 'This page is out of date. Reload it, then save again.', 'ath-course-12' ),
+			array( 'status' => 409 )
+		);
+	}
+	return true;
 }
 
 /**
