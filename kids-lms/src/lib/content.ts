@@ -4,6 +4,7 @@ import {
   beaverDemoVideo,
   introVideoUrl,
   session2SampleUrls,
+  session3DemoVideo,
   session3SampleUrls,
   session4SampleUrls,
 } from "./media";
@@ -804,6 +805,7 @@ export const sessions: SessionContent[] = [
       vi: "Thử hai phương án bố cục, chọn một, hoàn thiện bản nét đen trắng cho ý Ecosystem Engineers.",
       en: "Try two layouts, pick one, finish the black-and-white line drawing for the Ecosystem Engineers idea.",
     },
+    demoVideo: session3DemoVideo,
     difficulty: {
       vi: "Một hình chính, bản nét rõ, ít vật phụ. Hai khối — loài và chỗ nó đang đổi — chỉ đen trắng. Có khoảng trống và hướng nhìn; bản nét đủ cho buổi 4.",
       en: "One main form, clear line, few extras. Two masses — the species and the place it changes — in black and white only. Breathing space and an eye path; the line is ready for session 4.",

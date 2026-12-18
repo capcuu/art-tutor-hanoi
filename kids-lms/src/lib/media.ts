@@ -50,6 +50,27 @@ export const beaverDemoVideo = {
   },
 };
 
+/** Session 3 exercise demo: teacher draws the beaver composition line drawing (portrait 9:16). */
+export const SESSION3_DEMO_VIDEO_VI = `${CLD}/video/upload/w_720,q_auto,vc_auto/kid-contest/hai-ly-bai3-vi.mp4`;
+/** Swap in the English cut here once it exists (e.g. kid-contest/hai-ly-bai3-en.mp4). Falls back to VI for now. */
+export const SESSION3_DEMO_VIDEO_EN = SESSION3_DEMO_VIDEO_VI;
+export const SESSION3_DEMO_POSTER_VI = `${CLD}/video/upload/so_102,w_720,q_auto,f_jpg/kid-contest/hai-ly-bai3-vi.jpg`;
+export const SESSION3_DEMO_POSTER_EN = SESSION3_DEMO_POSTER_VI;
+export const session3DemoVideo = {
+  url: {
+    vi: SESSION3_DEMO_VIDEO_VI,
+    en: SESSION3_DEMO_VIDEO_EN,
+  },
+  poster: {
+    vi: SESSION3_DEMO_POSTER_VI,
+    en: SESSION3_DEMO_POSTER_EN,
+  },
+  label: {
+    vi: "Video mẫu (Buổi 3): Cô giáo vẽ bố cục và bản nét hai chú hải ly",
+    en: "Demo video (Session 3): Drawing the beaver composition and line work",
+  },
+};
+
 const artworkCdn: Record<string, string> = {
   "2026/04/1st-place-1728.Dylan-Zhang.jpeg":
     `${CLD}/image/upload/v1797148445/kid-contest/1st-place-1728-dylan-zhang.jpg`,
