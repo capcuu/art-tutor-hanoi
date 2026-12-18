@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
     <div class="site-footer__main">
       <div class="site-footer__brand">
         <a href="<?php echo esc_url( ath_page_url( 'home' ) ); ?>" aria-label="Art Tutor Hanoi home">
-          <img src="<?php echo esc_url( ath_asset_url( 'logo.png' ) ); ?>" alt="Art Tutor Hanoi" class="logo" width="252" height="168" decoding="async">
+          <img src="<?php echo esc_url( ath_asset_url( 'logo.png' ) ); ?>" alt="Art Tutor Hanoi" class="logo" width="300" height="200" decoding="async">
         </a>
         <p class="site-footer__desc">English-speaking painting and drawing classes in a quiet studio near West Lake, Hanoi — for beginners, expats, and travellers.</p>
       </div>
