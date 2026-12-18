@@ -5,6 +5,7 @@ import { uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import type { Role } from "@/lib/types";
+import { BookingLauncher } from "./BookingModal";
 import { ChatHeaderButton } from "./ChatDrawer";
 import { StaticLink } from "./StaticLink";
 
@@ -43,6 +44,7 @@ export function TopBar() {
         </StaticLink>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <BookingLauncher />
           <ChatHeaderButton />
 
           <span
