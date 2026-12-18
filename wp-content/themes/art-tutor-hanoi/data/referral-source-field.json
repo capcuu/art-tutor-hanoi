@@ -1,20 +1,20 @@
 {
-  "note": "Record of the dropdown applied in the live Fluent Forms database on 2026-12-18. The theme does not load this file. Restore from ~/ath_backups/referral-source-20261218-081556 on Bluehost if needed.",
+  "note": "Record of the dropdown on live Fluent Forms. The theme does not load this file. Backups on Bluehost: ~/ath_backups/referral-source-en-20261218-082451 (before English) and ~/ath_backups/referral-source-move-20261218-082546 (before moving the field above terms).",
   "name": "referral_source",
-  "label": "Bạn biết studio từ đâu?",
+  "label": "How did you hear about the studio?",
+  "placeholder": "- Select -",
   "required": true,
-  "placeholder": "- Chọn -",
+  "position": "Immediately above the terms or consent checkbox",
   "options": [
     "Facebook",
     "Google",
     "Instagram",
     "Zalo",
-    "Bạn bè / người quen",
-    "Giáo viên hoặc trường",
-    "Đi ngang qua studio",
-    "Trang du lịch (Tripadvisor, GetYourGuide)",
-    "Khác"
+    "Friend / acquaintance",
+    "Teacher or school",
+    "Walked past the studio",
+    "Travel site (Tripadvisor, GetYourGuide)",
+    "Other"
   ],
-  "inserted_after_email": [39, 40, 21, 44],
-  "options_unified_in_place": [41, 42]
+  "forms": [39, 40, 21, 44, 41, 42]
 }
