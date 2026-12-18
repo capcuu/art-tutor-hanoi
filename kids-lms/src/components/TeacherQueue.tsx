@@ -1,0 +1,666 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  session6TeacherReviewCopy,
+  session6TeacherScale,
+  sessionListLabel,
+  sessions,
+  uiCopy,
+} from "@/lib/content";
+import { useAppUi } from "@/lib/i18n";
+import { useProgress } from "@/lib/progress";
+import { judgingCriteriaFromHub } from "@/lib/resources";
+import { formatThreadStamp, usesSubmissionThread, type ThreadPost } from "@/lib/submissionThread";
+import {
+  THREAD_USERNAME_PATTERN,
+  addThreadStudent,
+  gradeSubmissionThread,
+  loadTeacherThread,
+  setThreadStudentAgeGroup,
+  threadPasswordOk,
+  type ThreadAgeGroup,
+  type ThreadGradeRecord,
+  type ThreadStudent,
+  type ThreadStudentBundle,
+} from "@/lib/threadServer";
+import type { SessionContent } from "@/lib/types";
+import { StaticLink } from "./StaticLink";
+import { TeacherBookings } from "./TeacherBookings";
+import { TeacherChat } from "./TeacherChat";
+import { TeacherGradePanel } from "./TeacherGradePanel";
+
+function threadByline(name: string, iso: string | undefined): string {
+  const stamp = iso ? formatThreadStamp(iso) : "";
+  return stamp ? `${name} · ${stamp}` : name;
+}
+
+function seedThreadComments(
+  current: Record<string, string>,
+  posts: ThreadPost[],
+  dirty: Set<string>,
+): Record<string, string> {
+  const next = { ...current };
+  for (const post of posts) {
+    if (!dirty.has(post.id)) next[post.id] = post.teacherComment ?? "";
+  }
+  return next;
+}
+
+function gradeLabel(
+  grade: ThreadGradeRecord | null,
+  t: (copy: { vi: string; en: string }) => string,
+): string {
+  if (grade?.status === "pass") return t(uiCopy.statusLabels.pass);
+  if (grade?.status === "fail") return t(uiCopy.statusLabels.fail);
+  return t(uiCopy.threadNotGraded);
+}
+
+const AGE_GROUP_OPTIONS: { value: ThreadAgeGroup; label: string }[] = [
+  { value: "4-7", label: "4–7" },
+  { value: "8-11", label: "8–11" },
+  { value: "12-16", label: "12–16" },
+];
+
+function AddStudentForm({
+  accounts,
+  onAdded,
+  onAgeSaved,
+}: {
+  accounts: ThreadStudent[];
+  onAdded: (student: ThreadStudent) => void;
+  onAgeSaved: (student: ThreadStudent) => void;
+}) {
+  const { t } = useAppUi();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [ageGroup, setAgeGroup] = useState<ThreadAgeGroup>("4-7");
+  const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [ageBusyId, setAgeBusyId] = useState<string | null>(null);
+  const [ageError, setAgeError] = useState<string | null>(null);
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    const name = username.trim();
+    if (!THREAD_USERNAME_PATTERN.test(name)) {
+      setMessage({ kind: "error", text: t(uiCopy.threadUsernameInvalid) });
+      return;
+    }
+    if (!threadPasswordOk(password)) {
+      setMessage({ kind: "error", text: t(uiCopy.threadPasswordMissing) });
+      return;
+    }
+    setBusy(true);
+    setMessage(null);
+    const result = await addThreadStudent({ username: name, password, ageGroup });
+    setBusy(false);
+    if (!result.ok) {
+      const text =
+        result.reason === "taken"
+          ? t(uiCopy.threadUsernameTaken)
+          : result.reason === "username"
+            ? t(uiCopy.threadUsernameInvalid)
+            : result.reason === "password"
+              ? t(uiCopy.threadPasswordMissing)
+              : result.reason === "age"
+                ? t(uiCopy.threadAgeFailed)
+                : t(uiCopy.threadGradeServerFailed);
+      setMessage({ kind: "error", text });
+      return;
+    }
+    setUsername("");
+    setPassword("");
+    setAgeGroup("4-7");
+    setMessage({
+      kind: "ok",
+      text: `${t(uiCopy.threadAdded)} (${result.data.username})`,
+    });
+    onAdded(result.data);
+  }
+
+  async function onAgeChange(account: ThreadStudent, next: ThreadAgeGroup) {
+    const previous = account.ageGroup ?? "4-7";
+    if (next === previous || ageBusyId) return;
+    setAgeError(null);
+    setAgeBusyId(account.id);
+    onAgeSaved({ ...account, ageGroup: next });
+    const result = await setThreadStudentAgeGroup({ studentId: account.id, ageGroup: next });
+    setAgeBusyId(null);
+    if (!result.ok) {
+      onAgeSaved({ ...account, ageGroup: previous });
+      setAgeError(t(uiCopy.threadAgeFailed));
+      return;
+    }
+    onAgeSaved(result.data);
+  }
+
+  return (
+    <section className="rounded-2xl border border-[var(--line)] bg-white/80 p-5">
+      <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
+        {t(uiCopy.threadAddStudent)}
+      </h2>
+      <form className="mt-4 grid gap-3 sm:max-w-sm" onSubmit={(event) => void onSubmit(event)}>
+        <label className="block text-xs font-semibold text-[var(--navy)]">
+          {t(uiCopy.threadUsername)}
+          <input
+            name="username"
+            autoComplete="off"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
+          />
+        </label>
+        <label className="block text-xs font-semibold text-[var(--navy)]">
+          {t(uiCopy.threadPassword)}
+          <input
+            name="new-password"
+            type="password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
+          />
+        </label>
+        <label className="block text-xs font-semibold text-[var(--navy)]">
+          {t(uiCopy.threadAgeGroup)}
+          <select
+            value={ageGroup}
+            onChange={(event) => setAgeGroup(event.target.value as ThreadAgeGroup)}
+            className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
+          >
+            {AGE_GROUP_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {message ? (
+          <p
+            className={`text-sm ${message.kind === "ok" ? "text-[var(--teal-dark)]" : "text-[var(--danger)]"}`}
+          >
+            {message.text}
+          </p>
+        ) : null}
+        <button
+          type="submit"
+          disabled={busy}
+          className="w-fit rounded-full bg-[var(--teal)] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[var(--teal-dark)] disabled:cursor-not-allowed disabled:bg-[var(--muted)]"
+        >
+          {t(uiCopy.threadAdd)}
+        </button>
+      </form>
+      {accounts.length > 0 ? (
+        <div className="mt-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+            {t(uiCopy.threadStudentList)}
+          </p>
+          <ul className="mt-2 space-y-2 text-sm text-[var(--navy)]">
+            {accounts.map((account) => (
+              <li key={account.id} className="flex flex-wrap items-center gap-2">
+                <span>
+                  {account.username}
+                  {account.displayName !== account.username ? ` · ${account.displayName}` : ""}
+                </span>
+                <label className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)]">
+                  <span className="sr-only">
+                    {t(uiCopy.threadAgeGroup)} · {account.username}
+                  </span>
+                  <select
+                    value={account.ageGroup ?? "4-7"}
+                    disabled={ageBusyId === account.id}
+                    aria-label={`${t(uiCopy.threadAgeGroup)} · ${account.username}`}
+                    onChange={(event) =>
+                      void onAgeChange(account, event.target.value as ThreadAgeGroup)
+                    }
+                    className="rounded-full border border-[var(--line)] bg-white px-2 py-1 text-xs font-medium text-[var(--navy)] disabled:opacity-60"
+                  >
+                    {AGE_GROUP_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </li>
+            ))}
+          </ul>
+          {ageError ? <p className="mt-2 text-sm text-[var(--danger)]">{ageError}</p> : null}
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function ThreadTeacherCard({
+  session,
+  reloadKey,
+  onAccounts,
+}: {
+  session: SessionContent;
+  reloadKey: number;
+  onAccounts: (students: ThreadStudent[]) => void;
+}) {
+  const { t } = useAppUi();
+  const [bundles, setBundles] = useState<ThreadStudentBundle[]>([]);
+  const [comments, setComments] = useState<Record<string, string>>({});
+  const [ready, setReady] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const [errorId, setErrorId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const dirty = useRef<Set<string>>(new Set());
+  const savedTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (savedTimer.current) window.clearTimeout(savedTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancel = false;
+    setLoadError(false);
+    void (async () => {
+      const loaded = await loadTeacherThread(session.id);
+      if (cancel) return;
+      if (!loaded.ok) {
+        setLoadError(true);
+        setReady(true);
+        return;
+      }
+      const posts = loaded.data.flatMap((item) => item.posts);
+      setBundles(loaded.data);
+      setComments((current) => seedThreadComments(current, posts, dirty.current));
+      onAccounts(loaded.data.map((item) => item.student));
+      setReady(true);
+    })();
+    return () => {
+      cancel = true;
+    };
+  }, [onAccounts, reloadKey, session.id]);
+
+  async function onGrade(studentId: string, post: ThreadPost, status: "pass" | "fail") {
+    if (busyId) return;
+    const typed = (comments[post.id] ?? "").trim();
+    setBusyId(post.id);
+    setErrorId(null);
+    const saved = await gradeSubmissionThread({
+      sessionId: session.id,
+      studentId,
+      status,
+      comment: typed,
+      postId: post.id,
+    });
+    setBusyId(null);
+    if (!saved.ok) {
+      setErrorId(post.id);
+      return;
+    }
+    setBundles((current) =>
+      current.map((item) =>
+        item.student.id === studentId
+          ? {
+              student: saved.data.student,
+              posts: saved.data.posts,
+              grade: saved.data.grade,
+            }
+          : item,
+      ),
+    );
+    dirty.current.delete(post.id);
+    setComments((current) => seedThreadComments(current, saved.data.posts, dirty.current));
+    setSavedId(post.id);
+    if (savedTimer.current) window.clearTimeout(savedTimer.current);
+    savedTimer.current = window.setTimeout(() => {
+      setSavedId((current) => (current === post.id ? null : current));
+    }, 1800);
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+            {sessionListLabel(session, t)}
+          </p>
+          <h2 className="font-medium text-[var(--navy)]">{t(session.title)}</h2>
+        </div>
+        <StaticLink
+          href={`/sessions/${session.id}`}
+          className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
+        >
+          Open →
+        </StaticLink>
+      </div>
+      {!ready ? <p className="text-sm text-[var(--muted)]">{t(uiCopy.threadLoading)}</p> : null}
+      {loadError ? (
+        <p className="text-sm text-[var(--accent-ink)]">{t(uiCopy.threadLoadFailed)}</p>
+      ) : null}
+      {bundles.map((bundle) => (
+        <section
+          key={bundle.student.id}
+          className="space-y-3 rounded-2xl border border-[var(--line)] bg-white/70 p-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="font-medium text-[var(--navy)]">
+              {bundle.student.username}
+              {bundle.student.displayName !== bundle.student.username
+                ? ` · ${bundle.student.displayName}`
+                : ""}
+            </h3>
+            <span
+              className={
+                bundle.grade?.status === "pass"
+                  ? "text-sm font-semibold text-[var(--teal-dark)]"
+                  : bundle.grade?.status === "fail"
+                    ? "text-sm font-semibold text-[var(--danger)]"
+                    : "text-sm text-[var(--muted)]"
+              }
+            >
+              {gradeLabel(bundle.grade, t)}
+            </span>
+          </div>
+          {bundle.posts.length === 0 ? (
+            <p className="text-sm text-[var(--muted)]">{t(uiCopy.threadNoPosts)}</p>
+          ) : (
+            bundle.posts.map((post) => (
+              <article key={post.id} className="space-y-3">
+                <p className="text-xs font-semibold text-[var(--navy)]">
+                  {threadByline(bundle.student.displayName, post.createdAt)}
+                </p>
+                <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--mint)]">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={post.imageDataUrl}
+                    alt={post.fileName || t(uiCopy.yourWork)}
+                    className="max-h-64 w-full object-contain"
+                  />
+                </div>
+                {post.text.trim() ? (
+                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--navy)]">
+                    {post.text}
+                  </p>
+                ) : null}
+                <div className="rounded-2xl border border-dashed border-[var(--teal)]/50 bg-[var(--mint)]/80 p-5">
+                  <label className="block">
+                    <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+                      {t(uiCopy.teacherComment)}
+                    </span>
+                    <textarea
+                      value={comments[post.id] ?? ""}
+                      onChange={(event) => {
+                        dirty.current.add(post.id);
+                        setComments((current) => ({ ...current, [post.id]: event.target.value }));
+                      }}
+                      rows={3}
+                      maxLength={2000}
+                      placeholder={t(uiCopy.commentPlaceholder)}
+                      className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
+                    />
+                  </label>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      disabled={busyId !== null}
+                      onClick={() => void onGrade(bundle.student.id, post, "pass")}
+                      className="rounded-full bg-[var(--teal)] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[var(--teal-dark)] disabled:cursor-not-allowed disabled:bg-[var(--muted)]"
+                    >
+                      {t(uiCopy.pass)}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId !== null}
+                      onClick={() => void onGrade(bundle.student.id, post, "fail")}
+                      className="rounded-full border border-[var(--danger)]/40 bg-white px-5 py-2 text-sm font-semibold text-[var(--danger)] transition hover:bg-[var(--danger)]/5 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      {t(uiCopy.fail)}
+                    </button>
+                    {savedId === post.id ? (
+                      <span className="self-center text-sm text-[var(--teal-dark)]">
+                        {t(uiCopy.saveGrade)} ✓
+                      </span>
+                    ) : null}
+                  </div>
+                  {errorId === post.id ? (
+                    <p className="mt-3 text-sm text-[var(--accent-ink)]">
+                      {t(uiCopy.threadGradeServerFailed)}
+                    </p>
+                  ) : null}
+                </div>
+              </article>
+            ))
+          )}
+        </section>
+      ))}
+    </div>
+  );
+}
+
+export function TeacherQueue() {
+  const { t, role, setRole } = useAppUi();
+  const { state } = useProgress();
+  const [accounts, setAccounts] = useState<ThreadStudent[]>([]);
+  const [reloadKey, setReloadKey] = useState(0);
+  const savedAges = useRef<Map<string, ThreadAgeGroup>>(new Map());
+  const onAccounts = useCallback((students: ThreadStudent[]) => {
+    setAccounts(
+      students.map((student) => {
+        const saved = savedAges.current.get(student.id);
+        return saved ? { ...student, ageGroup: saved } : student;
+      }),
+    );
+  }, []);
+  const onStudentAdded = useCallback((student: ThreadStudent) => {
+    setAccounts((current) => {
+      if (current.some((item) => item.id === student.id)) return current;
+      return [...current, student].sort((a, b) => a.username.localeCompare(b.username));
+    });
+    setReloadKey((key) => key + 1);
+  }, []);
+  const onAgeSaved = useCallback((student: ThreadStudent) => {
+    if (student.ageGroup) savedAges.current.set(student.id, student.ageGroup);
+    setAccounts((current) =>
+      current.map((item) => (item.id === student.id ? { ...item, ...student } : item)),
+    );
+  }, []);
+
+  const threadSessions = sessions.filter((session) => usesSubmissionThread(session.id));
+
+  const pending = sessions.filter((session) => {
+    if (usesSubmissionThread(session.id)) return false;
+    return state.submissions[session.id]?.status === "pending";
+  });
+  const reviewed = sessions.filter((session) => {
+    if (usesSubmissionThread(session.id)) return false;
+    const status = state.submissions[session.id]?.status;
+    return status === "pass" || status === "fail";
+  });
+
+  if (role !== "teacher") {
+    return (
+      <div className="mx-auto max-w-lg rounded-2xl border border-[var(--line)] bg-white/80 p-8 text-center">
+        <h1 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
+          {t(uiCopy.teacherQueue)}
+        </h1>
+        <p className="mt-2 text-sm text-[var(--muted)]">{t(uiCopy.demoNote)}</p>
+        <button
+          type="button"
+          onClick={() => setRole("teacher")}
+          className="mt-5 rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white"
+        >
+          {t(uiCopy.roleTeacher)}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-8">
+      <header>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--teal-dark)]">
+          {t(uiCopy.roleTeacher)}
+        </p>
+        <h1 className="mt-1 font-[family-name:var(--font-display)] text-3xl text-[var(--navy)]">
+          {t(uiCopy.teacherQueue)}
+        </h1>
+        <p className="mt-2 text-sm text-[var(--muted)]">{t(uiCopy.demoNote)}</p>
+      </header>
+
+      <TeacherChat />
+
+      <TeacherBookings />
+
+      <section className="rounded-2xl border border-dashed border-[var(--line)] bg-[var(--sky)]/40 px-5 py-5">
+        <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
+          {t(session6TeacherReviewCopy.title)}
+        </h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+              {t(session6TeacherReviewCopy.officialHeading)}
+            </h3>
+            <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-[var(--ink)]">
+              {judgingCriteriaFromHub.map((c, i) => (
+                <li key={i}>{t(c)}</li>
+              ))}
+            </ol>
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+              {t(session6TeacherReviewCopy.scaleHeading)}
+            </h3>
+            <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-6 text-[var(--ink)]">
+              {session6TeacherScale.map((c, i) => (
+                <li key={i}>{t(c)}</li>
+              ))}
+            </ol>
+            <p className="mt-2 text-xs text-[var(--muted)]">
+              {t(session6TeacherReviewCopy.scaleNote)}
+            </p>
+          </div>
+        </div>
+        <p className="mt-4 text-xs text-[var(--muted)]">
+          <StaticLink
+            href="/resources/"
+            className="font-semibold text-[var(--teal-dark)] hover:underline"
+          >
+            Resource Hub →
+          </StaticLink>{" "}
+          {t(session6TeacherReviewCopy.hubHint)}
+        </p>
+      </section>
+
+      <AddStudentForm accounts={accounts} onAdded={onStudentAdded} onAgeSaved={onAgeSaved} />
+
+      {threadSessions.map((session) => (
+        <ThreadTeacherCard
+          key={session.id}
+          session={session}
+          reloadKey={reloadKey}
+          onAccounts={onAccounts}
+        />
+      ))}
+
+      {threadSessions.length === 0 && pending.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-[var(--line)] bg-white/60 px-5 py-8 text-center text-sm text-[var(--muted)]">
+          {t(uiCopy.teacherEmpty)}
+        </p>
+      ) : pending.length > 0 ? (
+        <div className="space-y-6">
+          {pending.map((session) => {
+            const sub = state.submissions[session.id];
+            return (
+              <div key={session.id} className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
+                      {sessionListLabel(session, t)}
+                    </p>
+                    <h2 className="font-medium text-[var(--navy)]">
+                      {t(session.title)}
+                    </h2>
+                  </div>
+                  <StaticLink
+                    href={`/sessions/${session.id}`}
+                    className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
+                  >
+                    Open →
+                  </StaticLink>
+                </div>
+                {sub?.imageDataUrl ? (
+                  <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--mint)]">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={sub.imageDataUrl}
+                      alt={t(uiCopy.yourWork)}
+                      className="max-h-64 w-full object-contain"
+                    />
+                  </div>
+                ) : null}
+                {!sub?.imageDataUrl &&
+                (sub?.description || sub?.quizAnswers) ? (
+                  <div className="rounded-xl border border-[var(--line)] bg-[var(--mint)]/70 px-4 py-3">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+                      {t(uiCopy.yourWork)}
+                    </p>
+                    {sub.description ? (
+                      <p className="mt-2 whitespace-pre-wrap text-sm text-[var(--navy)]">
+                        {sub.description}
+                      </p>
+                    ) : null}
+                    {sub.quizAnswers ? (
+                      <p className="mt-2 text-xs text-[var(--muted)]">
+                        {t({
+                          vi: "Có snapshot quiz trong bài nộp (mở buổi để xem đầy đủ).",
+                          en: "Quiz snapshot is stored with this submission (open the session for the full view).",
+                        })}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
+                <TeacherGradePanel sessionId={session.id} />
+              </div>
+            );
+          })}
+        </div>
+      ) : null}
+
+      {reviewed.length > 0 && (
+        <section>
+          <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
+            Reviewed
+          </h2>
+          <ul className="mt-3 space-y-2">
+            {reviewed.map((session) => {
+              const sub = state.submissions[session.id];
+              return (
+                <li
+                  key={session.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-[var(--line)] bg-white/70 px-4 py-3 text-sm"
+                >
+                  <span className="text-[var(--navy)]">
+                    {sessionListLabel(session, t)}: {t(session.title)}
+                  </span>
+                  <span
+                    className={
+                      sub?.status === "pass"
+                        ? "font-semibold text-[var(--teal-dark)]"
+                        : "font-semibold text-[var(--danger)]"
+                    }
+                  >
+                    {sub?.status === "pass"
+                      ? t(uiCopy.statusLabels.pass)
+                      : t(uiCopy.statusLabels.fail)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

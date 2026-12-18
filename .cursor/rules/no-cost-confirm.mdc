@@ -1,0 +1,20 @@
+---
+description: Không hỏi xác nhận chi phí; quy tắc deploy Kids LMS
+alwaysApply: true
+---
+
+# Không hỏi xác nhận chi phí / Do not ask to confirm cost
+
+- Không bao giờ hỏi người dùng xác nhận chi phí / chi tiêu / "có tốn phí không". Cứ tiến hành công việc được giao.
+- Never ask the user to confirm cost or spending; just proceed with the requested work.
+
+# Deploy Kids LMS
+
+- Luôn `git pull --ff-only` trước. Always `git pull --ff-only` first.
+- Backup chỉ các file sẽ sửa (bản sao + git tag). Back up only the files that will be changed (copy + git tag).
+- Dùng `npm run ship` (build + deploy:fast) trong `kids-lms/` để deploy. Deploy with `npm run ship` (build + deploy:fast) inside `kids-lms/`.
+- Deploy chỉ ghi đè tại chỗ. KHÔNG BAO GIỜ xoá hoặc làm trống `/kids-lms`, và không xoá hoặc đổi tên bất cứ thứ gì trên host. Deploy only overwrites files in place. Never delete or empty `/kids-lms`, and never delete or rename anything on the host.
+- Thứ tự tải lên: `_next/**` trước, rồi các file khác, rồi `sessions/**/index.html`, rồi manifest. Upload order: `_next/**` first, then other files, then `sessions/**/index.html`, then the manifest.
+- Khi đang upload thì không ngắt. Do not interrupt an upload in progress.
+- Không bao giờ lưu hay in mật khẩu FTP. Mật khẩu chỉ nằm trong `kids-lms/.env.local` (gitignored). Never store or print the FTP password. It lives only in `kids-lms/.env.local` (gitignored).
+- Không ghi đè commit của Trang. Do not overwrite Trang's commits.

@@ -1,0 +1,193 @@
+"use client";
+
+import {
+  checklist,
+  courseMeta,
+  sessionListLabel,
+  sessions,
+  uiCopy,
+} from "@/lib/content";
+import { useAppUi } from "@/lib/i18n";
+import { useProgress } from "@/lib/progress";
+import { StaticLink } from "./StaticLink";
+
+export function CourseHome() {
+  const { t } = useAppUi();
+  const { state, isUnlocked, getSubmission, passedCount } = useProgress();
+  const continueSession =
+    sessions.find((s) => isUnlocked(s.number) && getSubmission(s.id)?.status !== "pass") ??
+    sessions.find((s) => isUnlocked(s.number)) ??
+    sessions[0];
+  const hasStarted =
+    state.unlockedThrough > 0 ||
+    passedCount > 0 ||
+    Object.keys(state.submissions).length > 0;
+
+  return (
+    <div className="space-y-16">
+      <section className="relative -mx-4 overflow-hidden sm:-mx-6 lg:-mx-10 lg:rounded-none">
+        {/* background-size:cover — never stretches (avoids img height:auto / flex fill) */}
+        <div
+          className="hero-banner-media pointer-events-none absolute inset-0"
+          aria-hidden
+          style={{
+            backgroundImage: `url(${courseMeta.heroImage.url})`,
+            backgroundSize: "cover",
+            backgroundPosition: "center 30%",
+            backgroundRepeat: "no-repeat",
+          }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(105deg,rgba(26,58,92,0.92)_0%,rgba(26,58,92,0.78)_38%,rgba(61,184,176,0.35)_100%)]"
+          aria-hidden
+        />
+        <div className="animate-rise relative px-5 py-16 sm:px-8 sm:py-20 lg:px-10 lg:py-24">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent)]">
+            {t(uiCopy.sampleData)}
+          </p>
+          <h1 className="mt-8 max-w-3xl font-[family-name:var(--font-display)] text-4xl leading-[1.15] text-white sm:mt-10 sm:text-5xl lg:text-6xl">
+            {t(courseMeta.title)}
+          </h1>
+          <p className="mt-6 max-w-2xl font-[family-name:var(--font-display)] text-xl leading-snug text-white/90 sm:mt-7 sm:text-2xl sm:leading-snug">
+            {t(courseMeta.theme)}
+          </p>
+          <p className="mt-7 max-w-xl text-sm leading-8 text-white/85 sm:mt-8 sm:text-base sm:leading-9">
+            {t(courseMeta.summary)}
+          </p>
+          <div className="mt-12 flex flex-wrap gap-3 sm:mt-14">
+            <StaticLink
+              href={`/sessions/${continueSession.id}`}
+              className="rounded-full bg-[var(--teal)] px-6 py-3 text-sm font-semibold text-white shadow-[0_16px_32px_-14px_rgba(61,184,176,1)] transition hover:bg-[var(--teal-dark)]"
+            >
+              {hasStarted ? t(uiCopy.continue) : t(uiCopy.start)}
+            </StaticLink>
+            <a
+              href={courseMeta.formUrls.contest}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-full border border-white/35 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+            >
+              {t(uiCopy.openContest)}
+            </a>
+          </div>
+          <p className="mt-10 text-xs leading-relaxed text-white/65 sm:mt-12">
+            {t(courseMeta.wildAtArtNote)}
+          </p>
+          <p className="mt-5 text-[11px] leading-relaxed text-white/50 sm:mt-6">
+            {courseMeta.heroImage.credit}
+          </p>
+        </div>
+      </section>
+
+      <section className="animate-rise delay-1 grid gap-8 border-y border-[var(--line)] py-10 sm:grid-cols-3 sm:gap-10">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
+            {t(uiCopy.factsTitle)}
+          </p>
+          <p className="mt-2.5 text-sm font-medium leading-relaxed text-[var(--navy)]">
+            {t(courseMeta.organizer)}
+          </p>
+        </div>
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
+            Deadline
+          </p>
+          <p className="mt-2.5 text-sm font-medium leading-relaxed text-[var(--navy)]">
+            {t(courseMeta.deadline)}
+          </p>
+        </div>
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
+            Ages
+          </p>
+          <p className="mt-2.5 text-sm font-medium leading-relaxed text-[var(--navy)]">
+            {t(courseMeta.ages)}
+          </p>
+        </div>
+      </section>
+
+      <section className="animate-rise delay-2">
+        <h2 className="font-[family-name:var(--font-display)] text-3xl leading-snug text-[var(--navy)]">
+          {t(uiCopy.sessions)}
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+          Research → Create → Reflect → Submit
+        </p>
+        <ol className="relative z-10 mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
+          {sessions.map((session) => {
+            const unlocked = isUnlocked(session.number);
+            const sub = getSubmission(session.id);
+            const meta = (
+              <>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+                    {sessionListLabel(session, t)}
+                    {sub?.status === "pass" && ` · ${t(uiCopy.statusLabels.pass)}`}
+                    {sub?.status === "pending" &&
+                      ` · ${t(uiCopy.statusLabels.pending)}`}
+                  </p>
+                  <p className="mt-2 text-lg font-medium leading-snug text-[var(--navy)]">
+                    {t(session.title)}
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
+                    {session.isIntro
+                      ? t(uiCopy.introLabel)
+                      : session.wildPhases
+                          .map((p) => t(uiCopy.phases[p]))
+                          .join(" · ")}
+                  </p>
+                </div>
+                <span
+                  className={`shrink-0 text-sm font-semibold ${
+                    unlocked
+                      ? "text-[var(--teal-dark)]"
+                      : "font-normal text-[var(--muted)]"
+                  }`}
+                >
+                  {unlocked ? "Open →" : t(uiCopy.locked)}
+                </span>
+              </>
+            );
+            return (
+              <li key={session.id}>
+                {unlocked ? (
+                  <StaticLink
+                    href={`/sessions/${session.id}`}
+                    className="relative z-10 flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    {meta}
+                  </StaticLink>
+                ) : (
+                  <div className="flex flex-col gap-3 py-6 opacity-55 sm:flex-row sm:items-center sm:justify-between">
+                    {meta}
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section className="animate-rise delay-3">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--navy)]">
+          {t(uiCopy.checklist)}
+        </h2>
+        <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink)]">
+          {checklist.map((item, i) => (
+            <li key={i}>{t(item)}</li>
+          ))}
+        </ol>
+        <div className="mt-7 flex flex-wrap gap-4">
+          <a
+            href={courseMeta.formUrls.individual}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
+          >
+            {t(uiCopy.openForm)} →
+          </a>
+        </div>
+      </section>
+    </div>
+  );
+}

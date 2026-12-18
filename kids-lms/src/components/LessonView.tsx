@@ -1,0 +1,415 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { bookingConfig } from "@/data/bookingConfig";
+import {
+  session6Frames,
+  session6StudentSteps,
+  session6TeacherFeedbackNote,
+  sessionListLabel,
+  sessions,
+  uiCopy,
+} from "@/lib/content";
+import { useAppUi } from "@/lib/i18n";
+import { useProgress } from "@/lib/progress";
+import {
+  briefPageUrl,
+  contestPageUrl,
+  judgingCriteriaFromHub,
+  rulesItems,
+  rulesSourceNote,
+  rulesTitle,
+  sessionsWithResourceBank,
+  termsPageUrl,
+} from "@/lib/resources";
+import { usesSubmissionThread } from "@/lib/submissionThread";
+import type { SessionContent } from "@/lib/types";
+import { ArtworkLightbox, type LightboxSlide } from "./ArtworkLightbox";
+import { SessionResourceBank } from "./ResourceHub";
+import { Session1Quiz } from "./Session1Quiz";
+import { Session2TheoryGuide } from "./Session2TheoryGuide";
+import { Session6BookingCard } from "./Session6BookingCard";
+import { StaticLink } from "./StaticLink";
+import { TeacherGradePanel } from "./TeacherGradePanel";
+import { UploadPanel } from "./UploadPanel";
+import { WinningGallery } from "./WinningGallery";
+
+const GALLERY_STRIP_SESSIONS = new Set([
+  "session-1",
+  "session-2",
+  "session-3",
+  "session-4",
+  "session-5",
+  "session-6",
+]);
+
+const RUBRIC_NUDGE_SESSIONS = new Set(["session-3", "session-5"]);
+
+type Props = {
+  session: SessionContent;
+};
+
+export function LessonView({ session }: Props) {
+  const { t, locale } = useAppUi();
+  const { isUnlocked } = useProgress();
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const unlocked = isUnlocked(session.number);
+  const prev = sessions.find((s) => s.number === session.number - 1);
+  const next = sessions.find((s) => s.number === session.number + 1);
+  const nextUnlocked = next ? isUnlocked(next.number) : false;
+  const artworkSlides: LightboxSlide[] = useMemo(
+    () =>
+      session.artworks.map((art, i) => ({
+        id: `${session.id}-art-${i}`,
+        src: art.url,
+        title: t(art.alt),
+        credit: art.credit,
+        caption: t(art.note),
+      })),
+    [session.artworks, session.id, t],
+  );
+
+  if (!unlocked) {
+    return (
+      <div className="animate-rise mx-auto max-w-2xl rounded-2xl border border-[var(--line)] bg-white/80 p-8 text-center">
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
+          {sessionListLabel(session, t)}
+        </p>
+        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-[var(--navy)]">
+          {t(session.title)}
+        </h1>
+        <p className="mt-3 text-[var(--muted)]">{t(uiCopy.locked)}</p>
+        <StaticLink
+          href="/"
+          className="mt-6 inline-flex rounded-full bg-[var(--navy)] px-5 py-2.5 text-sm font-semibold text-white"
+        >
+          {t(uiCopy.courseHome)}
+        </StaticLink>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-10">
+      <header className="animate-rise">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="rounded-full bg-[var(--navy)] px-3 py-1 text-xs font-semibold text-white">
+            {sessionListLabel(session, t)}
+          </span>
+          {session.isIntro ? (
+            <span className="rounded-full bg-[var(--mint)] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--teal-dark)]">
+              {t(uiCopy.introLabel)}
+            </span>
+          ) : (
+            session.wildPhases.map((phase) => (
+              <span
+                key={phase}
+                className="rounded-full bg-[var(--mint)] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--teal-dark)]"
+              >
+                {t(uiCopy.wildCue)} · {t(uiCopy.phases[phase])}
+              </span>
+            ))
+          )}
+        </div>
+        <h1 className="mt-4 font-[family-name:var(--font-display)] text-3xl leading-snug text-[var(--navy)] sm:text-4xl">
+          {t(session.title)}
+        </h1>
+        <p className="mt-3 text-base leading-7 text-[var(--muted)] sm:text-lg sm:leading-8">
+          {t(session.subtitle)}
+        </p>
+        {session.note && (
+          <p className="mt-5 rounded-xl border border-[var(--line)] bg-white/70 px-4 py-4 text-sm leading-relaxed text-[var(--navy)]">
+            <span className="font-semibold text-[var(--teal-dark)]">
+              {t(uiCopy.sessionNote)}:{" "}
+            </span>
+            {t(session.note)}
+          </p>
+        )}
+      </header>
+
+      {session.videoUrl ? (
+        <section className="animate-rise delay-1" aria-label={t(uiCopy.introVideo)}>
+          <h2 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--navy)]">
+            {t(uiCopy.introVideo)}
+          </h2>
+          <video
+            key={locale}
+            className="mt-4 aspect-video w-full rounded-2xl bg-black"
+            controls
+            playsInline
+            preload="metadata"
+            src={session.videoUrl[locale]}
+          />
+        </section>
+      ) : null}
+
+      <section className="animate-rise delay-1">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--navy)]">
+          {t(uiCopy.theory)}
+        </h2>
+        <ol className="mt-5 space-y-4">
+          {session.theory.map((item, i) => {
+            const isBriefLink = session.id === "session-1" && i === 0;
+            return (
+              <li
+                key={i}
+                className="flex gap-3 text-sm leading-7 text-[var(--ink)] sm:text-base"
+              >
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--sky)] text-xs font-bold text-[var(--navy)]">
+                  {i + 1}
+                </span>
+                {isBriefLink ? (
+                  <a
+                    href={briefPageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-w-0 break-words text-[var(--teal-dark)] underline hover:underline"
+                  >
+                    {t(item)}
+                  </a>
+                ) : (
+                  <span>{t(item)}</span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        {session.id === "session-2" ? <Session2TheoryGuide /> : null}
+      </section>
+
+      {session.isIntro ? (
+        <section className="animate-rise space-y-4">
+          <div className="rounded-2xl border border-[var(--line)] bg-white/85 px-5 py-5">
+            <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
+              {rulesTitle(locale)}
+            </h2>
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-7 text-[var(--ink)]">
+              {rulesItems(locale).map((rule, i) => (
+                <li key={i}>{rule}</li>
+              ))}
+            </ol>
+            <p className="mt-3 text-[11px] leading-relaxed text-[var(--muted)]">
+              {rulesSourceNote(locale)}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-4">
+              <a
+                href={termsPageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
+              >
+                Terms →
+              </a>
+              <a
+                href={contestPageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
+              >
+                Global Canvas →
+              </a>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {RUBRIC_NUDGE_SESSIONS.has(session.id) ? (
+        <section className="animate-rise rounded-2xl border border-[var(--line)] bg-[var(--sky)]/60 px-4 py-4">
+          <h2 className="font-[family-name:var(--font-display)] text-lg text-[var(--navy)]">
+            {locale === "vi" ? "Nhắc tiêu chí chấm" : "Judging criteria reminder"}
+          </h2>
+          <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-6 text-[var(--ink)]">
+            {judgingCriteriaFromHub.map((c, i) => (
+              <li key={i}>{t(c)}</li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {session.id === "session-6" ? (
+        <section className="animate-rise space-y-4">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--sky)]/60 px-4 py-4">
+            <h2 className="font-[family-name:var(--font-display)] text-lg text-[var(--navy)]">
+              {locale === "vi" ? "Quy trình 4 bước" : "4-step process"}
+            </h2>
+            <ul className="mt-3 space-y-2 text-sm leading-6 text-[var(--ink)]">
+              {session6StudentSteps.map((step, i) => (
+                <li key={i}>{t(step)}</li>
+              ))}
+            </ul>
+            <p className="mt-4 rounded-xl bg-white/80 px-3 py-2 text-sm font-medium text-[var(--navy)]">
+              {t(session6TeacherFeedbackNote)}
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-[var(--line)] bg-white/85 px-4 py-4">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+                {t(session6Frames.aboutArtist.title)}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]">
+                {t(session6Frames.aboutArtist.body)}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-[var(--line)] bg-white/85 px-4 py-4">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+                {t(session6Frames.aboutArtwork.title)}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]">
+                {t(session6Frames.aboutArtwork.body)}
+              </p>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {GALLERY_STRIP_SESSIONS.has(session.id) ? (
+        <WinningGallery mode="strip" />
+      ) : null}
+
+      {sessionsWithResourceBank.has(session.number) ? (
+        <SessionResourceBank sessionNumber={session.number} />
+      ) : null}
+
+      {session.artworks.length > 0 ? (
+        <section className="animate-rise delay-2">
+          <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
+            {t(uiCopy.artworks)}
+          </h2>
+          <div
+            className={
+              session.artworks.length === 1
+                ? "mx-auto mt-4 w-full max-w-[280px]"
+                : "mt-4 grid gap-4 sm:grid-cols-2"
+            }
+          >
+            {session.artworks.map((art, i) => {
+              const showWhole = art.ageGroup === "all";
+              const credit = art.credit.trim();
+              const note = t(art.note).trim();
+              return (
+                <button
+                  key={art.url}
+                  type="button"
+                  onClick={() => setLightboxIndex(i)}
+                  className="overflow-hidden rounded-2xl border border-[var(--line)] bg-white/80 text-left transition hover:border-[var(--teal)]"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={art.url}
+                    alt={t(art.alt)}
+                    className={
+                      showWhole
+                        ? "w-full bg-white object-contain"
+                        : "aspect-[4/3] w-full object-cover transition duration-500 hover:scale-[1.02]"
+                    }
+                    loading="lazy"
+                  />
+                  {credit || note ? (
+                    <span className="block space-y-1.5 px-3 py-3">
+                      {credit ? (
+                        <span className="block text-xs text-[var(--muted)]">
+                          {t(uiCopy.credit)}: {art.credit}
+                        </span>
+                      ) : null}
+                      {note ? (
+                        <span className="block text-sm text-[var(--ink)]">
+                          {t(art.note)}
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+          {lightboxIndex !== null && (
+            <ArtworkLightbox
+              items={artworkSlides}
+              index={lightboxIndex}
+              onClose={() => setLightboxIndex(null)}
+              onIndex={setLightboxIndex}
+            />
+          )}
+        </section>
+      ) : null}
+
+      <section className="animate-rise delay-2">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
+          {session.isIntro ? t(uiCopy.introLabel) : t(uiCopy.examples)}
+        </h2>
+        <div className="mt-3">
+          <div className="rounded-xl border border-[var(--line)] bg-white/70 px-4 py-3">
+            <p className="text-sm text-[var(--ink)]">
+              {t(session.examples)}
+            </p>
+            <p className="mt-2 text-xs text-[var(--muted)]">
+              {t(uiCopy.difficulty)}: {t(session.difficulty)}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="animate-rise delay-3 rounded-2xl bg-[var(--navy)] px-5 py-5 text-white shadow-[0_24px_48px_-28px_rgba(26,58,92,0.7)]">
+        <h2 className="font-[family-name:var(--font-display)] text-2xl">
+          {t(uiCopy.exercise)}
+        </h2>
+        {session.id === "session-1" ? (
+          <Session1Quiz />
+        ) : (
+          <>
+            <p className="mt-2 text-sm leading-relaxed text-white/90 sm:text-base">
+              {t(session.exercise)}
+            </p>
+            {session.demoVideo ? (
+              <div className="mt-4">
+                <p className="text-sm font-semibold text-white/95">
+                  {t(session.demoVideo.label)}
+                </p>
+                <div className="mx-auto mt-3 w-full max-w-[360px]">
+                  <video
+                    key={locale}
+                    className="aspect-[9/16] w-full rounded-xl bg-black/40"
+                    controls
+                    playsInline
+                    preload="metadata"
+                    poster={session.demoVideo.poster[locale]}
+                    src={session.demoVideo.url[locale]}
+                  />
+                </div>
+              </div>
+            ) : null}
+          </>
+        )}
+      </section>
+
+      {session.id === bookingConfig.session6LessonId ? <Session6BookingCard /> : null}
+      <UploadPanel sessionId={session.id} />
+      {usesSubmissionThread(session.id) ? null : (
+        <TeacherGradePanel sessionId={session.id} />
+      )}
+
+      <nav className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-6">
+        {prev ? (
+          <StaticLink
+            href={`/sessions/${prev.id}`}
+            className="text-sm font-medium text-[var(--teal-dark)] hover:underline"
+          >
+            ← {t(uiCopy.prevSession)}
+          </StaticLink>
+        ) : (
+          <span />
+        )}
+        {next && nextUnlocked ? (
+          <StaticLink
+            href={`/sessions/${next.id}`}
+            className="rounded-full bg-[var(--teal)] px-4 py-2 text-sm font-semibold text-white"
+          >
+            {t(uiCopy.nextSession)} →
+          </StaticLink>
+        ) : next ? (
+          <span className="text-sm text-[var(--muted)]">{t(uiCopy.locked)}</span>
+        ) : null}
+      </nav>
+    </div>
+  );
+}

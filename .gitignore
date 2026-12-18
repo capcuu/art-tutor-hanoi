@@ -91,3 +91,8 @@ Thumbs.db
 art-tutor-deploy.zip
 artist_portfolio/cache/*
 !artist_portfolio/cache/.gitkeep
+
+# Kids LMS Next.js
+kids-lms/node_modules/
+kids-lms/.next/
+kids-lms/out/
