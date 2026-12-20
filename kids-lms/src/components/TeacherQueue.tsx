@@ -137,10 +137,20 @@ function AddStudentForm({
   }
 
   return (
-    <section className="rounded-2xl border border-[var(--line)] bg-white/80 p-5">
-      <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
-        {t(uiCopy.threadAddStudent)}
-      </h2>
+    <details className="group rounded-2xl border border-[var(--line)] bg-white/80 p-5">
+      <summary className="cursor-pointer list-none marker:content-none [&::-webkit-details-marker]:hidden">
+        <span className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
+            {t(uiCopy.threadAddStudent)}
+          </span>
+          <span
+            aria-hidden
+            className="text-sm font-semibold text-[var(--teal-dark)] transition group-open:rotate-180"
+          >
+            ▾
+          </span>
+        </span>
+      </summary>
       <form className="mt-4 grid gap-3 sm:max-w-sm" onSubmit={(event) => void onSubmit(event)}>
         <label className="block text-xs font-semibold text-[var(--navy)]">
           {t(uiCopy.threadUsername)}
@@ -230,7 +240,7 @@ function AddStudentForm({
           {ageError ? <p className="mt-2 text-sm text-[var(--danger)]">{ageError}</p> : null}
         </div>
       ) : null}
-    </section>
+    </details>
   );
 }
 
@@ -553,8 +563,6 @@ export function TeacherQueue() {
         </p>
       </section>
 
-      <AddStudentForm accounts={accounts} onAdded={onStudentAdded} onAgeSaved={onAgeSaved} />
-
       {threadSessions.map((session) => (
         <ThreadTeacherCard
           key={session.id}
@@ -661,6 +669,8 @@ export function TeacherQueue() {
           </ul>
         </section>
       )}
+
+      <AddStudentForm accounts={accounts} onAdded={onStudentAdded} onAgeSaved={onAgeSaved} />
     </div>
   );
 }
