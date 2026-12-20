@@ -159,7 +159,7 @@ function Session1SubmitPanel({ sessionId }: Props) {
     if (!isSession1QuizComplete(quiz)) {
       setError(
         t({
-          vi: "Hãy trả lời hết quiz và điền mô tả (câu 4–5) trước khi nộp.",
+          vi: "Trả lời hết quiz và điền mô tả (câu 4–5) trước khi nộp.",
           en: "Finish every quiz answer and both descriptions (Q4–5) before submitting.",
         }),
       );

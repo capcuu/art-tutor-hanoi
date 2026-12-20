@@ -18,11 +18,11 @@ export const courseMeta = {
     en: "Global Canvas 2027",
   } satisfies LocalizedString,
   theme: {
-    vi: "Ecosystem Engineers",
+    vi: "Loài kỹ sư hệ sinh thái",
     en: "Ecosystem Engineers",
   } satisfies LocalizedString,
   tagline: {
-    vi: "Build. Shape. Thrive. — loài kỹ sư hệ sinh thái",
+    vi: "Xây dựng. Định hình. Phát triển.",
     en: "Build. Shape. Thrive. — ecosystem engineer species",
   } satisfies LocalizedString,
   organizer: {
@@ -38,7 +38,7 @@ export const courseMeta = {
     en: "For students aged 6–16",
   } satisfies LocalizedString,
   summary: {
-    vi: "Bắt đầu bằng Intro (cách dùng khóa), rồi sáu buổi cho một ý: loài “kỹ sư hệ sinh thái”. Mỗi buổi: lý thuyết → ví dụ → bài tập → nộp → giáo viên đánh giá. Pass mới mở buổi tiếp.",
+    vi: "Bắt đầu bằng Intro để làm quen khóa học, rồi sáu buổi cho một ý tưởng: loài kỹ sư hệ sinh thái. Mỗi buổi: lý thuyết → ví dụ → bài tập → nộp bài → giáo viên đánh giá. Đạt mới mở buổi tiếp.",
     en: "Start with Intro (how the course works), then six sessions on one idea: an ecosystem engineer. Each session: theory → examples → exercise → submit → teacher review. Pass unlocks the next session.",
   } satisfies LocalizedString,
   heroImage: {
@@ -54,7 +54,7 @@ export const courseMeta = {
     contest: "https://davidshepherd.org/wildlife-art/competitions/global-canvas/",
   },
   wildAtArtNote: {
-    vi: "Cảm hứng Wild At Art: Research → Create → Reflect → Submit — gắn nhẹ vào từng buổi.",
+    vi: "Cảm hứng Wild At Art: Nghiên cứu → Sáng tạo → Chiêm nghiệm → Nộp bài — gắn nhẹ vào từng buổi.",
     en: "Wild At Art cue: Research → Create → Reflect → Submit — lightly mapped into each session.",
   } satisfies LocalizedString,
 };
@@ -67,12 +67,23 @@ export const uiCopy = {
   sessionWord: { vi: "Buổi", en: "Session" },
   progress: { vi: "Tiến độ", en: "Progress" },
   of: { vi: "trên", en: "of" },
+  deadlineLabel: { vi: "Hạn nộp", en: "Deadline" },
+  agesLabel: { vi: "Độ tuổi", en: "Ages" },
+  wildPhasesLine: {
+    vi: "Nghiên cứu → Sáng tạo → Chiêm nghiệm → Nộp bài",
+    en: "Research → Create → Reflect → Submit",
+  },
+  openAction: { vi: "Mở", en: "Open" },
+  termsLink: { vi: "Điều khoản cuộc thi", en: "Terms" },
+  reviewed: { vi: "Đã chấm", en: "Reviewed" },
+  languageAria: { vi: "Ngôn ngữ", en: "Language" },
+  roleAria: { vi: "Vai trò", en: "Role" },
   unlocked: { vi: "đã mở", en: "unlocked" },
-  locked: { vi: "Khóa — cần Pass buổi trước", en: "Locked — pass the previous session" },
+  locked: { vi: "Khóa — cần Đạt buổi trước", en: "Locked — pass the previous session" },
   continue: { vi: "Tiếp tục học", en: "Continue learning" },
   start: { vi: "Bắt đầu Intro", en: "Start Intro" },
   intro: { vi: "Intro", en: "Intro" },
-  introLabel: { vi: "Hướng dẫn dùng", en: "How to use" },
+  introLabel: { vi: "Hướng dẫn sử dụng", en: "How to use" },
   introVideo: { vi: "Video hướng dẫn", en: "Intro video" },
   theory: { vi: "Lý thuyết", en: "Theory" },
   examples: { vi: "Ví dụ", en: "Example" },
@@ -87,7 +98,7 @@ export const uiCopy = {
   /** Session 1 text submit (quiz + description; no artwork upload). */
   session1Submit: { vi: "Nộp bài", en: "Submit" },
   session1SubmitHint: {
-    vi: "Buổi 1 không cần upload tranh. Hoàn thành quiz và phần mô tả ở trên, rồi bấm nộp. Bài nộp là câu trả lời quiz + mô tả.",
+    vi: "Buổi 1 không cần nộp ảnh tranh. Hoàn thành quiz và phần mô tả ở trên, rồi bấm nộp. Bài nộp là câu trả lời quiz và mô tả.",
     en: "Session 1 does not need an artwork upload. Finish the quiz and descriptions above, then submit. Your submission is the quiz answers + description.",
   },
   session1SubmitButton: { vi: "Nộp bài", en: "Submit" },
@@ -100,7 +111,7 @@ export const uiCopy = {
   replaceFile: { vi: "Đổi ảnh", en: "Replace image" },
   /** Session 2 thread: idea text posted with each artwork update. */
   session2IdeaLabel: {
-    vi: "Mô tả ý tưởng của em",
+    vi: "Mô tả ý tưởng",
     en: "Describe your idea",
   },
   session2IdeaPlaceholder: {
@@ -109,7 +120,7 @@ export const uiCopy = {
   },
   session2Update: { vi: "Cập nhật", en: "Update" },
   session2NeedImage: {
-    vi: "Hãy chọn ảnh bài vẽ trước khi cập nhật.",
+    vi: "Chọn ảnh bài vẽ trước khi cập nhật.",
     en: "Choose your artwork image before updating.",
   },
   session2RemoveImage: { vi: "Bỏ ảnh", en: "Remove image" },
@@ -126,7 +137,7 @@ export const uiCopy = {
     en: "Teacher commented",
   },
   session2StorageFull: {
-    vi: "Không lưu được vì bộ nhớ trình duyệt đã đầy. Hãy chọn ảnh nhỏ hơn.",
+    vi: "Không lưu được vì bộ nhớ trình duyệt đã đầy. Chọn ảnh nhỏ hơn.",
     en: "Couldn't save because browser storage is full. Choose a smaller image.",
   },
   session2ServerPending: {
@@ -142,7 +153,7 @@ export const uiCopy = {
     en: "Loading submissions…",
   },
   threadGradeServerFailed: {
-    vi: "Chưa lưu được lên máy chủ. Hãy thử lại.",
+    vi: "Chưa lưu được lên máy chủ. Thử lại.",
     en: "Couldn't save to the server. Please try again.",
   },
   threadUsername: { vi: "Tên đăng nhập", en: "Username" },
@@ -170,7 +181,7 @@ export const uiCopy = {
     vi: "Tên đăng nhập cần 2–40 ký tự: chữ, số, dấu chấm, gạch dưới hoặc gạch ngang.",
     en: "Username must be 2–40 characters: letters, numbers, dot, underscore, or hyphen.",
   },
-  threadPasswordMissing: { vi: "Hãy nhập mật khẩu.", en: "Enter a password." },
+  threadPasswordMissing: { vi: "Nhập mật khẩu.", en: "Enter a password." },
   threadStudentList: { vi: "Học sinh hiện có", en: "Current students" },
   threadAgeGroup: { vi: "Bảng tuổi", en: "Age group" },
   threadAgeFailed: {
@@ -206,18 +217,18 @@ export const uiCopy = {
     en: "Short comment for the learner…",
   },
   saveGrade: { vi: "Lưu đánh giá", en: "Save grade" },
-  resetDemo: { vi: "Reset demo", en: "Reset demo" },
+  resetDemo: { vi: "Đặt lại demo", en: "Reset demo" },
   nextSession: { vi: "Buổi tiếp theo", en: "Next session" },
   prevSession: { vi: "Buổi trước", en: "Previous session" },
-  checklist: { vi: "Checklist nộp thi", en: "Contest checklist" },
+  checklist: { vi: "Danh sách kiểm tra khi nộp thi", en: "Contest checklist" },
   wildCue: { vi: "Wild At Art", en: "Wild At Art" },
   sampleData: {
-    vi: "Global Canvas 2027 · Ecosystem Engineers",
+    vi: "Global Canvas 2027 · Loài kỹ sư hệ sinh thái",
     en: "Global Canvas 2027 · Ecosystem Engineers",
   },
   sessionNote: { vi: "Ghi chú buổi", en: "Session note" },
   credit: { vi: "Nguồn", en: "Credit" },
-  factsTitle: { vi: "Facts kỳ thi", en: "Contest facts" },
+  factsTitle: { vi: "Thông tin kỳ thi", en: "Contest facts" },
   openContest: { vi: "Trang ban tổ chức", en: "Organizer page" },
   openForm: { vi: "Form cá nhân", en: "Individual form" },
   ageBands: {
@@ -227,10 +238,10 @@ export const uiCopy = {
     "15-18": { vi: "12–16 tuổi", en: "12–16 years" },
   },
   phases: {
-    research: { vi: "Research", en: "Research" },
-    create: { vi: "Create", en: "Create" },
-    reflect: { vi: "Reflect", en: "Reflect" },
-    submit: { vi: "Submit", en: "Submit" },
+    research: { vi: "Nghiên cứu", en: "Research" },
+    create: { vi: "Sáng tạo", en: "Create" },
+    reflect: { vi: "Chiêm nghiệm", en: "Reflect" },
+    submit: { vi: "Nộp bài", en: "Submit" },
   },
   statusLabels: {
     none: { vi: "Chưa nộp", en: "Not submitted" },
@@ -245,7 +256,7 @@ export const uiCopy = {
     en: "Book at least 24 hours in advance",
   },
   bookingParentNote: {
-    vi: "Mỗi buổi 20 phút · Đặt trước tối thiểu 24 giờ · Với bé 4–7 tuổi, phụ huynh nên ngồi nghe 5 phút cuối.",
+    vi: "Mỗi buổi 20 phút · Đặt trước tối thiểu 24 giờ · Với học viên 4–7 tuổi, phụ huynh nên ngồi nghe 5 phút cuối.",
     en: "20 min per call · Book at least 24h in advance · For ages 4–7, a parent should join the last 5 minutes.",
   },
   bookingFlexibleHint: {
@@ -267,7 +278,7 @@ export const uiCopy = {
   bookingNotBooked: { vi: "Chưa đặt lịch", en: "Not booked" },
   bookingSession6Cta: { vi: "Đặt lịch duyệt Buổi 6", en: "Book the Session 6 review" },
   bookingNote: {
-    vi: "Chọn ngày và khung giờ phù hợp (đặt trước tối thiểu 24 giờ). Nhớ nộp ảnh bài mới nhất trên LMS trước giờ hẹn để giáo viên xem trước.",
+    vi: "Chọn ngày và khung giờ phù hợp (đặt trước tối thiểu 24 giờ). Nộp ảnh bài mới nhất trên khóa học trước giờ hẹn để giáo viên xem trước.",
     en: "Pick a date and time slot (at least 24 hours in advance). Please upload your latest artwork on the LMS before the call.",
   },
   bookingClose: { vi: "Đóng", en: "Close" },
@@ -322,8 +333,8 @@ export const uiCopy = {
     en: "This slot is less than 24 hours away.",
   },
   bookingErrLink: { vi: "Dán link http hoặc https.", en: "Paste an http or https link." },
-  chatButton: { vi: "Chat với GV", en: "Chat with Teacher" },
-  chatTitle: { vi: "Chat với GV", en: "Chat with Teacher" },
+  chatButton: { vi: "Chat với giáo viên", en: "Chat with Teacher" },
+  chatTitle: { vi: "Chat với giáo viên", en: "Chat with Teacher" },
   chatClose: { vi: "Đóng", en: "Close" },
   chatSignInHint: {
     vi: "Đăng nhập bằng tài khoản học viên để nhắn với giáo viên.",
@@ -332,12 +343,12 @@ export const uiCopy = {
   chatPlaceholder: { vi: "Nhắn cho giáo viên…", en: "Message your teacher…" },
   chatSend: { vi: "Gửi", en: "Send" },
   chatEmpty: {
-    vi: "Chưa có tin nhắn. Hãy gửi câu hỏi cho giáo viên.",
+    vi: "Chưa có tin nhắn. Gửi câu hỏi cho giáo viên.",
     en: "No messages yet. Send your teacher a question.",
   },
   chatWelcomeLabel: { vi: "Cô giáo", en: "Teacher" },
   chatWelcome: {
-    vi: "Chào em! Em có thắc mắc gì về bài học hay bài vẽ thì nhắn cho cô ở đây nhé. Cô sẽ trả lời em trong khoảng 1–2 tiếng (trong giờ làm việc tại Việt Nam).",
+    vi: "Có thắc mắc về bài học hoặc bài vẽ thì nhắn tại đây. Giáo viên trả lời trong khoảng 1–2 tiếng (giờ làm việc tại Việt Nam).",
     en: "Hi! If you have any questions about the lesson or your artwork, feel free to message me here. I'll reply within 1–2 hours (Vietnam working hours).",
   },
   chatYou: { vi: "Bạn", en: "You" },
@@ -353,8 +364,8 @@ export const uiCopy = {
   },
   chatContextLabel: { vi: "Đang xem", en: "Viewing" },
   chatContextHome: { vi: "Trang chủ", en: "Home" },
-  chatContextResources: { vi: "Tài nguyên", en: "Resources" },
-  chatContextGallery: { vi: "Thư viện", en: "Gallery" },
+  chatContextResources: { vi: "Thư viện tài liệu", en: "Resources" },
+  chatContextGallery: { vi: "Phòng tranh", en: "Gallery" },
   chatContextTeacher: { vi: "Trang giáo viên", en: "Teacher page" },
   chatContextOther: { vi: "Trang này", en: "This page" },
   teacherChatTitle: { vi: "Chat với học viên", en: "Student Chat" },
@@ -397,7 +408,7 @@ export const checklist: LocalizedString[] = [
     en: "Parent submits the DSWF individual form before 06:59 on 17 Feb 2027 (Vietnam time).",
   },
   {
-    vi: "Đọc và đồng ý Terms trên trang ban tổ chức trước khi gửi.",
+    vi: "Đọc và đồng ý điều khoản cuộc thi trên trang ban tổ chức trước khi gửi.",
     en: "Read and accept the organizer’s Terms before sending.",
   },
 ];
@@ -421,14 +432,14 @@ export const introContestRules: LocalizedString[] = [
     en: "Online photo/scan only — do not mail physical artwork to DSWF.",
   },
   {
-    vi: "Đọc và đồng ý Terms & conditions trên trang Global Canvas trước khi gửi.",
+    vi: "Đọc và đồng ý điều khoản cuộc thi trên trang Global Canvas trước khi gửi.",
     en: "Read and accept the Global Canvas Terms & conditions before entering.",
   },
 ];
 
 export const introClassRules: LocalizedString[] = [
   {
-    vi: "Không tô đè / phóng hình (tracing) làm bài nộp lớp hoặc thi.",
+    vi: "Không can nét / tô đè làm bài nộp lớp hoặc thi.",
     en: "No tracing for class or contest submissions.",
   },
   {
@@ -450,14 +461,14 @@ export const judgingCriteria: LocalizedString[] = [
 
 export const session6Frames = {
   aboutArtist: {
-    title: { vi: "About the Artist", en: "About the Artist" },
+    title: { vi: "Giới thiệu tác giả", en: "About the Artist" },
     body: {
-      vi: "Họ tên (như trên form), tuổi tại 16/2/2027, quốc tịch, lớp/studio. Một câu: vì sao chọn loài kỹ sư này.",
+      vi: "Họ tên (như trên form), tuổi tại 16/2/2027, quốc tịch, lớp. Một câu: vì sao chọn loài kỹ sư này.",
       en: "Name (as on the form), age on 16 Feb 2027, nationality, class/studio. One sentence: why this engineer species.",
     },
   },
   aboutArtwork: {
-    title: { vi: "About the Artwork", en: "About the Artwork" },
+    title: { vi: "Giới thiệu tác phẩm", en: "About the Artwork" },
     body: {
       vi: "Tên bài, chất liệu, kích thước gần đúng. Một câu: hành động xây/sửa môi trường trong tranh.",
       en: "Title, medium, approx. size. One sentence: the building/shaping action in the picture.",
@@ -486,7 +497,7 @@ export const session6StudentSteps: LocalizedString[] = [
 ];
 
 export const session6TeacherFeedbackNote: LocalizedString = {
-  vi: "Giáo viên sẽ xem bài và góp ý cho em.",
+    vi: "Giáo viên sẽ xem bài và góp ý.",
   en: "Your teacher will review your artwork and give you feedback.",
 };
 
@@ -632,46 +643,46 @@ export const sessions: SessionContent[] = [
       en: "How this course works",
     },
     subtitle: {
-      vi: "Giống Coursera: xem bài → nộp → Pass/Fail → mở buổi tiếp",
+      vi: "Giống Coursera: đọc bài → nộp → Đạt / Chưa đạt → mở buổi tiếp",
       en: "Coursera-style: read → submit → Pass/Fail → unlock the next session",
     },
     wildPhases: [],
     note: {
-      vi: "Intro không phải bài vẽ thi. Làm xong để quen nút bấm trước Buổi 1.",
+      vi: "Intro chỉ là buổi hướng dẫn làm quen nút bấm trước khi bắt đầu buổi 1.",
       en: "Intro is not contest artwork. Finish it so the buttons feel familiar before Session 1.",
     },
     theory: [
       {
-        vi: "Thanh bên trái liệt kê Intro rồi Buổi 1–6. Chấm màu: mở / chờ chấm / Đạt / Chưa đạt / khóa.",
+        vi: "Thanh bên trái có mục Intro và buổi 1–6. Chấm màu hiển thị trạng thái: mở / chờ chấm / Đạt / Chưa đạt / khóa.",
         en: "The left sidebar lists Intro, then Sessions 1–6. Dot colors: open / pending / Pass / Fail / locked.",
       },
       {
-        vi: "Mở một buổi để đọc lý thuyết, ví dụ, bài tập. Cuối trang có Nộp bài.",
+        vi: "Mở một buổi để đọc lý thuyết, ví dụ và bài tập. Cuối trang có mục Nộp bài.",
         en: "Open a session to read the theory, the example, and the exercise. Submit sits at the bottom.",
       },
       {
-        vi: "Học viên: chọn ảnh (JPG/PNG) → Nộp. Trạng thái Chờ chấm. Đổi sang Giáo viên trên thanh trên để chấm.",
+        vi: "Học viên: chọn ảnh (JPG/PNG) → Nộp. Trạng thái chuyển sang Chờ chấm. Đổi sang Giáo viên trên thanh trên để chấm.",
         en: "Learner: choose an image (JPG/PNG) → Submit. Status becomes Pending. Switch to Teacher in the top bar to grade.",
       },
       {
-        vi: "Giáo viên: Đạt hoặc Chưa đạt + nhận xét ngắn. Đạt mới mở buổi kế. Chưa đạt → sửa và nộp lại.",
+        vi: "Giáo viên: chọn Đạt hoặc Chưa đạt và ghi nhận xét ngắn. Đạt mới mở buổi tiếp. Chưa đạt thì sửa và nộp lại.",
         en: "Teacher: Pass or Fail plus a short comment. Pass unlocks the next session. Fail → revise and resubmit.",
       },
       {
-        vi: "VI/EN đổi ngôn ngữ. Resource Hub và Gallery nằm dưới danh sách buổi.",
+        vi: "VI/EN đổi ngôn ngữ. Thư viện tài liệu và Phòng tranh nằm dưới danh sách buổi.",
         en: "VI/EN switches language. Resource Hub and Gallery sit under the session list.",
       },
     ],
     examples: {
-      vi: "Mở Intro ở thanh bên và đọc hết. Nộp một ảnh bất kỳ để thử nút Nộp — bé nhỏ có thể nhờ phụ huynh giúp. Đổi sang Giáo viên, thử Chưa đạt rồi nộp lại, sau đó bấm Đạt và kiểm tra Buổi 1 đã mở.",
+      vi: "Mở Intro ở thanh bên và đọc hết. Nộp một ảnh bất kỳ để thử nút Nộp. Học viên nhỏ có thể nhờ phụ huynh giúp. Đổi sang Giáo viên, thử Chưa đạt rồi nộp lại, sau đó bấm Đạt và kiểm tra Buổi 1 đã mở.",
       en: "Open Intro in the sidebar and read it through. Submit any photo to try Submit — younger students can ask a parent to help. Switch to Teacher, try Fail and resubmit, then Pass and check that Session 1 is unlocked.",
     },
     exercise: {
-      vi: "Nộp một ảnh bất kỳ (có thể là ảnh bàn học) để thử nút Nộp. Đổi sang Giáo viên → Đạt để mở Buổi 1.",
+      vi: "Nộp một ảnh bất kỳ (có thể là ảnh bàn học) để thử nút Nộp. Đổi sang Giáo viên, chọn Đạt để mở Buổi 1.",
       en: "Submit any image (even a desk photo) to try Submit. Switch to Teacher → Pass to unlock Session 1.",
     },
     difficulty: {
-      vi: "Nộp được một ảnh và thấy trạng thái Chờ chấm. Biết Đạt thì mở buổi sau, Chưa đạt thì sửa và nộp lại. Tự thử cả hai trước khi vào Buổi 1.",
+      vi: "Nộp được một ảnh và thấy trạng thái Chờ chấm. Đạt thì mở buổi sau; Chưa đạt thì sửa và nộp lại. Thử cả hai trước khi vào Buổi 1.",
       en: "Submit one image and see Pending. Know that Pass unlocks the next session and Fail means revise and resubmit. Try both before Session 1.",
     },
     artworks: [],
@@ -685,25 +696,25 @@ export const sessions: SessionContent[] = [
       en: "Theme research & idea development",
     },
     subtitle: {
-      vi: "Chọn một ý Ecosystem Engineers đi suốt sáu buổi",
+      vi: "Chọn một ý tưởng loài kỹ sư hệ sinh thái cho cả sáu buổi",
       en: "Pick one Ecosystem Engineers idea for all six sessions",
     },
     wildPhases: ["research"],
     note: {
-      vi: "Ví dụ thắng cuộc bên dưới là Global Canvas 2026 (The Book of Life) — học cách kể một ý mạnh, không copy đề năm trước.",
+      vi: "Ví dụ thắng cuộc bên dưới là Global Canvas 2026 (The Book of Life) — học cách kể một ý mạnh, không chép đề năm trước.",
       en: "Winning examples below are from Global Canvas 2026 (The Book of Life) — study strong storytelling, don’t copy last year’s theme.",
     },
     theory: [
       {
-        vi: "Đọc đề Global Canvas 2027: Ecosystem Engineers — Build. Shape. Thrive.",
+        vi: "Đọc đề Global Canvas 2027: Ecosystem Engineers — Build. Shape. Thrive. (Những loài kỹ sư hệ sinh thái — Xây dựng. Định hình. Phát triển.)",
         en: "Read the Global Canvas 2027 brief: Ecosystem Engineers — Build. Shape. Thrive.",
       },
       {
-        vi: "Ecosystem engineers là loài xây và định hình môi trường sống: tạo chỗ cho thực vật và động vật khác, giữ đất, nước và dinh dưỡng. Ví dụ: voi châu Phi đẩy cây; bọ phân; hải ly; mối; san hô…",
+        vi: "Loài kỹ sư hệ sinh thái xây và định hình môi trường sống: tạo chỗ cho thực vật và động vật khác, giữ đất, nước và dinh dưỡng. Ví dụ: voi châu Phi đẩy cây; bọ phân; hải ly; mối; san hô.",
         en: "Ecosystem engineers build and shape habitats: creating space for other life, holding soil, water, and nutrients. Examples: African elephants pushing trees; dung beetles; beavers; termites; coral…",
       },
       {
-        vi: "Phát triển vài hướng ý quanh một loài đang thay đổi chỗ ở. Chọn một ý. Không vẽ “động vật đẹp” mà quên hành động xây / sửa môi trường.",
+        vi: "Phát triển vài hướng ý quanh một loài đang thay đổi chỗ ở, rồi chọn một ý. Không vẽ “động vật đẹp” mà quên hành động xây hoặc sửa môi trường.",
         en: "Sketch a few directions around one species changing its place. Choose one idea. Don’t paint a “pretty animal” and forget the building / shaping action.",
       },
       {
@@ -712,11 +723,11 @@ export const sessions: SessionContent[] = [
       },
     ],
     examples: {
-      vi: "Một loài, một việc, một khoảnh khắc: hải ly kéo cành, voi đào hố nước, mối đắp tổ hoặc san hô tạo rạn. Vẽ loài cùng chỗ nó đang đổi — đập, đường mòn, tổ hoặc rạn — với khối thân và khối công trình. Thêm hướng sáng và chỗ loài chạm đất, nước, gỗ hoặc đá. Giữ một ý, nền đừng nhồi.",
+      vi: "Một loài, một việc, một khoảnh khắc: hải ly kéo cành, voi đào hố nước, mối đắp tổ hoặc san hô tạo rạn. Vẽ loài cùng chỗ nó đang đổi — đập, đường mòn, tổ hoặc rạn — với khối thân và khối công trình. Thêm hướng sáng và chỗ loài chạm đất, nước, gỗ hoặc đá. Giữ một ý, nền không nhồi chi tiết.",
       en: "One species, one action, one moment: a beaver dragging branches, an elephant digging a water hole, a termite building, or coral forming a reef. Draw the animal with the place it is changing — a dam, trail, nest, or reef — and give mass to both the body and the structure. Add a light direction and where the animal meets earth, water, wood, or stone. Keep one idea and leave the background uncluttered.",
     },
     exercise: {
-      vi: "Trả lời quiz và điền mô tả. Buổi 1 nộp quiz + mô tả — không cần upload tranh. (Kế hoạch vẽ — không có đáp án đúng/sai.)",
+      vi: "Trả lời quiz và điền mô tả. Buổi 1 nộp quiz và mô tả — không cần nộp ảnh tranh. Đây là lựa chọn kế hoạch vẽ, không có đáp án đúng hoặc sai.",
       en: "Answer the quiz and write the descriptions. Session 1 submits quiz + description — no artwork upload. (Planning choices — no right or wrong answers.)",
     },
     difficulty: {
@@ -739,20 +750,20 @@ export const sessions: SessionContent[] = [
     },
     wildPhases: ["research"],
     note: {
-      vi: "Chủ thể = loài kỹ sư. Nội dung = hành động xây / sửa / giữ môi trường.",
+      vi: "Chủ thể là loài kỹ sư hệ sinh thái. Nội dung là hành động xây, sửa hoặc giữ môi trường.",
       en: "Subject = engineer species. Content = the building / shaping / sustaining action.",
     },
     theory: [
       {
-        vi: "Xác định chủ thể và nội dung đã chọn ở buổi 1. Làm rõ hình để vẽ được: tỷ lệ thân, tư thế đang làm việc, vật liệu nó dùng.",
+        vi: "Xác định chủ thể và nội dung đã chọn ở buổi 1. Làm rõ hình để vẽ được: tỷ lệ thân, tư thế đang làm việc, vật liệu loài đó dùng.",
         en: "Lock the subject and content from session 1. Clarify form you can draw: body proportions, working pose, materials it uses.",
       },
       {
-        vi: "Chưa xếp trang bài chính. Chưa tô màu. Tự tìm ảnh tham chiếu đúng loài đã chọn ở buổi 1: loài đang làm việc, tương tác với cây cối hoặc môi trường của nó.",
+        vi: "Chưa xếp trang bài chính và chưa tô màu. Tự tìm ảnh tham chiếu đúng loài đã chọn ở buổi 1: loài đang làm việc, tương tác với cây cối hoặc môi trường sống.",
         en: "No final page layout yet. No color. Search reference photos of the species you chose in session 1: the animal at work, interacting with trees or its environment.",
       },
       {
-        vi: "Tranh thắng cuộc cho thấy chủ thể rõ và hành động đọc được — đó là mục tiêu nghiên cứu buổi này.",
+        vi: "Tranh thắng cuộc cho thấy chủ thể rõ và hành động đọc được. Đó là mục tiêu nghiên cứu buổi này.",
         en: "Winning works show a clear subject and readable action — that is this session’s research goal.",
       },
     ],
@@ -761,12 +772,12 @@ export const sessions: SessionContent[] = [
       en: "Name the subject and the content on one study sheet. Draw several poses: standing, sitting or lying, resting, and working. Add a tilted view, a view from behind, or mid-motion, then the big structural masses before composition.",
     },
     exercise: {
-      vi: "Một tờ nghiên cứu: nhiều phác nhỏ cùng loài, khác tư thế hoặc góc. Chưa màu, chưa xếp trang bài chính.",
+      vi: "Một tờ nghiên cứu gồm nhiều phác nhỏ cùng một loài, khác tư thế hoặc góc. Chưa tô màu, chưa xếp trang bài chính.",
       en: "One study sheet: many small sketches of the same species in different poses or angles. No color, no final layout.",
     },
     demoVideo: beaverDemoVideo,
     difficulty: {
-      vi: "Ít nhất ba tư thế đọc được từ xa, khối lớn đúng trước chi tiết. Chủ thể, nội dung và môi trường gắn với ý buổi 1; chưa vẽ lông hay vảy.",
+      vi: "Ít nhất ba tư thế đọc được từ xa, khối lớn đúng trước chi tiết. Chủ thể, nội dung và môi trường gắn với ý buổi 1. Chưa vẽ lông hay vảy.",
       en: "At least three poses readable from afar, with big masses before detail. Subject, content, and environment stay tied to the session 1 idea; no fur or scales yet.",
     },
     artworks: session2SampleArtworks,
@@ -786,11 +797,11 @@ export const sessions: SessionContent[] = [
     wildPhases: ["create"],
     theory: [
       {
-        vi: "Đưa hình nghiên cứu buổi 2 vào bố cục trên tờ bài chính. Vẫn một ý Ecosystem Engineers.",
+        vi: "Đưa hình nghiên cứu buổi 2 vào bố cục trên tờ bài chính. Vẫn một ý tưởng dự thi.",
         en: "Move session 2 studies into a composition on the final page. Still one Ecosystem Engineers idea.",
       },
       {
-        vi: "Chọn chỗ đặt loài và chỗ đặt công trình / môi trường đang đổi. Thử hai phương án nhanh rồi chọn một.",
+        vi: "Chọn chỗ đặt loài và chỗ đặt công trình hoặc môi trường đang đổi. Thử hai phương án nhanh rồi chọn một.",
         en: "Place the species and the structure / changing habitat. Try two quick layouts, then commit to one.",
       },
       {
@@ -803,12 +814,12 @@ export const sessions: SessionContent[] = [
       en: "A large, clear species near the center, sharing the page with the structure or habitat. Clean line, few extras, readable from afar. Leave breathing space in the direction of the action, and finish the line before color.",
     },
     exercise: {
-      vi: "Thử hai phương án bố cục, chọn một, hoàn thiện bản nét đen trắng cho ý Ecosystem Engineers.",
+      vi: "Thử hai phương án bố cục, chọn một, hoàn thiện bản nét đen trắng cho ý tưởng dự thi.",
       en: "Try two layouts, pick one, finish the black-and-white line drawing for the Ecosystem Engineers idea.",
     },
     demoVideo: session3DemoVideo,
     difficulty: {
-      vi: "Một hình chính, bản nét rõ, ít vật phụ. Hai khối — loài và chỗ nó đang đổi — chỉ đen trắng. Có khoảng trống và hướng nhìn; bản nét đủ cho buổi 4.",
+      vi: "Một hình chính, bản nét rõ, ít vật phụ. Hai khối — loài và chỗ nó đang đổi — chỉ đen trắng. Có khoảng trống và hướng nhìn. Bản nét đủ cho buổi 4.",
       en: "One main form, clear line, few extras. Two masses — the species and the place it changes — in black and white only. Breathing space and an eye path; the line is ready for session 4.",
     },
     artworks: session3SampleArtworks,
@@ -841,7 +852,7 @@ export const sessions: SessionContent[] = [
       en: "Two or three big colors: one for the species, one for the habitat or structure, different from earth, water, or wood. Fill the large areas evenly and set the light–dark masses first. No eyes, fur, or tiny patterns yet.",
     },
     exercise: {
-      vi: "Lên màu cơ bản cho bài chính Ecosystem Engineers. Chỉ tổng thể, chưa chi tiết.",
+      vi: "Lên màu cơ bản cho bài vẽ dự thi. Chỉ tổng thể, chưa chi tiết.",
       en: "Apply base color to the Ecosystem Engineers final piece. Overall only, no detail.",
     },
     demoVideo: session4DemoVideo,
@@ -879,7 +890,7 @@ export const sessions: SessionContent[] = [
       en: "Tighten the eyes, the working spot, and where the species meets its habitat. Add a little surface quality to skin, fur, or scales, and to earth, wood, or water. Detail serves the idea and does not fill the page.",
     },
     exercise: {
-      vi: "Lên màu chi tiết trên bài đã có màu cơ bản. Giữ ý Ecosystem Engineers đọc được từ xa.",
+      vi: "Lên màu chi tiết trên bài đã có màu cơ bản. Giữ ý tưởng dự thi đọc được từ xa.",
       en: "Add detail color on the base-colored piece. Keep the Ecosystem Engineers idea readable from afar.",
     },
     difficulty: {
@@ -934,7 +945,7 @@ export const sessions: SessionContent[] = [
     },
     theory: [
       {
-        vi: "Buổi ngắn: không mở ý mới. Giữ một bài Ecosystem Engineers hoàn thiện.",
+        vi: "Buổi ngắn: không mở ý mới. Giữ một bài vẽ dự thi hoàn thiện.",
         en: "Short session: no new concept. Keep one finished Ecosystem Engineers artwork.",
       },
       {
@@ -942,7 +953,7 @@ export const sessions: SessionContent[] = [
         en: "Learners do not self-check or self-score. The teacher reviews, grades on the teacher scale, and gives revision notes.",
       },
       {
-        vi: "Sau khi giáo viên duyệt bài cuối và chụp/scan: điền About the Artist / About the Artwork; phụ huynh nộp form cá nhân.",
+        vi: "Sau khi giáo viên duyệt bài cuối và chụp/scan: điền Giới thiệu tác giả / Giới thiệu tác phẩm; phụ huynh nộp form cá nhân.",
         en: "After final teacher approval and photo/scan: fill About the Artist / About the Artwork; a parent submits the individual form.",
       },
       {
@@ -955,7 +966,7 @@ export const sessions: SessionContent[] = [
       },
     ],
     examples: {
-      vi: "Sửa một hai chỗ giáo viên góp ý, rồi khép bài sau khi được duyệt cuối. Ảnh nộp rõ, đủ sáng. Phụ huynh giữ form cá nhân, kèm họ tên, tuổi tại 16/2/2027, quốc tịch, và phần About the Artist / About the Artwork.",
+      vi: "Sửa một hai chỗ giáo viên góp ý, rồi khép bài sau khi được duyệt cuối. Ảnh nộp rõ, đủ sáng. Phụ huynh giữ form cá nhân, kèm họ tên, tuổi tại 16/2/2027, quốc tịch, và phần Giới thiệu tác giả / Giới thiệu tác phẩm.",
       en: "Fix the one or two spots the teacher noted, then close the piece after final approval. The photo should be clear and bright. A parent keeps the individual form ready, with name, age on 16 Feb 2027, nationality, and About the Artist / About the Artwork.",
     },
     exercise: {

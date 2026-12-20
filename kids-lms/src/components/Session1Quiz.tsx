@@ -35,7 +35,7 @@ const otherFieldsByQuestion: Record<string, OtherFieldConfig> = {
       en: "e.g. 250 × 350 mm",
     },
     label: {
-      vi: "Kích thước khác của em",
+      vi: "Kích thước khác",
       en: "Your other picture size",
     },
   },
@@ -48,7 +48,7 @@ const otherFieldsByQuestion: Record<string, OtherFieldConfig> = {
       en: "e.g. Otter",
     },
     label: {
-      vi: "Loài vật khác của em",
+      vi: "Loài vật khác",
       en: "Your other animal",
     },
   },

@@ -171,12 +171,16 @@ export function groupSeasonByEngineer(
 
 export const hubUiCopy = {
   title: {
-    vi: "Resource Hub",
+    vi: "Thư viện tài liệu",
     en: "Resource Hub",
   } satisfies LocalizedString,
   nav: {
-    vi: "Resource Hub",
+    vi: "Thư viện tài liệu",
     en: "Resource Hub",
+  } satisfies LocalizedString,
+  kicker: {
+    vi: "Tài liệu",
+    en: "Hub",
   } satisfies LocalizedString,
   subtitle: {
     vi: "Danh sách cô giáo chọn cho một bài dự thi Global Canvas. Đọc để hiểu; không chép tranh.",
@@ -207,11 +211,11 @@ export const hubUiCopy = {
     en: "Reference links for teachers/parents — students can skip these.",
   } satisfies LocalizedString,
   evergreen: {
-    vi: "Lớp Evergreen",
+    vi: "Tài liệu dùng chung",
     en: "Evergreen layer",
   } satisfies LocalizedString,
   season: {
-    vi: "Mùa 2027 · Ecosystem Engineers",
+    vi: "Mùa 2027 · Loài kỹ sư hệ sinh thái",
     en: "Season 2027 · Ecosystem Engineers",
   } satisfies LocalizedString,
   filterAll: { vi: "Tất cả", en: "All" } satisfies LocalizedString,
@@ -224,7 +228,7 @@ export const hubUiCopy = {
     en: "Drawing prompts",
   } satisfies LocalizedString,
   templates: {
-    vi: "Mẫu About the Artist / Artwork",
+    vi: "Mẫu Giới thiệu tác giả / tác phẩm",
     en: "About the Artist / Artwork templates",
   } satisfies LocalizedString,
   countLabel: {
@@ -279,7 +283,7 @@ export function rulesSourceNote(locale: "vi" | "en"): string {
   if (locale === "en") {
     return "Source: Global Canvas 2027 Terms & Conditions";
   }
-  return hub.evergreen.rules.sourceNote;
+  return "Nguồn: điều khoản cuộc thi Global Canvas 2027 (https://davidshepherd.org/wildlife-art/competitions/global-canvas/terms-and-conditions/). Các mục có dấu * là quy tắc của lớp học (dựa trên điều 4–5) chứ không phải câu chữ nguyên văn của BTC.";
 }
 
 export function templatesForAge(age: ContestAgeGroup | "all") {

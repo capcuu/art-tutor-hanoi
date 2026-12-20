@@ -14,7 +14,7 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
   {
     id: "q1",
     prompt: {
-      vi: "Em chọn loại màu gì?",
+      vi: "Chọn loại màu",
       en: "Which kind of colour will you choose?",
     },
     options: [
@@ -28,7 +28,7 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
   {
     id: "q2",
     prompt: {
-      vi: "Kích thước tranh",
+      vi: "Chọn kích thước tranh",
       en: "Picture size",
     },
     options: [
@@ -40,7 +40,7 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
   {
     id: "q3",
     prompt: {
-      vi: "Hãy chọn loài vật chính trong tranh của em nhé",
+      vi: "Chọn loài vật chính trong tranh",
       en: "Choose the main animal in your picture",
     },
     options: [
@@ -55,7 +55,7 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
   {
     id: "q4",
     prompt: {
-      vi: "Loài vật của em đang làm gì nhỉ?",
+      vi: "Loài vật đang làm gì?",
       en: "What is your animal doing?",
     },
     options: [],
@@ -67,7 +67,7 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
   {
     id: "q5",
     prompt: {
-      vi: "Hãy tưởng tượng xem loài vật của em đang ở nơi như thế nào nhé?",
+      vi: "Loài vật đang ở đâu? Môi trường đó như thế nào?",
       en: "Imagine where your animal is. What is that place like?",
     },
     options: [],
@@ -79,7 +79,7 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
 ];
 
 export const session1QuizHint: LocalizedString = {
-  vi: "Chọn đáp án và điền mô tả cho mỗi câu. Buổi 1 không cần upload tranh — nộp quiz + mô tả là đủ.",
+  vi: "Chọn đáp án và điền mô tả cho mỗi câu. Buổi 1 không cần nộp ảnh tranh — nộp quiz và mô tả là đủ.",
   en: "Pick answers and write the descriptions. Session 1 does not need an artwork upload — quiz + description is enough.",
 };
 

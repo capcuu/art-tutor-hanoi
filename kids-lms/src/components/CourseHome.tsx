@@ -90,7 +90,7 @@ export function CourseHome() {
         </div>
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-            Deadline
+            {t(uiCopy.deadlineLabel)}
           </p>
           <p className="mt-2.5 text-sm font-medium leading-relaxed text-[var(--navy)]">
             {t(courseMeta.deadline)}
@@ -98,7 +98,7 @@ export function CourseHome() {
         </div>
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-            Ages
+            {t(uiCopy.agesLabel)}
           </p>
           <p className="mt-2.5 text-sm font-medium leading-relaxed text-[var(--navy)]">
             {t(courseMeta.ages)}
@@ -111,7 +111,7 @@ export function CourseHome() {
           {t(uiCopy.sessions)}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-          Research → Create → Reflect → Submit
+          {t(uiCopy.wildPhasesLine)}
         </p>
         <ol className="relative z-10 mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {sessions.map((session) => {
@@ -144,7 +144,7 @@ export function CourseHome() {
                       : "font-normal text-[var(--muted)]"
                   }`}
                 >
-                  {unlocked ? "Open →" : t(uiCopy.locked)}
+                  {unlocked ? `${t(uiCopy.openAction)} →` : t(uiCopy.locked)}
                 </span>
               </>
             );

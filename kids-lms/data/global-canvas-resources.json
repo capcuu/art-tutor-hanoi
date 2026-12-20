@@ -55,7 +55,7 @@
                         "ages": [
                             "All"
                         ],
-                        "descVi": "Form nộp bài cho thí sinh cá nhân (người lớn trên 18 tuổi điền), gồm ô About the Artist / About the Artwork.",
+                        "descVi": "Form nộp bài cho thí sinh cá nhân (người lớn trên 18 tuổi điền), gồm ô Giới thiệu tác giả / Giới thiệu tác phẩm.",
                         "descEn": "Entry form for individual artists (completed by an adult over 18), including the About the Artist / About the Artwork fields."
                     },
                     {
@@ -73,7 +73,7 @@
                     },
                     {
                         "id": "gc-masterclasses",
-                        "titleVi": "Các buổi masterclass dành cho thí sinh Global Canvas",
+                        "titleVi": "Các buổi hướng dẫn dành cho thí sinh Global Canvas",
                         "titleEn": "Global Canvas masterclasses",
                         "url": "https://davidshepherd.org/wildlife-art/competitions/global-canvas/2023-masterclasses/",
                         "lang": "EN",
@@ -82,7 +82,7 @@
                             "12–16",
                             "8–11"
                         ],
-                        "descVi": "Tổng hợp video hướng dẫn kỹ thuật (in dập nổi, chì than…) do các họa sĩ finalist của DSWF thực hiện.",
+                        "descVi": "Tổng hợp video hướng dẫn kỹ thuật (in dập nổi, chì than…) do các họa sĩ vào chung kết của DSWF thực hiện.",
                         "descEn": "A hub of technique videos (embossing, charcoal…) made by DSWF Wildlife Artist of the Year finalists."
                     }
                 ]
@@ -481,7 +481,7 @@
                 "items": [
                     {
                         "id": "dswf-emboss",
-                        "titleVi": "Masterclass in dập nổi (James Hitchins)",
+                        "titleVi": "Buổi hướng dẫn in dập nổi (James Hitchins)",
                         "titleEn": "How to emboss – James Hitchins masterclass",
                         "url": "https://www.youtube.com/watch?v=xKCL3XEobD0",
                         "lang": "EN",
@@ -495,7 +495,7 @@
                     },
                     {
                         "id": "dswf-charcoal",
-                        "titleVi": "Masterclass chì than (Gale More O'Ferrall)",
+                        "titleVi": "Buổi hướng dẫn chì than (Gale More O'Ferrall)",
                         "titleEn": "Charcoal masterclass – Gale More O'Ferrall",
                         "url": "https://www.youtube.com/watch?v=O9yuMH5jy_o",
                         "lang": "EN",
@@ -631,10 +631,10 @@
         "rules": {
             "titleVi": "Khung 'Tác phẩm gốc & luật thi' (hạng mục Cá nhân)",
             "titleEn": "Originality & rules box (Individual category)",
-            "sourceNote": "Nguồn: Terms & Conditions Global Canvas 2027 (https://davidshepherd.org/wildlife-art/competitions/global-canvas/terms-and-conditions/). Các mục có dấu * là quy tắc của lớp học (dựa trên điều 4–5) chứ không phải câu chữ nguyên văn của BTC.",
+            "sourceNote": "Nguồn: điều khoản cuộc thi Global Canvas 2027 (https://davidshepherd.org/wildlife-art/competitions/global-canvas/terms-and-conditions/). Các mục có dấu * là quy tắc của lớp học (dựa trên điều 4–5) chứ không phải câu chữ nguyên văn của BTC.",
             "itemsVi": [
                 "Không dùng AI để tạo một phần hay toàn bộ tác phẩm (Đ.4).",
-                "Tác phẩm gốc do chính bé thực hiện (Đ.4–5). *Không đồ nét (tracing) ảnh; người lớn không vẽ hộ dù một phần.",
+                "Tác phẩm gốc do chính học viên thực hiện (Đ.4–5). *Không can nét / tô đè ảnh; người lớn không vẽ hộ dù một phần.",
                 "Cuộc thi dành cho học viên 6–16 tuổi (tính tuổi tại ngày hạn nộp 16/2/2027). Khóa học này chỉ hướng dẫn hạng mục Cá nhân.",
                 "Không gửi tranh thật cho DSWF (Đ.3). Nộp ảnh/scan chụp rõ, đủ sáng.",
                 "KHÔNG nộp ảnh có trẻ cầm tác phẩm — chỉ ảnh của chính tác phẩm (Đ.8.iii).",
@@ -692,7 +692,7 @@
                     "descEn": "Beaver profile: North America's largest rodent, a strong swimmer living on land and in water; a first step before the video on beaver dams.",
                     "promptsVi": [
                         "Hãy vẽ cảnh nhìn từ dưới nước: chiếc đập và những sinh vật đang sống nhờ cái ao phía sau nó.",
-                        "Nếu em là hải ly, hôm nay em xây gì? Vẽ 'công trường' của em.",
+                        "Nếu là hải ly, hôm nay xây gì? Vẽ 'công trường' đó.",
                         "Vẽ hai bức nhỏ: khu rừng TRƯỚC và SAU khi hải ly đắp đập."
                     ],
                     "promptsEn": [
@@ -872,7 +872,7 @@
                     "promptsVi": [
                         "Vẽ một chú cá đang trốn trong rạn: rạn che chở cho cá thế nào?",
                         "Vẽ rạn san hô bằng nhiều màu và hình dạng khác nhau (hình cành, hình não, hình quạt).",
-                        "Em chọn một cư dân của rạn và vẽ 'ngôi nhà' của nó."
+                        "Chọn một cư dân của rạn và vẽ 'ngôi nhà' của nó."
                     ],
                     "promptsEn": [
                         "Draw a little fish hiding in the reef: how does the reef shelter it?",

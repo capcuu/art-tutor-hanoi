@@ -59,7 +59,7 @@ export function TopBar() {
           <div
             className="flex shrink-0 rounded-full border border-[var(--line)] bg-white/70 p-0.5 text-xs font-medium"
             role="group"
-            aria-label="Language"
+            aria-label={t(uiCopy.languageAria)}
           >
             {(["vi", "en"] as const).map((code) => (
               <button
@@ -80,7 +80,7 @@ export function TopBar() {
           <div
             className="flex shrink-0 rounded-full border border-[var(--line)] bg-white/70 p-0.5 text-xs font-medium"
             role="group"
-            aria-label="Role"
+            aria-label={t(uiCopy.roleAria)}
           >
             <button
               type="button"

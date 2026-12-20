@@ -68,7 +68,7 @@ export function Session2TheoryGuide() {
       {model.rows.length > 0 ? (
         <>
           <p className="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
-            {t({ vi: "Lựa chọn của em", en: "What you chose" })}
+            {t({ vi: "Lựa chọn buổi 1", en: "What you chose" })}
           </p>
           <ul className="mt-2 space-y-1.5 text-sm leading-6 text-[var(--ink)]">
             {model.rows.map((row) => (

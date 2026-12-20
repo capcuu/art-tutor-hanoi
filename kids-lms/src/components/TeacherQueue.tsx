@@ -10,7 +10,7 @@ import {
 } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
-import { judgingCriteriaFromHub } from "@/lib/resources";
+import { hubUiCopy, judgingCriteriaFromHub } from "@/lib/resources";
 import { formatThreadStamp, usesSubmissionThread, type ThreadPost } from "@/lib/submissionThread";
 import {
   THREAD_USERNAME_PATTERN,
@@ -342,7 +342,7 @@ function ThreadTeacherCard({
           href={`/sessions/${session.id}`}
           className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
         >
-          Open →
+          {t(uiCopy.openAction)} →
         </StaticLink>
       </div>
       {!ready ? <p className="text-sm text-[var(--muted)]">{t(uiCopy.threadLoading)}</p> : null}
@@ -557,7 +557,7 @@ export function TeacherQueue() {
             href="/resources/"
             className="font-semibold text-[var(--teal-dark)] hover:underline"
           >
-            Resource Hub →
+            {t(hubUiCopy.title)} →
           </StaticLink>{" "}
           {t(session6TeacherReviewCopy.hubHint)}
         </p>
@@ -595,7 +595,7 @@ export function TeacherQueue() {
                     href={`/sessions/${session.id}`}
                     className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
                   >
-                    Open →
+                    {t(uiCopy.openAction)} →
                   </StaticLink>
                 </div>
                 {sub?.imageDataUrl ? (
@@ -622,7 +622,7 @@ export function TeacherQueue() {
                     {sub.quizAnswers ? (
                       <p className="mt-2 text-xs text-[var(--muted)]">
                         {t({
-                          vi: "Có snapshot quiz trong bài nộp (mở buổi để xem đầy đủ).",
+                          vi: "Có bản lưu quiz trong bài nộp (mở buổi để xem đầy đủ).",
                           en: "Quiz snapshot is stored with this submission (open the session for the full view).",
                         })}
                       </p>
@@ -639,7 +639,7 @@ export function TeacherQueue() {
       {reviewed.length > 0 && (
         <section>
           <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
-            Reviewed
+            {t(uiCopy.reviewed)}
           </h2>
           <ul className="mt-3 space-y-2">
             {reviewed.map((session) => {

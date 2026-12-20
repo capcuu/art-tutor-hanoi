@@ -96,11 +96,11 @@ const ROW_LABELS: Record<string, LocalizedString> = {
 
 const FALLBACK_PARAGRAPHS: LocalizedString[] = [
   {
-    vi: "Chưa thấy loài vật em chọn ở buổi 1, nên gợi ý dưới đây còn chung. Làm xong quiz buổi 1 (chọn loài, viết việc nó đang làm và nơi nó ở) rồi mở lại buổi 2 — phần này sẽ gọi đúng loài của em.",
+    vi: "Chưa có loài vật từ buổi 1, nên gợi ý dưới đây còn chung. Làm xong quiz buổi 1 (chọn loài, viết việc đang làm và nơi ở) rồi mở lại buổi 2 — phần này sẽ gọi đúng loài đã chọn.",
     en: "Session 1 does not have a main animal yet, so this hint stays general. Finish the Session 1 quiz (pick the animal, write what it is doing and where it is), then reopen Session 2 — this section will name your animal.",
   },
   {
-    vi: "Trong lúc đó: vẽ sketch loài kỹ sư đang tương tác với môi trường xung quanh. Lên mạng tìm hình ảnh loài đó đang làm việc, tương tác với cây cối hoặc nơi nó sống. Rồi vẽ nhiều dáng, nhiều hành động, và môi trường xung quanh.",
+    vi: "Trong lúc đó: ký họa loài kỹ sư hệ sinh thái đang tương tác với môi trường xung quanh. Tìm trên mạng hình ảnh loài đó đang làm việc, tương tác với cây cối hoặc nơi sống. Rồi vẽ nhiều dáng, nhiều hành động và môi trường xung quanh.",
     en: "Meanwhile: sketch the engineer species interacting with its surroundings. Search online for pictures of that animal at work, with trees or the place it lives. Then draw many poses, many actions, and the surrounding environment.",
   },
 ];
@@ -178,28 +178,28 @@ function paragraphsFor(
 
   const paragraphs: LocalizedString[] = [
     {
-      vi: `Em đã chọn ${subject.phrase.vi} ở buổi 1. Gợi ý: vẽ sketch tạo hình ${subject.phrase.vi}, với các hoạt động tương tác với môi trường xung quanh.`,
+      vi: `Buổi 1 đã chọn ${subject.phrase.vi}. Gợi ý: ký họa ${subject.phrase.vi}, với các hoạt động tương tác với môi trường xung quanh.`,
       en: `In Session 1 you chose ${subject.phrase.en}. Suggestion: sketch ${subject.phrase.en}, with actions that interact with the surroundings.`,
     },
     {
-      vi: `Cách làm: lên mạng tìm hình ảnh ${subject.search.vi}. Rồi vẽ nhiều dáng, nhiều hành động, và môi trường xung quanh ${subject.short.vi}.`,
+      vi: `Cách làm: tìm trên mạng hình ảnh ${subject.search.vi}. Rồi vẽ nhiều dáng, nhiều hành động và môi trường xung quanh ${subject.short.vi}.`,
       en: `How: search online for pictures of ${subject.search.en}. Then draw many poses, many actions, and the environment around ${subject.short.en}.`,
     },
   ];
 
   if (action && place) {
     paragraphs.push({
-      vi: `Bám ý em đã viết ở buổi 1: hành động — «${action}»; nơi — «${place}». Tìm thêm ảnh gần với ý đó, rồi phác nhiều dáng của hành động ấy trong môi trường đó.`,
+      vi: `Bám ý đã viết ở buổi 1: hành động — «${action}»; nơi — «${place}». Tìm thêm ảnh gần với ý đó, rồi phác nhiều dáng của hành động ấy trong môi trường đó.`,
       en: `Stay with what you wrote in Session 1: action — “${action}”; place — “${place}”. Search for more pictures close to that idea, then sketch many poses of that action in that environment.`,
     });
   } else if (action) {
     paragraphs.push({
-      vi: `Bám hành động em đã viết ở buổi 1: «${action}». Tìm thêm ảnh gần với việc đó, rồi phác nhiều dáng của hành động ấy.`,
+      vi: `Bám hành động đã viết ở buổi 1: «${action}». Tìm thêm ảnh gần với việc đó, rồi phác nhiều dáng của hành động ấy.`,
       en: `Stay with the action you wrote in Session 1: “${action}”. Search for more pictures of that activity, then sketch many poses of it.`,
     });
   } else if (place) {
     paragraphs.push({
-      vi: `Bám nơi em đã viết ở buổi 1: «${place}». Tìm thêm ảnh của nơi đó, rồi phác môi trường xung quanh cùng nhiều dáng trong cảnh ấy.`,
+      vi: `Bám nơi đã viết ở buổi 1: «${place}». Tìm thêm ảnh của nơi đó, rồi phác môi trường xung quanh cùng nhiều dáng trong cảnh ấy.`,
       en: `Stay with the place you wrote in Session 1: “${place}”. Search for more pictures of that place, then sketch the surroundings and many poses in that setting.`,
     });
   }

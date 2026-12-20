@@ -48,6 +48,24 @@ function ExternalLink({
   );
 }
 
+function formatLabel(format: string, locale: "vi" | "en"): string {
+  if (locale !== "vi") return format;
+  const map: Record<string, string> = {
+    Article: "Bài viết",
+    Video: "Video",
+    Interactive: "Tương tác",
+    Gallery: "Phòng tranh",
+    Database: "Cơ sở dữ liệu",
+  };
+  return map[format] ?? format;
+}
+
+function agesLabel(ages: string[] | undefined, locale: "vi" | "en"): string {
+  return (ages ?? [])
+    .map((age) => (locale === "vi" && age === "All" ? "Mọi lứa tuổi" : age))
+    .join(" · ");
+}
+
 function ResourceCard({ item }: { item: HubItem }) {
   const { t, locale } = useAppUi();
   const prompts = itemPrompts(item, locale);
@@ -64,8 +82,8 @@ function ResourceCard({ item }: { item: HubItem }) {
           {itemDesc(item, locale)}
         </span>
         <span className="mt-1.5 flex flex-wrap gap-2 text-[10px] font-medium uppercase tracking-wide text-[var(--teal-dark)]">
-          <span>{item.format}</span>
-          <span>{item.ages?.join(" · ")}</span>
+          <span>{formatLabel(item.format, locale)}</span>
+          <span>{agesLabel(item.ages, locale)}</span>
         </span>
         <span className="mt-1.5 block text-[11px] font-medium text-[var(--teal-dark)]">
           {t(hubUiCopy.openExternal)} →
@@ -279,7 +297,7 @@ function TemplatesBlock({
             <div className={`grid gap-3 sm:grid-cols-2 ${single ? "" : "mt-2"}`}>
               <div className="rounded-xl bg-white/80 px-4 py-3">
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
-                  About the Artist · {locale === "vi" ? tpl.nameVi : tpl.nameEn}
+                  {locale === "vi" ? "Giới thiệu tác giả" : "About the Artist"} · {locale === "vi" ? tpl.nameVi : tpl.nameEn}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]">
                   {locale === "vi" ? tpl.artistVi : tpl.artistEn}
@@ -287,7 +305,7 @@ function TemplatesBlock({
               </div>
               <div className="rounded-xl bg-white/80 px-4 py-3">
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
-                  About the Artwork
+                  {locale === "vi" ? "Giới thiệu tác phẩm" : "About the Artwork"}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--ink)]">
                   {locale === "vi" ? tpl.artworkVi : tpl.artworkEn}

@@ -59,15 +59,19 @@ export function studyTip(item: GalleryItem, locale: "vi" | "en"): string {
 
 export const galleryCopy = {
   title: {
-    vi: "Gallery tranh đoạt giải",
+    vi: "Phòng tranh đoạt giải",
     en: "Winning artworks gallery",
   } satisfies LocalizedString,
   nav: {
-    vi: "Gallery tranh đoạt giải",
+    vi: "Phòng tranh đoạt giải",
     en: "Winning gallery",
   } satisfies LocalizedString,
+  kicker: {
+    vi: "Phòng tranh",
+    en: "Gallery",
+  } satisfies LocalizedString,
   resources: {
-    vi: "Tài nguyên",
+    vi: "Tài liệu",
     en: "Resources",
   } satisfies LocalizedString,
   subtitle: {
@@ -87,7 +91,7 @@ export const galleryCopy = {
     en: "No artworks for this age band yet.",
   } satisfies LocalizedString,
   openGallery: {
-    vi: "Xem cả gallery",
+    vi: "Xem cả phòng tranh",
     en: "Open full gallery",
   } satisfies LocalizedString,
   filterAll: { vi: "Tất cả", en: "All" } satisfies LocalizedString,

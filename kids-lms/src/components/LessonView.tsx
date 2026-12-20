@@ -198,7 +198,7 @@ export function LessonView({ session }: Props) {
                 rel="noopener noreferrer"
                 className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
               >
-                Terms →
+                {t(uiCopy.termsLink)} →
               </a>
               <a
                 href={contestPageUrl}
@@ -328,6 +328,9 @@ export function LessonView({ session }: Props) {
               index={lightboxIndex}
               onClose={() => setLightboxIndex(null)}
               onIndex={setLightboxIndex}
+              closeLabel={`${t({ vi: "Đóng", en: "Close" })} · Esc`}
+              prevLabel={t({ vi: "Trước", en: "Previous" })}
+              nextLabel={t({ vi: "Sau", en: "Next" })}
             />
           )}
         </section>

@@ -59,7 +59,7 @@ export function Sidebar() {
         <div className="mt-5">
           <div className="mb-2 flex items-center justify-between text-xs text-[var(--muted)]">
             <span>
-              {studioPassedCount} {t(uiCopy.of)} {studioSessions.length} Pass
+              {studioPassedCount} {t(uiCopy.of)} {studioSessions.length} {t(uiCopy.pass)}
             </span>
             <span>{pct}%</span>
           </div>
@@ -179,7 +179,7 @@ export function Sidebar() {
                     : "text-[var(--muted)]"
                 }`}
               >
-                Hub
+                {t(hubUiCopy.kicker)}
               </span>
               <span
                 className={`mt-1.5 block text-sm leading-relaxed ${
@@ -208,7 +208,7 @@ export function Sidebar() {
                     : "text-[var(--muted)]"
                 }`}
               >
-                Gallery
+                {t(galleryCopy.kicker)}
               </span>
               <span
                 className={`mt-1.5 block text-sm leading-relaxed ${
