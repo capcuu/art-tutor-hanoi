@@ -194,6 +194,54 @@ export const uiCopy = {
     vi: "Chưa tải được bài từ máy chủ.",
     en: "Couldn't load submissions from the server.",
   },
+  introConsentTitle: {
+    vi: "Xác nhận sử dụng hình ảnh bài vẽ",
+    en: "Artwork Usage Permission",
+  },
+  introConsentBody: {
+    vi: "Art Tutor Hanoi có thể sử dụng hình ảnh bài vẽ của học viên làm tư liệu giới thiệu trên website và mạng xã hội của lớp (không hiển thị thông tin liên hệ cá nhân). Phụ huynh vui lòng chọn một mục bên dưới để bắt đầu Buổi 1:",
+    en: "Art Tutor Hanoi may share photos of the student's artwork as showcase and educational material on our website and social media (no personal contact details shown). Please choose an option below to start Session 1:",
+  },
+  introConsentAgree: { vi: "Đồng ý", en: "Agree" },
+  introConsentAgreeDetail: {
+    vi: "Đồng ý cho Art Tutor Hanoi sử dụng hình ảnh bài vẽ trên website và mạng xã hội.",
+    en: "Yes, Art Tutor Hanoi may share photos of the student's artwork on its website and social media.",
+  },
+  introConsentDisagree: { vi: "Không đồng ý", en: "Do not agree" },
+  introConsentDisagreeDetail: {
+    vi: "Không đồng ý sử dụng hình ảnh bài vẽ ngoài lớp học.",
+    en: "No, please keep the student's artwork private to the class.",
+  },
+  introConsentConfirm: {
+    vi: "Xác nhận & Mở Buổi 1",
+    en: "Confirm & Start Session 1",
+  },
+  introConsentSaving: { vi: "Đang lưu…", en: "Saving…" },
+  introConsentPickFirst: {
+    vi: "Chọn một mục trước khi xác nhận.",
+    en: "Choose an option before confirming.",
+  },
+  introConsentSaved: { vi: "Đã lưu", en: "Saved" },
+  introConsentSavedLocal: {
+    vi: "lưu trên máy này",
+    en: "saved on this device",
+  },
+  introConsentOpenSession1: { vi: "Mở Buổi 1", en: "Open Session 1" },
+  introConsentSaveFailed: {
+    vi: "Chưa lưu được xác nhận. Thử lại.",
+    en: "Couldn't save this confirmation. Please try again.",
+  },
+  introConsentNeedSignIn: {
+    vi: "Đăng nhập tài khoản học viên để lưu xác nhận.",
+    en: "Sign in with a student account to save this confirmation.",
+  },
+  introConsentSignInHint: {
+    vi: "Đăng nhập tài khoản học viên để lưu lựa chọn. Nếu chưa có tài khoản hoặc máy chủ không dùng được, bạn vẫn có thể xác nhận trên máy này.",
+    en: "Sign in with a student account to save this choice. If you have no account or the server is unavailable, you can still confirm on this device.",
+  },
+  mediaConsentAgree: { vi: "Được đăng ảnh", en: "Media: OK" },
+  mediaConsentDisagree: { vi: "Không đăng ảnh", en: "Media: No" },
+  mediaConsentUnset: { vi: "Chưa xác nhận ảnh", en: "Media: Unset" },
   waitingReview: { vi: "Đang chờ giáo viên xem", en: "Waiting for teacher review" },
   passed: { vi: "Đạt — buổi sau đã mở", en: "Pass — next session unlocked" },
   failed: { vi: "Chưa đạt — sửa và nộp lại", en: "Not yet — revise and resubmit" },
@@ -647,8 +695,8 @@ export const sessions: SessionContent[] = [
     },
     wildPhases: [],
     note: {
-      vi: "Intro chỉ là buổi hướng dẫn làm quen nút bấm trước khi bắt đầu buổi 1.",
-      en: "Intro is not contest artwork. Finish it so the buttons feel familiar before Session 1.",
+      vi: "Đọc cách học, xác nhận quyền sử dụng hình ảnh bài vẽ, rồi Buổi 1 mở ngay.",
+      en: "Read how the course works, confirm artwork usage permission, then Session 1 opens immediately.",
     },
     theory: [
       {
@@ -656,12 +704,12 @@ export const sessions: SessionContent[] = [
         en: "The left sidebar lists Intro, then Sessions 1–6. Dot colors: open / pending / Pass / Fail / locked.",
       },
       {
-        vi: "Mở một buổi để đọc lý thuyết, ví dụ và bài tập. Cuối trang có mục Nộp bài.",
-        en: "Open a session to read the theory, the example, and the exercise. Submit sits at the bottom.",
+        vi: "Mở một buổi để đọc lý thuyết, ví dụ và bài tập. Intro kết thúc bằng xác nhận sử dụng hình ảnh bài vẽ.",
+        en: "Open a session to read the theory, the example, and the exercise. Intro ends with artwork usage permission.",
       },
       {
-        vi: "Học viên: chọn ảnh (JPG/PNG) → Nộp. Trạng thái chuyển sang Chờ chấm. Đổi sang Giáo viên trên thanh trên để chấm.",
-        en: "Learner: choose an image (JPG/PNG) → Submit. Status becomes Pending. Switch to Teacher in the top bar to grade.",
+        vi: "Các buổi sau: học viên nộp bài, trạng thái chuyển sang Chờ chấm. Đổi sang Giáo viên trên thanh trên để chấm.",
+        en: "Later sessions: the learner submits and status becomes Pending. Switch to Teacher in the top bar to grade.",
       },
       {
         vi: "Giáo viên: chọn Đạt hoặc Chưa đạt và ghi nhận xét ngắn. Đạt mới mở buổi tiếp. Chưa đạt thì sửa và nộp lại.",
@@ -673,16 +721,16 @@ export const sessions: SessionContent[] = [
       },
     ],
     examples: {
-      vi: "Mở Intro ở thanh bên và đọc hết. Nộp một ảnh bất kỳ để thử nút Nộp. Học viên nhỏ có thể nhờ phụ huynh giúp. Đổi sang Giáo viên, thử Chưa đạt rồi nộp lại, sau đó bấm Đạt và kiểm tra Buổi 1 đã mở.",
-      en: "Open Intro in the sidebar and read it through. Submit any photo to try Submit — younger students can ask a parent to help. Switch to Teacher, try Fail and resubmit, then Pass and check that Session 1 is unlocked.",
+      vi: "Đọc cách học trên trang này, rồi xác nhận quyền sử dụng hình ảnh bài vẽ. Buổi 1 mở ngay sau khi xác nhận.",
+      en: "Read how the course works on this page, then confirm artwork usage permission. Session 1 opens immediately after you confirm.",
     },
     exercise: {
-      vi: "Nộp một ảnh bất kỳ (có thể là ảnh bàn học) để thử nút Nộp. Đổi sang Giáo viên, chọn Đạt để mở Buổi 1.",
-      en: "Submit any image (even a desk photo) to try Submit. Switch to Teacher → Pass to unlock Session 1.",
+      vi: "Đọc cách học → xác nhận quyền sử dụng hình ảnh bài vẽ → Buổi 1 mở ngay.",
+      en: "Read how the course works → confirm artwork usage permission → Session 1 opens immediately.",
     },
     difficulty: {
-      vi: "Nộp được một ảnh và thấy trạng thái Chờ chấm. Đạt thì mở buổi sau; Chưa đạt thì sửa và nộp lại. Thử cả hai trước khi vào Buổi 1.",
-      en: "Submit one image and see Pending. Know that Pass unlocks the next session and Fail means revise and resubmit. Try both before Session 1.",
+      vi: "Đọc hết Intro và xác nhận quyền sử dụng hình ảnh. Không cần giáo viên chấm để mở Buổi 1.",
+      en: "Read Intro through and confirm artwork usage permission. Session 1 opens without teacher grading.",
     },
     artworks: [],
   },

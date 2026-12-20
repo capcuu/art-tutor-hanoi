@@ -10,12 +10,17 @@ import type { StudioAgeBand } from "@/lib/gallery";
 /** Contest bracket stored on thread_accounts (ASCII hyphen). */
 export type ThreadAgeGroup = "4-7" | "8-11" | "12-16";
 
+/** Artwork usage consent stored on thread_accounts. */
+export type MediaConsent = "agree" | "disagree";
+
 /** Signed-in student for the submission thread. */
 export type ThreadStudent = {
   id: string;
   username: string;
   displayName: string;
   ageGroup?: ThreadAgeGroup;
+  mediaConsent: MediaConsent | null;
+  mediaConsentAt: string | null;
 };
 
 export function threadAgeToStudioBand(age: string | null | undefined): StudioAgeBand {
@@ -77,6 +82,17 @@ function parseThreadAgeGroup(value: unknown): ThreadAgeGroup | undefined {
   return undefined;
 }
 
+function parseMediaConsent(value: unknown): MediaConsent | null {
+  if (value === "agree" || value === "disagree") return value;
+  return null;
+}
+
+function parseMediaConsentAt(value: unknown, consent: MediaConsent | null): string | null {
+  if (!consent) return null;
+  if (typeof value !== "string" || value.length < 1 || value.length > 40) return null;
+  return value;
+}
+
 export function parseThreadStudent(value: unknown): ThreadStudent | null {
   if (!value || typeof value !== "object") return null;
   const student = value as Record<string, unknown>;
@@ -89,11 +105,18 @@ export function parseThreadStudent(value: unknown): ThreadStudent | null {
       ? student.displayName.trim()
       : student.username;
   const ageGroup = parseThreadAgeGroup(student.age_group);
+  const mediaConsent = parseMediaConsent(student.mediaConsent ?? student.media_consent);
+  const mediaConsentAt = parseMediaConsentAt(
+    student.mediaConsentAt ?? student.media_consent_at,
+    mediaConsent,
+  );
   return {
     id: student.id,
     username: student.username,
     displayName,
     ...(ageGroup ? { ageGroup } : {}),
+    mediaConsent,
+    mediaConsentAt,
   };
 }
 
@@ -371,6 +394,27 @@ export async function addThreadStudent(input: {
     res.data && typeof res.data === "object" ? (res.data as { student?: unknown }).student : null,
   );
   if (!student) return { ok: false, reason: "unavailable" };
+  return { ok: true, data: student };
+}
+
+export async function saveMediaConsent(
+  consent: MediaConsent,
+): Promise<
+  | { ok: true; data: ThreadStudent }
+  | { ok: false; reason: "login" | "invalid" | "unavailable" }
+> {
+  const res = await requestThread({
+    method: "POST",
+    body: { action: "setMediaConsent", consent },
+  });
+  if (!res) return { ok: false, reason: "unavailable" };
+  if (res.status === 401) return { ok: false, reason: "login" };
+  if (res.status === 400) return { ok: false, reason: "invalid" };
+  if (res.status !== 200) return { ok: false, reason: "unavailable" };
+  const student = parseThreadStudent(
+    res.data && typeof res.data === "object" ? (res.data as { student?: unknown }).student : null,
+  );
+  if (!student || student.mediaConsent !== consent) return { ok: false, reason: "unavailable" };
   return { ok: true, data: student };
 }
 

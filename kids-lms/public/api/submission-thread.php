@@ -193,7 +193,9 @@ function kth_schema(PDO $pdo): void
             password_hash TEXT NOT NULL,
             display_name TEXT NOT NULL,
             created_at TEXT NOT NULL,
-            age_group TEXT NOT NULL DEFAULT \'4-7\'
+            age_group TEXT NOT NULL DEFAULT \'4-7\',
+            media_consent TEXT,
+            media_consent_at TEXT
         )'
     );
     $pdo->exec(
@@ -201,6 +203,7 @@ function kth_schema(PDO $pdo): void
          ON thread_accounts (username COLLATE NOCASE)'
     );
     kth_ensure_age_group_column($pdo);
+    kth_ensure_media_consent_columns($pdo);
     $pdo->exec(
         'CREATE TABLE IF NOT EXISTS thread_sessions (
             token_hash TEXT PRIMARY KEY,
@@ -228,6 +231,33 @@ function kth_ensure_age_group_column(PDO $pdo): void
     $pdo->exec(
         "ALTER TABLE thread_accounts ADD COLUMN age_group TEXT NOT NULL DEFAULT '4-7'"
     );
+}
+
+/** Add media consent columns on databases created before them. Never drops rows. */
+function kth_ensure_media_consent_columns(PDO $pdo): void
+{
+    $info = $pdo->query('PRAGMA table_info(thread_accounts)');
+    $rows = $info === false ? [] : $info->fetchAll();
+    $names = [];
+    foreach ($rows as $row) {
+        if (is_array($row) && isset($row['name']) && is_string($row['name'])) {
+            $names[$row['name']] = true;
+        }
+    }
+    if (!isset($names['media_consent'])) {
+        $pdo->exec('ALTER TABLE thread_accounts ADD COLUMN media_consent TEXT');
+    }
+    if (!isset($names['media_consent_at'])) {
+        $pdo->exec('ALTER TABLE thread_accounts ADD COLUMN media_consent_at TEXT');
+    }
+}
+
+function kth_media_consent(mixed $value): ?string
+{
+    if ($value === 'agree' || $value === 'disagree') {
+        return $value;
+    }
+    return null;
 }
 
 function kth_migration_applied(PDO $pdo, string $name): bool
@@ -406,7 +436,7 @@ function kth_claim_sample_for_test(PDO $pdo, array $account): void
 function kth_account_row(PDO $pdo, string $username): ?array
 {
     $stmt = $pdo->prepare(
-        'SELECT id, username, password_hash, display_name, age_group
+        'SELECT id, username, password_hash, display_name, age_group, media_consent, media_consent_at
          FROM thread_accounts WHERE username = ?'
     );
     $stmt->execute([$username]);
@@ -424,7 +454,7 @@ function kth_age_group(mixed $value): ?string
 
 /**
  * @param array<string, mixed> $row
- * @return array{id: string, username: string, displayName: string, age_group: string}
+ * @return array{id: string, username: string, displayName: string, age_group: string, mediaConsent: ?string, mediaConsentAt: ?string}
  */
 function kth_public_account(array $row): array
 {
@@ -439,19 +469,30 @@ function kth_public_account(array $row): array
         $display = $username;
     }
     $age = kth_age_group($row['age_group'] ?? null);
+    $consent = kth_media_consent($row['mediaConsent'] ?? $row['media_consent'] ?? null);
+    $consentAt = null;
+    if ($consent !== null) {
+        if (isset($row['mediaConsentAt']) && is_string($row['mediaConsentAt']) && $row['mediaConsentAt'] !== '') {
+            $consentAt = $row['mediaConsentAt'];
+        } elseif (isset($row['media_consent_at']) && is_string($row['media_consent_at']) && $row['media_consent_at'] !== '') {
+            $consentAt = $row['media_consent_at'];
+        }
+    }
     return [
         'id' => (string) $row['id'],
         'username' => $username,
         'displayName' => $display,
         'age_group' => $age ?? '4-7',
+        'mediaConsent' => $consent,
+        'mediaConsentAt' => $consentAt,
     ];
 }
 
-/** @return array{id: string, username: string, displayName: string}|null */
+/** @return array{id: string, username: string, displayName: string, age_group: string, mediaConsent: ?string, mediaConsentAt: ?string}|null */
 function kth_account_by_id(PDO $pdo, string $id): ?array
 {
     $stmt = $pdo->prepare(
-        'SELECT id, username, display_name, age_group FROM thread_accounts WHERE id = ?'
+        'SELECT id, username, display_name, age_group, media_consent, media_consent_at FROM thread_accounts WHERE id = ?'
     );
     $stmt->execute([$id]);
     $row = $stmt->fetch();
@@ -502,7 +543,7 @@ function kth_logout(PDO $pdo): void
     kth_clear_cookie();
 }
 
-/** @return array{id: string, username: string, displayName: string}|null */
+/** @return array{id: string, username: string, displayName: string, age_group: string, mediaConsent: ?string, mediaConsentAt: ?string}|null */
 function kth_current_account(PDO $pdo): ?array
 {
     $token = kth_cookie_token();
@@ -510,7 +551,7 @@ function kth_current_account(PDO $pdo): ?array
         return null;
     }
     $stmt = $pdo->prepare(
-        'SELECT a.id, a.username, a.display_name, a.age_group
+        'SELECT a.id, a.username, a.display_name, a.age_group, a.media_consent, a.media_consent_at
          FROM thread_sessions s
          JOIN thread_accounts a ON a.id = s.account_id
          WHERE s.token_hash = ? AND s.expires_at > ?'
@@ -534,7 +575,7 @@ function kth_require_student(PDO $pdo): ?array
     return $account;
 }
 
-/** @return array{id: string, username: string, displayName: string, age_group: string}|null */
+/** @return array{id: string, username: string, displayName: string, age_group: string, mediaConsent: ?string, mediaConsentAt: ?string}|null */
 function kth_add_account(PDO $pdo, string $username, string $password, string $displayName, string $ageGroup): ?array
 {
     $hash = password_hash($password, PASSWORD_DEFAULT);
@@ -554,12 +595,7 @@ function kth_add_account(PDO $pdo, string $username, string $password, string $d
         }
         throw $error;
     }
-    return [
-        'id' => $id,
-        'username' => $username,
-        'displayName' => $displayName,
-        'age_group' => $ageGroup,
-    ];
+    return kth_account_by_id($pdo, $id);
 }
 
 /** @param array<string, mixed> $source */
@@ -804,6 +840,26 @@ function kth_apply_grade(
     }
 }
 
+/** Pass Intro for this student. Leaves every other grade unchanged. */
+function kth_mark_intro_pass(PDO $pdo, string $studentId): void
+{
+    $existing = $pdo->prepare(
+        'SELECT status FROM thread_grades WHERE student_id = ? AND session_id = ?'
+    );
+    $existing->execute([$studentId, 'session-intro']);
+    if ($existing->fetchColumn() === 'pass') {
+        return;
+    }
+    $stmt = $pdo->prepare(
+        'INSERT INTO thread_grades (student_id, session_id, status, graded_at)
+         VALUES (?, ?, ?, ?)
+         ON CONFLICT(student_id, session_id) DO UPDATE SET
+            status = excluded.status,
+            graded_at = excluded.graded_at'
+    );
+    $stmt->execute([$studentId, 'session-intro', 'pass', gmdate('c')]);
+}
+
 /** @return array{posts: array<int, array<string, mixed>>, grade: ?array{status: string, gradedAt: string}} */
 function kth_thread_for_student(PDO $pdo, string $sessionId, string $studentId): array
 {
@@ -873,7 +929,7 @@ function kth_load(PDO $pdo, string $sessionId, array $account): array
 function kth_load_all(PDO $pdo, string $sessionId): array
 {
     $stmt = $pdo->query(
-        'SELECT id, username, display_name, age_group
+        'SELECT id, username, display_name, age_group, media_consent, media_consent_at
          FROM thread_accounts
          ORDER BY username COLLATE NOCASE, id'
     );
@@ -1027,6 +1083,36 @@ function kth_dispatch_post(PDO $pdo, array $body): array
         $update = $pdo->prepare('UPDATE thread_accounts SET age_group = ? WHERE id = ?');
         $update->execute([$ageGroup, $studentId]);
         $updated = kth_account_by_id($pdo, $studentId);
+        if ($updated === null) {
+            return kth_result(404, ['error' => 'student']);
+        }
+        return kth_result(200, ['student' => $updated]);
+    }
+    if ($action === 'setMediaConsent') {
+        $account = kth_require_student($pdo);
+        if ($account === null) {
+            return kth_result(401, ['error' => 'login_required']);
+        }
+        $consent = kth_media_consent($body['consent'] ?? null);
+        if ($consent === null) {
+            return kth_result(400, ['error' => 'consent']);
+        }
+        $now = gmdate('c');
+        $update = $pdo->prepare(
+            'UPDATE thread_accounts SET media_consent = ?, media_consent_at = ? WHERE id = ?'
+        );
+        $pdo->beginTransaction();
+        try {
+            $update->execute([$consent, $now, $account['id']]);
+            kth_mark_intro_pass($pdo, $account['id']);
+            $pdo->commit();
+        } catch (Throwable $error) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $error;
+        }
+        $updated = kth_account_by_id($pdo, $account['id']);
         if ($updated === null) {
             return kth_result(404, ['error' => 'student']);
         }
@@ -1235,6 +1321,15 @@ function kth_self_test(): int
         )->fetchColumn();
         if ($migratedAge !== '4-7') {
             return kth_fail('migrated age');
+        }
+        $oldRow = $pdo->query(
+            "SELECT id, username, media_consent, media_consent_at FROM thread_accounts WHERE id = 'old-account'"
+        )->fetch();
+        if (!is_array($oldRow) || ($oldRow['username'] ?? '') !== 'olduser') {
+            return kth_fail('migrated row kept');
+        }
+        if (($oldRow['media_consent'] ?? null) !== null || ($oldRow['media_consent_at'] ?? null) !== null) {
+            return kth_fail('migrated consent null');
         }
         kth_schema($pdo);
         if (!kth_migration_applied($pdo, KTH_CLEANUP_MIGRATION)) {
@@ -1479,6 +1574,11 @@ function kth_self_test(): int
         if (($student['age_group'] ?? '') !== '4-7') {
             return kth_fail('login age');
         }
+        if (!array_key_exists('mediaConsent', $student) || $student['mediaConsent'] !== null
+            || !array_key_exists('mediaConsentAt', $student) || $student['mediaConsentAt'] !== null
+        ) {
+            return kth_fail('login consent unset');
+        }
         $testId = (string) $student['id'];
         $owner = $pdo->prepare('SELECT student_id FROM thread_posts WHERE id = ?');
         $owner->execute(['keep-real']);
@@ -1634,6 +1734,54 @@ function kth_self_test(): int
         if ($status !== 200 || ($payload['student']['username'] ?? '') !== 'hoa' || ($payload['student']['age_group'] ?? '') !== '12-16') {
             return kth_fail('set age');
         }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'setMediaConsent',
+            'consent' => 'maybe',
+        ]);
+        if ($status !== 400 || ($payload['error'] ?? '') !== 'consent') {
+            return kth_fail('consent invalid');
+        }
+        $session3Before = $pdo->prepare(
+            'SELECT status, graded_at FROM thread_grades WHERE student_id = ? AND session_id = ?'
+        );
+        $session3Before->execute([$testId, 'session-3']);
+        $session3Row = $session3Before->fetch();
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'setMediaConsent',
+            'consent' => 'agree',
+        ]);
+        if ($status !== 200 || ($payload['student']['mediaConsent'] ?? '') !== 'agree') {
+            return kth_fail('consent agree');
+        }
+        if (!is_string($payload['student']['mediaConsentAt'] ?? null) || $payload['student']['mediaConsentAt'] === '') {
+            return kth_fail('consent time');
+        }
+        $introGrade = $pdo->prepare(
+            'SELECT status FROM thread_grades WHERE student_id = ? AND session_id = ?'
+        );
+        $introGrade->execute([$testId, 'session-intro']);
+        if ($introGrade->fetchColumn() !== 'pass') {
+            return kth_fail('intro pass');
+        }
+        $session3Before->execute([$testId, 'session-3']);
+        $session3After = $session3Before->fetch();
+        if (!is_array($session3Row) || !is_array($session3After)
+            || $session3After['status'] !== $session3Row['status']
+            || $session3After['graded_at'] !== $session3Row['graded_at']
+        ) {
+            return kth_fail('other grade kept');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'GET', ['action' => 'me'], null);
+        if ($status !== 200 || ($payload['student']['mediaConsent'] ?? '') !== 'agree') {
+            return kth_fail('me consent');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'setMediaConsent',
+            'consent' => 'disagree',
+        ]);
+        if ($status !== 200 || ($payload['student']['mediaConsent'] ?? '') !== 'disagree') {
+            return kth_fail('consent disagree');
+        }
         [$status, $payload] = kth_dispatch($pdo, 'GET', [
             'action' => 'all',
             'sessionId' => 'session-2',
@@ -1651,6 +1799,14 @@ function kth_self_test(): int
                 }
                 if ($item['student']['username'] === 'hoa' && ($item['student']['age_group'] ?? '') !== '12-16') {
                     return kth_fail('hoa age');
+                }
+                if ($item['student']['username'] === 'hoa'
+                    && (!array_key_exists('mediaConsent', $item['student']) || $item['student']['mediaConsent'] !== null)
+                ) {
+                    return kth_fail('hoa consent unset');
+                }
+                if ($item['student']['username'] === 'test' && ($item['student']['mediaConsent'] ?? '') !== 'disagree') {
+                    return kth_fail('test consent');
                 }
             }
         }
@@ -1679,6 +1835,13 @@ function kth_self_test(): int
         [$status] = kth_dispatch($pdo, 'POST', [], ['action' => 'logout']);
         if ($status !== 200 || isset($_COOKIE[KTH_THREAD_COOKIE])) {
             return kth_fail('logout');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'setMediaConsent',
+            'consent' => 'agree',
+        ]);
+        if ($status !== 401) {
+            return kth_fail('consent login');
         }
         [$status, $payload] = kth_dispatch($pdo, 'GET', ['sessionId' => 'session-2'], null);
         if ($status !== 401) {

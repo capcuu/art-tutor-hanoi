@@ -34,7 +34,7 @@ function isStudioAgeBand(value: string | null): value is StudioAgeBand {
 }
 
 export function AppUiProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("vi");
+  const [locale, setLocaleState] = useState<Locale>("en");
   const [role, setRoleState] = useState<Role>("learner");
   const [ageBand, setAgeBandState] = useState<StudioAgeBand>("6-9");
   const [ready, setReady] = useState(false);

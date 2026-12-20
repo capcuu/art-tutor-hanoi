@@ -28,6 +28,9 @@ type Props = {
 const SESSION1_ID = "session-1";
 
 export function UploadPanel({ sessionId }: Props) {
+  if (sessionId === "session-intro") {
+    return null;
+  }
   if (sessionId === SESSION1_ID) {
     return <Session1SubmitPanel sessionId={sessionId} />;
   }

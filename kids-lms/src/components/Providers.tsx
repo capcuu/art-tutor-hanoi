@@ -7,6 +7,7 @@ import { ProgressProvider } from "@/lib/progress";
 import { StudentAuthProvider } from "@/lib/studentAuth";
 import { BookingHost } from "./BookingModal";
 import { ChatDrawerProvider } from "./ChatDrawer";
+import { IntroConsentProgressSync } from "./IntroConsentCard";
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
@@ -14,6 +15,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <ProgressProvider>
         <BookingProvider>
           <StudentAuthProvider>
+            <IntroConsentProgressSync />
             <ChatDrawerProvider>
               {children}
               <BookingHost />

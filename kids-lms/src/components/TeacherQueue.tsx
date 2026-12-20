@@ -56,6 +56,28 @@ function gradeLabel(
   return t(uiCopy.threadNotGraded);
 }
 
+function MediaConsentBadge({ student }: { student: ThreadStudent }) {
+  const { t } = useAppUi();
+  const consent = student.mediaConsent;
+  const className =
+    consent === "agree"
+      ? "bg-[var(--teal)]/15 text-[var(--teal-dark)]"
+      : consent === "disagree"
+        ? "bg-[var(--accent)]/15 text-[var(--accent-ink)]"
+        : "bg-[var(--mint)] text-[var(--muted)]";
+  const label =
+    consent === "agree"
+      ? t(uiCopy.mediaConsentAgree)
+      : consent === "disagree"
+        ? t(uiCopy.mediaConsentDisagree)
+        : t(uiCopy.mediaConsentUnset);
+  return (
+    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${className}`}>
+      {label}
+    </span>
+  );
+}
+
 const AGE_GROUP_OPTIONS: { value: ThreadAgeGroup; label: string }[] = [
   { value: "4-7", label: "4–7" },
   { value: "8-11", label: "8–11" },
@@ -214,6 +236,7 @@ function AddStudentForm({
                   {account.username}
                   {account.displayName !== account.username ? ` · ${account.displayName}` : ""}
                 </span>
+                <MediaConsentBadge student={account} />
                 <label className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)]">
                   <span className="sr-only">
                     {t(uiCopy.threadAgeGroup)} · {account.username}
@@ -355,11 +378,14 @@ function ThreadTeacherCard({
           className="space-y-3 rounded-2xl border border-[var(--line)] bg-white/70 p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-medium text-[var(--navy)]">
-              {bundle.student.username}
-              {bundle.student.displayName !== bundle.student.username
-                ? ` · ${bundle.student.displayName}`
-                : ""}
+            <h3 className="flex flex-wrap items-center gap-2 font-medium text-[var(--navy)]">
+              <span>
+                {bundle.student.username}
+                {bundle.student.displayName !== bundle.student.username
+                  ? ` · ${bundle.student.displayName}`
+                  : ""}
+              </span>
+              <MediaConsentBadge student={bundle.student} />
             </h3>
             <span
               className={

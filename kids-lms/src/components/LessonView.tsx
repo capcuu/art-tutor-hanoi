@@ -30,6 +30,7 @@ import { Session1Quiz } from "./Session1Quiz";
 import { Session2TheoryGuide } from "./Session2TheoryGuide";
 import { Session6BookingCard } from "./Session6BookingCard";
 import { StaticLink } from "./StaticLink";
+import { IntroConsentCard } from "./IntroConsentCard";
 import { TeacherGradePanel } from "./TeacherGradePanel";
 import { UploadPanel } from "./UploadPanel";
 import { WinningGallery } from "./WinningGallery";
@@ -386,9 +387,15 @@ export function LessonView({ session }: Props) {
       </section>
 
       {session.id === bookingConfig.session6LessonId ? <Session6BookingCard /> : null}
-      <UploadPanel sessionId={session.id} />
-      {usesSubmissionThread(session.id) ? null : (
-        <TeacherGradePanel sessionId={session.id} />
+      {session.id === "session-intro" ? (
+        <IntroConsentCard />
+      ) : (
+        <>
+          <UploadPanel sessionId={session.id} />
+          {usesSubmissionThread(session.id) ? null : (
+            <TeacherGradePanel sessionId={session.id} />
+          )}
+        </>
       )}
 
       <nav className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-6">

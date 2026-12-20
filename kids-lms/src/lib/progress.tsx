@@ -13,6 +13,7 @@ import { maxSessionNumber, sessions, studioSessions } from "./content";
 import type { GradeStatus, ProgressState, StoredSessionGuidance, Submission } from "./types";
 
 const STORAGE_KEY = "kids-lms-progress-v1";
+const INTRO_SESSION_ID = "session-intro";
 
 export function writeProgressState(state: ProgressState): boolean {
   try {
@@ -111,6 +112,36 @@ export function withThreadTeacherComment(
 }
 
 /**
+ * Intro is passed by artwork-usage consent, not teacher grading.
+ * Opens Session 1 immediately and never lowers unlockedThrough.
+ */
+export function withIntroPassed(prev: ProgressState): ProgressState {
+  const existing = prev.submissions[INTRO_SESSION_ID];
+  const alreadyPassed = existing?.status === "pass" && prev.unlockedThrough >= 1;
+  if (alreadyPassed) return prev;
+  const gradedAt = existing?.gradedAt ?? new Date().toISOString();
+  return {
+    unlockedThrough: Math.max(prev.unlockedThrough, 1),
+    submissions: {
+      ...prev.submissions,
+      [INTRO_SESSION_ID]: existing
+        ? {
+            ...existing,
+            status: "pass",
+            gradedAt: existing.gradedAt ?? gradedAt,
+          }
+        : {
+            sessionId: INTRO_SESSION_ID,
+            uploadedAt: gradedAt,
+            status: "pass",
+            comment: "",
+            gradedAt,
+          },
+    },
+  };
+}
+
+/**
  * UI review unlock for the kids subdomain static export.
  * Defaults ON so Intro + sessions 1–6 are clickable without a prior Pass.
  * Set NEXT_PUBLIC_UNLOCK_ALL=false (or 0) and rebuild to restore the gate.
@@ -147,6 +178,8 @@ type ProgressContextValue = {
   ) => void;
   /** Replace progress after a submission thread has already written this snapshot to localStorage. */
   commitProgressState: (next: ProgressState) => void;
+  /** Mark Intro passed and open Session 1 after artwork-usage consent. */
+  confirmIntroPassed: () => void;
   pendingCount: number;
   passedCount: number;
   studioPassedCount: number;
@@ -279,6 +312,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     setState(next);
   }, []);
 
+  const confirmIntroPassed = useCallback(() => {
+    setState((prev) => withIntroPassed(prev));
+  }, []);
+
   const gradeSubmission = useCallback(
     (
       sessionId: string,
@@ -355,6 +392,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       submitSession1Text,
       gradeSubmission,
       commitProgressState,
+      confirmIntroPassed,
       pendingCount,
       passedCount,
       studioPassedCount,
@@ -369,6 +407,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       submitSession1Text,
       gradeSubmission,
       commitProgressState,
+      confirmIntroPassed,
       pendingCount,
       passedCount,
       studioPassedCount,

@@ -29,6 +29,7 @@ type StudentAuthValue = {
   login: (username: string, password: string) => Promise<LoginResult>;
   logout: () => Promise<boolean>;
   markSignedOut: () => void;
+  replaceStudent: (student: ThreadStudent) => void;
 };
 
 const StudentAuthContext = createContext<StudentAuthValue | null>(null);
@@ -107,9 +108,13 @@ export function StudentAuthProvider({ children }: { children: ReactNode }) {
     apply(null);
   }, [apply]);
 
+  const replaceStudent = useCallback((next: ThreadStudent) => {
+    setStudent((current) => (current && current.id === next.id ? next : current));
+  }, []);
+
   const value = useMemo(
-    () => ({ status, student, unavailable, login, logout, markSignedOut }),
-    [status, student, unavailable, login, logout, markSignedOut],
+    () => ({ status, student, unavailable, login, logout, markSignedOut, replaceStudent }),
+    [status, student, unavailable, login, logout, markSignedOut, replaceStudent],
   );
 
   return <StudentAuthContext.Provider value={value}>{children}</StudentAuthContext.Provider>;
