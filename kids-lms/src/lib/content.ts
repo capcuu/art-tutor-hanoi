@@ -638,11 +638,11 @@ export const sessions: SessionContent[] = [
     isIntro: true,
     videoUrl: introVideoUrl,
     title: {
-      vi: "Cách học trên khóa này",
+      vi: "Cách học:",
       en: "How this course works",
     },
     subtitle: {
-      vi: "Giống Coursera: đọc bài → nộp → Đạt / Chưa đạt → mở buổi tiếp",
+      vi: "Đọc bài → nộp → Đạt / Chưa đạt → mở buổi tiếp",
       en: "Coursera-style: read → submit → Pass/Fail → unlock the next session",
     },
     wildPhases: [],
