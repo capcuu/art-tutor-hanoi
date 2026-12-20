@@ -71,6 +71,27 @@ export const session3DemoVideo = {
   },
 };
 
+/** Session 4 exercise demo: teacher lays the beaver picture base color (portrait 9:16). */
+export const SESSION4_DEMO_VIDEO_VI = `${CLD}/video/upload/w_720,q_auto,vc_auto/kid-contest/hai-ly-bai4-vi.mp4`;
+/** English cut of the Session 4 demo. */
+export const SESSION4_DEMO_VIDEO_EN = `${CLD}/video/upload/w_720,q_auto,vc_auto/kid-contest/hai-ly-bai4-en.mp4`;
+export const SESSION4_DEMO_POSTER_VI = `${CLD}/video/upload/so_102,w_720,q_auto,f_jpg/kid-contest/hai-ly-bai4-vi.jpg`;
+export const SESSION4_DEMO_POSTER_EN = `${CLD}/video/upload/so_102,w_720,q_auto,f_jpg/kid-contest/hai-ly-bai4-en.jpg`;
+export const session4DemoVideo = {
+  url: {
+    vi: SESSION4_DEMO_VIDEO_VI,
+    en: SESSION4_DEMO_VIDEO_EN,
+  },
+  poster: {
+    vi: SESSION4_DEMO_POSTER_VI,
+    en: SESSION4_DEMO_POSTER_EN,
+  },
+  label: {
+    vi: "Video mẫu (Buổi 4): Cô giáo lên màu cơ bản hai chú hải ly",
+    en: "Demo video (Session 4): Laying the base color on the beaver picture",
+  },
+};
+
 const artworkCdn: Record<string, string> = {
   "2026/04/1st-place-1728.Dylan-Zhang.jpeg":
     `${CLD}/image/upload/v1797148445/kid-contest/1st-place-1728-dylan-zhang.jpg`,

@@ -6,6 +6,7 @@ import {
   session2SampleUrls,
   session3DemoVideo,
   session3SampleUrls,
+  session4DemoVideo,
   session4SampleUrls,
 } from "./media";
 
@@ -843,6 +844,7 @@ export const sessions: SessionContent[] = [
       vi: "Lên màu cơ bản cho bài chính Ecosystem Engineers. Chỉ tổng thể, chưa chi tiết.",
       en: "Apply base color to the Ecosystem Engineers final piece. Overall only, no detail.",
     },
+    demoVideo: session4DemoVideo,
     difficulty: {
       vi: "Ít màu, hình vẫn rõ từ xa. Phân được màu loài và màu chỗ nó sửa. Có quan hệ sáng–tối tổng thể; nền không tranh với ý chính.",
       en: "Few colors, and the shapes still read from afar. Species color is distinct from the place it is shaping. An overall light–dark relationship; the background does not fight the idea.",
