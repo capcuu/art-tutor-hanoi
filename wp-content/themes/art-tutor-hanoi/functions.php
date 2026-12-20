@@ -49,6 +49,7 @@ require_once ATH_THEME_DIR . '/inc/kids-contest-prep.php';
 require_once ATH_THEME_DIR . '/inc/links-page.php';
 require_once ATH_THEME_DIR . '/inc/gutenberg-migration.php';
 require_once ATH_THEME_DIR . '/inc/posts.php';
+require_once ATH_THEME_DIR . '/inc/student-artwork-marks.php';
 require_once ATH_THEME_DIR . '/inc/student-page-password.php';
 require_once ATH_THEME_DIR . '/inc/learner-comment-upload.php';
 require_once ATH_THEME_DIR . '/inc/assets.php';

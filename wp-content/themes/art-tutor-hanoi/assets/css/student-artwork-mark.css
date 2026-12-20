@@ -1,0 +1,117 @@
+/* Admin CRM / calendar / password controls: see student-header-ui.css */
+
+.student-artwork-page__body .ath-artwork-mark {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.student-artwork-page__body .ath-artwork-mark__label {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 2px 0 0;
+  cursor: pointer;
+}
+
+.student-artwork-page__body .ath-artwork-mark__input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--teal, #3db8b0);
+  cursor: pointer;
+}
+
+.student-artwork-page__body .ath-artwork-mark > figure {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.student-artwork-page__body .ath-artwork-mark.is-marked img {
+  box-shadow: 0 0 0 2px var(--teal, #3db8b0);
+}
+
+.student-artwork-page__body .ath-student-tabs {
+  margin: 8px 0 32px;
+}
+
+.student-artwork-page__body .ath-student-tabs__bar {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--section-divider, #e0e0e0);
+  margin: 0 0 20px;
+}
+
+.student-artwork-page__body .ath-student-tabs__tab {
+  appearance: none;
+  margin: 0;
+  padding: 10px 16px;
+  background: transparent;
+  color: var(--navy, #1a3a5c);
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.student-artwork-page__body .ath-student-tabs__tab.is-active {
+  color: var(--teal, #3db8b0);
+  border-bottom-color: var(--teal, #3db8b0);
+}
+
+.student-artwork-page__body .ath-student-tabs__panels {
+  position: relative;
+}
+
+.student-artwork-page__body .ath-student-tabs__panel[hidden] {
+  display: block;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.student-artwork-page__body .ath-student-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.student-artwork-page__body .ath-student-gallery__empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-muted, #6b7280);
+  font-size: 15px;
+}
+
+.student-artwork-page__body .ath-student-gallery__item {
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #f3f0e8;
+}
+
+.student-artwork-page__body .ath-student-gallery__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+@media (max-width: 768px) {
+  .student-artwork-page__body .ath-student-gallery__item:nth-child(n + 11) {
+    display: none;
+  }
+}
