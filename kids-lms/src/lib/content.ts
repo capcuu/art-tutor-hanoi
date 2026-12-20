@@ -54,8 +54,8 @@ export const courseMeta = {
     contest: "https://davidshepherd.org/wildlife-art/competitions/global-canvas/",
   },
   wildAtArtNote: {
-    vi: "Cảm hứng Wild At Art: Nghiên cứu → Sáng tạo → Chiêm nghiệm → Nộp bài — gắn nhẹ vào từng buổi.",
-    en: "Wild At Art cue: Research → Create → Reflect → Submit — lightly mapped into each session.",
+    vi: "Lộ trình 4 bước: Nghiên cứu → Ký họa → Hoàn thiện → Nộp bài — gắn nhẹ vào từng buổi.",
+    en: "Four-step flow: Research → Sketch → Refine → Submit — woven lightly across the sessions.",
   } satisfies LocalizedString,
 };
 
@@ -70,8 +70,8 @@ export const uiCopy = {
   deadlineLabel: { vi: "Hạn nộp", en: "Deadline" },
   agesLabel: { vi: "Độ tuổi", en: "Ages" },
   wildPhasesLine: {
-    vi: "Nghiên cứu → Sáng tạo → Chiêm nghiệm → Nộp bài",
-    en: "Research → Create → Reflect → Submit",
+    vi: "Nghiên cứu → Ký họa → Hoàn thiện → Nộp bài",
+    en: "Research → Sketch → Refine → Submit",
   },
   openAction: { vi: "Mở", en: "Open" },
   termsLink: { vi: "Điều khoản cuộc thi", en: "Terms" },
@@ -221,7 +221,6 @@ export const uiCopy = {
   nextSession: { vi: "Buổi tiếp theo", en: "Next session" },
   prevSession: { vi: "Buổi trước", en: "Previous session" },
   checklist: { vi: "Danh sách kiểm tra khi nộp thi", en: "Contest checklist" },
-  wildCue: { vi: "Wild At Art", en: "Wild At Art" },
   sampleData: {
     vi: "Global Canvas 2027 · Loài kỹ sư hệ sinh thái",
     en: "Global Canvas 2027 · Ecosystem Engineers",
@@ -239,8 +238,8 @@ export const uiCopy = {
   },
   phases: {
     research: { vi: "Nghiên cứu", en: "Research" },
-    create: { vi: "Sáng tạo", en: "Create" },
-    reflect: { vi: "Chiêm nghiệm", en: "Reflect" },
+    create: { vi: "Ký họa", en: "Sketch" },
+    reflect: { vi: "Hoàn thiện", en: "Refine" },
     submit: { vi: "Nộp bài", en: "Submit" },
   },
   statusLabels: {
@@ -748,7 +747,7 @@ export const sessions: SessionContent[] = [
       vi: "Nghiên cứu hình loài kỹ sư trước khi vào bố cục",
       en: "Study the engineer’s form before composition",
     },
-    wildPhases: ["research"],
+    wildPhases: ["create"],
     note: {
       vi: "Chủ thể là loài kỹ sư hệ sinh thái. Nội dung là hành động xây, sửa hoặc giữ môi trường.",
       en: "Subject = engineer species. Content = the building / shaping / sustaining action.",
@@ -833,10 +832,10 @@ export const sessions: SessionContent[] = [
       en: "Base color",
     },
     subtitle: {
-      vi: "Tổng thể từ từ — chưa chi tiết",
+      vi: "Tô màu tổng thể - chưa vẽ chi tiết",
       en: "Overall color first — no detail yet",
     },
-    wildPhases: ["create"],
+    wildPhases: ["reflect"],
     theory: [
       {
         vi: "Lên màu cơ bản trên bản nét buổi 3. Phân màu lớn: loài / công trình / nền. Quan hệ sáng–tối tổng thể trước.",
@@ -874,7 +873,7 @@ export const sessions: SessionContent[] = [
       vi: "Chi tiết phục vụ ý — không trang trí kín trang",
       en: "Detail serves the idea — don’t decorate the whole page",
     },
-    wildPhases: ["create"],
+    wildPhases: ["reflect"],
     theory: [
       {
         vi: "Lên màu chi tiết trên tổng thể buổi 4. Ưu tiên chỗ tiếp xúc giữa loài và môi trường / công trình.",
@@ -938,7 +937,7 @@ export const sessions: SessionContent[] = [
       vi: "Buổi ngắn — không mở ý mới",
       en: "Short session — no new ideas",
     },
-    wildPhases: ["reflect", "submit"],
+    wildPhases: ["submit"],
     note: {
       vi: "Hoàn thiện bài → giáo viên chấm và góp ý → sửa và duyệt cuối → phụ huynh nộp form cá nhân (hạn 23:59 16/2/2027 giờ Anh / 06:59 17/2/2027 giờ VN).",
       en: "Finish the piece → teacher grades and gives notes → revise and final approve → parent submits the individual form (deadline 23:59 16 Feb 2027 UK / 06:59 17 Feb 2027 VN).",

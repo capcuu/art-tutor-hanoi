@@ -106,7 +106,7 @@ export function LessonView({ session }: Props) {
                 key={phase}
                 className="rounded-full bg-[var(--mint)] px-3 py-1 text-xs font-semibold uppercase tracking-wide text-[var(--teal-dark)]"
               >
-                {t(uiCopy.wildCue)} · {t(uiCopy.phases[phase])}
+                {t(uiCopy.phases[phase])}
               </span>
             ))
           )}

@@ -6,7 +6,7 @@ Standalone Next.js bilingual LMS for Art Tutor Hanoi Kids contest prep.
 - 6 sessions with Pass gate (localStorage demo, no auth)
 - Learner upload + teacher Pass/Fail + comment
 - VI/EN toggle · Learner/Teacher role switch
-- Wild At Art cues: Research → Create → Reflect → Submit
+- Four-step flow: Research → Sketch → Refine → Submit
 
 ```bash
 npm install
