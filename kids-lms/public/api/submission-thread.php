@@ -26,8 +26,9 @@ const KTH_NAME_VI = 'Học sinh mẫu';
 const KTH_NAME_EN = 'Sample student';
 const KTH_THREAD_COOKIE = 'kids_lms_thread';
 const KTH_SESSION_TTL = 86400 * 30;
-const KTH_IMAGE_MAX = 9437184; // ~9MB data URL
-const KTH_BODY_MAX = 12582912; // one image, or a browser cache import
+const KTH_IMAGE_MAX = 9437184; // ~9MB data URL (a 6MB file after base64)
+const KTH_IMAGES_MAX = 8;
+const KTH_BODY_MAX = 67108864; // ~64MB: several images, or a browser cache import
 const KTH_TEST_POST_A = '5d9072e0-cc4f-446c-939c-4794b3e9895a';
 const KTH_TEST_POST_B = 'c32876d0-6afe-4fae-a73a-f2cd2308c000';
 const KTH_TEST_GRADE_AT = '2026-12-16T05:43:57+00:00';
@@ -164,7 +165,9 @@ function kth_schema(PDO $pdo): void
             text TEXT NOT NULL,
             created_at TEXT NOT NULL,
             teacher_comment TEXT,
-            teacher_comment_at TEXT
+            teacher_comment_at TEXT,
+            images_json TEXT,
+            teacher_images_json TEXT
         )'
     );
     $pdo->exec(
@@ -204,6 +207,7 @@ function kth_schema(PDO $pdo): void
     );
     kth_ensure_age_group_column($pdo);
     kth_ensure_media_consent_columns($pdo);
+    kth_ensure_thread_image_columns($pdo);
     $pdo->exec(
         'CREATE TABLE IF NOT EXISTS thread_sessions (
             token_hash TEXT PRIMARY KEY,
@@ -249,6 +253,25 @@ function kth_ensure_media_consent_columns(PDO $pdo): void
     }
     if (!isset($names['media_consent_at'])) {
         $pdo->exec('ALTER TABLE thread_accounts ADD COLUMN media_consent_at TEXT');
+    }
+}
+
+/** Add JSON image columns on databases created before them. Never drops rows. */
+function kth_ensure_thread_image_columns(PDO $pdo): void
+{
+    $info = $pdo->query('PRAGMA table_info(thread_posts)');
+    $rows = $info === false ? [] : $info->fetchAll();
+    $names = [];
+    foreach ($rows as $row) {
+        if (is_array($row) && isset($row['name']) && is_string($row['name'])) {
+            $names[$row['name']] = true;
+        }
+    }
+    if (!isset($names['images_json'])) {
+        $pdo->exec('ALTER TABLE thread_posts ADD COLUMN images_json TEXT');
+    }
+    if (!isset($names['teacher_images_json'])) {
+        $pdo->exec('ALTER TABLE thread_posts ADD COLUMN teacher_images_json TEXT');
     }
 }
 
@@ -697,6 +720,93 @@ function kth_image(mixed $value): ?string
 }
 
 /**
+ * Parse one image item: a data URL string, or {dataUrl, fileName}.
+ *
+ * @return array{dataUrl: string, fileName: string}|null
+ */
+function kth_parse_image_item(mixed $item): ?array
+{
+    if (is_string($item)) {
+        $dataUrl = kth_image($item);
+        if ($dataUrl === null) {
+            return null;
+        }
+        return ['dataUrl' => $dataUrl, 'fileName' => ''];
+    }
+    if (!is_array($item)) {
+        return null;
+    }
+    $dataUrl = kth_image($item['dataUrl'] ?? $item['imageDataUrl'] ?? null);
+    if ($dataUrl === null) {
+        return null;
+    }
+    if (array_key_exists('fileName', $item) && $item['fileName'] !== null && !is_string($item['fileName'])) {
+        return null;
+    }
+    return [
+        'dataUrl' => $dataUrl,
+        'fileName' => kth_clip($item['fileName'] ?? '', 180),
+    ];
+}
+
+/**
+ * @return list<array{dataUrl: string, fileName: string}>|null
+ */
+function kth_parse_image_list(mixed $value, bool $allowEmpty): ?array
+{
+    if (!is_array($value)) {
+        return null;
+    }
+    $count = count($value);
+    if ($count > KTH_IMAGES_MAX || ($count < 1 && !$allowEmpty)) {
+        return null;
+    }
+    $out = [];
+    foreach ($value as $item) {
+        $parsed = kth_parse_image_item($item);
+        if ($parsed === null) {
+            return null;
+        }
+        $out[] = $parsed;
+    }
+    return $out;
+}
+
+function kth_encode_images(array $images): string
+{
+    $json = json_encode(array_values($images), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    return is_string($json) ? $json : '[]';
+}
+
+/**
+ * @return list<array{dataUrl: string, fileName: string}>
+ */
+function kth_decode_images(mixed $json, string $fallbackData, string $fallbackName): array
+{
+    if (is_string($json) && $json !== '') {
+        $parsed = json_decode($json, true);
+        $images = kth_parse_image_list($parsed, false);
+        if ($images !== null) {
+            return $images;
+        }
+    }
+    return [['dataUrl' => $fallbackData, 'fileName' => $fallbackName]];
+}
+
+/**
+ * @return list<array{dataUrl: string, fileName: string}>
+ */
+function kth_decode_teacher_images(mixed $json): array
+{
+    if (!is_string($json) || $json === '') {
+        return [];
+    }
+    $parsed = json_decode($json, true);
+    $images = kth_parse_image_list($parsed, true);
+    return $images ?? [];
+}
+
+/**
  * @return array{
  *   id: string,
  *   image: string,
@@ -704,7 +814,8 @@ function kth_image(mixed $value): ?string
  *   text: string,
  *   createdAt: string,
  *   comment: ?string,
- *   commentAt: ?string
+ *   commentAt: ?string,
+ *   images: list<array{dataUrl: string, fileName: string}>
  * }|null
  */
 function kth_parse_post(mixed $post, bool $withComment): ?array
@@ -713,8 +824,7 @@ function kth_parse_post(mixed $post, bool $withComment): ?array
         return null;
     }
     $id = kth_id($post['id'] ?? null);
-    $image = kth_image($post['imageDataUrl'] ?? null);
-    if ($id === null || $image === null) {
+    if ($id === null) {
         return null;
     }
     if (array_key_exists('text', $post) && $post['text'] !== null && !is_string($post['text'])) {
@@ -722,6 +832,27 @@ function kth_parse_post(mixed $post, bool $withComment): ?array
     }
     if (array_key_exists('fileName', $post) && $post['fileName'] !== null && !is_string($post['fileName'])) {
         return null;
+    }
+    $images = null;
+    if (array_key_exists('images', $post) && $post['images'] !== null) {
+        $images = kth_parse_image_list($post['images'], false);
+        if ($images === null) {
+            return null;
+        }
+    }
+    $image = kth_image($post['imageDataUrl'] ?? null);
+    if ($image === null && is_array($images) && isset($images[0])) {
+        $image = $images[0]['dataUrl'];
+    }
+    if ($image === null) {
+        return null;
+    }
+    $fileName = kth_clip($post['fileName'] ?? '', 180);
+    if ($fileName === '' && is_array($images) && isset($images[0]) && $images[0]['fileName'] !== '') {
+        $fileName = $images[0]['fileName'];
+    }
+    if ($images === null) {
+        $images = [['dataUrl' => $image, 'fileName' => $fileName]];
     }
     $comment = null;
     $commentAt = null;
@@ -735,24 +866,26 @@ function kth_parse_post(mixed $post, bool $withComment): ?array
     return [
         'id' => $id,
         'image' => $image,
-        'fileName' => kth_clip($post['fileName'] ?? '', 180),
+        'fileName' => $fileName,
         'text' => kth_clip($post['text'] ?? '', 500),
         'createdAt' => kth_time($post['createdAt'] ?? null),
         'comment' => $comment,
         'commentAt' => $commentAt,
+        'images' => $images,
     ];
 }
 
-/** @param array{id: string, image: string, fileName: string, text: string, createdAt: string, comment: ?string, commentAt: ?string} $fields */
+/** @param array{id: string, image: string, fileName: string, text: string, createdAt: string, comment: ?string, commentAt: ?string, images?: list<array{dataUrl: string, fileName: string}>} $fields */
 function kth_insert_post(PDO $pdo, string $sessionId, string $studentId, array $fields): void
 {
     if (kth_blocked_post($fields['id'])) {
         return;
     }
+    $images = $fields['images'] ?? [['dataUrl' => $fields['image'], 'fileName' => $fields['fileName']]];
     $stmt = $pdo->prepare(
         'INSERT OR IGNORE INTO thread_posts (
-            id, student_id, session_id, image_data, file_name, text, created_at, teacher_comment, teacher_comment_at
-         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            id, student_id, session_id, image_data, file_name, text, created_at, teacher_comment, teacher_comment_at, images_json
+         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
     );
     $stmt->execute([
         $fields['id'],
@@ -764,6 +897,7 @@ function kth_insert_post(PDO $pdo, string $sessionId, string $studentId, array $
         $fields['createdAt'],
         $fields['comment'],
         $fields['commentAt'],
+        kth_encode_images($images),
     ]);
 }
 
@@ -789,27 +923,81 @@ function kth_latest_id(PDO $pdo, string $sessionId, string $studentId): ?string
     return is_string($id) ? $id : null;
 }
 
-function kth_save_comment(PDO $pdo, string $sessionId, string $studentId, string $postId, string $comment): bool
-{
+/**
+ * @param list<array{dataUrl: string, fileName: string}>|null $teacherImages
+ *        null keeps existing teacher images. A list replaces them.
+ */
+function kth_save_comment(
+    PDO $pdo,
+    string $sessionId,
+    string $studentId,
+    string $postId,
+    string $comment,
+    ?array $teacherImages = null
+): bool {
     if (!kth_post_exists($pdo, $sessionId, $studentId, $postId)) {
         return false;
     }
+    $now = gmdate('c');
+    if ($comment !== '') {
+        if ($teacherImages === null) {
+            $stmt = $pdo->prepare(
+                'UPDATE thread_posts
+                 SET teacher_comment = ?, teacher_comment_at = ?
+                 WHERE id = ? AND student_id = ? AND session_id = ?'
+            );
+            $stmt->execute([$comment, $now, $postId, $studentId, $sessionId]);
+        } else {
+            $stmt = $pdo->prepare(
+                'UPDATE thread_posts
+                 SET teacher_comment = ?, teacher_comment_at = ?, teacher_images_json = ?
+                 WHERE id = ? AND student_id = ? AND session_id = ?'
+            );
+            $stmt->execute([$comment, $now, kth_encode_images($teacherImages), $postId, $studentId, $sessionId]);
+        }
+        return true;
+    }
+    if ($teacherImages === null) {
+        return true;
+    }
     $stmt = $pdo->prepare(
         'UPDATE thread_posts
-         SET teacher_comment = ?, teacher_comment_at = ?
+         SET teacher_comment_at = ?, teacher_images_json = ?
          WHERE id = ? AND student_id = ? AND session_id = ?'
     );
-    $stmt->execute([$comment, gmdate('c'), $postId, $studentId, $sessionId]);
+    $stmt->execute([$now, kth_encode_images($teacherImages), $postId, $studentId, $sessionId]);
     return true;
 }
 
+/**
+ * Optional teacherImages on comment/grade.
+ *
+ * @param array<string, mixed> $body
+ * @return array{0: bool, 1: list<array{dataUrl: string, fileName: string}>|null}
+ */
+function kth_request_teacher_images(array $body): array
+{
+    if (!array_key_exists('teacherImages', $body) || $body['teacherImages'] === null) {
+        return [true, null];
+    }
+    $images = kth_parse_image_list($body['teacherImages'], true);
+    if ($images === null) {
+        return [false, null];
+    }
+    return [true, $images];
+}
+
+/**
+ * @param list<array{dataUrl: string, fileName: string}>|null $teacherImages
+ */
 function kth_apply_grade(
     PDO $pdo,
     string $sessionId,
     string $studentId,
     string $status,
     string $comment,
-    ?string $postId
+    ?string $postId,
+    ?array $teacherImages = null
 ): void {
     $pdo->beginTransaction();
     try {
@@ -822,13 +1010,21 @@ function kth_apply_grade(
         );
         $stmt->execute([$studentId, $sessionId, $status, gmdate('c')]);
         $comment = trim($comment);
-        if ($comment !== '') {
+        $hasImages = is_array($teacherImages) && count($teacherImages) > 0;
+        if ($comment !== '' || $hasImages) {
             $target = $postId;
             if ($target === null || !kth_post_exists($pdo, $sessionId, $studentId, $target)) {
                 $target = kth_latest_id($pdo, $sessionId, $studentId);
             }
             if ($target !== null) {
-                kth_save_comment($pdo, $sessionId, $studentId, $target, $comment);
+                kth_save_comment(
+                    $pdo,
+                    $sessionId,
+                    $studentId,
+                    $target,
+                    $comment,
+                    $hasImages ? $teacherImages : null
+                );
             }
         }
         $pdo->commit();
@@ -864,7 +1060,7 @@ function kth_mark_intro_pass(PDO $pdo, string $studentId): void
 function kth_thread_for_student(PDO $pdo, string $sessionId, string $studentId): array
 {
     $stmt = $pdo->prepare(
-        'SELECT id, image_data, file_name, text, created_at, teacher_comment, teacher_comment_at
+        'SELECT id, image_data, file_name, text, created_at, teacher_comment, teacher_comment_at, images_json, teacher_images_json
          FROM thread_posts
          WHERE student_id = ? AND session_id = ?
          ORDER BY created_at ASC, id ASC'
@@ -875,17 +1071,28 @@ function kth_thread_for_student(PDO $pdo, string $sessionId, string $studentId):
         if (!is_array($row)) {
             continue;
         }
+        $imageDataUrl = (string) $row['image_data'];
+        $fileName = (string) $row['file_name'];
+        $images = kth_decode_images($row['images_json'] ?? null, $imageDataUrl, $fileName);
+        $teacherImages = kth_decode_teacher_images($row['teacher_images_json'] ?? null);
         $post = [
             'id' => (string) $row['id'],
-            'imageDataUrl' => (string) $row['image_data'],
-            'fileName' => (string) $row['file_name'],
+            'imageDataUrl' => $imageDataUrl,
+            'fileName' => $fileName,
             'text' => (string) $row['text'],
             'createdAt' => (string) $row['created_at'],
+            'images' => $images,
         ];
         $comment = $row['teacher_comment'];
+        $commentAt = is_string($row['teacher_comment_at']) ? $row['teacher_comment_at'] : '';
         if (is_string($comment) && $comment !== '') {
             $post['teacherComment'] = $comment;
-            $post['teacherCommentAt'] = is_string($row['teacher_comment_at']) ? $row['teacher_comment_at'] : '';
+            $post['teacherCommentAt'] = $commentAt;
+        } elseif ($teacherImages !== [] && $commentAt !== '') {
+            $post['teacherCommentAt'] = $commentAt;
+        }
+        if ($teacherImages !== []) {
+            $post['teacherImages'] = $teacherImages;
         }
         $posts[] = $post;
     }
@@ -1178,14 +1385,24 @@ function kth_dispatch_post(PDO $pdo, array $body): array
             if ($postId === null) {
                 return kth_result(400, ['error' => 'post']);
             }
-            if (!isset($body['comment']) || !is_string($body['comment'])) {
+            [$imagesOk, $teacherImages] = kth_request_teacher_images($body);
+            if (!$imagesOk) {
+                return kth_result(400, ['error' => 'image']);
+            }
+            $hasImages = is_array($teacherImages) && count($teacherImages) > 0;
+            $comment = '';
+            if (array_key_exists('comment', $body) && $body['comment'] !== null) {
+                if (!is_string($body['comment'])) {
+                    return kth_result(400, ['error' => 'comment']);
+                }
+                $comment = kth_clip($body['comment'], 2000);
+            } elseif (!$hasImages) {
                 return kth_result(400, ['error' => 'comment']);
             }
-            $comment = kth_clip($body['comment'], 2000);
-            if ($comment === '') {
+            if ($comment === '' && !$hasImages) {
                 return kth_result(400, ['error' => 'comment']);
             }
-            if (!kth_save_comment($pdo, $sessionId, $account['id'], $postId, $comment)) {
+            if (!kth_save_comment($pdo, $sessionId, $account['id'], $postId, $comment, $hasImages ? $teacherImages : null)) {
                 return kth_result(404, ['error' => 'post']);
             }
             return kth_result(200, kth_load($pdo, $sessionId, $account));
@@ -1208,7 +1425,11 @@ function kth_dispatch_post(PDO $pdo, array $body): array
                 return kth_result(400, ['error' => 'post']);
             }
         }
-        kth_apply_grade($pdo, $sessionId, $account['id'], $status, $comment, $postId);
+        [$imagesOk, $teacherImages] = kth_request_teacher_images($body);
+        if (!$imagesOk) {
+            return kth_result(400, ['error' => 'image']);
+        }
+        kth_apply_grade($pdo, $sessionId, $account['id'], $status, $comment, $postId, $teacherImages);
         return kth_result(200, kth_load($pdo, $sessionId, $account));
     }
     return kth_result(400, ['error' => 'action']);
@@ -1220,6 +1441,7 @@ function kth_handle(): void
         kth_json(403, ['error' => 'origin']);
         return;
     }
+    @ini_set('memory_limit', '256M');
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     try {
         $pdo = kth_db();
@@ -1831,6 +2053,257 @@ function kth_self_test(): int
         }
         if (($payload['posts'][0]['teacherComment'] ?? '') !== 'Tốt') {
             return kth_fail('teacher comment');
+        }
+        $keepReal = null;
+        foreach ($payload['posts'] as $post) {
+            if (is_array($post) && ($post['id'] ?? '') === 'keep-real') {
+                $keepReal = $post;
+            }
+        }
+        if (!is_array($keepReal) || ($keepReal['imageDataUrl'] ?? '') !== $image) {
+            return kth_fail('legacy imageDataUrl');
+        }
+        if (!is_array($keepReal['images'] ?? null) || count($keepReal['images']) !== 1
+            || ($keepReal['images'][0]['dataUrl'] ?? '') !== $image
+            || ($keepReal['images'][0]['fileName'] ?? '') !== 'real.png'
+        ) {
+            return kth_fail('legacy images');
+        }
+        $imageB = 'data:image/jpeg;base64,/9j/4AAQ';
+        $imageC = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB';
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'add',
+            'sessionId' => 'session-5',
+            'post' => [
+                'id' => 'multi-1',
+                'images' => [
+                    ['dataUrl' => $image, 'fileName' => 'one.png'],
+                    ['dataUrl' => $imageB, 'fileName' => 'two.jpg'],
+                    $imageC,
+                ],
+                'text' => 'multi',
+                'createdAt' => '2026-12-20T00:00:00+00:00',
+            ],
+        ]);
+        if ($status !== 200 || !is_array($payload['posts'] ?? null)) {
+            return kth_fail('multi add');
+        }
+        $multi = null;
+        foreach ($payload['posts'] as $post) {
+            if (is_array($post) && ($post['id'] ?? '') === 'multi-1') {
+                $multi = $post;
+            }
+        }
+        if (!is_array($multi) || ($multi['imageDataUrl'] ?? '') !== $image || ($multi['fileName'] ?? '') !== 'one.png') {
+            return kth_fail('multi first image');
+        }
+        if (!is_array($multi['images'] ?? null) || count($multi['images']) !== 3
+            || ($multi['images'][1]['dataUrl'] ?? '') !== $imageB
+            || ($multi['images'][1]['fileName'] ?? '') !== 'two.jpg'
+            || ($multi['images'][2]['dataUrl'] ?? '') !== $imageC
+        ) {
+            return kth_fail('multi images');
+        }
+        $tooMany = [];
+        for ($i = 0; $i < 9; $i++) {
+            $tooMany[] = ['dataUrl' => $image, 'fileName' => 'x.png'];
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'add',
+            'sessionId' => 'session-5',
+            'post' => [
+                'id' => 'multi-too-many',
+                'images' => $tooMany,
+                'text' => 'nope',
+                'createdAt' => '2026-12-20T00:01:00+00:00',
+            ],
+        ]);
+        if ($status !== 400 || ($payload['error'] ?? '') !== 'image') {
+            return kth_fail('multi max');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'import',
+            'sessionId' => 'session-5',
+            'posts' => [[
+                'id' => 'multi-import',
+                'imageDataUrl' => $imageB,
+                'fileName' => 'imp.jpg',
+                'images' => [
+                    ['dataUrl' => $imageB, 'fileName' => 'imp.jpg'],
+                    ['dataUrl' => $image, 'fileName' => 'imp2.png'],
+                ],
+                'text' => 'imported multi',
+                'createdAt' => '2026-12-20T00:02:00+00:00',
+            ]],
+        ]);
+        if ($status !== 200) {
+            return kth_fail('multi import');
+        }
+        $importedMulti = null;
+        foreach ($payload['posts'] as $post) {
+            if (is_array($post) && ($post['id'] ?? '') === 'multi-import') {
+                $importedMulti = $post;
+            }
+        }
+        if (!is_array($importedMulti) || ($importedMulti['imageDataUrl'] ?? '') !== $imageB
+            || count($importedMulti['images'] ?? []) !== 2
+        ) {
+            return kth_fail('multi import images');
+        }
+        $legacy = $pdo->prepare(
+            'INSERT INTO thread_posts (
+                id, student_id, session_id, image_data, file_name, text, created_at, teacher_comment, teacher_comment_at
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL)'
+        );
+        $legacy->execute([
+            'legacy-row',
+            $testId,
+            'session-5',
+            $image,
+            'legacy.png',
+            'legacy work',
+            '2026-12-19T00:00:00+00:00',
+        ]);
+        [$status, $payload] = kth_dispatch($pdo, 'GET', ['sessionId' => 'session-5'], null);
+        $legacyPost = null;
+        if ($status === 200 && is_array($payload['posts'] ?? null)) {
+            foreach ($payload['posts'] as $post) {
+                if (is_array($post) && ($post['id'] ?? '') === 'legacy-row') {
+                    $legacyPost = $post;
+                }
+            }
+        }
+        if (!is_array($legacyPost) || ($legacyPost['imageDataUrl'] ?? '') !== $image
+            || ($legacyPost['fileName'] ?? '') !== 'legacy.png'
+            || !is_array($legacyPost['images'] ?? null) || count($legacyPost['images']) !== 1
+            || ($legacyPost['images'][0]['dataUrl'] ?? '') !== $image
+            || ($legacyPost['images'][0]['fileName'] ?? '') !== 'legacy.png'
+        ) {
+            return kth_fail('legacy row');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'comment',
+            'role' => 'teacher',
+            'sessionId' => 'session-5',
+            'studentId' => $testId,
+            'postId' => 'multi-1',
+            'comment' => 'Sửa nét',
+            'teacherImages' => [
+                ['dataUrl' => $imageB, 'fileName' => 'fix.jpg'],
+                ['dataUrl' => $imageC, 'fileName' => 'note.png'],
+            ],
+        ]);
+        if ($status !== 200) {
+            return kth_fail('comment images');
+        }
+        $commented = null;
+        foreach ($payload['posts'] as $post) {
+            if (is_array($post) && ($post['id'] ?? '') === 'multi-1') {
+                $commented = $post;
+            }
+        }
+        if (!is_array($commented) || ($commented['teacherComment'] ?? '') !== 'Sửa nét'
+            || !is_array($commented['teacherImages'] ?? null) || count($commented['teacherImages']) !== 2
+            || ($commented['teacherImages'][0]['fileName'] ?? '') !== 'fix.jpg'
+        ) {
+            return kth_fail('comment images saved');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'comment',
+            'role' => 'teacher',
+            'sessionId' => 'session-5',
+            'studentId' => $testId,
+            'postId' => 'multi-1',
+            'comment' => 'Giữ ảnh',
+        ]);
+        $keptImages = null;
+        if ($status === 200 && is_array($payload['posts'] ?? null)) {
+            foreach ($payload['posts'] as $post) {
+                if (is_array($post) && ($post['id'] ?? '') === 'multi-1') {
+                    $keptImages = $post;
+                }
+            }
+        }
+        if (!is_array($keptImages) || ($keptImages['teacherComment'] ?? '') !== 'Giữ ảnh'
+            || count($keptImages['teacherImages'] ?? []) !== 2
+        ) {
+            return kth_fail('comment keeps images');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'comment',
+            'role' => 'teacher',
+            'sessionId' => 'session-5',
+            'studentId' => $testId,
+            'postId' => 'legacy-row',
+            'comment' => '',
+            'teacherImages' => [
+                ['dataUrl' => $image, 'fileName' => 'only.png'],
+            ],
+        ]);
+        $imagesOnly = null;
+        if ($status === 200 && is_array($payload['posts'] ?? null)) {
+            foreach ($payload['posts'] as $post) {
+                if (is_array($post) && ($post['id'] ?? '') === 'legacy-row') {
+                    $imagesOnly = $post;
+                }
+            }
+        }
+        if (!is_array($imagesOnly) || isset($imagesOnly['teacherComment'])
+            || count($imagesOnly['teacherImages'] ?? []) !== 1
+            || ($imagesOnly['teacherImages'][0]['fileName'] ?? '') !== 'only.png'
+        ) {
+            return kth_fail('comment images only');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'grade',
+            'role' => 'teacher',
+            'sessionId' => 'session-5',
+            'studentId' => $testId,
+            'status' => 'fail',
+            'comment' => '',
+            'postId' => 'multi-import',
+            'teacherImages' => [
+                ['dataUrl' => $imageB, 'fileName' => 'grade.jpg'],
+            ],
+        ]);
+        $gradedImages = null;
+        if ($status === 200 && ($payload['grade']['status'] ?? '') === 'fail' && is_array($payload['posts'] ?? null)) {
+            foreach ($payload['posts'] as $post) {
+                if (is_array($post) && ($post['id'] ?? '') === 'multi-import') {
+                    $gradedImages = $post;
+                }
+            }
+        }
+        if (!is_array($gradedImages) || count($gradedImages['teacherImages'] ?? []) !== 1
+            || ($gradedImages['teacherImages'][0]['fileName'] ?? '') !== 'grade.jpg'
+        ) {
+            return kth_fail('grade images only');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'grade',
+            'role' => 'teacher',
+            'sessionId' => 'session-5',
+            'studentId' => $testId,
+            'status' => 'pass',
+            'comment' => 'Đạt',
+            'postId' => 'multi-1',
+            'teacherImages' => [
+                ['dataUrl' => $image, 'fileName' => 'pass.png'],
+            ],
+        ]);
+        $gradedPass = null;
+        if ($status === 200 && ($payload['grade']['status'] ?? '') === 'pass' && is_array($payload['posts'] ?? null)) {
+            foreach ($payload['posts'] as $post) {
+                if (is_array($post) && ($post['id'] ?? '') === 'multi-1') {
+                    $gradedPass = $post;
+                }
+            }
+        }
+        if (!is_array($gradedPass) || ($gradedPass['teacherComment'] ?? '') !== 'Đạt'
+            || count($gradedPass['teacherImages'] ?? []) !== 1
+            || ($gradedPass['teacherImages'][0]['fileName'] ?? '') !== 'pass.png'
+        ) {
+            return kth_fail('grade with images');
         }
         [$status] = kth_dispatch($pdo, 'POST', [], ['action' => 'logout']);
         if ($status !== 200 || isset($_COOKIE[KTH_THREAD_COOKIE])) {

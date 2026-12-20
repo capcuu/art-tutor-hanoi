@@ -3,6 +3,8 @@ import {
   normalizeThreadPost,
   orderThreadPosts,
   postsToImport,
+  threadPostImages,
+  type ThreadImage,
   type ThreadPost,
 } from "@/lib/submissionThread";
 import type { StudioAgeBand } from "@/lib/gallery";
@@ -65,7 +67,7 @@ export function threadPasswordOk(password: string): boolean {
 
 const ENDPOINT = "/api/submission-thread.php";
 const READ_TIMEOUT_MS = 10000;
-const WRITE_TIMEOUT_MS = 20000;
+const WRITE_TIMEOUT_MS = 60000;
 
 function parseGrade(value: unknown): ThreadGradeRecord | null {
   if (!value || typeof value !== "object") return null;
@@ -278,6 +280,7 @@ export async function addSubmissionThreadPost(
         id: post.id,
         imageDataUrl: post.imageDataUrl,
         fileName: post.fileName,
+        images: threadPostImages(post),
         text: post.text,
         createdAt: post.createdAt,
       },
@@ -292,10 +295,20 @@ export async function commentSubmissionThreadPost(
   studentId: string,
   postId: string,
   comment: string,
+  teacherImages?: ThreadImage[],
 ): Promise<ThreadOpResult<ThreadServerSnapshot>> {
   const res = await requestThread({
     method: "POST",
-    body: { action: "comment", role: "teacher", sessionId, studentId, postId, comment },
+    body: {
+      action: "comment",
+      role: "teacher",
+      sessionId,
+      studentId,
+      postId,
+      comment,
+      ...(teacherImages && teacherImages.length > 0 ? { teacherImages } : {}),
+    },
+    timeout: WRITE_TIMEOUT_MS,
   });
   return snapshotResult(res, sessionId);
 }
@@ -306,6 +319,7 @@ export async function gradeSubmissionThread(input: {
   status: "pass" | "fail";
   comment: string;
   postId?: string;
+  teacherImages?: ThreadImage[];
 }): Promise<ThreadOpResult<ThreadServerSnapshot>> {
   const res = await requestThread({
     method: "POST",
@@ -317,7 +331,11 @@ export async function gradeSubmissionThread(input: {
       status: input.status,
       comment: input.comment,
       postId: input.postId,
+      ...(input.teacherImages && input.teacherImages.length > 0
+        ? { teacherImages: input.teacherImages }
+        : {}),
     },
+    timeout: WRITE_TIMEOUT_MS,
   });
   return snapshotResult(res, input.sessionId);
 }
@@ -335,6 +353,7 @@ export async function importSubmissionThreadPosts(
         id: post.id,
         imageDataUrl: post.imageDataUrl,
         fileName: post.fileName,
+        images: threadPostImages(post),
         text: post.text,
         createdAt: post.createdAt,
         ...(post.teacherComment

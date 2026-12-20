@@ -9,8 +9,11 @@ import {
   withThreadLatestPost,
   writeProgressState,
 } from "@/lib/progress";
+import { compressThreadImage, isJpegOrPng } from "@/lib/imageCompress";
 import {
   THREAD_IDEA_MAX,
+  THREAD_IMAGE_MAX_BYTES,
+  THREAD_IMAGE_MAX_COUNT,
   clearThreadDraft,
   createThreadPostId,
   formatThreadStamp,
@@ -22,14 +25,19 @@ import {
   readThreadDraft,
   readUnscopedThread,
   threadPostFromLegacy,
+  threadPostHasFeedback,
+  threadPostImages,
   threadStorageKey,
+  threadTeacherImages,
   writeSubmissionThread,
   writeThreadDraft,
+  type ThreadImage,
   type ThreadPost,
 } from "@/lib/submissionThread";
 import { useStudentAuth } from "@/lib/studentAuth";
 import { addSubmissionThreadPost, pullSubmissionThread } from "@/lib/threadServer";
 import { StaticLink } from "./StaticLink";
+import { ThreadImageGallery, ThreadImageThumbs } from "./ThreadImageGallery";
 
 const chooseButtonClass =
   "rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(61,184,176,0.9)] transition hover:bg-[var(--teal-dark)] hover:shadow-[0_14px_28px_-12px_rgba(47,163,156,0.95)]";
@@ -46,7 +54,7 @@ function postedComment(post: ThreadPost): string {
 function ThreadStatusBadge({ posts }: { posts: ThreadPost[] }) {
   const { t } = useAppUi();
   const latest = posts[posts.length - 1];
-  const kind = !latest ? "none" : postedComment(latest) ? "commented" : "waiting";
+  const kind = !latest ? "none" : threadPostHasFeedback(latest) ? "commented" : "waiting";
   const className =
     kind === "none"
       ? "bg-[var(--mint)] text-[var(--muted)]"
@@ -75,20 +83,18 @@ function byline(name: string, iso: string | undefined): string {
 function ThreadPostCard({ post }: { post: ThreadPost }) {
   const { t } = useAppUi();
   const comment = postedComment(post);
+  const teacherImages = threadTeacherImages(post);
+  const hasFeedback = threadPostHasFeedback(post);
 
   return (
     <article className="rounded-xl border border-[var(--line)] bg-white p-3">
       <p className="text-xs font-semibold text-[var(--navy)]">
         {byline(t(uiCopy.session2Student), post.createdAt)}
       </p>
-      <div className="mt-2 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--mint)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={post.imageDataUrl}
-          alt={post.fileName || t(uiCopy.yourWork)}
-          className="max-h-80 w-full object-contain"
-        />
-      </div>
+      <ThreadImageGallery
+        images={threadPostImages(post)}
+        altFallback={t(uiCopy.yourWork)}
+      />
       {post.text.trim() ? (
         <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--navy)]">
           {post.text}
@@ -96,14 +102,28 @@ function ThreadPostCard({ post }: { post: ThreadPost }) {
       ) : null}
 
       <div className="mt-3 border-t border-[var(--line)] pt-3">
-        {comment ? (
+        {hasFeedback ? (
           <div className="rounded-xl bg-[var(--sky)]/70 px-4 py-3">
             <p className="text-xs font-semibold text-[var(--teal-dark)]">
               {byline(t(uiCopy.roleTeacher), post.teacherCommentAt)}
             </p>
-            <p className="mt-1 whitespace-pre-wrap break-words text-sm text-[var(--navy)]">
-              {comment}
-            </p>
+            {comment ? (
+              <p className="mt-1 whitespace-pre-wrap break-words text-sm text-[var(--navy)]">
+                {comment}
+              </p>
+            ) : null}
+            {teacherImages.length > 0 ? (
+              <div className="mt-2">
+                <p className="text-xs font-semibold text-[var(--muted)]">
+                  {t(uiCopy.threadTeacherImages)}
+                </p>
+                <ThreadImageGallery
+                  images={teacherImages}
+                  altFallback={t(uiCopy.threadTeacherImages)}
+                  maxHeightClass="max-h-64"
+                />
+              </div>
+            ) : null}
           </div>
         ) : (
           <p className="text-sm text-[var(--muted)]">{t(uiCopy.session2WaitingComment)}</p>
@@ -142,9 +162,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   const [posts, setPosts] = useState<ThreadPost[]>([]);
   const [serverNotice, setServerNotice] = useState<"post" | "auth" | null>(null);
   const [text, setText] = useState("");
-  const [draftImage, setDraftImage] = useState<{ dataUrl: string; fileName: string } | null>(
-    null,
-  );
+  const [draftImages, setDraftImages] = useState<ThreadImage[]>([]);
   const [reading, setReading] = useState(false);
   const [fileError, setFileError] = useState("");
   const [storageError, setStorageError] = useState(false);
@@ -157,7 +175,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
     if (!studentId) {
       setPosts([]);
       setReady(false);
-      setDraftImage(null);
+      setDraftImages([]);
       setText("");
     }
   }
@@ -301,48 +319,62 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
     writeThreadDraft(sessionId, studentId, next);
   }
 
-  function onFile(file: File | undefined) {
+  async function onFiles(fileList: FileList | null) {
     if (inputRef.current) inputRef.current.value = "";
-    if (!file) return;
-    if (!file.type.startsWith("image/")) {
+    const files = fileList ? Array.from(fileList) : [];
+    if (files.length === 0) return;
+    const room = THREAD_IMAGE_MAX_COUNT - draftImages.length;
+    if (room <= 0) {
       setStorageError(false);
-      setFileError(t({ vi: "Chỉ nhận ảnh JPG/PNG.", en: "Images only (JPG/PNG)." }));
+      setFileError(t(uiCopy.threadImageMax));
       return;
     }
-    if (file.size > 6 * 1024 * 1024) {
+    const chosen = files.slice(0, room);
+    if (files.length > room) {
       setStorageError(false);
-      setFileError(t({ vi: "Tối đa 6MB cho bản demo.", en: "Max 6MB for this demo." }));
-      return;
+      setFileError(t(uiCopy.threadImageMax));
+    }
+    for (const file of chosen) {
+      if (!isJpegOrPng(file)) {
+        setStorageError(false);
+        setFileError(t(uiCopy.threadImageType));
+        return;
+      }
+      if (file.size > THREAD_IMAGE_MAX_BYTES) {
+        setStorageError(false);
+        setFileError(t(uiCopy.threadImageSize));
+        return;
+      }
     }
     setReading(true);
-    const reader = new FileReader();
-    reader.onload = () => {
-      setReading(false);
-      const result = reader.result;
-      if (typeof result === "string") {
-        setDraftImage({ dataUrl: result, fileName: file.name });
-        clearNotices();
+    try {
+      const next: ThreadImage[] = [];
+      for (const file of chosen) {
+        next.push(await compressThreadImage(file));
       }
-    };
-    reader.onerror = () => {
-      setReading(false);
+      setDraftImages((current) => [...current, ...next].slice(0, THREAD_IMAGE_MAX_COUNT));
+      if (files.length <= room) clearNotices();
+    } catch {
       setStorageError(false);
-      setFileError(t({ vi: "Không đọc được ảnh.", en: "Couldn't read that image." }));
-    };
-    reader.readAsDataURL(file);
+      setFileError(t(uiCopy.threadImageRead));
+    } finally {
+      setReading(false);
+    }
   }
 
   function onUpdate() {
     const currentStudent = studentIdRef.current;
-    if (postLock.current || !draftImage || reading || !currentStudent) return;
+    if (postLock.current || draftImages.length === 0 || reading || !currentStudent) return;
     postLock.current = true;
     let posted: ThreadPost | null = null;
     try {
       const createdAt = new Date().toISOString();
+      const first = draftImages[0];
       const post: ThreadPost = {
         id: createThreadPostId(),
-        imageDataUrl: draftImage.dataUrl,
-        fileName: draftImage.fileName,
+        imageDataUrl: first.dataUrl,
+        fileName: first.fileName,
+        images: draftImages,
         text: text.trim(),
         createdAt,
       };
@@ -374,7 +406,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
       postsRef.current = nextPosts;
       setPosts(nextPosts);
       setText("");
-      setDraftImage(null);
+      setDraftImages([]);
       commitProgressState(nextProgress);
       clearNotices();
       setServerNotice(null);
@@ -441,7 +473,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
     setPosts([]);
     setReady(false);
     setText("");
-    setDraftImage(null);
+    setDraftImages([]);
   }
 
   const message = storageError ? t(uiCopy.session2StorageFull) : fileError;
@@ -557,41 +589,26 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
             <input
               ref={inputRef}
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,.jpg,.jpeg,.png"
               className="hidden"
-              onChange={(event) => onFile(event.target.files?.[0])}
+              multiple
+              onChange={(event) => void onFiles(event.target.files)}
             />
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
               className={chooseButtonClass}
             >
-              {draftImage ? t(uiCopy.replaceFile) : t(uiCopy.chooseFile)}
+              {draftImages.length > 0 ? t(uiCopy.threadAddImages) : t(uiCopy.threadChooseImages)}
             </button>
           </div>
 
-          {draftImage ? (
-            <div className="mt-4 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--mint)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={draftImage.dataUrl}
-                alt={draftImage.fileName || t(uiCopy.yourWork)}
-                className="max-h-80 w-full object-contain"
-              />
-              <div className="flex items-center justify-between gap-3 border-t border-[var(--line)] px-3 py-2">
-                <p className="min-w-0 truncate text-xs text-[var(--muted)]">
-                  {draftImage.fileName}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setDraftImage(null)}
-                  className="shrink-0 text-xs font-semibold text-[var(--danger)] hover:underline"
-                >
-                  {t(uiCopy.session2RemoveImage)}
-                </button>
-              </div>
-            </div>
-          ) : null}
+          <ThreadImageThumbs
+            images={draftImages}
+            onRemove={(index) =>
+              setDraftImages((current) => current.filter((_, i) => i !== index))
+            }
+          />
 
           <label htmlFor={ideaId} className="mt-4 block text-xs font-semibold text-[var(--navy)]">
             {t(uiCopy.session2IdeaLabel)}
@@ -611,13 +628,13 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button
               type="button"
-              disabled={!draftImage || reading}
+              disabled={draftImages.length === 0 || reading}
               onClick={onUpdate}
               className={updateButtonClass}
             >
               {t(uiCopy.session2Update)}
             </button>
-            {!draftImage && !reading ? (
+            {draftImages.length === 0 && !reading ? (
               <p className="text-sm text-[var(--muted)]">{t(uiCopy.session2NeedImage)}</p>
             ) : null}
           </div>

@@ -26,6 +26,13 @@ const REMOVED_TEST_POST_IDS = new Set([
 ]);
 
 export const THREAD_IDEA_MAX = 500;
+export const THREAD_IMAGE_MAX_COUNT = 8;
+export const THREAD_IMAGE_MAX_BYTES = 6 * 1024 * 1024;
+
+export type ThreadImage = {
+  dataUrl: string;
+  fileName: string;
+};
 
 export type ThreadPost = {
   id: string;
@@ -35,7 +42,48 @@ export type ThreadPost = {
   createdAt: string;
   teacherComment?: string;
   teacherCommentAt?: string;
+  images?: ThreadImage[];
+  teacherImages?: ThreadImage[];
 };
+
+export function parseThreadImages(value: unknown): ThreadImage[] | undefined {
+  if (!Array.isArray(value) || value.length < 1 || value.length > THREAD_IMAGE_MAX_COUNT) {
+    return undefined;
+  }
+  const images: ThreadImage[] = [];
+  for (const item of value) {
+    if (typeof item === "string" && item.startsWith("data:image/")) {
+      images.push({ dataUrl: item, fileName: "" });
+      continue;
+    }
+    if (!item || typeof item !== "object") return undefined;
+    const raw = item as Record<string, unknown>;
+    const dataUrl =
+      typeof raw.dataUrl === "string"
+        ? raw.dataUrl
+        : typeof raw.imageDataUrl === "string"
+          ? raw.imageDataUrl
+          : "";
+    if (!dataUrl.startsWith("data:image/")) return undefined;
+    const fileName = typeof raw.fileName === "string" ? raw.fileName.slice(0, 180) : "";
+    images.push({ dataUrl, fileName });
+  }
+  return images;
+}
+
+/** Student images for display. Legacy posts fall back to the single imageDataUrl. */
+export function threadPostImages(post: ThreadPost): ThreadImage[] {
+  if (post.images && post.images.length > 0) return post.images;
+  return [{ dataUrl: post.imageDataUrl, fileName: post.fileName }];
+}
+
+export function threadTeacherImages(post: ThreadPost): ThreadImage[] {
+  return post.teacherImages && post.teacherImages.length > 0 ? post.teacherImages : [];
+}
+
+export function threadPostHasFeedback(post: ThreadPost): boolean {
+  return Boolean(post.teacherComment?.trim()) || threadTeacherImages(post).length > 0;
+}
 
 function stripRemovedTestPosts(posts: ThreadPost[]): ThreadPost[] {
   return posts.filter((post) => !REMOVED_TEST_POST_IDS.has(post.id));
@@ -244,21 +292,31 @@ export function normalizeThreadPost(value: unknown): ThreadPost | null {
   if (typeof raw.fileName !== "string" || typeof raw.text !== "string" || typeof raw.createdAt !== "string") {
     return null;
   }
+  const imageDataUrl = raw.imageDataUrl;
+  const fileName = raw.fileName.slice(0, 180);
+  const images = parseThreadImages(raw.images);
   const post: ThreadPost = {
     id: raw.id,
-    imageDataUrl: raw.imageDataUrl,
-    fileName: raw.fileName.slice(0, 180),
+    imageDataUrl,
+    fileName,
     text: raw.text.slice(0, THREAD_IDEA_MAX),
     createdAt: raw.createdAt.slice(0, 40),
+    images: images ?? [{ dataUrl: imageDataUrl, fileName }],
   };
+  const teacherImages = parseThreadImages(raw.teacherImages);
+  if (teacherImages) post.teacherImages = teacherImages;
   if (typeof raw.teacherComment === "string") {
     const comment = raw.teacherComment.trim();
     if (comment) {
       post.teacherComment = comment.slice(0, 2000);
-      if (typeof raw.teacherCommentAt === "string" && raw.teacherCommentAt) {
-        post.teacherCommentAt = raw.teacherCommentAt.slice(0, 40);
-      }
     }
+  }
+  if (
+    (post.teacherComment || teacherImages) &&
+    typeof raw.teacherCommentAt === "string" &&
+    raw.teacherCommentAt
+  ) {
+    post.teacherCommentAt = raw.teacherCommentAt.slice(0, 40);
   }
   return post;
 }
@@ -291,6 +349,7 @@ export function threadPostFromLegacy(
     fileName: submission.fileName ?? "",
     text: draftText.trim().slice(0, THREAD_IDEA_MAX),
     createdAt: submission.uploadedAt,
+    images: [{ dataUrl: submission.imageDataUrl, fileName: submission.fileName ?? "" }],
   };
   if (comment) {
     post.teacherComment = comment;

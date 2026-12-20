@@ -11,7 +11,18 @@ import {
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { hubUiCopy, judgingCriteriaFromHub } from "@/lib/resources";
-import { formatThreadStamp, usesSubmissionThread, type ThreadPost } from "@/lib/submissionThread";
+import { compressThreadImage, isJpegOrPng } from "@/lib/imageCompress";
+import {
+  THREAD_IMAGE_MAX_BYTES,
+  THREAD_IMAGE_MAX_COUNT,
+  formatThreadStamp,
+  threadPostHasFeedback,
+  threadPostImages,
+  threadTeacherImages,
+  usesSubmissionThread,
+  type ThreadImage,
+  type ThreadPost,
+} from "@/lib/submissionThread";
 import {
   THREAD_USERNAME_PATTERN,
   addThreadStudent,
@@ -29,6 +40,7 @@ import { StaticLink } from "./StaticLink";
 import { TeacherBookings } from "./TeacherBookings";
 import { TeacherChat } from "./TeacherChat";
 import { TeacherGradePanel } from "./TeacherGradePanel";
+import { ThreadImageGallery, ThreadImageThumbs } from "./ThreadImageGallery";
 
 function threadByline(name: string, iso: string | undefined): string {
   const stamp = iso ? formatThreadStamp(iso) : "";
@@ -284,8 +296,12 @@ function ThreadTeacherCard({
   const [savedId, setSavedId] = useState<string | null>(null);
   const [errorId, setErrorId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [attachments, setAttachments] = useState<Record<string, ThreadImage[]>>({});
+  const [attachError, setAttachError] = useState<Record<string, string>>({});
+  const [readingId, setReadingId] = useState<string | null>(null);
   const dirty = useRef<Set<string>>(new Set());
   const savedTimer = useRef<number | null>(null);
+  const attachInputs = useRef<Record<string, HTMLInputElement | null>>({});
 
   useEffect(() => {
     return () => {
@@ -315,9 +331,55 @@ function ThreadTeacherCard({
     };
   }, [onAccounts, reloadKey, session.id]);
 
+  async function onAttachFiles(postId: string, fileList: FileList | null) {
+    const input = attachInputs.current[postId];
+    if (input) input.value = "";
+    const files = fileList ? Array.from(fileList) : [];
+    if (files.length === 0) return;
+    const current = attachments[postId] ?? [];
+    const room = THREAD_IMAGE_MAX_COUNT - current.length;
+    if (room <= 0) {
+      setAttachError((prev) => ({ ...prev, [postId]: t(uiCopy.threadImageMax) }));
+      return;
+    }
+    const chosen = files.slice(0, room);
+    for (const file of chosen) {
+      if (!isJpegOrPng(file)) {
+        setAttachError((prev) => ({ ...prev, [postId]: t(uiCopy.threadImageType) }));
+        return;
+      }
+      if (file.size > THREAD_IMAGE_MAX_BYTES) {
+        setAttachError((prev) => ({ ...prev, [postId]: t(uiCopy.threadImageSize) }));
+        return;
+      }
+    }
+    setReadingId(postId);
+    try {
+      const next: ThreadImage[] = [];
+      for (const file of chosen) {
+        next.push(await compressThreadImage(file));
+      }
+      setAttachments((prev) => ({
+        ...prev,
+        [postId]: [...(prev[postId] ?? []), ...next].slice(0, THREAD_IMAGE_MAX_COUNT),
+      }));
+      setAttachError((prev) => {
+        const copy = { ...prev };
+        if (files.length > room) copy[postId] = t(uiCopy.threadImageMax);
+        else delete copy[postId];
+        return copy;
+      });
+    } catch {
+      setAttachError((prev) => ({ ...prev, [postId]: t(uiCopy.threadImageRead) }));
+    } finally {
+      setReadingId(null);
+    }
+  }
+
   async function onGrade(studentId: string, post: ThreadPost, status: "pass" | "fail") {
-    if (busyId) return;
+    if (busyId || readingId) return;
     const typed = (comments[post.id] ?? "").trim();
+    const teacherImages = attachments[post.id] ?? [];
     setBusyId(post.id);
     setErrorId(null);
     const saved = await gradeSubmissionThread({
@@ -326,6 +388,7 @@ function ThreadTeacherCard({
       status,
       comment: typed,
       postId: post.id,
+      ...(teacherImages.length > 0 ? { teacherImages } : {}),
     });
     setBusyId(null);
     if (!saved.ok) {
@@ -345,6 +408,11 @@ function ThreadTeacherCard({
     );
     dirty.current.delete(post.id);
     setComments((current) => seedThreadComments(current, saved.data.posts, dirty.current));
+    setAttachments((current) => {
+      const next = { ...current };
+      delete next[post.id];
+      return next;
+    });
     setSavedId(post.id);
     if (savedTimer.current) window.clearTimeout(savedTimer.current);
     savedTimer.current = window.setTimeout(() => {
@@ -407,18 +475,39 @@ function ThreadTeacherCard({
                 <p className="text-xs font-semibold text-[var(--navy)]">
                   {threadByline(bundle.student.displayName, post.createdAt)}
                 </p>
-                <div className="overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--mint)]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={post.imageDataUrl}
-                    alt={post.fileName || t(uiCopy.yourWork)}
-                    className="max-h-64 w-full object-contain"
-                  />
-                </div>
+                <ThreadImageGallery
+                  images={threadPostImages(post)}
+                  altFallback={t(uiCopy.yourWork)}
+                  maxHeightClass="max-h-64"
+                />
                 {post.text.trim() ? (
                   <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--navy)]">
                     {post.text}
                   </p>
+                ) : null}
+                {threadPostHasFeedback(post) ? (
+                  <div className="rounded-xl bg-[var(--sky)]/70 px-4 py-3">
+                    <p className="text-xs font-semibold text-[var(--teal-dark)]">
+                      {threadByline(t(uiCopy.roleTeacher), post.teacherCommentAt)}
+                    </p>
+                    {post.teacherComment?.trim() ? (
+                      <p className="mt-1 whitespace-pre-wrap break-words text-sm text-[var(--navy)]">
+                        {post.teacherComment}
+                      </p>
+                    ) : null}
+                    {threadTeacherImages(post).length > 0 ? (
+                      <div className="mt-2">
+                        <p className="text-xs font-semibold text-[var(--muted)]">
+                          {t(uiCopy.threadTeacherImages)}
+                        </p>
+                        <ThreadImageGallery
+                          images={threadTeacherImages(post)}
+                          altFallback={t(uiCopy.threadTeacherImages)}
+                          maxHeightClass="max-h-56"
+                        />
+                      </div>
+                    ) : null}
+                  </div>
                 ) : null}
                 <div className="rounded-2xl border border-dashed border-[var(--teal)]/50 bg-[var(--mint)]/80 p-5">
                   <label className="block">
@@ -437,6 +526,38 @@ function ThreadTeacherCard({
                       className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
                     />
                   </label>
+                  <div className="mt-3">
+                    <input
+                      ref={(node) => {
+                        attachInputs.current[post.id] = node;
+                      }}
+                      type="file"
+                      accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                      multiple
+                      className="hidden"
+                      onChange={(event) => void onAttachFiles(post.id, event.target.files)}
+                    />
+                    <button
+                      type="button"
+                      disabled={busyId !== null || readingId !== null}
+                      onClick={() => attachInputs.current[post.id]?.click()}
+                      className="rounded-full border border-[var(--teal)]/50 bg-white px-4 py-2 text-sm font-semibold text-[var(--teal-dark)] disabled:opacity-60"
+                    >
+                      {t(uiCopy.threadAttachFeedback)}
+                    </button>
+                    <ThreadImageThumbs
+                      images={attachments[post.id] ?? []}
+                      onRemove={(index) =>
+                        setAttachments((current) => ({
+                          ...current,
+                          [post.id]: (current[post.id] ?? []).filter((_, i) => i !== index),
+                        }))
+                      }
+                    />
+                    {attachError[post.id] ? (
+                      <p className="mt-2 text-sm text-[var(--danger)]">{attachError[post.id]}</p>
+                    ) : null}
+                  </div>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
                       type="button"

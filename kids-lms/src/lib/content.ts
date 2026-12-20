@@ -92,8 +92,8 @@ export const uiCopy = {
   difficulty: { vi: "Độ khó", en: "Difficulty" },
   upload: { vi: "Nộp bài", en: "Submit artwork" },
   uploadHint: {
-    vi: "Chụp hoặc scan bài của buổi này (JPG/PNG). Tiến độ lưu trên trình duyệt của bạn.",
-    en: "Photo or scan this session’s work (JPG/PNG). Progress is saved in your browser.",
+    vi: "Chụp hoặc scan bài của buổi này (JPG/PNG, chọn được nhiều ảnh). Tiến độ lưu trên trình duyệt của bạn.",
+    en: "Photo or scan this session’s work (JPG/PNG, multiple images allowed). Progress is saved in your browser.",
   },
   /** Session 1 text submit (quiz + description; no artwork upload). */
   session1Submit: { vi: "Nộp bài", en: "Submit" },
@@ -109,6 +109,24 @@ export const uiCopy = {
   },
   chooseFile: { vi: "Chọn ảnh", en: "Choose image" },
   replaceFile: { vi: "Đổi ảnh", en: "Replace image" },
+  threadChooseImages: {
+    vi: "Chọn ảnh (có thể chọn nhiều ảnh)",
+    en: "Choose images (multiple allowed)",
+  },
+  threadAddImages: { vi: "Thêm ảnh", en: "Add more images" },
+  threadRemoveImage: { vi: "Xóa", en: "Remove" },
+  threadImageType: { vi: "Chỉ nhận ảnh JPG/PNG.", en: "Images only (JPG/PNG)." },
+  threadImageSize: { vi: "Mỗi ảnh tối đa 6MB.", en: "Each image max 6MB." },
+  threadImageMax: { vi: "Tối đa 8 ảnh mỗi lần nộp.", en: "Max 8 images per submission." },
+  threadImageRead: { vi: "Không đọc được ảnh.", en: "Couldn't read that image." },
+  threadAttachFeedback: {
+    vi: "Đính kèm ảnh góp ý / bài sửa",
+    en: "Attach feedback images",
+  },
+  threadTeacherImages: { vi: "Ảnh góp ý của giáo viên", en: "Teacher feedback images" },
+  lightboxClose: { vi: "Đóng", en: "Close" },
+  lightboxPrev: { vi: "Trước", en: "Previous" },
+  lightboxNext: { vi: "Sau", en: "Next" },
   /** Session 2 thread: idea text posted with each artwork update. */
   session2IdeaLabel: {
     vi: "Mô tả ý tưởng",
@@ -121,7 +139,7 @@ export const uiCopy = {
   session2Update: { vi: "Cập nhật", en: "Update" },
   session2NeedImage: {
     vi: "Chọn ảnh bài vẽ trước khi cập nhật.",
-    en: "Choose your artwork image before updating.",
+    en: "Choose your artwork images before updating.",
   },
   session2RemoveImage: { vi: "Bỏ ảnh", en: "Remove image" },
   session2Student: { vi: "Học sinh", en: "Student" },
@@ -137,8 +155,8 @@ export const uiCopy = {
     en: "Teacher commented",
   },
   session2StorageFull: {
-    vi: "Không lưu được vì bộ nhớ trình duyệt đã đầy. Chọn ảnh nhỏ hơn.",
-    en: "Couldn't save because browser storage is full. Choose a smaller image.",
+    vi: "Không lưu được vì bộ nhớ trình duyệt đã đầy. Bớt ảnh hoặc chọn ảnh nhỏ hơn.",
+    en: "Couldn't save because browser storage is full. Remove some images or choose smaller ones.",
   },
   session2ServerPending: {
     vi: "Chưa lưu được lên máy chủ, bài vẫn lưu trên trình duyệt này.",
