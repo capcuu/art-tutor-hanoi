@@ -14,8 +14,8 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
   {
     id: "q1",
     prompt: {
-      vi: "Chọn loại màu",
-      en: "Which kind of colour will you choose?",
+      vi: "Chọn chất liệu",
+      en: "Which medium will you choose?",
     },
     options: [
       { vi: "Màu chì", en: "Coloured pencils" },

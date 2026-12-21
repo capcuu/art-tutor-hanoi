@@ -346,9 +346,6 @@ export function LessonView({ session }: Props) {
             <p className="text-sm text-[var(--ink)]">
               {t(session.examples)}
             </p>
-            <p className="mt-2 text-xs text-[var(--muted)]">
-              {t(uiCopy.difficulty)}: {t(session.difficulty)}
-            </p>
           </div>
         </div>
       </section>

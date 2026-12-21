@@ -85,7 +85,6 @@ export const uiCopy = {
   examples: { vi: "Ví dụ", en: "Example" },
   artworks: { vi: "Tranh mẫu", en: "Sample artwork" },
   exercise: { vi: "Bài tập", en: "Exercise" },
-  difficulty: { vi: "Yêu cầu", en: "Requirements" },
   upload: { vi: "Nộp bài", en: "Submit artwork" },
   uploadHint: {
     vi: "Chụp hoặc scan bài của buổi này (JPG/PNG, chọn được nhiều ảnh). Tiến độ lưu trên trình duyệt của bạn.",
