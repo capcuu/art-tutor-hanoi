@@ -173,3 +173,62 @@ add_action(
 	},
 	1
 );
+
+/**
+ * Whether stored content references Newfold utility classes.
+ *
+ * @param mixed $post Post object.
+ * @return bool
+ */
+function ath_post_uses_nfd_utilities( $post ) {
+	if ( ! ( $post instanceof WP_Post ) ) {
+		return false;
+	}
+
+	return (bool) preg_match( '/\bnfd-[a-z0-9_-]+/i', (string) $post->post_content );
+}
+
+/**
+ * Keep Bluehost/Newfold utility CSS only when this view uses nfd-* classes.
+ *
+ * @return bool
+ */
+function ath_request_needs_nfd_utilities() {
+	if ( is_singular() ) {
+		$post = get_queried_object();
+		if ( ath_post_uses_nfd_utilities( $post ) ) {
+			return true;
+		}
+	}
+
+	$posts_page_id = (int) get_option( 'page_for_posts' );
+	if ( $posts_page_id > 0 && is_home() && ! is_front_page() ) {
+		if ( ath_post_uses_nfd_utilities( get_post( $posts_page_id ) ) ) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+/**
+ * Dequeue nfd-wonder-blocks-utilities on public pages that do not use it.
+ * /blog/ and any other post with nfd-* classes keep the handle.
+ */
+function ath_dequeue_unused_nfd_utilities() {
+	if ( is_admin() ) {
+		return;
+	}
+
+	if ( ath_request_needs_nfd_utilities() ) {
+		return;
+	}
+
+	wp_dequeue_style( 'nfd-wonder-blocks-utilities' );
+	wp_deregister_style( 'nfd-wonder-blocks-utilities' );
+	wp_dequeue_script( 'nfd-wonder-blocks-utilities' );
+	wp_deregister_script( 'nfd-wonder-blocks-utilities' );
+}
+add_action( 'wp_enqueue_scripts', 'ath_dequeue_unused_nfd_utilities', 100 );
+add_action( 'wp_print_styles', 'ath_dequeue_unused_nfd_utilities', 0 );
+add_action( 'wp_print_footer_scripts', 'ath_dequeue_unused_nfd_utilities', 0 );
