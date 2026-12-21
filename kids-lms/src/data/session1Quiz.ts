@@ -103,20 +103,77 @@ export type Session1StoredQuiz = {
 
 export type Session1QuizSnapshot = Record<string, string | number>;
 
+export const EMPTY_SESSION1_STORED_QUIZ: Session1StoredQuiz = {
+  answers: {},
+  otherTexts: {},
+  freeTexts: {},
+};
+
+/**
+ * Per-student browser cache key. The legacy shared key (SESSION1_QUIZ_STORAGE_KEY)
+ * is never read for a signed-in student, so answers do not leak between accounts
+ * on the same browser.
+ */
+export function session1QuizStorageKeyFor(studentId: string): string {
+  return SESSION1_QUIZ_STORAGE_KEY + ":" + studentId;
+}
+
+/** Parse a Session 1 quiz snapshot (localStorage JSON or server answers). */
+export function parseSession1QuizSnapshot(value: unknown): Session1StoredQuiz {
+  return readSession1StoredQuiz(undefined, value);
+}
+
+/** Read this student's cached Session 1 quiz answers from localStorage (browser only). */
+export function readSession1StudentQuiz(studentId: string): Session1StoredQuiz {
+  if (typeof localStorage === "undefined") return EMPTY_SESSION1_STORED_QUIZ;
+  try {
+    const raw = localStorage.getItem(session1QuizStorageKeyFor(studentId));
+    if (!raw) return EMPTY_SESSION1_STORED_QUIZ;
+    return parseSession1QuizSnapshot(JSON.parse(raw) as unknown);
+  } catch {
+    return EMPTY_SESSION1_STORED_QUIZ;
+  }
+}
+
+/** Cache this student's Session 1 quiz answers in localStorage (browser only). */
+export function writeSession1StudentQuiz(
+  studentId: string,
+  payload: Record<string, number | string>,
+): void {
+  try {
+    localStorage.setItem(
+      session1QuizStorageKeyFor(studentId),
+      JSON.stringify(payload),
+    );
+  } catch {
+    // Ignore quota / private-mode failures.
+  }
+}
+
 /** Read Session 1 quiz answers from localStorage (browser only). */
-export function readSession1StoredQuiz(): Session1StoredQuiz {
+export function readSession1StoredQuiz(
+  studentId?: string,
+  override?: unknown,
+): Session1StoredQuiz {
   const empty: Session1StoredQuiz = {
     answers: {},
     otherTexts: {},
     freeTexts: {},
   };
-  if (typeof localStorage === "undefined") {
+  if (override === undefined && typeof localStorage === "undefined") {
     return empty;
   }
   try {
-    const raw = localStorage.getItem(SESSION1_QUIZ_STORAGE_KEY);
-    if (!raw) return empty;
-    const parsed = JSON.parse(raw) as unknown;
+    let parsed: unknown;
+    if (override !== undefined) {
+      parsed = override;
+    } else {
+      const raw = localStorage.getItem(
+        studentId ? session1QuizStorageKeyFor(studentId) : SESSION1_QUIZ_STORAGE_KEY,
+      );
+      if (!raw) return empty;
+      parsed = JSON.parse(raw) as unknown;
+    }
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return empty;
     }

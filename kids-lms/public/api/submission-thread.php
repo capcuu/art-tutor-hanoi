@@ -147,6 +147,7 @@ function kth_db(): PDO
     kth_cleanup_verify_post($pdo);
     kth_ensure_test_account($pdo);
     kth_ensure_admin_account($pdo);
+    kth_ensure_session1_answers_table($pdo);
     @chmod($path, 0600);
     return $pdo;
 }
@@ -226,6 +227,18 @@ function kth_schema(PDO $pdo): void
     $pdo->exec(
         'CREATE INDEX IF NOT EXISTS thread_sessions_account
          ON thread_sessions (account_id)'
+    );
+}
+
+/** Per-student Session 1 quiz answers (private to the student; not shown to the teacher). */
+function kth_ensure_session1_answers_table(PDO $pdo): void
+{
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS session1_answers (
+            student_id TEXT PRIMARY KEY,
+            answers_json TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )'
     );
 }
 
@@ -1281,6 +1294,75 @@ function kth_load_all(PDO $pdo, string $sessionId): array
     ];
 }
 
+const KTH_SESSION1_ANSWERS_MAX = 8000;
+
+/**
+ * Validate a Session 1 quiz snapshot: q1..q3 option indexes, q2Other/q3Other and q4Text/q5Text strings.
+ * Unknown keys are dropped. Returns null when a known key has the wrong type.
+ *
+ * @return array<string, string|int>|null
+ */
+function kth_session1_answers(mixed $value): ?array
+{
+    if (!is_array($value) || ($value !== [] && array_is_list($value))) {
+        return null;
+    }
+    $out = [];
+    foreach (['q1', 'q2', 'q3'] as $key) {
+        if (!array_key_exists($key, $value) || $value[$key] === null) {
+            continue;
+        }
+        $num = $value[$key];
+        if (!is_int($num) || $num < 0 || $num > 20) {
+            return null;
+        }
+        $out[$key] = $num;
+    }
+    foreach (['q2Other' => 60, 'q3Other' => 60, 'q4Text' => 500, 'q5Text' => 500] as $key => $max) {
+        if (!array_key_exists($key, $value) || $value[$key] === null) {
+            continue;
+        }
+        if (!is_string($value[$key])) {
+            return null;
+        }
+        $text = kth_clip($value[$key], $max);
+        if ($text !== '') {
+            $out[$key] = $text;
+        }
+    }
+    return $out;
+}
+
+/** @return array{answers: array<string, string|int>|null, updatedAt: string|null} */
+function kth_load_session1_answers(PDO $pdo, string $studentId): array
+{
+    $stmt = $pdo->prepare('SELECT answers_json, updated_at FROM session1_answers WHERE student_id = ?');
+    $stmt->execute([$studentId]);
+    $row = $stmt->fetch();
+    if (!is_array($row)) {
+        return ['answers' => null, 'updatedAt' => null];
+    }
+    $decoded = json_decode((string) $row['answers_json'], true);
+    $answers = kth_session1_answers($decoded);
+    return [
+        'answers' => $answers ?? [],
+        'updatedAt' => (string) $row['updated_at'],
+    ];
+}
+
+function kth_save_session1_answers(PDO $pdo, string $studentId, array $answers): string
+{
+    $now = gmdate('c');
+    $stmt = $pdo->prepare(
+        'INSERT INTO session1_answers (student_id, answers_json, updated_at) VALUES (?, ?, ?)
+         ON CONFLICT(student_id) DO UPDATE SET
+            answers_json = excluded.answers_json,
+            updated_at = excluded.updated_at'
+    );
+    $stmt->execute([$studentId, json_encode((object) $answers, JSON_UNESCAPED_UNICODE), $now]);
+    return $now;
+}
+
 function kth_read_body(): ?array
 {
     $raw = file_get_contents('php://input');
@@ -1321,6 +1403,18 @@ function kth_dispatch_get(PDO $pdo, array $query): array
         }
         return kth_result(200, ['student' => $account] + kth_session_grades($pdo, (string) $account['id']));
     }
+    if ($action === 'session1') {
+        // Only the signed-in account's own Session 1 answers (student id from the session cookie).
+        $account = kth_current_account($pdo);
+        if ($account === null) {
+            return kth_result(401, ['error' => 'login_required']);
+        }
+        $loaded = kth_load_session1_answers($pdo, (string) $account['id']);
+        if (is_array($loaded['answers'])) {
+            $loaded['answers'] = (object) $loaded['answers'];
+        }
+        return kth_result(200, ['studentId' => (string) $account['id']] + $loaded);
+    }
     if ($action === 'all') {
         if (!kth_current_is_admin($pdo)) {
             return kth_result(403, ['error' => 'role']);
@@ -1359,6 +1453,25 @@ function kth_dispatch_post(PDO $pdo, array $body): array
         kth_start_session($pdo, $account['id']);
         kth_claim_sample_for_test($pdo, $account);
         return kth_result(200, ['student' => $account] + kth_session_grades($pdo, (string) $account['id']));
+    }
+    if ($action === 'session1Save') {
+        $account = kth_current_account($pdo);
+        if ($account === null) {
+            return kth_result(401, ['error' => 'login_required']);
+        }
+        $rawAnswers = $body['answers'] ?? null;
+        $encoded = json_encode($rawAnswers, JSON_UNESCAPED_UNICODE);
+        if (!is_string($encoded) || strlen($encoded) > KTH_SESSION1_ANSWERS_MAX) {
+            return kth_result(400, ['error' => 'answers']);
+        }
+        $answers = kth_session1_answers($rawAnswers);
+        if ($answers === null) {
+            return kth_result(400, ['error' => 'answers']);
+        }
+        // Any student_id sent by the client is ignored: the row is keyed by the session account.
+        $studentId = (string) $account['id'];
+        $updatedAt = kth_save_session1_answers($pdo, $studentId, $answers);
+        return kth_result(200, ['studentId' => $studentId, 'answers' => (object) $answers, 'updatedAt' => $updatedAt]);
     }
     if ($action === 'logout') {
         kth_logout($pdo);
@@ -2571,6 +2684,72 @@ function kth_self_test(): int
         if ($status !== 200 || $status2 !== 200 || ($payload['sessionStatuses']['session-1'] ?? '') !== 'fail' || in_array('session-1', $payload['passedSessions'] ?? [], true)) {
             return kth_fail('hoa me after session-1 fail');
         }
+        // Session 1 answers: per-student private storage.
+        unset($_COOKIE[KTH_THREAD_COOKIE]);
+        $tables = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name='session1_answers'")->fetchAll(PDO::FETCH_COLUMN);
+        if (count($tables) !== 1) {
+            return kth_fail('session1_answers table');
+        }
+        kth_ensure_session1_answers_table($pdo);
+        [$status] = kth_dispatch($pdo, 'GET', ['action' => 'session1'], null);
+        if ($status !== 401) {
+            return kth_fail('session1 unauth get');
+        }
+        [$status] = kth_dispatch($pdo, 'POST', [], ['action' => 'session1Save', 'answers' => ['q1' => 1]]);
+        if ($status !== 401) {
+            return kth_fail('session1 unauth post');
+        }
+        kth_dispatch($pdo, 'POST', [], ['action' => 'login', 'username' => 'hoa', 'password' => 'x']);
+        [$status, $payload] = kth_dispatch($pdo, 'GET', ['action' => 'session1'], null);
+        if ($status !== 200 || !array_key_exists('answers', $payload) || $payload['answers'] !== null) {
+            return kth_fail('session1 hoa empty');
+        }
+        $hoaAnswers = ['q1' => 1, 'q2' => 2, 'q2Other' => '250 × 350 mm', 'q3' => 0, 'q4Text' => 'Con voi kéo gỗ', 'q5Text' => 'Trong rừng'];
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], ['action' => 'session1Save', 'answers' => $hoaAnswers, 'studentId' => 'someone-else']);
+        if ($status !== 200 || json_decode(json_encode($payload['answers'] ?? null), true) != $hoaAnswers) {
+            return kth_fail('session1 hoa save');
+        }
+        [$status] = kth_dispatch($pdo, 'POST', [], ['action' => 'session1Save', 'answers' => ['q1' => 'x']]);
+        if ($status !== 400) {
+            return kth_fail('session1 bad answers');
+        }
+        [$status] = kth_dispatch($pdo, 'POST', [], ['action' => 'session1Save', 'answers' => [1, 2]]);
+        if ($status !== 400) {
+            return kth_fail('session1 list answers');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'GET', ['action' => 'session1'], null);
+        if ($status !== 200 || json_decode(json_encode($payload['answers'] ?? null), true) != $hoaAnswers) {
+            return kth_fail('session1 hoa load after bad save');
+        }
+        kth_dispatch($pdo, 'POST', [], ['action' => 'logout']);
+        kth_dispatch($pdo, 'POST', [], ['action' => 'login', 'username' => 'test', 'password' => 'test']);
+        [$status, $payload] = kth_dispatch($pdo, 'GET', ['action' => 'session1'], null);
+        if ($status !== 200 || !array_key_exists('answers', $payload) || $payload['answers'] !== null) {
+            return kth_fail('session1 test sees hoa');
+        }
+        $testAnswers = ['q1' => 3, 'q3' => 2, 'q4Text' => 'Beaver', 'q5Text' => 'Pond'];
+        [$status] = kth_dispatch($pdo, 'POST', [], ['action' => 'session1Save', 'answers' => $testAnswers]);
+        if ($status !== 200) {
+            return kth_fail('session1 test save');
+        }
+        kth_dispatch($pdo, 'POST', [], ['action' => 'logout']);
+        kth_dispatch($pdo, 'POST', [], ['action' => 'login', 'username' => 'hoa', 'password' => 'x']);
+        [$status, $payload] = kth_dispatch($pdo, 'GET', ['action' => 'session1'], null);
+        if ($status !== 200 || json_decode(json_encode($payload['answers'] ?? null), true) != $hoaAnswers) {
+            return kth_fail('session1 hoa isolated');
+        }
+        $hoaUpdated = ['q1' => 0, 'q2' => 1, 'q3' => 5, 'q3Other' => 'Rái cá', 'q4Text' => 'Rái cá bơi', 'q5Text' => 'Sông'];
+        [$status] = kth_dispatch($pdo, 'POST', [], ['action' => 'session1Save', 'answers' => $hoaUpdated]);
+        [$status2, $payload] = kth_dispatch($pdo, 'GET', ['action' => 'session1'], null);
+        if ($status !== 200 || $status2 !== 200 || json_decode(json_encode($payload['answers'] ?? null), true) != $hoaUpdated) {
+            return kth_fail('session1 hoa update');
+        }
+        $count = (int) $pdo->query('SELECT COUNT(*) FROM session1_answers')->fetchColumn();
+        if ($count !== 2) {
+            return kth_fail('session1 row count');
+        }
+        kth_dispatch($pdo, 'POST', [], ['action' => 'logout']);
+
         unset($_COOKIE[KTH_THREAD_COOKIE]);
 
         fwrite(STDOUT, "self-test ok\n");

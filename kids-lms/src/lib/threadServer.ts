@@ -303,6 +303,48 @@ export async function logoutThreadStudent(): Promise<boolean> {
   return Boolean(res && res.status === 200);
 }
 
+export type Session1AnswersLoad =
+  | { ok: true; studentId: string; answers: Record<string, string | number> | null; updatedAt: string | null }
+  | { ok: false; status: number };
+
+function parseSession1Answers(value: unknown): Record<string, string | number> | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const out: Record<string, string | number> = {};
+  for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+    if (typeof item === "string" || (typeof item === "number" && Number.isInteger(item))) {
+      out[key] = item;
+    }
+  }
+  return out;
+}
+
+/** Load the signed-in student's own Session 1 answers from the server database. */
+export async function loadSession1Answers(): Promise<Session1AnswersLoad> {
+  const res = await requestThread({ method: "GET", query: { action: "session1" } });
+  if (!res || res.status !== 200 || !res.data || typeof res.data !== "object") {
+    return { ok: false, status: res?.status ?? 0 };
+  }
+  const data = res.data as Record<string, unknown>;
+  if (typeof data.studentId !== "string") return { ok: false, status: res.status };
+  return {
+    ok: true,
+    studentId: data.studentId,
+    answers: data.answers === null ? null : parseSession1Answers(data.answers),
+    updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : null,
+  };
+}
+
+/** Save the signed-in student's own Session 1 answers to the server database. */
+export async function saveSession1Answers(
+  answers: Record<string, string | number>,
+): Promise<{ ok: boolean; status: number }> {
+  const res = await requestThread({
+    method: "POST",
+    body: { action: "session1Save", answers },
+  });
+  return { ok: Boolean(res && res.status === 200), status: res?.status ?? 0 };
+}
+
 export async function loadSubmissionThread(
   sessionId: string,
 ): Promise<ThreadOpResult<ThreadServerSnapshot>> {

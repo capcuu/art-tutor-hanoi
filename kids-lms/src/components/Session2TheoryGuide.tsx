@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { readSession1StoredQuiz, type Session1QuizSnapshot } from "@/data/session1Quiz";
 import {
   displaySession2GuidanceParagraphs,
@@ -9,7 +8,7 @@ import {
 } from "@/data/session2Theory";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
-import { loadSampleStudent } from "@/lib/studentDb";
+import { useStudentAuth } from "@/lib/studentAuth";
 import type { StoredSessionGuidance } from "@/lib/types";
 
 const SESSION1_ID = "session-1";
@@ -26,27 +25,21 @@ type RemoteNotes = {
 export function Session2TheoryGuide() {
   const { t } = useAppUi();
   const { getSubmission, hydrated } = useProgress();
-  const submission = getSubmission(SESSION1_ID);
-  const [remote, setRemote] = useState<RemoteNotes | null>(null);
-
-  useEffect(() => {
-    let cancel = false;
-    loadSampleStudent().then((data) => {
-      if (cancel || !data?.submission) return;
-      const guidance = usableStoredGuidance(data.submission.guidance);
-      if (!guidance) return;
-      setRemote({ guidance, quizAnswers: data.submission.quizAnswers });
-    });
-    return () => {
-      cancel = true;
-    };
-  }, []);
+  const { status: authStatus, student } = useStudentAuth();
+  const studentId = authStatus === "in" && student ? student.id : null;
+  // Browser progress is shared between accounts: only use it if this student submitted Session 1.
+  const submission =
+    studentId && readSession1SubmitOwner(SESSION1_ID) === studentId
+      ? getSubmission(SESSION1_ID)
+      : undefined;
+  // The shared sample-student database row mixed accounts, so it is no longer read.
+  const remote = null as RemoteNotes | null;
 
   if (!hydrated) return null;
 
   const model = pickSession1Guidance(
     remote?.quizAnswers ?? submission?.quizAnswers,
-    readSession1StoredQuiz(),
+    readSession1StoredQuiz(studentId ?? "__none__"),
   );
   const local = usableStoredGuidance(submission?.guidance);
   const stored = remote?.guidance ?? local;
@@ -90,4 +83,15 @@ export function Session2TheoryGuide() {
       </div>
     </div>
   );
+}
+
+const SESSION1_SUBMIT_OWNER_PREFIX = "kids-lms-session1-submit-owner:";
+
+function readSession1SubmitOwner(sessionId: string): string | null {
+  if (typeof localStorage === "undefined") return null;
+  try {
+    return localStorage.getItem(SESSION1_SUBMIT_OWNER_PREFIX + sessionId);
+  } catch {
+    return null;
+  }
 }

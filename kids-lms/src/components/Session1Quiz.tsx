@@ -1,20 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  EMPTY_SESSION1_STORED_QUIZ,
   SESSION1_Q2_OTHER_KEY,
   SESSION1_Q2_OTHER_OPTION_INDEX,
   SESSION1_Q3_OTHER_KEY,
   SESSION1_Q3_OTHER_OPTION_INDEX,
   SESSION1_Q4_TEXT_KEY,
   SESSION1_Q5_TEXT_KEY,
-  SESSION1_QUIZ_STORAGE_KEY,
-  readSession1StoredQuiz,
+  parseSession1QuizSnapshot,
+  readSession1StudentQuiz,
+  toSession1QuizSnapshot,
+  writeSession1StudentQuiz,
   session1QuizHint,
   session1QuizQuestions,
   type Session1QuizAnswers,
 } from "@/data/session1Quiz";
 import { useAppUi } from "@/lib/i18n";
+import { useStudentAuth } from "@/lib/studentAuth";
+import { loadSession1Answers, saveSession1Answers } from "@/lib/threadServer";
 import type { LocalizedString } from "@/lib/types";
 
 type OtherFieldConfig = {
@@ -54,60 +59,154 @@ const otherFieldsByQuestion: Record<string, OtherFieldConfig> = {
   },
 };
 
+type SaveState = "idle" | "saving" | "saved" | "error";
+
+const SERVER_SAVE_DELAY_MS = 900;
+
 export function Session1Quiz() {
+  const { status: authStatus, student } = useStudentAuth();
+  const studentId = authStatus === "in" && student ? student.id : null;
+  // Remount per account so no in-memory answers carry over when switching accounts.
+  return (
+    <Session1QuizForStudent
+      key={studentId ?? "guest"}
+      studentId={studentId}
+      authLoading={authStatus === "loading"}
+    />
+  );
+}
+
+function Session1QuizForStudent({
+  studentId,
+  authLoading,
+}: {
+  studentId: string | null;
+  authLoading: boolean;
+}) {
   const { t } = useAppUi();
   const [answers, setAnswers] = useState<Session1QuizAnswers>({});
   const [otherTexts, setOtherTexts] = useState<Record<string, string>>({});
   const [freeTexts, setFreeTexts] = useState<Record<string, string>>({});
-  const [hydrated, setHydrated] = useState(false);
+  // Student id whose answers are currently loaded (null until loaded).
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingSave = useRef<Record<string, number | string> | null>(null);
 
+  // Flush a pending debounced save if the student leaves the page.
   useEffect(() => {
-    const stored = readSession1StoredQuiz();
-    setAnswers(stored.answers);
-    setOtherTexts(stored.otherTexts);
-    setFreeTexts(stored.freeTexts);
-    setHydrated(true);
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+      if (pendingSave.current) {
+        void saveSession1Answers(pendingSave.current);
+        pendingSave.current = null;
+      }
+    };
   }, []);
+  const hydrated = loadedFor !== null && loadedFor === studentId;
 
+  // Load this student's answers: server database first, then this student's own browser cache.
   useEffect(() => {
-    if (!hydrated) return;
-    try {
-      const payload: Record<string, number | string> = { ...answers };
-      for (const [questionId, text] of Object.entries(otherTexts)) {
-        if (!text) continue;
-        const storageKey = otherFieldsByQuestion[questionId]?.storageKey;
-        if (storageKey) {
-          payload[storageKey] = text;
-        }
+    if (authLoading || !studentId) return;
+    let cancel = false;
+    const apply = (stored: {
+      answers: Session1QuizAnswers;
+      otherTexts: Record<string, string>;
+      freeTexts: Record<string, string>;
+    }) => {
+      setAnswers(stored.answers);
+      setOtherTexts(stored.otherTexts);
+      setFreeTexts(stored.freeTexts);
+      setLoadedFor(studentId);
+    };
+    void loadSession1Answers().then((result) => {
+      if (cancel) return;
+      if (result.ok && result.studentId === studentId && result.answers !== null) {
+        const stored = parseSession1QuizSnapshot(result.answers);
+        writeSession1StudentQuiz(studentId, toSession1QuizSnapshot(stored));
+        window.dispatchEvent(new Event("kids-lms-session1-quiz-changed"));
+        apply(stored);
+        return;
       }
-      for (const [key, text] of Object.entries(freeTexts)) {
-        if (text) {
-          payload[key] = text;
-        }
+      // No server row yet (or server unreachable): use only this student's cache.
+      const cached =
+        result.ok || result.status !== 401
+          ? readSession1StudentQuiz(studentId)
+          : EMPTY_SESSION1_STORED_QUIZ;
+      apply(cached);
+    });
+    return () => {
+      cancel = true;
+    };
+  }, [authLoading, studentId]);
+
+  function buildPayload(): Record<string, number | string> {
+    const payload: Record<string, number | string> = { ...answers };
+    for (const [questionId, text] of Object.entries(otherTexts)) {
+      if (!text) continue;
+      const storageKey = otherFieldsByQuestion[questionId]?.storageKey;
+      if (storageKey) {
+        payload[storageKey] = text;
       }
-      localStorage.setItem(SESSION1_QUIZ_STORAGE_KEY, JSON.stringify(payload));
-      // Notify Session 1 submit panel that quiz completeness may have changed.
-      window.dispatchEvent(new Event("kids-lms-session1-quiz-changed"));
-    } catch {
-      // Ignore quota / private-mode failures.
     }
-  }, [answers, otherTexts, freeTexts, hydrated]);
+    for (const [key, text] of Object.entries(freeTexts)) {
+      if (text) {
+        payload[key] = text;
+      }
+    }
+    return payload;
+  }
+
+  // Cache edits for this student only, and notify the Session 1 submit panel.
+  useEffect(() => {
+    if (!hydrated || !studentId) return;
+    writeSession1StudentQuiz(studentId, buildPayload());
+    window.dispatchEvent(new Event("kids-lms-session1-quiz-changed"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answers, otherTexts, freeTexts, hydrated, studentId]);
+
+  // Save edits to the server database (per student), debounced.
+  useEffect(() => {
+    if (!hydrated || !studentId || !dirty) return;
+    const payload = buildPayload();
+    pendingSave.current = payload;
+    if (saveTimer.current) clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      pendingSave.current = null;
+      setSaveState("saving");
+      void saveSession1Answers(payload).then((result) => {
+        setSaveState(result.ok ? "saved" : "error");
+      });
+    }, SERVER_SAVE_DELAY_MS);
+    return () => {
+      if (saveTimer.current) clearTimeout(saveTimer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answers, otherTexts, freeTexts, dirty, hydrated, studentId]);
+
+  function markDirty() {
+    setDirty(true);
+  }
 
   function selectAnswer(questionId: string, optionIndex: number) {
+    markDirty();
     setAnswers((prev) => ({ ...prev, [questionId]: optionIndex }));
   }
 
   function setOtherText(questionId: string, value: string) {
     const max = otherFieldsByQuestion[questionId]?.maxLength ?? 60;
+    markDirty();
     setOtherTexts((prev) => ({ ...prev, [questionId]: value.slice(0, max) }));
   }
 
   function setFreeText(storageKey: string, value: string) {
+    markDirty();
     setFreeTexts((prev) => ({ ...prev, [storageKey]: value.slice(0, 500) }));
   }
 
   return (
-    <div className="mt-3 space-y-5">
+    <div className="mt-3 space-y-5" aria-busy={!hydrated}>
       <p className="text-sm leading-relaxed text-white/85">{t(session1QuizHint)}</p>
       {session1QuizQuestions.map((question, qIndex) => {
         const selected = answers[question.id];
@@ -139,6 +238,7 @@ export function Session1Quiz() {
               <textarea
                 id={textareaId}
                 rows={4}
+                disabled={!hydrated}
                 value={textValue}
                 placeholder={example}
                 aria-label={t(question.prompt)}
@@ -189,6 +289,7 @@ export function Session1Quiz() {
                         name={name}
                         value={optionIndex}
                         checked={isSelected}
+                        disabled={!hydrated}
                         onChange={() => selectAnswer(question.id, optionIndex)}
                         className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
                       />
@@ -200,6 +301,7 @@ export function Session1Quiz() {
                         type="text"
                         value={otherTexts[question.id] ?? ""}
                         maxLength={otherConfig.maxLength}
+                        disabled={!hydrated}
                         placeholder={t(otherConfig.placeholder)}
                         aria-label={t(otherConfig.label)}
                         onChange={(event) =>
@@ -219,6 +321,28 @@ export function Session1Quiz() {
           </fieldset>
         );
       })}
+      {studentId && hydrated && saveState !== "idle" ? (
+        <p
+          role="status"
+          aria-live="polite"
+          className={[
+            "text-xs leading-snug",
+            saveState === "error" ? "text-amber-200" : "text-white/70",
+          ].join(" ")}
+        >
+          {saveState === "saving"
+            ? t({ vi: "Đang lưu câu trả lời…", en: "Saving your answers…" })
+            : saveState === "saved"
+              ? t({
+                  vi: "Đã lưu câu trả lời Buổi 1 vào hệ thống.",
+                  en: "Your Session 1 answers are saved.",
+                })
+              : t({
+                  vi: "Chưa lưu được lên hệ thống. Câu trả lời vẫn được giữ trên máy này, bạn thử lại sau nhé.",
+                  en: "Could not save to the server yet. Your answers are kept on this device; please try again later.",
+                })}
+        </p>
+      ) : null}
     </div>
   );
 }

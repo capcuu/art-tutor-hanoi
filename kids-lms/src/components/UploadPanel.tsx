@@ -7,7 +7,7 @@ import {
   SESSION1_Q4_TEXT_KEY,
   SESSION1_Q5_TEXT_KEY,
   isSession1QuizComplete,
-  readSession1StoredQuiz,
+  readSession1StudentQuiz,
   session1DescriptionFromQuiz,
   session1QuizQuestions,
   toSession1QuizSnapshot,
@@ -16,7 +16,8 @@ import { pickSession1Guidance, requestSession1Guidance } from "@/data/session2Th
 import { uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
-import { saveSampleStudent } from "@/lib/studentDb";
+import { useStudentAuth } from "@/lib/studentAuth";
+import { saveSession1Answers } from "@/lib/threadServer";
 import { usesSubmissionThread } from "@/lib/submissionThread";
 import type { Locale, Submission } from "@/lib/types";
 import { SubmissionThread } from "./SubmissionThread";
@@ -135,14 +136,23 @@ function ArtworkUploadPanel({ sessionId }: Props) {
 function Session1SubmitPanel({ sessionId }: Props) {
   const { t, role, locale } = useAppUi();
   const { getSubmission, submitSession1Text } = useProgress();
-  const submission = getSubmission(sessionId);
+  const { status: authStatus, student } = useStudentAuth();
+  const studentId = authStatus === "in" && student ? student.id : null;
+  // Progress is shared by the browser, so only show it when this student submitted it.
+  const submission =
+    studentId && readSession1SubmitOwner(sessionId) === studentId
+      ? getSubmission(sessionId)
+      : undefined;
   const [quizReady, setQuizReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [savedNote, setSavedNote] = useState<"saved" | "error" | "">("");
 
   useEffect(() => {
     function refresh() {
-      setQuizReady(isSession1QuizComplete(readSession1StoredQuiz()));
+      setQuizReady(
+        !!studentId && isSession1QuizComplete(readSession1StudentQuiz(studentId)),
+      );
     }
     refresh();
     window.addEventListener("kids-lms-session1-quiz-changed", refresh);
@@ -151,14 +161,19 @@ function Session1SubmitPanel({ sessionId }: Props) {
       window.removeEventListener("kids-lms-session1-quiz-changed", refresh);
       window.removeEventListener("storage", refresh);
     };
-  }, []);
+  }, [studentId]);
 
   const status = submission?.status ?? "none";
 
   async function onSubmit() {
     if (saving) return;
     setError("");
-    const quiz = readSession1StoredQuiz();
+    setSavedNote("");
+    if (!studentId) {
+      setError(t({ vi: "Bạn đăng nhập để nộp bài nhé.", en: "Please log in to submit." }));
+      return;
+    }
+    const quiz = readSession1StudentQuiz(studentId);
     if (!isSession1QuizComplete(quiz)) {
       setError(
         t({
@@ -180,8 +195,14 @@ function Session1SubmitPanel({ sessionId }: Props) {
         quizAnswers,
         guidance,
       });
-      // Database is the shared copy. localStorage above still works if this fails.
-      await saveSampleStudent({ description, quizAnswers, guidance });
+      // Save this student's own Session 1 answers to the server database.
+      const saved = await saveSession1Answers(quizAnswers);
+      if (saved.ok) {
+        writeSession1SubmitOwner(sessionId, studentId);
+        setSavedNote("saved");
+      } else {
+        setSavedNote("error");
+      }
     } finally {
       setSaving(false);
     }
@@ -240,6 +261,27 @@ function Session1SubmitPanel({ sessionId }: Props) {
             </p>
           ) : null}
           {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
+          {savedNote ? (
+            <p
+              role="status"
+              aria-live="polite"
+              className={
+                savedNote === "saved"
+                  ? "text-sm text-[var(--teal-dark)]"
+                  : "text-sm text-[var(--danger)]"
+              }
+            >
+              {savedNote === "saved"
+                ? t({
+                    vi: "Đã nộp và lưu câu trả lời Buổi 1 của bạn vào hệ thống.",
+                    en: "Submitted. Your Session 1 answers are saved.",
+                  })
+                : t({
+                    vi: "Chưa lưu được câu trả lời lên hệ thống. Bạn kiểm tra mạng rồi bấm Nộp lại nhé.",
+                    en: "Could not save your answers to the server. Please check your connection and submit again.",
+                  })}
+            </p>
+          ) : null}
         </div>
       )}
 
@@ -248,6 +290,24 @@ function Session1SubmitPanel({ sessionId }: Props) {
       )}
     </section>
   );
+}
+
+const SESSION1_SUBMIT_OWNER_PREFIX = "kids-lms-session1-submit-owner:";
+
+function readSession1SubmitOwner(sessionId: string): string | null {
+  try {
+    return localStorage.getItem(SESSION1_SUBMIT_OWNER_PREFIX + sessionId);
+  } catch {
+    return null;
+  }
+}
+
+function writeSession1SubmitOwner(sessionId: string, studentId: string): void {
+  try {
+    localStorage.setItem(SESSION1_SUBMIT_OWNER_PREFIX + sessionId, studentId);
+  } catch {
+    // Ignore quota / private-mode failures.
+  }
 }
 
 function Session1SubmissionPreview({
