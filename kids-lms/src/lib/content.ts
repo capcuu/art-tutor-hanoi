@@ -39,7 +39,7 @@ export const courseMeta = {
   } satisfies LocalizedString,
   summary: {
     vi: "Nội dung buổi intro sẽ giúp học viên làm quen với khóa học. Sáu buổi tiếp theo sẽ hướng dẫn học viên từng bước thực hành xoay quanh chủ đề cuộc thi. Mỗi buổi bao gồm lần lượt các mục: Học lý thuyết - Xem ví dụ - Làm bài tập - Nộp bài - Giáo viên đánh giá.",
-    en: "The intro session helps students get familiar with the course. The next six sessions guide students step by step through practice around the contest theme. Each session includes, in order: Learn the theory - View examples - Do the exercise - Submit work - Teacher review.",
+    en: "The intro session helps students get familiar with the course. The next six sessions guide students step by step through practice around the contest theme. Each session includes, in order: Learn the theory - View examples - Do the exercise - Submit work - Receive a teacher review.",
   } satisfies LocalizedString,
   heroImage: {
     url: artworkUrl("2026/04/Josue-1st-place-4-7-individual.jpg"),
