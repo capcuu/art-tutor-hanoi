@@ -780,8 +780,8 @@ export const sessions: SessionContent[] = [
       },
     ],
     examples: {
-      vi: "Một loài, một việc, một khoảnh khắc: hải ly kéo cành, voi đào hố nước, mối đắp tổ hoặc san hô tạo rạn. Vẽ loài cùng chỗ nó đang đổi — đập, đường mòn, tổ hoặc rạn — với khối thân và khối công trình. Thêm hướng sáng và chỗ loài chạm đất, nước, gỗ hoặc đá. Giữ một ý, nền không nhồi chi tiết.",
-      en: "One species, one action, one moment: a beaver dragging branches, an elephant digging a water hole, a termite building, or coral forming a reef. Draw the animal with the place it is changing — a dam, trail, nest, or reef — and give mass to both the body and the structure. Add a light direction and where the animal meets earth, water, wood, or stone. Keep one idea and leave the background uncluttered.",
+      vi: "Một loài, nhiều việc tại một thời điểm: Bầy hải ly xây đập (kéo cành, chặn nước, xây đập...) hoặc voi hoạt động thay đổi môi trường rừng (húc đổ cây lớn tạo khoảng trống cho cây tầng thấp, phân voi phát tán hạt giống, vết chân tạo vũng nước nhỏ cho các loài lưỡng cư và côn trùng...). Thêm khung cảnh môi trường xung quanh. Chú ý ưu tiên giữ điểm nhấn ở các hoạt động chính, không nhồi thêm chi tiết vào cảnh nền.",
+      en: "One species, multiple actions at the same moment: a group of beavers building a dam (hauling branches, blocking water, stacking the dam...) or elephants reshaping the forest (pushing down large trees to open light for understory plants, spreading seeds in dung, leaving footprints that form small puddles for amphibians and insects...). Add the surrounding habitat, keeping the focus on the main actions without overcrowding the background.",
     },
     exercise: {
       vi: "Trả lời quiz và điền mô tả. Buổi 1 nộp quiz và mô tả — không cần nộp ảnh tranh. Đây là lựa chọn kế hoạch vẽ, không có đáp án đúng hoặc sai.",

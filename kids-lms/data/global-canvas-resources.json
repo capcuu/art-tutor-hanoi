@@ -716,14 +716,14 @@
                     "descVi": "Video ngắn giải thích hải ly không chỉ đắp đập mà tạo nên cả hệ sinh thái.",
                     "descEn": "A short video explaining that beavers do more than build dams: they build whole ecosystems.",
                     "promptsVi": [
-                        "Vẽ một 'bản đồ sống' quanh ao hải ly: ai sống ở đâu, ai cần ai?",
-                        "Chọn một góc rất nhỏ của ao (bùn, rêu, cá con) và vẽ phóng to.",
-                        "Thể hiện 'sự thay đổi' trong một bức tranh: nước đứng yên → đầy sự sống."
+                        "Vẽ một 'bản đồ sống' quanh ao hải ly: từng cá thể đang làm gì, vị trí ở đâu...",
+                        "Vẽ bối cảnh xung quanh bầy hải ly này, thêm cả các đối tượng phụ: rong rêu, cá tôm nhỏ...",
+                        "Thể hiện 'sự thay đổi' trong một bức tranh: môi trường nước từ hoang vắng → sinh động đầy sức sống."
                     ],
                     "promptsEn": [
-                        "Draw a 'living map' around a beaver pond: who lives where, who needs whom?",
-                        "Pick one tiny corner of the pond (mud, moss, young fish) and draw it close-up.",
-                        "Show 'change' in one picture: still water turning into a place full of life."
+                        "Draw a 'living map' around the beaver pond: what each individual is doing, where it is...",
+                        "Draw the surroundings around this beaver group, adding secondary elements too: seaweed, small fish and shrimp...",
+                        "Show 'change' in one picture: the water environment going from desolate → lively and full of life."
                     ],
                     "check": "web",
                     "engineer": "Beaver / Hải ly"
@@ -744,12 +744,12 @@
                     "promptsVi": [
                         "Vẽ con đường mà đàn voi vừa đi qua rừng và những cây non mọc lên sau đó.",
                         "Vẽ chiếc vòi voi đang 'làm việc' của một kỹ sư: đẩy cây, đào giếng, mở lối.",
-                        "Vẽ khu rừng nhìn từ trên cao với những khoảng trống do voi tạo ra."
+                        "Vẽ khu rừng nhìn từ trên cao với những khoảng không gian mới do voi tạo ra."
                     ],
                     "promptsEn": [
-                        "Draw the path an elephant herd just made through the forest and the seedlings that grow afterwards.",
-                        "Draw an elephant's trunk at work like an engineer: pushing trees, digging for water, opening paths.",
-                        "Draw the forest from above with clearings made by elephants."
+                        "Draw the path the elephant herd just made through the forest and the young trees that grow afterwards.",
+                        "Draw an elephant's trunk doing the 'work' of an engineer: pushing trees, digging wells, opening paths.",
+                        "Draw the forest seen from above with the new open spaces created by elephants."
                     ],
                     "engineer": "Elephant / Voi"
                 },
@@ -818,14 +818,12 @@
                     "descVi": "Câu chuyện ảnh tiếng Việt về công việc bảo tồn voi ở Việt Nam.",
                     "descEn": "Vietnamese photo-story about elephant conservation work in Viet Nam.",
                     "promptsVi": [
-                        "Vẽ voi Việt Nam trong rừng Tây Nguyên, thể hiện cách voi giúp rừng sống.",
-                        "Vẽ người bảo vệ voi và đàn voi trong cùng một khung — họ cần nhau thế nào?",
-                        "Viết 1 câu thông điệp, rồi vẽ tranh thể hiện đúng câu đó."
+                        "Vẽ voi Việt Nam trong rừng Tây Nguyên, thể hiện cách voi giúp các động vật / thực vật nhỏ trong rừng sống.",
+                        "Vẽ người bảo vệ voi và đàn voi trong cùng một khung, thể hiện quan hệ người bảo vệ loài voi, voi bảo vệ khu rừng."
                     ],
                     "promptsEn": [
-                        "Draw a Vietnamese elephant in the Central Highlands showing how it helps the forest live.",
-                        "Draw an elephant protector and a herd in one frame: how do they need each other?",
-                        "Write one message sentence, then draw a picture that says exactly that."
+                        "Draw a Vietnamese elephant in the Central Highlands forest, showing how the elephant helps the small animals / plants in the forest live.",
+                        "Draw elephant protectors and the elephant herd in the same frame, showing the relationship: people protect the elephants, elephants protect the forest."
                     ],
                     "check": "web",
                     "engineer": "Elephant / Voi Việt Nam"
