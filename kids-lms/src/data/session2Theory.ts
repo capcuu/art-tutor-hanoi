@@ -329,6 +329,53 @@ export function pickSession1Guidance(
   return fromLive.rows.length > 0 ? fromLive : fromSubmitted;
 }
 
+/** Previously saved Gemini VI paragraphs for the sample student's elephant sketch notes. */
+const SAMPLE_ELEPHANT_SAVED_VI = [
+  'Em đã chọn con voi cho bức tranh Global Canvas của mình và đó là một lựa chọn tuyệt vời. Trong tự nhiên, voi là loài động vật kỹ sư hệ sinh thái quan trọng, chúng thường dùng vòi để kéo những khúc gỗ lớn, xô đổ cây nhỏ để tạo khoảng trống cho ánh sáng chiếu xuống và dọn đường đi trong rừng. Khi sinh sống ở vùng rừng Tây Nguyên, voi còn ăn lá cây, uống nước ở các dòng suối và để lại dấu chân lớn làm nơi sinh sống cho nhiều loài sinh vật nhỏ, góp phần giữ cho khu rừng luôn xanh tốt.',
+  'Để có thêm ý tưởng phác thảo, em hãy tìm kiếm hình ảnh tham khảo trên mạng về các tư thế của con voi trong tự nhiên. Em có thể tìm kiếm các từ khóa như con voi kéo gỗ, voi trong rừng Tây Nguyên, và voi tương tác với cây cối xung quanh để quan sát kỹ hơn về hình dáng cơ thể, chiếc vòi khỏe mạnh và đôi tai lớn của chúng.',
+  'Bắt đầu với việc vẽ nhiều bản phác thảo nhanh trên giấy khổ A3 bằng màu chì với nhiều tư thế và hành động khác nhau của con voi. Em hãy tập trung vẽ cảnh con voi đang đứng giữa khu rừng màu xanh và vàng với rất nhiều cây cối, thể hiện rõ hành động kéo gỗ để xây nhà mà em đã tưởng tượng nhé.',
+] as const;
+
+/** Display-only VI rewrite for that saved elephant guidance. EN paragraphs stay as stored. */
+export const SAMPLE_ELEPHANT_REVISED_VI = [
+  'Bạn đã chọn loài voi làm chủ thể cho bức tranh Global Canvas của mình và đó là một lựa chọn tốt. Trong tự nhiên, voi là loài động vật đóng vai trò kỹ sư hệ sinh thái quan trọng, chúng thường dùng vòi để kéo những khúc gỗ lớn, xô đổ cây nhỏ để tạo khoảng trống cho ánh sáng chiếu xuống và dọn đường đi trong rừng. Khi sinh sống ở vùng rừng Tây Nguyên, voi còn hay xuống uống nước ở các dòng suối và để lại dấu chân lớn làm nơi sinh sống cho nhiều loài sinh vật nhỏ, góp phần giữ cho khu rừng luôn xanh tốt.',
+  'Để có thêm ý tưởng phác thảo, bạn hãy tìm kiếm hình ảnh tham khảo trên mạng về các tư thế của con voi trong tự nhiên. Bạn có thể tìm thêm các từ khóa như con voi kéo gỗ, voi trong rừng Tây Nguyên, và voi tương tác với cây cối xung quanh để quan sát kỹ hơn về hình dáng cơ thể, chiếc vòi khỏe mạnh và đôi tai lớn của chúng.',
+  'Bắt đầu với việc vẽ nhiều bản phác thảo nhanh trên giấy khổ A3 bằng màu chì với nhiều tư thế và hành động khác nhau của con voi. Hãy tập trung vẽ cảnh con voi đang đứng giữa khu rừng với rất nhiều cây cối, thể hiện rõ hành động kéo gỗ để xây nhà mà bạn đã tưởng tượng.',
+] as const;
+
+const VI_STUDENT_PRONOUN =
+  /(?<![\p{L}\p{N}])(Em|em|Bé|bé)(?![\p{L}\p{N}])/gu;
+
+function normalizeViStudentPronouns(text: string): string {
+  return text.replace(VI_STUDENT_PRONOUN, (word) =>
+    word === "Em" || word === "Bé" ? "Bạn" : "bạn",
+  );
+}
+
+function isSavedElephantGuidance(paragraphs: LocalizedString[]): boolean {
+  if (paragraphs.length !== SAMPLE_ELEPHANT_SAVED_VI.length) return false;
+  return paragraphs.every(
+    (paragraph, index) =>
+      paragraph.vi.trim() === SAMPLE_ELEPHANT_SAVED_VI[index],
+  );
+}
+
+/** Display-only: rewrite the saved elephant notes, otherwise swap standalone em/bé for bạn. */
+export function displaySession2GuidanceParagraphs(
+  paragraphs: LocalizedString[],
+): LocalizedString[] {
+  if (isSavedElephantGuidance(paragraphs)) {
+    return paragraphs.map((paragraph, index) => ({
+      vi: SAMPLE_ELEPHANT_REVISED_VI[index] ?? paragraph.vi,
+      en: paragraph.en,
+    }));
+  }
+  return paragraphs.map((paragraph) => ({
+    vi: normalizeViStudentPronouns(paragraph.vi),
+    en: paragraph.en,
+  }));
+}
+
 const GUIDANCE_URL = "/api/session2-guidance.php";
 
 /** Read guidance saved on the Session 1 submission. Never calls the network. */

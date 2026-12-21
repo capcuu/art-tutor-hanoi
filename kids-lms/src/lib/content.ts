@@ -85,7 +85,7 @@ export const uiCopy = {
   examples: { vi: "Ví dụ", en: "Example" },
   artworks: { vi: "Tranh mẫu", en: "Sample artwork" },
   exercise: { vi: "Bài tập", en: "Exercise" },
-  difficulty: { vi: "Độ khó", en: "Difficulty" },
+  difficulty: { vi: "Yêu cầu", en: "Requirements" },
   upload: { vi: "Nộp bài", en: "Submit artwork" },
   uploadHint: {
     vi: "Chụp hoặc scan bài của buổi này (JPG/PNG, chọn được nhiều ảnh). Tiến độ lưu trên trình duyệt của bạn.",
@@ -802,18 +802,18 @@ export const sessions: SessionContent[] = [
       en: "Define subject and story content",
     },
     subtitle: {
-      vi: "Nghiên cứu hình kỹ sư trước khi vào bố cục",
-      en: "Study the engineer’s form before composition",
+      vi: "Nghiên cứu loài động vật \"kỹ sư sinh thái\" trước khi đi vào bố cục",
+      en: "Study your \"ecosystem engineer\" animal before moving into composition",
     },
     wildPhases: ["create"],
     note: {
-      vi: "Chủ thể là kỹ sư hệ sinh thái. Nội dung là hành động xây, sửa hoặc giữ môi trường.",
-      en: "Subject = engineer species. Content = the building / shaping / sustaining action.",
+      vi: "Chủ thể là loài động vật \"kỹ sư hệ sinh thái\". Nội dung là hành động xây, sửa hoặc giữ môi trường.",
+      en: "Subject = an \"ecosystem engineer\" animal. Content = the building / shaping / sustaining action.",
     },
     theory: [
       {
-        vi: "Xác định chủ thể và nội dung đã chọn ở buổi 1. Làm rõ hình để vẽ được: tỷ lệ thân, tư thế đang làm việc, vật liệu loài đó dùng.",
-        en: "Lock the subject and content from session 1. Clarify form you can draw: body proportions, working pose, materials it uses.",
+        vi: "Xác định nhân vật chính và nội dung đã chọn ở buổi 1:\nTìm hiểu các đặc điểm chính của loài động vật này: Kích thước, màu sắc, tỉ lệ đầu, thân... cùng các đặc điểm đặc biệt (sừng, đuôi, răng...).\nTìm tư liệu tham khảo các hoạt động của loài này: Cách chúng ăn uống, sinh hoạt, tương tác với môi trường xung quanh.\nCác tranh đoạt giải trước đây đều thể hiện được chủ thể nổi bật và các hoạt động rõ ràng. Đó là mục tiêu nghiên cứu buổi này.",
+        en: "Identify the main character and the content chosen in Session 1:\nLearn the main features of this animal: size, colour, proportions of head, body... and special features (horns, tail, teeth...).\nFind reference material on this animal's activities: how it eats, lives, and interacts with its surroundings.\nPrevious winning artworks all showed a prominent subject and clear actions. That is the research goal of this session.",
       },
       {
         vi: "Chưa xếp trang bài chính và chưa tô màu. Tự tìm ảnh tham chiếu đúng loài đã chọn ở buổi 1: loài đang làm việc, tương tác với cây cối hoặc môi trường sống.",
@@ -825,8 +825,8 @@ export const sessions: SessionContent[] = [
       },
     ],
     examples: {
-      vi: "Ghi rõ chủ thể và nội dung trên cùng một tờ. Vẽ vài tư thế: đứng, ngồi hoặc nằm, đang nghỉ, và đang làm việc. Thêm góc nghiêng, nhìn từ phía sau hoặc lúc đang chuyển động, rồi khối lớn trước khi vào bố cục.",
-      en: "Name the subject and the content on one study sheet. Draw several poses: standing, sitting or lying, resting, and working. Add a tilted view, a view from behind, or mid-motion, then the big structural masses before composition.",
+      vi: "Vẽ vài tư thế: đứng, ngồi hoặc nằm, đang nghỉ, và đang làm việc. Thêm góc nghiêng, nhìn từ phía sau và lúc đang chuyển động. Tập phân tích hình dựa trên đường bao lớn để chuẩn bị cho việc ghép vào bố cục.",
+      en: "Draw several poses: standing, sitting or lying, resting, and working. Add a side view, a view from behind, and mid-motion. Practise analysing shapes from the big outline to prepare for placing them into the composition.",
     },
     exercise: {
       vi: "Một tờ nghiên cứu gồm nhiều phác nhỏ cùng một loài, khác tư thế hoặc góc. Chưa tô màu, chưa xếp trang bài chính.",
@@ -834,8 +834,8 @@ export const sessions: SessionContent[] = [
     },
     demoVideo: beaverDemoVideo,
     difficulty: {
-      vi: "Ít nhất ba tư thế đọc được từ xa, khối lớn đúng trước chi tiết. Chủ thể, nội dung và môi trường gắn với ý buổi 1. Chưa vẽ lông hay vảy.",
-      en: "At least three poses readable from afar, with big masses before detail. Subject, content, and environment stay tied to the session 1 idea; no fur or scales yet.",
+      vi: "Ít nhất ba tư thế nhận diện rõ ràng, vẽ đường bao và hình khối lớn trước (đừng đưa chi tiết vào ở bước này). Chủ thể, nội dung và môi trường gắn với ý buổi 1.",
+      en: "At least three clearly recognisable poses; draw the outline and big shapes first (don't add details at this step). Subject, content, and environment stay tied to the Session 1 idea.",
     },
     artworks: session2SampleArtworks,
   },

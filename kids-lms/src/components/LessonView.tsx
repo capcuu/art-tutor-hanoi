@@ -169,7 +169,7 @@ export function LessonView({ session }: Props) {
                     {t(item)}
                   </a>
                 ) : (
-                  <span>{t(item)}</span>
+                  <span className="whitespace-pre-line">{t(item)}</span>
                 )}
               </li>
             );

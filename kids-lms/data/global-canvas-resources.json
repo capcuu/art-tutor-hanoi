@@ -328,7 +328,7 @@
                             "4–7",
                             "8–11"
                         ],
-                        "descVi": "Hàng trăm hồ sơ động vật có ảnh và thông tin ngắn; bé chọn một loài để nghiên cứu.",
+                        "descVi": "Hàng trăm hồ sơ động vật có ảnh và thông tin ngắn; bạn chọn một loài để nghiên cứu.",
                         "descEn": "Hundreds of animal profiles with photos and short facts; pick one species to research."
                     },
                     {
@@ -691,13 +691,13 @@
                     "descVi": "Hồ sơ hải ly: loài gặm nhấm lớn nhất Bắc Mỹ, bơi lặn giỏi, sống cả trên cạn lẫn dưới nước; dùng làm bước đầu trước khi xem video về đập hải ly.",
                     "descEn": "Beaver profile: North America's largest rodent, a strong swimmer living on land and in water; a first step before the video on beaver dams.",
                     "promptsVi": [
-                        "Hãy vẽ cảnh nhìn từ dưới nước: chiếc đập và những sinh vật đang sống nhờ cái ao phía sau nó.",
-                        "Nếu là hải ly, hôm nay xây gì? Vẽ 'công trường' đó.",
+                        "Hãy vẽ cảnh nhìn từ dưới nước: con đập và những sinh vật đang sống nhờ cái ao phía sau nó.",
+                        "Nếu là hải ly, hôm nay chúng định xây gì? Vẽ 'công trường' đó.",
                         "Vẽ hai bức nhỏ: khu rừng TRƯỚC và SAU khi hải ly đắp đập."
                     ],
                     "promptsEn": [
                         "Draw a view from under the water: the dam and the creatures that live thanks to the pond behind it.",
-                        "If you were a beaver, what would you build today? Draw your 'building site'.",
+                        "If they were beavers, what are they planning to build today? Draw that 'building site'.",
                         "Draw two small scenes: the landscape BEFORE and AFTER a beaver builds a dam."
                     ],
                     "engineer": "Beaver / Hải ly"

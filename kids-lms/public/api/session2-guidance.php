@@ -19,6 +19,7 @@ const S2G_MODEL = 'gemini-3.5-flash-lite';
 const S2G_KEY_FILE = '/home1/zmuxibmy/.secrets/gemini-api-key';
 const S2G_RATE_LIMIT = 120;
 const S2G_CACHE_TTL = 43200;
+const S2G_PROMPT_VERSION = 'ban-v1';
 
 function s2g_key(): string
 {
@@ -98,7 +99,7 @@ Paragraph 2: tell them to search the web for reference photos. Name searches for
 
 Paragraph 3: tell them to draw many poses, many actions, and the environment around the animal. If they wrote an action or a place, tie the poses to that idea.
 
-Vietnamese uses "em". English is simple. No links, no prices, no hashtags, no other species as the main subject. The Vietnamese paragraphs must include "{$fields['subjectVi']}". The English paragraphs must include "{$fields['subjectEn']}".
+Vietnamese always addresses the student as "bạn", and capitalizes "Bạn" at the start of a sentence. Never use "em" or "bé". English is simple. No links, no prices, no hashtags, no other species as the main subject. The Vietnamese paragraphs must include "{$fields['subjectVi']}". The English paragraphs must include "{$fields['subjectEn']}".
 PROMPT;
 }
 
@@ -124,7 +125,21 @@ function s2g_validate_copy(mixed $parsed, array $fields): ?array
     if (!str_contains($enBlob, mb_strtolower($fields['subjectEn']))) {
         return null;
     }
+    foreach ($vi as $paragraph) {
+        if (s2g_vi_has_child_pronoun($paragraph)) {
+            return null;
+        }
+    }
     return ['vi' => $vi, 'en' => $en];
+}
+
+function s2g_vi_has_child_pronoun(string $text): bool
+{
+    $matched = preg_match(
+        '/(?<![\p{L}\p{N}])(?:[Ee]m|[Bb]é)(?![\p{L}\p{N}])/u',
+        $text,
+    );
+    return $matched !== 0;
 }
 
 /** @return list<string>|null */
@@ -296,7 +311,7 @@ function s2g_handle(): void
         return;
     }
 
-    $hash = hash('sha256', S2G_MODEL . '|' . json_encode($fields, JSON_UNESCAPED_UNICODE));
+    $hash = hash('sha256', S2G_PROMPT_VERSION . '|' . S2G_MODEL . '|' . json_encode($fields, JSON_UNESCAPED_UNICODE));
     $cacheFile = s2g_cache_path($hash);
     if (is_file($cacheFile) && (time() - (int) filemtime($cacheFile)) < S2G_CACHE_TTL) {
         $cached = json_decode((string) file_get_contents($cacheFile), true);
@@ -340,7 +355,7 @@ function s2g_self_test(): int
     ];
     $good = [
         'vi' => [
-            'Em đã chọn Voi. Voi thật thường đẩy cây, kéo gỗ và đào hố nước giữa rừng.',
+            'Bạn đã chọn Voi. Voi thật thường đẩy cây, kéo gỗ và đào hố nước giữa rừng.',
             'Lên mạng tìm ảnh Voi đang làm việc và Voi đứng cạnh cây cối, bùn, nước.',
             'Hãy vẽ nhiều dáng Voi kéo gỗ trong rừng già, kèm môi trường xung quanh.',
         ],
@@ -378,9 +393,25 @@ function s2g_self_test(): int
         fwrite(STDERR, "expected a missing English name to fail\n");
         return 1;
     }
+    $childPronoun = $good;
+    $childPronoun['vi'][0] = 'Em đã chọn Voi. Voi thật thường đẩy cây, kéo gỗ và đào hố nước giữa rừng.';
+    if (s2g_validate_copy($childPronoun, $fields) !== null) {
+        fwrite(STDERR, "expected a Vietnamese em pronoun to fail\n");
+        return 1;
+    }
+    $babyPronoun = $good;
+    $babyPronoun['vi'][1] = 'Bé lên mạng tìm ảnh Voi đang làm việc và Voi đứng cạnh cây cối.';
+    if (s2g_validate_copy($babyPronoun, $fields) !== null) {
+        fwrite(STDERR, "expected a Vietnamese bé pronoun to fail\n");
+        return 1;
+    }
     $prompt = s2g_prompt($fields);
     if (!str_contains($prompt, 'Voi') || !str_contains($prompt, 'Elephant') || !str_contains($prompt, 'kéo gỗ')) {
         fwrite(STDERR, "prompt missing the student's choices\n");
+        return 1;
+    }
+    if (!str_contains($prompt, 'bạn') || str_contains($prompt, 'Vietnamese uses "em"')) {
+        fwrite(STDERR, "prompt must address the student as bạn\n");
         return 1;
     }
     fwrite(STDOUT, "self-test ok\n");

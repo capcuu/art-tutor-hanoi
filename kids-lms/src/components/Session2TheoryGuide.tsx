@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { readSession1StoredQuiz, type Session1QuizSnapshot } from "@/data/session1Quiz";
 import {
+  displaySession2GuidanceParagraphs,
   pickSession1Guidance,
   usableStoredGuidance,
 } from "@/data/session2Theory";
@@ -49,7 +50,9 @@ export function Session2TheoryGuide() {
   );
   const local = usableStoredGuidance(submission?.guidance);
   const stored = remote?.guidance ?? local;
-  const paragraphs = stored?.paragraphs ?? model.paragraphs;
+  const paragraphs = displaySession2GuidanceParagraphs(
+    stored?.paragraphs ?? model.paragraphs,
+  );
   const source = stored?.source ?? "template";
   const store = remote ? "db" : local ? "local" : "template";
 
