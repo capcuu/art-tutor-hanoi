@@ -820,16 +820,16 @@ export const sessions: SessionContent[] = [
     },
     theory: [
       {
-        vi: "Xác định nhân vật chính và nội dung đã chọn ở buổi 1:\nTìm hiểu các đặc điểm chính của loài động vật này: Kích thước, màu sắc, tỉ lệ đầu, thân... cùng các đặc điểm đặc biệt (sừng, đuôi, răng...).\nTìm tư liệu tham khảo các hoạt động của loài này: Cách chúng ăn uống, sinh hoạt, tương tác với môi trường xung quanh.\nCác tranh đoạt giải trước đây đều thể hiện được chủ thể nổi bật và các hoạt động rõ ràng. Đó là mục tiêu nghiên cứu buổi này.",
-        en: "Identify the main character and the content chosen in Session 1:\nLearn the main features of this animal: size, colour, proportions of head, body... and special features (horns, tail, teeth...).\nFind reference material on this animal's activities: how it eats, lives, and interacts with its surroundings.\nPrevious winning artworks all showed a prominent subject and clear actions. That is the research goal of this session.",
+        vi: "Xác định loài động vật chủ thể và nội dung đã chọn ở buổi 1:\nTìm hiểu các đặc điểm chính của loài động vật này: Kích thước, màu sắc, tỉ lệ đầu, thân... cùng các đặc điểm đặc biệt (sừng, đuôi, răng...).",
+        en: "Identify the animal subject and content chosen in Session 1:\nLearn the main features of this animal: size, color, head and body proportions... plus distinctive traits (horns, tail, teeth...).",
       },
       {
-        vi: "Chưa xếp trang bài chính và chưa tô màu. Tự tìm ảnh tham chiếu đúng loài đã chọn ở buổi 1: loài đang làm việc, tương tác với cây cối hoặc môi trường sống.",
-        en: "No final page layout yet. No color. Search reference photos of the species you chose in session 1: the animal at work, interacting with trees or its environment.",
+        vi: "Tìm tư liệu tham khảo các hoạt động của loài này: Cách chúng ăn uống, sinh hoạt, tương tác với môi trường xung quanh.",
+        en: "Gather references of this animal's activities: how it eats, moves, lives, and interacts with its surrounding environment.",
       },
       {
-        vi: "Tranh thắng cuộc cho thấy chủ thể rõ và hành động đọc được. Đó là mục tiêu nghiên cứu buổi này.",
-        en: "Winning works show a clear subject and readable action — that is this session’s research goal.",
+        vi: "Các tranh đoạt giải trước đây đều thể hiện được chủ thể nổi bật và các hoạt động rõ ràng. Đó là mục tiêu nghiên cứu buổi này.",
+        en: "Past winning artworks all show a standout subject and clear actions. That is the study goal for this session.",
       },
     ],
     examples: {
