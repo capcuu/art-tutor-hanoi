@@ -3,7 +3,9 @@
  * Shared helpers for chat.php and telegram-webhook.php.
  *
  * Auth matches submission-thread.php: cookie kids_lms_thread (SHA-256 in
- * thread_sessions) and teacher actions that send role=teacher. This file is
+ * thread_sessions). Teacher actions require that cookie to belong to an
+ * account whose thread_accounts.role is 'admin' (or 'teacher'); a
+ * role=teacher parameter from the browser is ignored. This file is
  * not included by submission-thread.php, so that script stays unchanged.
  *
  * Database (outside the web root):
@@ -28,6 +30,10 @@ const KCHAT_COOKIE = 'kids_lms_thread';
 const KCHAT_BODY_MAX = 2000;
 const KCHAT_CONTEXT_MAX = 80;
 const KCHAT_RATE_MAX = 10;
+const KCHAT_ADMIN_USERNAME = 'teacher';
+const KCHAT_ADMIN_DISPLAY_NAME = 'Giáo viên';
+/** bcrypt hash of the admin password (never the plaintext). Same as submission-thread.php. */
+const KCHAT_ADMIN_PASSWORD_HASH = '$2y$10$QSn3NJCTdScDij1Dc1IjJedCGyKhb8XnmYcSMKmm66PpW7/pAviL.';
 const KCHAT_RATE_WINDOW = 60;
 const KCHAT_LIST_MAX = 500;
 const KCHAT_REPLY_HINT = 'Hãy bấm Trả lời (Reply) vào đúng tin nhắn của học viên.';
@@ -201,10 +207,7 @@ function kchat_username(mixed $value): ?string
 }
 
 /** @param array<string, mixed> $source */
-function kchat_is_teacher(array $source): bool
-{
-    return ($source['role'] ?? null) === 'teacher';
-}
+
 
 /** @return list<int>|null */
 function kchat_id_list(mixed $value): ?array
@@ -240,6 +243,7 @@ function kchat_db(): PDO
     ]);
     $pdo->exec('PRAGMA busy_timeout = 3000');
     kchat_schema($pdo);
+    kchat_ensure_admin_account($pdo);
     @chmod($path, 0600);
     return $pdo;
 }
@@ -290,6 +294,73 @@ function kchat_schema(PDO $pdo): void
         'CREATE INDEX IF NOT EXISTS chat_messages_by_telegram
          ON chat_messages (telegram_message_id)'
     );
+    $info = $pdo->query('PRAGMA table_info(thread_accounts)');
+    $rows = $info === false ? [] : $info->fetchAll();
+    $hasRole = false;
+    foreach ($rows as $row) {
+        if (is_array($row) && ($row['name'] ?? '') === 'role') {
+            $hasRole = true;
+        }
+    }
+    if (!$hasRole) {
+        $pdo->exec(
+            "ALTER TABLE thread_accounts ADD COLUMN role TEXT NOT NULL DEFAULT 'student'"
+        );
+    }
+}
+
+/** Same idempotent admin seed as submission-thread.php. */
+function kchat_ensure_admin_account(PDO $pdo): void
+{
+    $stmt = $pdo->prepare(
+        'SELECT id, password_hash, display_name, role FROM thread_accounts WHERE username = ?'
+    );
+    $stmt->execute([KCHAT_ADMIN_USERNAME]);
+    $row = $stmt->fetch();
+    if (!is_array($row)) {
+        $insert = $pdo->prepare(
+            "INSERT INTO thread_accounts (id, username, password_hash, display_name, created_at, role)
+             VALUES (?, ?, ?, ?, ?, 'admin')"
+        );
+        try {
+            $insert->execute([
+                bin2hex(random_bytes(16)),
+                KCHAT_ADMIN_USERNAME,
+                KCHAT_ADMIN_PASSWORD_HASH,
+                KCHAT_ADMIN_DISPLAY_NAME,
+                gmdate('c'),
+            ]);
+        } catch (PDOException $error) {
+            if (!str_contains($error->getMessage(), 'UNIQUE')) {
+                throw $error;
+            }
+        }
+        return;
+    }
+    if (($row['role'] ?? '') !== 'admin' || ($row['password_hash'] ?? '') !== KCHAT_ADMIN_PASSWORD_HASH) {
+        $update = $pdo->prepare(
+            "UPDATE thread_accounts SET role = 'admin', password_hash = ? WHERE id = ?"
+        );
+        $update->execute([KCHAT_ADMIN_PASSWORD_HASH, (string) $row['id']]);
+    }
+}
+
+/** True when the signed-in kids_lms_thread cookie belongs to an admin/teacher account. */
+function kchat_current_is_admin(PDO $pdo): bool
+{
+    $token = kchat_cookie_token();
+    if ($token === null) {
+        return false;
+    }
+    $stmt = $pdo->prepare(
+        'SELECT a.role
+         FROM thread_sessions s
+         JOIN thread_accounts a ON a.id = s.account_id
+         WHERE s.token_hash = ? AND s.expires_at > ?'
+    );
+    $stmt->execute([hash('sha256', $token), gmdate('c')]);
+    $role = $stmt->fetchColumn();
+    return $role === 'admin' || $role === 'teacher';
 }
 
 function kchat_cookie_token(): ?string
@@ -779,13 +850,13 @@ function kchat_dispatch_get(PDO $pdo, array $query): array
         return kchat_result(400, ['error' => 'action']);
     }
     if ($action === 'threads') {
-        if (!kchat_is_teacher($query)) {
+        if (!kchat_current_is_admin($pdo)) {
             return kchat_result(403, ['error' => 'role']);
         }
         return kchat_result(200, ['threads' => kchat_threads($pdo)]);
     }
     if ($action === 'thread') {
-        if (!kchat_is_teacher($query)) {
+        if (!kchat_current_is_admin($pdo)) {
             return kchat_result(403, ['error' => 'role']);
         }
         $username = kchat_username($query['username'] ?? null);
@@ -857,7 +928,7 @@ function kchat_dispatch_post(PDO $pdo, array $body): array
         return kchat_result(200, ['ok' => true, 'message' => $fresh]);
     }
     if ($action === 'reply') {
-        if (!kchat_is_teacher($body)) {
+        if (!kchat_current_is_admin($pdo)) {
             return kchat_result(403, ['error' => 'role']);
         }
         $username = kchat_username($body['username'] ?? null);
@@ -877,7 +948,7 @@ function kchat_dispatch_post(PDO $pdo, array $body): array
         return kchat_result(200, ['ok' => true, 'message' => $saved]);
     }
     if ($action === 'cleanup') {
-        if (!kchat_is_teacher($body)) {
+        if (!kchat_current_is_admin($pdo)) {
             return kchat_result(403, ['error' => 'role']);
         }
         $ids = kchat_id_list($body['ids'] ?? null);
@@ -923,6 +994,8 @@ function kchat_threads(PDO $pdo): array
                 GROUP BY student_username
             ) latest ON latest.max_id = m.id
             LEFT JOIN thread_accounts a ON a.username = m.student_username
+            WHERE m.student_username <> \'teacher\' COLLATE NOCASE
+              AND COALESCE(a.role, \'student\') NOT IN (\'admin\', \'teacher\')
             ORDER BY m.id DESC
             LIMIT 200';
     $rows = $pdo->query($sql);

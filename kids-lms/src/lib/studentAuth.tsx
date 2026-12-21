@@ -30,6 +30,8 @@ type StudentAuthValue = {
   logout: () => Promise<boolean>;
   markSignedOut: () => void;
   replaceStudent: (student: ThreadStudent) => void;
+  /** True only when the server session belongs to the admin (teacher) account. */
+  isAdmin: boolean;
 };
 
 const StudentAuthContext = createContext<StudentAuthValue | null>(null);
@@ -112,9 +114,11 @@ export function StudentAuthProvider({ children }: { children: ReactNode }) {
     setStudent((current) => (current && current.id === next.id ? next : current));
   }, []);
 
+  const isAdmin = status === "in" && student?.role === "admin";
+
   const value = useMemo(
-    () => ({ status, student, unavailable, login, logout, markSignedOut, replaceStudent }),
-    [status, student, unavailable, login, logout, markSignedOut, replaceStudent],
+    () => ({ status, student, unavailable, login, logout, markSignedOut, replaceStudent, isAdmin }),
+    [status, student, unavailable, login, logout, markSignedOut, replaceStudent, isAdmin],
   );
 
   return <StudentAuthContext.Provider value={value}>{children}</StudentAuthContext.Provider>;

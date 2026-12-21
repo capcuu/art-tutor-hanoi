@@ -4,19 +4,21 @@ import { useState } from "react";
 import { uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import { useStudentAuth } from "@/lib/studentAuth";
 
 type Props = {
   sessionId: string;
 };
 
 export function TeacherGradePanel({ sessionId }: Props) {
-  const { t, role } = useAppUi();
+  const { t } = useAppUi();
+  const { isAdmin } = useStudentAuth();
   const { getSubmission, gradeSubmission } = useProgress();
   const submission = getSubmission(sessionId);
   const [comment, setComment] = useState(submission?.comment ?? "");
   const [saved, setSaved] = useState(false);
 
-  if (role !== "teacher" || !submission) return null;
+  if (!isAdmin || !submission) return null;
 
   function grade(status: "pass" | "fail") {
     gradeSubmission(sessionId, status, comment);

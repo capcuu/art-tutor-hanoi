@@ -36,7 +36,6 @@ import {
 } from "@/lib/submissionThread";
 import { useStudentAuth } from "@/lib/studentAuth";
 import { addSubmissionThreadPost, pullSubmissionThread } from "@/lib/threadServer";
-import { StaticLink } from "./StaticLink";
 import { ThreadImageGallery, ThreadImageThumbs } from "./ThreadImageGallery";
 
 const chooseButtonClass =
@@ -134,7 +133,7 @@ function ThreadPostCard({ post }: { post: ThreadPost }) {
 }
 
 export function SubmissionThread({ sessionId }: { sessionId: string }) {
-  const { t, role } = useAppUi();
+  const { t } = useAppUi();
   const {
     student,
     status: authStatus,
@@ -188,7 +187,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   }, []);
 
   useEffect(() => {
-    if (role === "teacher" || !hydrated || !studentId) {
+    if (!hydrated || !studentId) {
       if (!studentId) {
         didInit.current = null;
         postsRef.current = [];
@@ -292,7 +291,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
       cancel = true;
       if (didInit.current === token) didInit.current = null;
     };
-  }, [hydrated, markSignedOut, role, sessionId, studentId]);
+  }, [hydrated, markSignedOut, sessionId, studentId]);
 
   useEffect(() => {
     if (!studentId) return;
@@ -486,7 +485,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   const ideaId = `${sessionId}-idea`;
   const usernameId = `${sessionId}-username`;
   const passwordId = `${sessionId}-password`;
-  const showLearner = role === "learner";
+  const showLearner = true;
 
   return (
     <section className="animate-rise rounded-2xl border border-[var(--line)] bg-white/80 p-5 shadow-[0_18px_40px_-28px_rgba(26,58,92,0.35)]">
@@ -503,19 +502,6 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
       {message ? <p className="mt-3 text-sm text-[var(--danger)]">{message}</p> : null}
       {serverNoticeText ? (
         <p className="mt-3 text-sm text-[var(--accent-ink)]">{serverNoticeText}</p>
-      ) : null}
-
-      {role === "teacher" ? (
-        <p className="mt-4 text-sm text-[var(--navy)]">
-          {t(uiCopy.threadTeacherBeforeLink)}{" "}
-          <StaticLink
-            href="/teacher/"
-            className="font-semibold text-[var(--teal-dark)] hover:underline"
-          >
-            {t(uiCopy.threadTeacherLink)}
-          </StaticLink>
-          .
-        </p>
       ) : null}
 
       {showLearner && authStatus === "loading" ? (

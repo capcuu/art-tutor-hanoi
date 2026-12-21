@@ -10,9 +10,10 @@
  * the database stores only its SHA-256 hash. Passwords are stored with
  * password_hash() and checked with password_verify().
  *
- * Teacher actions (list, comment, grade, add student, set age group) trust
- * role=teacher from the browser. There is no teacher password. Anyone who can
- * reach this API can send that parameter.
+ * Teacher actions (list, comment, grade, add student, set age group) require a
+ * signed-in account whose thread_accounts.role is 'admin' (or 'teacher').
+ * A role=teacher parameter from the browser is ignored. The admin account
+ * 'teacher' is seeded below with a bcrypt hash only.
  *
  * thread_accounts.age_group is one of 4-7, 8-11, 12-16 (ASCII hyphen).
  *
@@ -37,6 +38,10 @@ const KTH_CLAIM_MIGRATION = 'claim_sample_thread_for_test';
 const KTH_VERIFY_POST = 'b2f69de2-60d6-4460-9aba-92fef1e73d8a';
 const KTH_VERIFY_GRADE_AT = '2026-12-16T06:20:15+00:00';
 const KTH_CLEANUP2_MIGRATION = 'thread_cleanup_verify_post_20261216';
+const KTH_ADMIN_USERNAME = 'teacher';
+const KTH_ADMIN_DISPLAY_NAME = 'Giáo viên';
+/** bcrypt hash of the admin password (never the plaintext). */
+const KTH_ADMIN_PASSWORD_HASH = '$2y$10$QSn3NJCTdScDij1Dc1IjJedCGyKhb8XnmYcSMKmm66PpW7/pAviL.';
 
 function kth_path(): string
 {
@@ -141,6 +146,7 @@ function kth_db(): PDO
     kth_cleanup_test_posts($pdo);
     kth_cleanup_verify_post($pdo);
     kth_ensure_test_account($pdo);
+    kth_ensure_admin_account($pdo);
     @chmod($path, 0600);
     return $pdo;
 }
@@ -208,6 +214,7 @@ function kth_schema(PDO $pdo): void
     kth_ensure_age_group_column($pdo);
     kth_ensure_media_consent_columns($pdo);
     kth_ensure_thread_image_columns($pdo);
+    kth_ensure_role_column($pdo);
     $pdo->exec(
         'CREATE TABLE IF NOT EXISTS thread_sessions (
             token_hash TEXT PRIMARY KEY,
@@ -273,6 +280,84 @@ function kth_ensure_thread_image_columns(PDO $pdo): void
     if (!isset($names['teacher_images_json'])) {
         $pdo->exec('ALTER TABLE thread_posts ADD COLUMN teacher_images_json TEXT');
     }
+}
+
+/** Add role on databases created before it. Never drops rows. */
+function kth_ensure_role_column(PDO $pdo): void
+{
+    $info = $pdo->query('PRAGMA table_info(thread_accounts)');
+    $rows = $info === false ? [] : $info->fetchAll();
+    foreach ($rows as $row) {
+        if (is_array($row) && ($row['name'] ?? '') === 'role') {
+            return;
+        }
+    }
+    $pdo->exec(
+        "ALTER TABLE thread_accounts ADD COLUMN role TEXT NOT NULL DEFAULT 'student'"
+    );
+}
+
+/**
+ * Make sure the admin account 'teacher' exists with role 'admin' and the
+ * configured bcrypt hash. Idempotent: only writes when something differs.
+ */
+function kth_ensure_admin_account(PDO $pdo): void
+{
+    $stmt = $pdo->prepare(
+        'SELECT id, password_hash, display_name, role FROM thread_accounts WHERE username = ?'
+    );
+    $stmt->execute([KTH_ADMIN_USERNAME]);
+    $row = $stmt->fetch();
+    if (!is_array($row)) {
+        $insert = $pdo->prepare(
+            "INSERT INTO thread_accounts (id, username, password_hash, display_name, created_at, age_group, role)
+             VALUES (?, ?, ?, ?, ?, '4-7', 'admin')"
+        );
+        try {
+            $insert->execute([
+                bin2hex(random_bytes(16)),
+                KTH_ADMIN_USERNAME,
+                KTH_ADMIN_PASSWORD_HASH,
+                KTH_ADMIN_DISPLAY_NAME,
+                gmdate('c'),
+            ]);
+        } catch (PDOException $error) {
+            if (!str_contains($error->getMessage(), 'UNIQUE')) {
+                throw $error;
+            }
+        }
+        return;
+    }
+    if (($row['role'] ?? '') !== 'admin' || ($row['password_hash'] ?? '') !== KTH_ADMIN_PASSWORD_HASH) {
+        $update = $pdo->prepare(
+            "UPDATE thread_accounts SET role = 'admin', password_hash = ? WHERE id = ?"
+        );
+        $update->execute([KTH_ADMIN_PASSWORD_HASH, (string) $row['id']]);
+    }
+    if (trim((string) ($row['display_name'] ?? '')) === '') {
+        $update = $pdo->prepare('UPDATE thread_accounts SET display_name = ? WHERE id = ?');
+        $update->execute([KTH_ADMIN_DISPLAY_NAME, (string) $row['id']]);
+    }
+}
+
+/** Public role: 'admin' for admin/teacher accounts, otherwise 'student'. */
+function kth_public_role(mixed $value): string
+{
+    return ($value === 'admin' || $value === 'teacher') ? 'admin' : 'student';
+}
+
+/** True when the signed-in cookie belongs to an admin/teacher account. */
+function kth_current_is_admin(PDO $pdo): bool
+{
+    $account = kth_current_account($pdo);
+    return $account !== null && ($account['role'] ?? 'student') === 'admin';
+}
+
+/** SQL fragment: thread_accounts rows that are students (not admin/teacher). */
+function kth_student_only_sql(string $alias = ''): string
+{
+    $p = $alias === '' ? '' : $alias . '.';
+    return "COALESCE({$p}role, 'student') NOT IN ('admin', 'teacher') AND {$p}username <> 'teacher' COLLATE NOCASE";
 }
 
 function kth_media_consent(mixed $value): ?string
@@ -459,7 +544,7 @@ function kth_claim_sample_for_test(PDO $pdo, array $account): void
 function kth_account_row(PDO $pdo, string $username): ?array
 {
     $stmt = $pdo->prepare(
-        'SELECT id, username, password_hash, display_name, age_group, media_consent, media_consent_at
+        'SELECT id, username, password_hash, display_name, age_group, media_consent, media_consent_at, role
          FROM thread_accounts WHERE username = ?'
     );
     $stmt->execute([$username]);
@@ -477,7 +562,7 @@ function kth_age_group(mixed $value): ?string
 
 /**
  * @param array<string, mixed> $row
- * @return array{id: string, username: string, displayName: string, age_group: string, mediaConsent: ?string, mediaConsentAt: ?string}
+ * @return array{id: string, username: string, displayName: string, age_group: string, mediaConsent: ?string, mediaConsentAt: ?string, role: string}
  */
 function kth_public_account(array $row): array
 {
@@ -508,14 +593,15 @@ function kth_public_account(array $row): array
         'age_group' => $age ?? '4-7',
         'mediaConsent' => $consent,
         'mediaConsentAt' => $consentAt,
+        'role' => kth_public_role($row['role'] ?? null),
     ];
 }
 
-/** @return array{id: string, username: string, displayName: string, age_group: string, mediaConsent: ?string, mediaConsentAt: ?string}|null */
+/** @return array{id: string, username: string, displayName: string, age_group: string, mediaConsent: ?string, mediaConsentAt: ?string, role: string}|null */
 function kth_account_by_id(PDO $pdo, string $id): ?array
 {
     $stmt = $pdo->prepare(
-        'SELECT id, username, display_name, age_group, media_consent, media_consent_at FROM thread_accounts WHERE id = ?'
+        'SELECT id, username, display_name, age_group, media_consent, media_consent_at, role FROM thread_accounts WHERE id = ?'
     );
     $stmt->execute([$id]);
     $row = $stmt->fetch();
@@ -566,7 +652,7 @@ function kth_logout(PDO $pdo): void
     kth_clear_cookie();
 }
 
-/** @return array{id: string, username: string, displayName: string, age_group: string, mediaConsent: ?string, mediaConsentAt: ?string}|null */
+/** @return array{id: string, username: string, displayName: string, age_group: string, mediaConsent: ?string, mediaConsentAt: ?string, role: string}|null */
 function kth_current_account(PDO $pdo): ?array
 {
     $token = kth_cookie_token();
@@ -574,7 +660,7 @@ function kth_current_account(PDO $pdo): ?array
         return null;
     }
     $stmt = $pdo->prepare(
-        'SELECT a.id, a.username, a.display_name, a.age_group, a.media_consent, a.media_consent_at
+        'SELECT a.id, a.username, a.display_name, a.age_group, a.media_consent, a.media_consent_at, a.role
          FROM thread_sessions s
          JOIN thread_accounts a ON a.id = s.account_id
          WHERE s.token_hash = ? AND s.expires_at > ?'
@@ -621,10 +707,10 @@ function kth_add_account(PDO $pdo, string $username, string $password, string $d
     return kth_account_by_id($pdo, $id);
 }
 
-/** @param array<string, mixed> $source */
-function kth_role_is_teacher(array $source): bool
+/** Reserved account names that can never be created as students. */
+function kth_username_reserved(string $username): bool
 {
-    return ($source['role'] ?? null) === 'teacher';
+    return strcasecmp($username, KTH_ADMIN_USERNAME) === 0;
 }
 
 function kth_clip(mixed $value, int $max): string
@@ -1136,8 +1222,9 @@ function kth_load(PDO $pdo, string $sessionId, array $account): array
 function kth_load_all(PDO $pdo, string $sessionId): array
 {
     $stmt = $pdo->query(
-        'SELECT id, username, display_name, age_group, media_consent, media_consent_at
+        'SELECT id, username, display_name, age_group, media_consent, media_consent_at, role
          FROM thread_accounts
+         WHERE ' . kth_student_only_sql() . '
          ORDER BY username COLLATE NOCASE, id'
     );
     $students = [];
@@ -1198,7 +1285,7 @@ function kth_dispatch_get(PDO $pdo, array $query): array
         return kth_result(200, ['student' => $account]);
     }
     if ($action === 'all') {
-        if (!kth_role_is_teacher($query)) {
+        if (!kth_current_is_admin($pdo)) {
             return kth_result(403, ['error' => 'role']);
         }
         $sessionId = kth_session_id($query['sessionId'] ?? null);
@@ -1241,12 +1328,15 @@ function kth_dispatch_post(PDO $pdo, array $body): array
         return kth_result(200, ['ok' => true]);
     }
     if ($action === 'addStudent') {
-        if (!kth_role_is_teacher($body)) {
+        if (!kth_current_is_admin($pdo)) {
             return kth_result(403, ['error' => 'role']);
         }
         $username = kth_username($body['username'] ?? null);
         if ($username === null) {
             return kth_result(400, ['error' => 'username']);
+        }
+        if (kth_username_reserved($username)) {
+            return kth_result(409, ['error' => 'username_taken']);
         }
         $password = kth_password($body['password'] ?? null);
         if ($password === null) {
@@ -1273,7 +1363,7 @@ function kth_dispatch_post(PDO $pdo, array $body): array
         return kth_result(200, ['student' => $created]);
     }
     if ($action === 'setAgeGroup') {
-        if (!kth_role_is_teacher($body)) {
+        if (!kth_current_is_admin($pdo)) {
             return kth_result(403, ['error' => 'role']);
         }
         $studentId = kth_id($body['studentId'] ?? null);
@@ -1284,7 +1374,8 @@ function kth_dispatch_post(PDO $pdo, array $body): array
         if ($ageGroup === null) {
             return kth_result(400, ['error' => 'age_group']);
         }
-        if (kth_account_by_id($pdo, $studentId) === null) {
+        $target = kth_account_by_id($pdo, $studentId);
+        if ($target === null || ($target['role'] ?? 'student') !== 'student') {
             return kth_result(404, ['error' => 'student']);
         }
         $update = $pdo->prepare('UPDATE thread_accounts SET age_group = ? WHERE id = ?');
@@ -1369,7 +1460,7 @@ function kth_dispatch_post(PDO $pdo, array $body): array
         return kth_result(200, kth_load($pdo, $sessionId, $account));
     }
     if ($action === 'comment' || $action === 'grade') {
-        if (!kth_role_is_teacher($body)) {
+        if (!kth_current_is_admin($pdo)) {
             return kth_result(403, ['error' => 'role']);
         }
         $studentId = kth_id($body['studentId'] ?? null);
@@ -1377,7 +1468,7 @@ function kth_dispatch_post(PDO $pdo, array $body): array
             return kth_result(400, ['error' => 'student']);
         }
         $account = kth_account_by_id($pdo, $studentId);
-        if ($account === null) {
+        if ($account === null || ($account['role'] ?? 'student') !== 'student') {
             return kth_result(404, ['error' => 'student']);
         }
         if ($action === 'comment') {
@@ -1882,6 +1973,39 @@ function kth_self_test(): int
         [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
             'action' => 'addStudent',
             'role' => 'teacher',
+            'username' => 'hoa',
+            'password' => 'x',
+        ]);
+        if ($status !== 403) {
+            return kth_fail('student cannot add student with role param');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'GET', [
+            'action' => 'all',
+            'sessionId' => 'session-2',
+            'role' => 'teacher',
+        ], null);
+        if ($status !== 403) {
+            return kth_fail('student cannot list all with role param');
+        }
+        $studentCookie = $_COOKIE[KTH_THREAD_COOKIE] ?? null;
+        $adminToken = bin2hex(random_bytes(32));
+        $adminId = (string) $pdo->query(
+            "SELECT id FROM thread_accounts WHERE username = 'teacher' AND role = 'admin'"
+        )->fetchColumn();
+        if ($adminId === '') {
+            return kth_fail('admin seeded');
+        }
+        $pdo->prepare(
+            'INSERT INTO thread_sessions (token_hash, account_id, created_at, expires_at) VALUES (?, ?, ?, ?)'
+        )->execute([hash('sha256', $adminToken), $adminId, gmdate('c'), gmdate('c', time() + 3600)]);
+        $_COOKIE[KTH_THREAD_COOKIE] = $adminToken;
+        [$status, $payload] = kth_dispatch($pdo, 'GET', ['action' => 'me'], null);
+        if ($status !== 200 || ($payload['student']['role'] ?? '') !== 'admin') {
+            return kth_fail('admin me role');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'addStudent',
+            'role' => 'teacher',
             'username' => 'Test',
             'password' => 'x',
         ]);
@@ -1930,6 +2054,7 @@ function kth_self_test(): int
         if ($status !== 400 || ($payload['error'] ?? '') !== 'age_group') {
             return kth_fail('add student age invalid');
         }
+        $_COOKIE[KTH_THREAD_COOKIE] = $studentCookie;
         [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
             'action' => 'setAgeGroup',
             'studentId' => $hoaId,
@@ -1938,6 +2063,7 @@ function kth_self_test(): int
         if ($status !== 403) {
             return kth_fail('set age role');
         }
+        $_COOKIE[KTH_THREAD_COOKIE] = $adminToken;
         [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
             'action' => 'setAgeGroup',
             'role' => 'teacher',
@@ -1956,6 +2082,7 @@ function kth_self_test(): int
         if ($status !== 200 || ($payload['student']['username'] ?? '') !== 'hoa' || ($payload['student']['age_group'] ?? '') !== '12-16') {
             return kth_fail('set age');
         }
+        $_COOKIE[KTH_THREAD_COOKIE] = $studentCookie;
         [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
             'action' => 'setMediaConsent',
             'consent' => 'maybe',
@@ -2004,6 +2131,7 @@ function kth_self_test(): int
         if ($status !== 200 || ($payload['student']['mediaConsent'] ?? '') !== 'disagree') {
             return kth_fail('consent disagree');
         }
+        $_COOKIE[KTH_THREAD_COOKIE] = $adminToken;
         [$status, $payload] = kth_dispatch($pdo, 'GET', [
             'action' => 'all',
             'sessionId' => 'session-2',
@@ -2011,6 +2139,11 @@ function kth_self_test(): int
         ], null);
         if ($status !== 200 || !is_array($payload['students'] ?? null)) {
             return kth_fail('all');
+        }
+        foreach ($payload['students'] as $item) {
+            if (is_array($item) && (($item['student']['username'] ?? '') === 'teacher')) {
+                return kth_fail('admin listed as student');
+            }
         }
         $names = [];
         foreach ($payload['students'] as $item) {
@@ -2069,6 +2202,7 @@ function kth_self_test(): int
         ) {
             return kth_fail('legacy images');
         }
+        $_COOKIE[KTH_THREAD_COOKIE] = $studentCookie;
         $imageB = 'data:image/jpeg;base64,/9j/4AAQ';
         $imageC = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB';
         [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
@@ -2181,6 +2315,7 @@ function kth_self_test(): int
         ) {
             return kth_fail('legacy row');
         }
+        $_COOKIE[KTH_THREAD_COOKIE] = $adminToken;
         [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
             'action' => 'comment',
             'role' => 'teacher',

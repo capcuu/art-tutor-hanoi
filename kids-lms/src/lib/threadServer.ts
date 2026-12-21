@@ -15,11 +15,16 @@ export type ThreadAgeGroup = "4-7" | "8-11" | "12-16";
 /** Artwork usage consent stored on thread_accounts. */
 export type MediaConsent = "agree" | "disagree";
 
+/** Account role returned by submission-thread.php (login / me). */
+export type ThreadAccountRole = "student" | "admin";
+
 /** Signed-in student for the submission thread. */
 export type ThreadStudent = {
   id: string;
   username: string;
   displayName: string;
+  /** "admin" for the teacher/admin account; missing means "student". */
+  role?: ThreadAccountRole;
   ageGroup?: ThreadAgeGroup;
   mediaConsent: MediaConsent | null;
   mediaConsentAt: string | null;
@@ -112,6 +117,8 @@ export function parseThreadStudent(value: unknown): ThreadStudent | null {
     student.mediaConsentAt ?? student.media_consent_at,
     mediaConsent,
   );
+  const role: ThreadAccountRole =
+    student.role === "admin" || student.role === "teacher" ? "admin" : "student";
   return {
     id: student.id,
     username: student.username,
@@ -119,6 +126,7 @@ export function parseThreadStudent(value: unknown): ThreadStudent | null {
     ...(ageGroup ? { ageGroup } : {}),
     mediaConsent,
     mediaConsentAt,
+    role,
   };
 }
 

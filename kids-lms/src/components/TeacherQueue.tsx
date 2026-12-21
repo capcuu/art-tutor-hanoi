@@ -597,7 +597,7 @@ function ThreadTeacherCard({
 }
 
 export function TeacherQueue() {
-  const { t, role, setRole } = useAppUi();
+  const { t } = useAppUi();
   const { state } = useProgress();
   const [accounts, setAccounts] = useState<ThreadStudent[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
@@ -636,23 +636,7 @@ export function TeacherQueue() {
     return status === "pass" || status === "fail";
   });
 
-  if (role !== "teacher") {
-    return (
-      <div className="mx-auto max-w-lg rounded-2xl border border-[var(--line)] bg-white/80 p-8 text-center">
-        <h1 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
-          {t(uiCopy.teacherQueue)}
-        </h1>
-        <p className="mt-2 text-sm text-[var(--muted)]">{t(uiCopy.demoNote)}</p>
-        <button
-          type="button"
-          onClick={() => setRole("teacher")}
-          className="mt-5 rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white"
-        >
-          {t(uiCopy.roleTeacher)}
-        </button>
-      </div>
-    );
-  }
+  // Access is gated by the /teacher page, which requires a server-verified admin session.
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">

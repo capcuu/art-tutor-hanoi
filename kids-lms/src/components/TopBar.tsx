@@ -1,29 +1,14 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
-import { useProgress } from "@/lib/progress";
-import type { Role } from "@/lib/types";
+import { useStudentAuth } from "@/lib/studentAuth";
 import { ChatHeaderButton } from "./ChatDrawer";
 import { StaticLink } from "./StaticLink";
 
 export function TopBar() {
-  const { locale, setLocale, role, setRole, t } = useAppUi();
-  const { pendingCount } = useProgress();
-  const pathname = usePathname();
-
-  const switchRole = (next: Role) => {
-    setRole(next);
-    if (next === "teacher") {
-      // Home swaps to queue via HomeView; also land on /teacher/ when elsewhere.
-      if (!pathname.startsWith("/teacher")) {
-        window.location.assign("/teacher/");
-      }
-    } else if (pathname.startsWith("/teacher")) {
-      window.location.assign("/");
-    }
-  };
+  const { locale, setLocale, t } = useAppUi();
+  const { isAdmin } = useStudentAuth();
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-md">
@@ -77,46 +62,12 @@ export function TopBar() {
             ))}
           </div>
 
-          <div
-            className="flex shrink-0 rounded-full border border-[var(--line)] bg-white/70 p-0.5 text-xs font-medium"
-            role="group"
-            aria-label={t(uiCopy.roleAria)}
-          >
-            <button
-              type="button"
-              onClick={() => switchRole("learner")}
-              className={`rounded-full px-2 py-1 transition-colors sm:px-2.5 ${
-                role === "learner"
-                  ? "bg-[var(--teal)] text-white"
-                  : "text-[var(--muted)] hover:text-[var(--navy)]"
-              }`}
-            >
-              {t(uiCopy.roleLearner)}
-            </button>
-            <button
-              type="button"
-              onClick={() => switchRole("teacher")}
-              className={`relative whitespace-nowrap rounded-full px-2 py-1 transition-colors sm:px-2.5 ${
-                role === "teacher"
-                  ? "bg-[var(--teal)] text-white"
-                  : "text-[var(--muted)] hover:text-[var(--navy)]"
-              }`}
-            >
-              {t(uiCopy.roleTeacher)}
-              {pendingCount > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-bold text-white">
-                  {pendingCount}
-                </span>
-              )}
-            </button>
-          </div>
-
-          {role === "teacher" && (
+          {isAdmin && (
             <StaticLink
               href="/teacher/"
-              className="hidden rounded-full border border-[var(--line)] bg-white/80 px-3 py-1 text-xs font-medium text-[var(--navy)] transition hover:border-[var(--teal)] hover:text-[var(--teal-dark)] sm:inline-flex"
+              className="shrink-0 rounded-full border border-[var(--line)] bg-white/80 px-3 py-1 text-xs font-medium text-[var(--navy)] transition hover:border-[var(--teal)] hover:text-[var(--teal-dark)]"
             >
-              {t(uiCopy.teacherQueue)}
+              {t({ vi: "Giáo viên", en: "Teacher" })}
             </StaticLink>
           )}
         </div>

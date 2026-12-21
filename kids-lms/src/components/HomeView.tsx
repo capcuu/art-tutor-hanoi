@@ -1,11 +1,8 @@
 "use client";
 
-import { useAppUi } from "@/lib/i18n";
 import { CourseHome } from "./CourseHome";
-import { TeacherQueue } from "./TeacherQueue";
 
-/** Role-aware home: teacher sees grading queue, learner sees course home. */
+/** Home is always the student course home. Teacher tools live on /teacher. */
 export function HomeView() {
-  const { role } = useAppUi();
-  return role === "teacher" ? <TeacherQueue /> : <CourseHome />;
+  return <CourseHome />;
 }

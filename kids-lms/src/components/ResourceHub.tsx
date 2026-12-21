@@ -25,6 +25,7 @@ import {
 } from "@/lib/resources";
 import { contestAgeFilters, type ContestAgeGroup } from "@/lib/gallery";
 import { useAppUi } from "@/lib/i18n";
+import { useStudentAuth } from "@/lib/studentAuth";
 import { StaticLink } from "./StaticLink";
 
 function ExternalLink({
@@ -128,7 +129,8 @@ function filterByAge(
 }
 
 export function ResourceHub() {
-  const { t, locale, role } = useAppUi();
+  const { t, locale } = useAppUi();
+  const { isAdmin } = useStudentAuth();
   const [filter, setFilter] = useState<ContestAgeGroup | "all">("all");
 
   const mustSeeFiltered = useMemo(
@@ -159,7 +161,7 @@ export function ResourceHub() {
           {" · "}
           {filter === "all" ? moreCount : moreFiltered.length}{" "}
           {t(hubUiCopy.moreCountLabel)}
-          {role === "teacher"
+          {isAdmin
             ? ` · ${filter === "all" ? teacherOnlyCount : teacherFiltered.length} ${t(hubUiCopy.teacherOnly)}`
             : null}
         </p>
@@ -247,7 +249,7 @@ export function ResourceHub() {
         <LinkList items={moreFiltered} />
       </details>
 
-      {role === "teacher" ? (
+      {isAdmin ? (
         <section className="animate-rise rounded-2xl border border-dashed border-[var(--line)] bg-[var(--sky)]/40 px-5 py-5">
           <h2 className="font-[family-name:var(--font-display)] text-xl text-[var(--navy)]">
             {t(hubUiCopy.teacherOnly)}

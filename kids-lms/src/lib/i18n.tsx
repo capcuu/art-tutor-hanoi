@@ -29,10 +29,6 @@ const LOCALE_KEY = "kids-lms-locale";
 const ROLE_KEY = "kids-lms-role";
 const AGE_BAND_KEY = "kids-lms-age-band";
 
-function isStudioAgeBand(value: string | null): value is StudioAgeBand {
-  return value === "6-9" || value === "10-14" || value === "15-18";
-}
-
 export function AppUiProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
   const [role, setRoleState] = useState<Role>("learner");
@@ -46,14 +42,11 @@ export function AppUiProvider({ children }: { children: ReactNode }) {
       const savedLocale = localStorage.getItem(LOCALE_KEY) as Locale | null;
       const savedRole = localStorage.getItem(ROLE_KEY) as Role | null;
       if (savedLocale === "vi" || savedLocale === "en") setLocaleState(savedLocale);
-      if (savedRole === "teacher") {
-        setRoleState("teacher");
-        roleRef.current = "teacher";
-        const savedAge = localStorage.getItem(AGE_BAND_KEY);
-        if (isStudioAgeBand(savedAge)) setAgeBandState(savedAge);
-      } else if (savedRole === "learner") {
-        setRoleState("learner");
-      }
+      // The old localStorage "teacher" role is no longer trusted: teacher tools
+      // live on /teacher and require a server-verified admin session.
+      void savedRole;
+      setRoleState("learner");
+      roleRef.current = "learner";
     } catch {
       /* ignore */
     }
@@ -70,17 +63,13 @@ export function AppUiProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const setRole = useCallback((next: Role) => {
-    roleRef.current = next;
-    setRoleState(next);
+    // Kept for API compatibility. Teacher mode can no longer be switched on
+    // from the browser; only "learner" is honoured.
+    void next;
+    roleRef.current = "learner";
+    setRoleState("learner");
     try {
-      localStorage.setItem(ROLE_KEY, next);
-    } catch {
-      /* ignore */
-    }
-    if (next !== "teacher") return;
-    try {
-      const savedAge = localStorage.getItem(AGE_BAND_KEY);
-      if (isStudioAgeBand(savedAge)) setAgeBandState(savedAge);
+      localStorage.removeItem(ROLE_KEY);
     } catch {
       /* ignore */
     }

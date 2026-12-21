@@ -4,7 +4,7 @@
  *
  * Same SQLite file and student cookie as submission-thread.php.
  * Login and logout stay on submission-thread.php (action=login / logout).
- * Teacher calls send role=teacher, the same check as the submission thread.
+ * Teacher calls need the kids_lms_thread cookie of an admin account (role=teacher is ignored).
  *
  * If telegram.json is missing or invalid, messages still save and Telegram
  * is skipped.
@@ -173,12 +173,31 @@ function kchat_self_test(): int
             return kchat_fail('private');
         }
         $_COOKIE[KCHAT_COOKIE] = $token;
+        $adminToken = str_repeat('cd', 32);
+        $adminId = (string) $pdo->query(
+            "SELECT id FROM thread_accounts WHERE username = 'teacher' AND role = 'admin'"
+        )->fetchColumn();
+        if ($adminId === '') {
+            return kchat_fail('admin seeded');
+        }
+        $session->execute([
+            hash('sha256', $adminToken),
+            $adminId,
+            gmdate('c', $now),
+            gmdate('c', $now + 3600),
+        ]);
 
         [$status, $payload] = kchat_dispatch($pdo, 'GET', ['action' => 'threads'], null);
         $failed = kchat_expect($status, $payload, 403, 'role', 'threads role');
         if ($failed !== null) {
             return $failed;
         }
+        [$status, $payload] = kchat_dispatch($pdo, 'GET', ['action' => 'threads', 'role' => 'teacher'], null);
+        $failed = kchat_expect($status, $payload, 403, 'role', 'student cannot list threads with role param');
+        if ($failed !== null) {
+            return $failed;
+        }
+        $_COOKIE[KCHAT_COOKIE] = $adminToken;
         [$status, $payload] = kchat_dispatch($pdo, 'GET', ['action' => 'threads', 'role' => 'teacher'], null);
         if ($status !== 200 || !is_array($payload['threads'] ?? null) || count($payload['threads']) !== 1) {
             return kchat_fail('threads');
@@ -239,6 +258,7 @@ function kchat_self_test(): int
         if ($status !== 200 || kchat_count($pdo, 'learner1') !== $before + 1) {
             return kchat_fail('webhook idempotent');
         }
+        $_COOKIE[KCHAT_COOKIE] = $token;
         [$status, $payload] = kchat_dispatch($pdo, 'GET', ['action' => 'messages'], null);
         $copied = null;
         foreach ($payload['messages'] as $message) {
@@ -325,6 +345,7 @@ function kchat_self_test(): int
         if ($failed !== null) {
             return $failed;
         }
+        $_COOKIE[KCHAT_COOKIE] = $adminToken;
         [$status, $payload] = kchat_dispatch($pdo, 'POST', [], [
             'action' => 'cleanup',
             'role' => 'teacher',
@@ -372,6 +393,7 @@ function kchat_self_test(): int
         if ($failed !== null) {
             return $failed;
         }
+        $_COOKIE[KCHAT_COOKIE] = $adminToken;
         [$status, $payload] = kchat_dispatch($pdo, 'POST', [], [
             'action' => 'reply',
             'role' => 'teacher',
