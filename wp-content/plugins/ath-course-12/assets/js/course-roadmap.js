@@ -1193,18 +1193,40 @@
     return saved;
   }
 
+  var LANG_KEY = "ath-c12-lang";
+  var viewLang = "en";
+
+  function readViewLang() {
+    try {
+      var saved = localStorage.getItem(LANG_KEY);
+      if (saved === "vi" || saved === "en") return saved;
+    } catch (err) {}
+    return "en";
+  }
+
+  function applyViewLang(lang) {
+    viewLang = lang === "vi" ? "vi" : "en";
+    try { localStorage.setItem(LANG_KEY, viewLang); } catch (err) {}
+    document.querySelectorAll(".ath-course-12").forEach(function (section) {
+      section.setAttribute("data-ath-lang", viewLang);
+    });
+    document.querySelectorAll("[data-ath-lang-set]").forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-ath-lang-set") === viewLang ? "true" : "false");
+    });
+  }
+
   function ui(en, vi) {
-    return esc(en) + ' <span class="lang-vi">' + esc(vi) + "</span>";
+    return '<span class="lang-en">' + esc(en) + '</span> <span class="lang-vi">' + esc(vi) + "</span>";
   }
 
   function uiText(en, vi) {
-    return en + " / " + vi;
+    return viewLang === "vi" ? vi : en;
   }
 
   function displayName(s) {
     var en = String((s && s.name) || "").trim();
     var vi = String((s && s.nameVi) || "").trim();
-    if (en && vi && en !== vi) return en + " / " + vi;
+    if (viewLang === "vi") return vi || en;
     return en || vi;
   }
 
@@ -1234,9 +1256,9 @@
     var continuing = isContinuePair(prev, slot);
     var enLead = continuing ? "Today, finish session " : "Today is session ";
     var viLead = continuing ? "Hôm nay, làm nốt buổi " : "Hôm nay là buổi ";
-    var en = enLead + lesson.n + " — " + (lesson.name || "") + ".";
+    var en = enLead + lesson.n + " — " + (lesson.name || lesson.nameVi || "") + ".";
     var vi = viLead + lesson.n + " — " + (lesson.nameVi || lesson.name || "") + ".";
-    return en + " " + vi + (lesson.goal ? " " + lesson.goal : "");
+    return (viewLang === "vi" ? vi : en) + (lesson.goal ? " " + lesson.goal : "");
   }
 
   function parentSentenceHtml(state) {
@@ -1248,7 +1270,7 @@
     var continuing = isContinuePair(prev, slot);
     var enLead = continuing ? "Today, finish session " : "Today is session ";
     var viLead = continuing ? "Hôm nay, làm nốt buổi " : "Hôm nay là buổi ";
-    var html = '<span class="lang-en">' + esc(enLead + lesson.n + " — " + (lesson.name || "") + ".") + "</span>";
+    var html = '<span class="lang-en">' + esc(enLead + lesson.n + " — " + (lesson.name || lesson.nameVi || "") + ".") + "</span>";
     html += '<span class="lang-vi">' + esc(viLead + lesson.n + " — " + (lesson.nameVi || lesson.name || "") + ".") + "</span>";
     if (lesson.goal) html += '<span class="today-goal">' + esc(lesson.goal) + "</span>";
     return html;
@@ -3305,7 +3327,7 @@
     var html = "";
     html += '<p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> ' + parentSentenceHtml(state) + "</p>";
     html += next
-      ? '<p class="next-session"><span class="lang-en">Next: Session ' + next.n + " — " + esc(next.name || "") + '.</span><span class="lang-vi">Tiếp theo: Buổi ' + next.n + " — " + esc(next.nameVi || next.name || "") + ".</span></p>"
+      ? '<p class="next-session"><span class="lang-en">Next: Session ' + next.n + " — " + esc(next.name || next.nameVi || "") + '.</span><span class="lang-vi">Tiếp theo: Buổi ' + next.n + " — " + esc(next.nameVi || next.name || "") + ".</span></p>"
       : '<p class="next-session">' + ui("This is the last session in " + todayCourseLabel(state) + ".", "Đây là buổi cuối của " + todayCourseLabel(state) + ".") + "</p>";
     if (role === "teacher") {
       html += '<p class="assign-note">' + ui("Today you teach only the assigned session: session " + state.session + ". Opening another session shows its full teacher guide. It does not change today’s lesson.", "Hôm nay bạn chỉ dạy buổi được giao: buổi " + state.session + ". Mở buổi khác chỉ để xem giáo án. Việc đó không đổi bài hôm nay.") + "</p>";
@@ -3445,8 +3467,19 @@
     });
   }
 
+  function bindLangMenu() {
+    applyViewLang(readViewLang());
+    document.querySelectorAll("[data-ath-lang-set]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyViewLang(btn.getAttribute("data-ath-lang-set"));
+        if (!editingBankId) render();
+      });
+    });
+  }
+
   function start() {
     bootPoolsAndGuides();
+    bindLangMenu();
     render();
   }
 

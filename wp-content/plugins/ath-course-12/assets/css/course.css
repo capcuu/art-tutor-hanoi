@@ -1477,7 +1477,7 @@ details.fold summary::-webkit-details-marker {
 }
 
 details.fold summary::after {
-  content: "Open / Mở";
+  content: "Open";
   position: absolute;
   right: 16px;
   top: 16px;
@@ -1489,7 +1489,47 @@ details.fold summary::after {
 }
 
 details.fold[open] summary::after {
-  content: "Close / Đóng";
+  content: "Close";
+}
+
+.ath-course-12[data-ath-lang="vi"] details.fold summary::after {
+  content: "Mở";
+}
+
+.ath-course-12[data-ath-lang="vi"] details.fold[open] summary::after {
+  content: "Đóng";
+}
+
+.lang-menu {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin: 0 0 8px;
+}
+
+.lang-menu button {
+  border: 1px solid var(--section-divider);
+  background: var(--white);
+  color: var(--text-dark);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lang-menu button[aria-pressed="true"] {
+  border-color: var(--teal);
+  color: var(--teal-dark);
+  font-weight: 700;
+}
+
+.ath-course-12[data-ath-lang="en"] .lang-vi,
+.ath-course-12:not([data-ath-lang]) .lang-vi {
+  display: none !important;
+}
+
+.ath-course-12[data-ath-lang="vi"] .lang-en {
+  display: none !important;
 }
 
 .lang-en {

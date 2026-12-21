@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
  * @param string $vi Vietnamese.
  */
 $ath_c12_ui = static function ( $en, $vi ) {
-	echo esc_html( $en ) . ' <span class="lang-vi">' . esc_html( $vi ) . '</span>';
+	echo '<span class="lang-en">' . esc_html( $en ) . '</span> <span class="lang-vi">' . esc_html( $vi ) . '</span>';
 };
 ?>
 <section class="after-class" aria-labelledby="ath-c12-after-class-title">
