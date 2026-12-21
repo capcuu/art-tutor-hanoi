@@ -753,13 +753,13 @@ export const sessions: SessionContent[] = [
       en: "Theme research & idea development",
     },
     subtitle: {
-      vi: "Chọn một ý tưởng kỹ sư hệ sinh thái cho cả sáu buổi",
-      en: "Pick one Ecosystem Engineers idea for all six sessions",
+      vi: "Chọn ý tưởng cho đề tài kỹ sư hệ sinh thái",
+      en: "Choose an idea for the Ecosystem Engineers theme",
     },
     wildPhases: ["research"],
     note: {
-      vi: "Ví dụ thắng cuộc bên dưới là Global Canvas 2026 (The Book of Life) — học cách kể một ý mạnh, không chép đề năm trước.",
-      en: "Winning examples below are from Global Canvas 2026 (The Book of Life) — study strong storytelling, don’t copy last year’s theme.",
+      vi: "Ví dụ thắng cuộc bên dưới là Global Canvas 2026 (The Book of Life) — học cách kể một ý mạnh, không chép lại bài năm trước.",
+      en: "Winning examples below are from Global Canvas 2026 (The Book of Life) — study strong storytelling, don’t copy last year’s work.",
     },
     theory: [
       {
@@ -767,12 +767,12 @@ export const sessions: SessionContent[] = [
         en: "Read the Global Canvas 2027 brief: Ecosystem Engineers — Build. Shape. Thrive.",
       },
       {
-        vi: "Kỹ sư hệ sinh thái xây và định hình môi trường sống: tạo chỗ cho thực vật và động vật khác, giữ đất, nước và dinh dưỡng. Ví dụ: voi châu Phi đẩy cây; bọ phân; hải ly; mối; san hô.",
-        en: "Ecosystem engineers build and shape habitats: creating space for other life, holding soil, water, and nutrients. Examples: African elephants pushing trees; dung beetles; beavers; termites; coral…",
+        vi: "Đề tài: Kỹ sư hệ sinh thái xây dựng và định hình môi trường sống: Loài sinh vật hoạt động, tạo không gian sinh sống cho các loại động vật và thực vật khác, giữ đất, nước và chất dinh dưỡng. Ví dụ: Hải ly đắp đập trên sông suối để tạo ra các vùng đất ngập nước (đầm lầy), giun đất đào hang và tiêu hóa chất hữu cơ làm đất tơi xốp, giúp đất giữ nước và không khí tốt hơn.",
+        en: "Theme: Ecosystem engineers build and shape habitats—organisms whose activity creates living space for other animals and plants while holding soil, water, and nutrients. Examples: beavers building dams on rivers and streams to create wetlands (marshes), and earthworms burrowing and breaking down organic matter to loosen soil so it holds water and air better.",
       },
       {
-        vi: "Phát triển vài hướng ý quanh một loài đang thay đổi chỗ ở, rồi chọn một ý. Không vẽ “động vật đẹp” mà quên hành động xây hoặc sửa môi trường.",
-        en: "Sketch a few directions around one species changing its place. Choose one idea. Don’t paint a “pretty animal” and forget the building / shaping action.",
+        vi: "Học viên cần phát triển vài hướng ý tưởng về một loài có hoạt động xây dựng môi trường sống như ví dụ trên, rồi chọn một ý tưởng hợp lý nhất. Không chỉ vẽ hình loài vật đẹp, mà còn nhấn mạnh hành động xây dựng môi trường.",
+        en: "Students should develop several idea directions around a species that actively builds or shapes its habitat like the examples above, then choose the strongest one. Don't just draw a pretty animal—highlight the action of building the habitat.",
       },
       {
         vi: "Cuộc thi dành cho học viên 6–16 tuổi (tính tuổi tại 16/2/2027).",
