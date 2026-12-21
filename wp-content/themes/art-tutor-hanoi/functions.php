@@ -18,6 +18,7 @@ define( 'ATH_THEME_URI', get_stylesheet_directory_uri() );
 require_once ATH_THEME_DIR . '/inc/book-page.php';
 require_once ATH_THEME_DIR . '/inc/usd2vnd.php';
 require_once ATH_THEME_DIR . '/inc/fluent-qr.php';
+require_once ATH_THEME_DIR . '/inc/fluent-ga4-leads.php';
 require_once ATH_THEME_DIR . '/inc/thank-you-page.php';
 require_once ATH_THEME_DIR . '/inc/generic-page.php';
 require_once ATH_THEME_DIR . '/inc/shortcodes/home-hero.php';
