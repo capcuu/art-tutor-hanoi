@@ -700,8 +700,8 @@ export const sessions: SessionContent[] = [
       en: "How this course works",
     },
     subtitle: {
-      vi: "Đọc bài → nộp → Đạt / Chưa đạt → mở buổi tiếp",
-      en: "Coursera-style: read → submit → Pass/Fail → unlock the next session",
+      vi: "Đọc lý thuyết và thực hành → Nộp bài vẽ → Giáo viên đánh giá → Sửa lại (nếu chưa đạt) / Mở buổi tiếp (nếu đạt).",
+      en: "Read theory and practice → Submit artwork → Teacher review → Revise (if not yet passed) / Unlock next session (if passed).",
     },
     wildPhases: [],
     note: {
@@ -711,23 +711,23 @@ export const sessions: SessionContent[] = [
     theory: [
       {
         vi: "Thanh bên trái có mục Intro và buổi 1–6. Chấm màu hiển thị trạng thái: mở / chờ chấm / Đạt / Chưa đạt / khóa.",
-        en: "The left sidebar lists Intro, then Sessions 1–6. Dot colors: open / pending / Pass / Fail / locked.",
+        en: "The left sidebar lists Intro and Sessions 1–6. The colored dots show the status: open / pending / Pass / Fail / locked.",
       },
       {
-        vi: "Mở một buổi để đọc lý thuyết, ví dụ và bài tập. Intro kết thúc bằng xác nhận sử dụng hình ảnh bài vẽ.",
-        en: "Open a session to read the theory, the example, and the exercise. Intro ends with artwork usage permission.",
+        vi: "Mở một buổi để đọc lý thuyết, ví dụ và bài tập. Buổi Intro kết thúc bằng xác nhận sử dụng hình ảnh bài vẽ.",
+        en: "Open a session to read the theory, examples and exercises. The Intro session ends with confirming artwork usage permission.",
       },
       {
-        vi: "Các buổi sau: học viên nộp bài, trạng thái chuyển sang Chờ chấm. Đổi sang Giáo viên trên thanh trên để chấm.",
-        en: "Later sessions: the learner submits and status becomes Pending. Switch to Teacher in the top bar to grade.",
+        vi: "Các buổi sau: học viên nộp bài, trạng thái chuyển sang Chờ chấm.",
+        en: "Later sessions: the learner submits their work and the status changes to Pending review.",
       },
       {
         vi: "Giáo viên: chọn Đạt hoặc Chưa đạt và ghi nhận xét ngắn. Đạt mới mở buổi tiếp. Chưa đạt thì sửa và nộp lại.",
-        en: "Teacher: Pass or Fail plus a short comment. Pass unlocks the next session. Fail → revise and resubmit.",
+        en: "Teacher: choose Pass or Fail and write a short comment. Only a Pass unlocks the next session. If not passed, revise and resubmit.",
       },
       {
-        vi: "VI/EN đổi ngôn ngữ. Thư viện tài liệu và Phòng tranh nằm dưới danh sách buổi.",
-        en: "VI/EN switches language. Resource Hub and Gallery sit under the session list.",
+        vi: "VI/EN đổi ngôn ngữ. Thư viện tài liệu và Phòng tranh tham khảo nằm dưới danh sách mỗi buổi.",
+        en: "VI/EN switches the language. The Resources library and Reference Gallery are below each session's list.",
       },
     ],
     examples: {

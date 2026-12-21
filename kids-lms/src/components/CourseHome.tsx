@@ -9,10 +9,68 @@ import {
 } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import type { Locale } from "@/lib/types";
+import type { ReactElement } from "react";
 import { StaticLink } from "./StaticLink";
 
+const CHECKLIST_ENTRY_LINKS: Record<
+  Locale,
+  { phrase: string; href: string }[]
+> = {
+  vi: [
+    {
+      phrase: "trang web chính thức của ban tổ chức",
+      href: "https://davidshepherd.org/wildlife-art/competitions/global-canvas/",
+    },
+    {
+      phrase: "ủy quyền qua Art Tutor",
+      href: "https://arttutorhanoi.com/",
+    },
+  ],
+  en: [
+    {
+      phrase: "the organizer's official website",
+      href: "https://davidshepherd.org/wildlife-art/competitions/global-canvas/",
+    },
+    {
+      phrase: "authorize Art Tutor",
+      href: "https://arttutorhanoi.com/",
+    },
+  ],
+};
+
+function renderChecklistEntryLinks(text: string, locale: Locale) {
+  const phrases = CHECKLIST_ENTRY_LINKS[locale];
+  const hits = phrases
+    .map((item) => ({ ...item, start: text.indexOf(item.phrase) }))
+    .filter((item) => item.start !== -1)
+    .sort((a, b) => a.start - b.start);
+
+  if (hits.length === 0) return text;
+
+  const nodes: Array<string | ReactElement> = [];
+  let cursor = 0;
+  for (const hit of hits) {
+    if (hit.start > cursor) nodes.push(text.slice(cursor, hit.start));
+    nodes.push(
+      <a
+        key={hit.phrase}
+        href={hit.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-[var(--teal-dark)] underline"
+      >
+        {hit.phrase}
+      </a>,
+    );
+    cursor = hit.start + hit.phrase.length;
+  }
+  if (cursor < text.length) nodes.push(text.slice(cursor));
+  return nodes;
+}
+
 export function CourseHome() {
-  const { t } = useAppUi();
+  const { t, locale } = useAppUi();
   const { state, isUnlocked, getSubmission, passedCount } = useProgress();
   const continueSession =
     sessions.find((s) => isUnlocked(s.number) && getSubmission(s.id)?.status !== "pass") ??
@@ -171,7 +229,9 @@ export function CourseHome() {
         </h2>
         <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink)]">
           {checklist.map((item, i) => (
-            <li key={i}>{t(item)}</li>
+            <li key={i}>
+              {i === 5 ? renderChecklistEntryLinks(t(item), locale) : t(item)}
+            </li>
           ))}
         </ol>
         <div className="mt-7 flex flex-wrap gap-4">
