@@ -30,7 +30,7 @@ export const courseMeta = {
     en: "David Shepherd Wildlife Foundation (UK)",
   } satisfies LocalizedString,
   deadline: {
-    vi: "Hạn nộp 16/2/2027, 23:59 giờ Anh",
+    vi: "Hạn nộp 16/2/2027, 23:59 theo giờ Vương quốc Anh",
     en: "Deadline 16 Feb 2027, 23:59 UK time",
   } satisfies LocalizedString,
   ages: {
@@ -38,7 +38,7 @@ export const courseMeta = {
     en: "For students aged 6–16",
   } satisfies LocalizedString,
   summary: {
-    vi: "Nội dung buổi intro sẽ giúp học viên làm quen với khóa học. Nội dung sáu buổi tiếp theo sẽ hướng dẫn học viên từng bước thực hành xoay quanh chủ đề cuộc thi. Mỗi buổi bao gồm lần lượt các mục: Học lý thuyết - Xem ví dụ - Làm bài tập - Nộp bài - Giáo viên đánh giá.",
+    vi: "Nội dung buổi intro sẽ giúp học viên làm quen với khóa học. Sáu buổi tiếp theo sẽ hướng dẫn học viên từng bước thực hành xoay quanh chủ đề cuộc thi. Mỗi buổi bao gồm lần lượt các mục: Học lý thuyết - Xem ví dụ - Làm bài tập - Nộp bài - Giáo viên đánh giá.",
     en: "The intro session helps students get familiar with the course. The next six sessions guide students step by step through practice around the contest theme. Each session includes, in order: Learn the theory - View examples - Do the exercise - Submit work - Teacher review.",
   } satisfies LocalizedString,
   heroImage: {
@@ -76,7 +76,7 @@ export const uiCopy = {
   roleAria: { vi: "Vai trò", en: "Role" },
   unlocked: { vi: "đã mở", en: "unlocked" },
   locked: { vi: "Khóa — cần Đạt buổi trước", en: "Locked — pass the previous session" },
-  continue: { vi: "Tiếp tục học", en: "Continue learning" },
+  continue: { vi: "Bắt đầu học", en: "Start learning" },
   start: { vi: "Bắt đầu Intro", en: "Start Intro" },
   intro: { vi: "Intro", en: "Intro" },
   introLabel: { vi: "Hướng dẫn sử dụng", en: "How to use" },
@@ -703,6 +703,10 @@ export const sessions: SessionContent[] = [
       vi: "Đọc lý thuyết và thực hành → Nộp bài vẽ → Giáo viên đánh giá → Sửa lại (nếu chưa đạt) / Mở buổi tiếp (nếu đạt).",
       en: "Read theory and practice → Submit artwork → Teacher review → Revise (if not yet passed) / Unlock next session (if passed).",
     },
+    homeLabel: {
+      vi: "Làm quen cách học và sử dụng hệ thống trang web",
+      en: "Get familiar with how to learn and use the website",
+    },
     wildPhases: [],
     note: {
       vi: "Đọc cách học, xác nhận quyền sử dụng hình ảnh bài vẽ, rồi Buổi 1 mở ngay.",
@@ -755,6 +759,10 @@ export const sessions: SessionContent[] = [
     subtitle: {
       vi: "Chọn ý tưởng cho đề tài kỹ sư hệ sinh thái",
       en: "Choose an idea for the Ecosystem Engineers theme",
+    },
+    homeLabel: {
+      vi: "Tìm và chọn lọc tài liệu tham khảo, ghi chú ý tưởng",
+      en: "Find and select references, note down ideas",
     },
     wildPhases: ["research"],
     note: {
@@ -851,6 +859,10 @@ export const sessions: SessionContent[] = [
       vi: "Đưa nghiên cứu vào tờ bài chính — chưa lên màu",
       en: "Bring studies onto the final page — no color yet",
     },
+    homeLabel: {
+      vi: "Làm bài phác thảo bố cục",
+      en: "Create a composition sketch",
+    },
     wildPhases: ["create"],
     theory: [
       {
@@ -893,6 +905,10 @@ export const sessions: SessionContent[] = [
       vi: "Tô màu tổng thể - chưa vẽ chi tiết",
       en: "Overall color first — no detail yet",
     },
+    homeLabel: {
+      vi: "Làm bài phác thảo màu",
+      en: "Create a color study",
+    },
     wildPhases: ["reflect"],
     theory: [
       {
@@ -930,6 +946,10 @@ export const sessions: SessionContent[] = [
     subtitle: {
       vi: "Chi tiết phục vụ ý — không trang trí kín trang",
       en: "Detail serves the idea — don’t decorate the whole page",
+    },
+    homeLabel: {
+      vi: "Làm bài màu chi tiết",
+      en: "Develop the detailed color painting",
     },
     wildPhases: ["reflect"],
     theory: [
@@ -988,12 +1008,16 @@ export const sessions: SessionContent[] = [
     number: 6,
     slug: "critique-submit",
     title: {
-      vi: "Đánh giá, chỉnh sửa và gửi tranh",
-      en: "Critique, revise & submit",
+      vi: "Hoàn thiện",
+      en: "Finalize",
     },
     subtitle: {
       vi: "Buổi ngắn — không mở ý mới",
       en: "Short session — no new ideas",
+    },
+    homeLabel: {
+      vi: "Chỉnh sửa và gửi tranh.",
+      en: "Revise and submit your artwork.",
     },
     wildPhases: ["submit"],
     note: {

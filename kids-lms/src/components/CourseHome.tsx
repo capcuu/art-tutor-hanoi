@@ -171,9 +171,6 @@ export function CourseHome() {
         <h2 className="font-[family-name:var(--font-display)] text-3xl leading-snug text-[var(--navy)]">
           {t(uiCopy.sessions)}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-          {t(uiCopy.wildPhasesLine)}
-        </p>
         <ol className="relative z-10 mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {sessions.map((session) => {
             const unlocked = open(session);
@@ -194,12 +191,14 @@ export function CourseHome() {
                   <p className="mt-2 text-lg font-medium leading-snug text-[var(--navy)]">
                     {t(session.title)}
                   </p>
-                  <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
-                    {session.isIntro
-                      ? t(uiCopy.introLabel)
-                      : session.wildPhases
-                          .map((p) => t(uiCopy.phases[p]))
-                          .join(" · ")}
+                  <p className="mt-1.5 break-words text-sm leading-relaxed text-[var(--muted)]">
+                    {session.homeLabel
+                      ? t(session.homeLabel)
+                      : session.isIntro
+                        ? t(uiCopy.introLabel)
+                        : session.wildPhases
+                            .map((p) => t(uiCopy.phases[p]))
+                            .join(" · ")}
                   </p>
                 </div>
                 <span

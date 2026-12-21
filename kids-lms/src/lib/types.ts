@@ -36,6 +36,8 @@ export type SessionContent = {
   };
   title: LocalizedString;
   subtitle: LocalizedString;
+  /** Home-page session list sub-label. Lesson/sidebar still use introLabel / phases. */
+  homeLabel?: LocalizedString;
   wildPhases: WildPhase[];
   theory: LocalizedString[];
   examples: LocalizedString;
