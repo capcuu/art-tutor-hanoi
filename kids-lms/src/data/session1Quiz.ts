@@ -23,6 +23,7 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
       { vi: "Dán giấy", en: "Paper collage" },
       { vi: "Màu sáp", en: "Crayons" },
       { vi: "Bút dạ màu", en: "Felt-tip markers" },
+      { vi: "Khác (tự điền chất liệu)", en: "Other (enter your medium)" },
     ],
   },
   {
@@ -85,11 +86,13 @@ export const session1QuizHint: LocalizedString = {
 
 export const SESSION1_QUIZ_STORAGE_KEY = "kids-lms-session1-quiz";
 
+export const SESSION1_Q1_OTHER_KEY = "q1Other";
 export const SESSION1_Q2_OTHER_KEY = "q2Other";
 export const SESSION1_Q3_OTHER_KEY = "q3Other";
 export const SESSION1_Q4_TEXT_KEY = "q4Text";
 export const SESSION1_Q5_TEXT_KEY = "q5Text";
 
+export const SESSION1_Q1_OTHER_OPTION_INDEX = 5;
 export const SESSION1_Q2_OTHER_OPTION_INDEX = 2;
 export const SESSION1_Q3_OTHER_OPTION_INDEX = 5;
 
@@ -183,6 +186,7 @@ export function readSession1StoredQuiz(
     const freeTexts: Record<string, string> = {};
 
     const otherKeyToQuestion: Record<string, string> = {
+      [SESSION1_Q1_OTHER_KEY]: "q1",
       [SESSION1_Q2_OTHER_KEY]: "q2",
       [SESSION1_Q3_OTHER_KEY]: "q3",
     };
@@ -222,7 +226,10 @@ export function readSession1StoredQuiz(
 /** True when every Session 1 question (including Other + free-text descriptions) is filled. */
 export function isSession1QuizComplete(quiz: Session1StoredQuiz): boolean {
   const q1 = quiz.answers.q1;
-  if (typeof q1 !== "number" || q1 < 0 || q1 > 4) return false;
+  if (typeof q1 !== "number" || q1 < 0 || q1 > SESSION1_Q1_OTHER_OPTION_INDEX) return false;
+  if (q1 === SESSION1_Q1_OTHER_OPTION_INDEX) {
+    if (!(quiz.otherTexts.q1 ?? "").trim()) return false;
+  }
 
   const q2 = quiz.answers.q2;
   if (typeof q2 !== "number" || q2 < 0 || q2 > 2) return false;
@@ -246,6 +253,7 @@ export function toSession1QuizSnapshot(
   quiz: Session1StoredQuiz,
 ): Session1QuizSnapshot {
   const snapshot: Session1QuizSnapshot = { ...quiz.answers };
+  if (quiz.otherTexts.q1) snapshot[SESSION1_Q1_OTHER_KEY] = quiz.otherTexts.q1;
   if (quiz.otherTexts.q2) snapshot[SESSION1_Q2_OTHER_KEY] = quiz.otherTexts.q2;
   if (quiz.otherTexts.q3) snapshot[SESSION1_Q3_OTHER_KEY] = quiz.otherTexts.q3;
   if (quiz.freeTexts[SESSION1_Q4_TEXT_KEY]) {

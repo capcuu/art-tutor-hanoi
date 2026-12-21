@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   EMPTY_SESSION1_STORED_QUIZ,
+  SESSION1_Q1_OTHER_KEY,
+  SESSION1_Q1_OTHER_OPTION_INDEX,
   SESSION1_Q2_OTHER_KEY,
   SESSION1_Q2_OTHER_OPTION_INDEX,
   SESSION1_Q3_OTHER_KEY,
@@ -31,6 +33,19 @@ type OtherFieldConfig = {
 };
 
 const otherFieldsByQuestion: Record<string, OtherFieldConfig> = {
+  q1: {
+    storageKey: SESSION1_Q1_OTHER_KEY,
+    optionIndex: SESSION1_Q1_OTHER_OPTION_INDEX,
+    maxLength: 60,
+    placeholder: {
+      vi: "Nhập chất liệu bạn muốn dùng (ví dụ: màu chì, sáp dầu, acrylic...)",
+      en: "Enter the medium you want to use (e.g. colored pencil, oil pastel, acrylic...)",
+    },
+    label: {
+      vi: "Chất liệu khác",
+      en: "Your other medium",
+    },
+  },
   q2: {
     storageKey: SESSION1_Q2_OTHER_KEY,
     optionIndex: SESSION1_Q2_OTHER_OPTION_INDEX,

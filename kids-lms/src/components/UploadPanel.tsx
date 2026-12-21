@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  SESSION1_Q1_OTHER_KEY,
+  SESSION1_Q1_OTHER_OPTION_INDEX,
   SESSION1_Q2_OTHER_KEY,
   SESSION1_Q3_OTHER_KEY,
   SESSION1_Q4_TEXT_KEY,
@@ -337,6 +339,10 @@ function Session1SubmissionPreview({
       return { label, value: "—" };
     }
     let value = question.options[selected][locale];
+    if (question.id === "q1" && selected === SESSION1_Q1_OTHER_OPTION_INDEX) {
+      const other = String(answers[SESSION1_Q1_OTHER_KEY] ?? "").trim();
+      if (other) value = [value, other].join(": ");
+    }
     if (question.id === "q2" && selected === 2) {
       const other = String(answers[SESSION1_Q2_OTHER_KEY] ?? "").trim();
       if (other) value = `${value}: ${other}`;

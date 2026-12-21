@@ -1,4 +1,6 @@
 import {
+  SESSION1_Q1_OTHER_KEY,
+  SESSION1_Q1_OTHER_OPTION_INDEX,
   SESSION1_Q2_OTHER_KEY,
   SESSION1_Q2_OTHER_OPTION_INDEX,
   SESSION1_Q3_OTHER_KEY,
@@ -109,6 +111,7 @@ type NormalizedAnswers = {
   q1: number | null;
   q2: number | null;
   q3: number | null;
+  q1Other: string;
   q2Other: string;
   q3Other: string;
   action: string;
@@ -215,7 +218,12 @@ function modelFrom(answers: NormalizedAnswers): Session2TheoryModel {
     answers.q3Other,
     SESSION1_Q3_OTHER_OPTION_INDEX,
   );
-  const medium = choiceValue("q1", answers.q1, "", -1);
+  const medium = choiceValue(
+    "q1",
+    answers.q1,
+    answers.q1Other,
+    SESSION1_Q1_OTHER_OPTION_INDEX,
+  );
   const size = choiceValue(
     "q2",
     answers.q2,
@@ -286,9 +294,10 @@ export function paragraphsFromGemini(
 
 function fromSnapshot(snapshot: Session1QuizSnapshot): NormalizedAnswers {
   return {
-    q1: asIndex(snapshot.q1, 4),
+    q1: asIndex(snapshot.q1, SESSION1_Q1_OTHER_OPTION_INDEX),
     q2: asIndex(snapshot.q2, 2),
     q3: asIndex(snapshot.q3, SESSION1_Q3_OTHER_OPTION_INDEX),
+    q1Other: asText(snapshot[SESSION1_Q1_OTHER_KEY], 60),
     q2Other: asText(snapshot[SESSION1_Q2_OTHER_KEY], 60),
     q3Other: asText(snapshot[SESSION1_Q3_OTHER_KEY], 60),
     action: asText(snapshot[SESSION1_Q4_TEXT_KEY], 500),
@@ -298,9 +307,10 @@ function fromSnapshot(snapshot: Session1QuizSnapshot): NormalizedAnswers {
 
 function fromStored(quiz: Session1StoredQuiz): NormalizedAnswers {
   return {
-    q1: asIndex(quiz.answers.q1, 4),
+    q1: asIndex(quiz.answers.q1, SESSION1_Q1_OTHER_OPTION_INDEX),
     q2: asIndex(quiz.answers.q2, 2),
     q3: asIndex(quiz.answers.q3, SESSION1_Q3_OTHER_OPTION_INDEX),
+    q1Other: asText(quiz.otherTexts.q1, 60),
     q2Other: asText(quiz.otherTexts.q2, 60),
     q3Other: asText(quiz.otherTexts.q3, 60),
     action: asText(quiz.freeTexts[SESSION1_Q4_TEXT_KEY], 500),

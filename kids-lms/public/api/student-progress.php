@@ -140,7 +140,7 @@ function kdb_quiz(mixed $value): ?array
         }
         $out[$key] = $num;
     }
-    foreach (['q2Other' => 60, 'q3Other' => 60, 'q4Text' => 500, 'q5Text' => 500] as $key => $max) {
+    foreach (['q1Other' => 60, 'q2Other' => 60, 'q3Other' => 60, 'q4Text' => 500, 'q5Text' => 500] as $key => $max) {
         if (!array_key_exists($key, $value)) {
             continue;
         }

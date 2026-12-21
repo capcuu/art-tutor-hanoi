@@ -118,14 +118,6 @@ export function LessonView({ session }: Props) {
         <p className="mt-3 text-base leading-7 text-[var(--muted)] sm:text-lg sm:leading-8">
           {t(session.subtitle)}
         </p>
-        {session.note && (
-          <p className="mt-5 rounded-xl border border-[var(--line)] bg-white/70 px-4 py-4 text-sm leading-relaxed text-[var(--navy)]">
-            <span className="font-semibold text-[var(--teal-dark)]">
-              {t(uiCopy.sessionNote)}:{" "}
-            </span>
-            {t(session.note)}
-          </p>
-        )}
       </header>
 
       {session.videoUrl ? (

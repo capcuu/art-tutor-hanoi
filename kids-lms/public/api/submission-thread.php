@@ -1297,7 +1297,7 @@ function kth_load_all(PDO $pdo, string $sessionId): array
 const KTH_SESSION1_ANSWERS_MAX = 8000;
 
 /**
- * Validate a Session 1 quiz snapshot: q1..q3 option indexes, q2Other/q3Other and q4Text/q5Text strings.
+ * Validate a Session 1 quiz snapshot: q1..q3 option indexes, q1Other/q2Other/q3Other and q4Text/q5Text strings.
  * Unknown keys are dropped. Returns null when a known key has the wrong type.
  *
  * @return array<string, string|int>|null
@@ -1318,7 +1318,7 @@ function kth_session1_answers(mixed $value): ?array
         }
         $out[$key] = $num;
     }
-    foreach (['q2Other' => 60, 'q3Other' => 60, 'q4Text' => 500, 'q5Text' => 500] as $key => $max) {
+    foreach (['q1Other' => 60, 'q2Other' => 60, 'q3Other' => 60, 'q4Text' => 500, 'q5Text' => 500] as $key => $max) {
         if (!array_key_exists($key, $value) || $value[$key] === null) {
             continue;
         }
