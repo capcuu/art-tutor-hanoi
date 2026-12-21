@@ -2,8 +2,8 @@
 /**
  * Role resolution for the course block.
  *
- * One URL. A shortcode attribute or ?ath_c12_role= wins. Otherwise any
- * logged-in WordPress user sees the admin UI; guests stay on parent.
+ * One URL. A shortcode attribute wins. Guests always see the parent view.
+ * A logged-in user can switch with ?ath_c12_role=; otherwise they see admin.
  *
  * @package ATH_Course_12
  */
@@ -33,11 +33,11 @@ function ath_c12_normalize_role( $role ) {
 /**
  * Resolve which UI to show.
  *
- * Priority: shortcode/forced role → ?ath_c12_role= → logged-in admin → guest parent.
+ * Priority: shortcode/forced role → guest parent → ?ath_c12_role= → logged-in admin.
  *
- * Logged-in users (subscriber through administrator) get the admin UI:
- * Sessions bank, edit, Prepare, and In class. Guests stay on parent.
- * ?ath_c12_role=teacher|parent|admin still switches the view for either.
+ * Guests see only the parent view. A role query does not open Teacher or Admin
+ * for a guest. Logged-in users (subscriber through administrator) get the admin
+ * UI, and ?ath_c12_role=teacher|parent|admin still switches that view.
  *
  * @param string $forced Optional forced role.
  * @return string parent|teacher|admin
@@ -47,13 +47,13 @@ function ath_c12_resolve_role( $forced = '' ) {
 		return ath_c12_normalize_role( $forced );
 	}
 
-	if ( isset( $_GET['ath_c12_role'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- public view switch.
+	if ( ! is_user_logged_in() ) {
+		return 'parent';
+	}
+
+	if ( isset( $_GET['ath_c12_role'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- logged-in view switch.
 		return ath_c12_normalize_role( sanitize_key( wp_unslash( $_GET['ath_c12_role'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 	}
 
-	if ( is_user_logged_in() ) {
-		return 'admin';
-	}
-
-	return 'parent';
+	return 'admin';
 }

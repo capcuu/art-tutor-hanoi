@@ -1150,6 +1150,8 @@ body.is-sorting-track .track--sortable .track__item button {
 
 .track__name {
   display: block;
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: 16px;
   font-weight: 700;
 }
@@ -1351,6 +1353,27 @@ body.is-sorting-track .track--sortable .track__item button {
   transform: rotate(-135deg);
 }
 
+.inclass-text {
+  margin: 8px 0 12px;
+}
+
+.inclass-step {
+  margin: 0 0 16px;
+}
+
+.inclass-step p {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.inclass-step p strong {
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
 .explain__body {
   padding-top: 8px;
 }
@@ -1469,6 +1492,69 @@ details.fold summary::after {
 
 details.fold[open] summary::after {
   content: "Close";
+}
+
+.ath-course-12[data-ath-lang="vi"] details.fold summary::after {
+  content: "Mở";
+}
+
+.ath-course-12[data-ath-lang="vi"] details.fold[open] summary::after {
+  content: "Đóng";
+}
+
+.lang-menu {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin: 0 0 8px;
+}
+
+.lang-menu button {
+  border: 1px solid var(--section-divider);
+  background: var(--white);
+  color: var(--text-dark);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lang-menu button[aria-pressed="true"] {
+  border-color: var(--teal);
+  color: var(--teal-dark);
+  font-weight: 700;
+}
+
+.ath-course-12[data-ath-lang="en"] .lang-vi,
+.ath-course-12:not([data-ath-lang]) .lang-vi {
+  display: none !important;
+}
+
+.ath-course-12[data-ath-lang="vi"] .lang-en {
+  display: none !important;
+}
+
+.lang-en {
+  display: block;
+}
+
+.lang-vi {
+  font-weight: 400;
+}
+
+h2 .lang-vi,
+.track__name .lang-vi,
+.today-signal .lang-vi,
+.next-session .lang-vi,
+.section-label .lang-vi,
+.lesson-goal .lang-vi,
+.done-cue .lang-vi {
+  display: block;
+}
+
+.today-goal {
+  display: block;
+  margin-top: 4px;
 }
 
 .fold__body {
