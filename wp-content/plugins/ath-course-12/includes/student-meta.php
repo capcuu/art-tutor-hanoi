@@ -21,17 +21,32 @@ const ATH_C12_META_TODAY = '_ath_c12_today';
 /** Meta: new | continue. */
 const ATH_C12_META_MODE = '_ath_c12_mode';
 
-/** Meta: JSON active slots {sid, lessonId, artworkId}[]. Optional; UI may still use localStorage. */
+/**
+ * Meta: this student's Active strip, in order.
+ * Each row is {sid, lessonId, artworkId}. lessonId is the assigned catalog card.
+ * Shared artworkId on neighbors is a continue pair. Keyed by this learner post.
+ */
 const ATH_C12_META_ACTIVE = '_ath_c12_active';
 
-/** Meta: JSON session guides map { lessonId: { title, goal, done, unfinished, prepare, examples, steps, video, tip } }. */
+/**
+ * Legacy per-student guide JSON. Live guides live in the shared catalog option.
+ * Kept so the one-time migration can copy older saves.
+ */
 const ATH_C12_META_GUIDES = '_ath_c12_guides';
 
-/** Meta: JSON sessions bank templates [{ id, name, nameVi, goal, done, examples, course }]. */
+/**
+ * Legacy per-student bank JSON. Live card definitions live in the shared catalog option.
+ */
 const ATH_C12_META_BANK = '_ath_c12_bank';
 
-/** Meta: JSON After class evaluations { lessonId: { marks, note } }. Parent sees a lesson only after it is complete. */
+/** Meta: JSON After class evaluations { lessonId: { marks, note } }. Per student. */
 const ATH_C12_META_REVIEWS = '_ath_c12_reviews';
+
+/** Option: shared catalog {v, courses, templates, guides}. Not keyed by student. */
+const ATH_C12_OPTION_CATALOG = 'ath_c12_catalog';
+
+/** Option: 1 after the one-time copy from legacy per-student bank/guides meta. */
+const ATH_C12_OPTION_CATALOG_MIGRATED = 'ath_c12_catalog_migrated';
 
 /**
  * Whether a post is a student profile the plugin can attach to.
@@ -106,36 +121,78 @@ function ath_c12_get_mode( $post_id ) {
 }
 
 /**
- * Active slots from post meta, or null when unset (JS falls back to default / localStorage).
+ * Sanitize Active strip rows for one student.
+ *
+ * Order is the assignment: each lessonId is a catalog card placed on this learner.
+ *
+ * @param mixed $slots Raw slots.
+ * @return array<int, array<string, string>>
+ */
+function ath_c12_sanitize_active_slots( $slots ) {
+	if ( ! is_array( $slots ) ) {
+		return array();
+	}
+	$out = array();
+	foreach ( $slots as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$lesson_id = '';
+		if ( isset( $row['lessonId'] ) ) {
+			$lesson_id = sanitize_key( (string) $row['lessonId'] );
+		} elseif ( isset( $row['id'] ) ) {
+			$lesson_id = sanitize_key( (string) $row['id'] );
+		}
+		if ( $lesson_id === '' ) {
+			continue;
+		}
+		$sid = isset( $row['sid'] ) ? sanitize_text_field( (string) $row['sid'] ) : '';
+		$art = isset( $row['artworkId'] ) ? sanitize_text_field( (string) $row['artworkId'] ) : '';
+		if ( $sid === '' ) {
+			$sid = 'slot-' . count( $out );
+		}
+		if ( $art === '' ) {
+			$art = 'art-' . count( $out );
+		}
+		$out[] = array(
+			'sid'       => substr( $sid, 0, 80 ),
+			'lessonId'  => $lesson_id,
+			'artworkId' => substr( $art, 0, 80 ),
+		);
+		if ( count( $out ) >= 200 ) {
+			break;
+		}
+	}
+	return $out;
+}
+
+/**
+ * Active slots from this student post, or null when unset.
  *
  * @param int $post_id Post ID.
  * @return array<int, array<string, string>>|null
  */
 function ath_c12_get_active_slots( $post_id ) {
 	$raw = get_post_meta( (int) $post_id, ATH_C12_META_ACTIVE, true );
-	if ( ! is_string( $raw ) || $raw === '' ) {
+	if ( is_string( $raw ) && $raw !== '' ) {
+		$data = json_decode( $raw, true );
+	} elseif ( is_array( $raw ) ) {
+		$data = $raw;
+	} else {
 		return null;
 	}
-	$data = json_decode( $raw, true );
-	if ( ! is_array( $data ) ) {
-		return null;
-	}
-	$out = array();
-	foreach ( $data as $row ) {
-		if ( ! is_array( $row ) ) {
-			continue;
-		}
-		$lesson_id = isset( $row['lessonId'] ) ? (string) $row['lessonId'] : ( isset( $row['id'] ) ? (string) $row['id'] : '' );
-		if ( $lesson_id === '' ) {
-			continue;
-		}
-		$out[] = array(
-			'sid'       => isset( $row['sid'] ) ? (string) $row['sid'] : ( 'slot-' . count( $out ) ),
-			'lessonId'  => $lesson_id,
-			'artworkId' => isset( $row['artworkId'] ) ? (string) $row['artworkId'] : ( 'art-' . count( $out ) ),
-		);
-	}
-	return empty( $out ) ? null : $out;
+	$out = ath_c12_sanitize_active_slots( $data );
+	return $out ? $out : null;
+}
+
+/**
+ * Whether this student has a saved Active strip.
+ *
+ * @param int $post_id Post ID.
+ * @return bool
+ */
+function ath_c12_has_active_meta( $post_id ) {
+	return metadata_exists( 'post', (int) $post_id, ATH_C12_META_ACTIVE );
 }
 
 /**
@@ -290,21 +347,239 @@ function ath_c12_sanitize_bank( $templates ) {
 }
 
 /**
- * Guides from post meta, or empty array.
+ * Decode the shared catalog option. Does not migrate.
  *
- * @param int $post_id Post ID.
+ * @return array<string, mixed>|null
+ */
+function ath_c12_read_catalog_array() {
+	$raw = get_option( ATH_C12_OPTION_CATALOG, '' );
+	if ( ! is_string( $raw ) || $raw === '' ) {
+		return null;
+	}
+	$data = json_decode( $raw, true );
+	return is_array( $data ) ? $data : null;
+}
+
+/**
+ * Course names stored in the shared catalog.
+ *
+ * @return array<int, array{id: string, name: string}>
+ */
+function ath_c12_sanitize_courses( $courses ) {
+	if ( ! is_array( $courses ) ) {
+		return array();
+	}
+	$out = array();
+	foreach ( $courses as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$id   = isset( $row['id'] ) ? sanitize_key( (string) $row['id'] ) : '';
+		$name = isset( $row['name'] ) ? sanitize_text_field( (string) $row['name'] ) : '';
+		if ( $id === '' || $name === '' ) {
+			continue;
+		}
+		$out[] = array(
+			'id'   => $id,
+			'name' => $name,
+		);
+	}
+	return $out;
+}
+
+/**
+ * Saved course names, or an empty list when the catalog has none yet.
+ *
+ * @return array<int, array{id: string, name: string}>
+ */
+function ath_c12_saved_courses() {
+	$data = ath_c12_read_catalog_array();
+	if ( ! $data || empty( $data['courses'] ) || ! is_array( $data['courses'] ) ) {
+		return array();
+	}
+	return ath_c12_sanitize_courses( $data['courses'] );
+}
+
+/**
+ * Merge a catalog patch into the shared option.
+ *
+ * @param array<string, mixed> $patch Keys: courses, templates, guides.
+ * @return array<string, mixed>
+ */
+function ath_c12_write_catalog( $patch ) {
+	$current = ath_c12_read_catalog_array();
+	if ( ! is_array( $current ) ) {
+		$current = array(
+			'v'         => 1,
+			'courses'   => array(),
+			'templates' => array(),
+			'guides'    => array(),
+		);
+	}
+	if ( isset( $patch['courses'] ) ) {
+		$current['courses'] = ath_c12_sanitize_courses( $patch['courses'] );
+	}
+	if ( isset( $patch['templates'] ) ) {
+		$current['templates'] = ath_c12_sanitize_bank( $patch['templates'] );
+	}
+	if ( isset( $patch['guides'] ) ) {
+		$current['guides'] = ath_c12_sanitize_guides( $patch['guides'] );
+	}
+	if ( empty( $current['courses'] ) ) {
+		$current['courses'] = ath_c12_courses();
+	}
+	$current['v'] = 1;
+	if ( empty( $current['guides'] ) || ! is_array( $current['guides'] ) ) {
+		$current['guides'] = array();
+	}
+	update_option( ATH_C12_OPTION_CATALOG, ath_c12_encode_catalog( $current ), false );
+	return $current;
+}
+
+/**
+ * JSON for the catalog. Guides stay an object so lesson ids like "1" are not reindexed.
+ *
+ * @param array<string, mixed> $data Catalog.
+ * @return string
+ */
+function ath_c12_encode_catalog( $data ) {
+	if ( isset( $data['guides'] ) && is_array( $data['guides'] ) ) {
+		$data['guides'] = (object) $data['guides'];
+	}
+	return wp_json_encode( $data );
+}
+
+/**
+ * Copy legacy per-student bank and guides into the shared catalog once.
+ */
+function ath_c12_migrate_catalog_once() {
+	static $ran = false;
+	if ( $ran ) {
+		return;
+	}
+	$ran = true;
+	if ( get_option( ATH_C12_OPTION_CATALOG_MIGRATED ) ) {
+		return;
+	}
+	if ( ath_c12_read_catalog_array() ) {
+		update_option( ATH_C12_OPTION_CATALOG_MIGRATED, '1', false );
+		return;
+	}
+
+	$ids = get_posts(
+		array(
+			'post_type'              => 'post',
+			'post_status'            => array( 'publish', 'draft', 'private', 'pending' ),
+			'posts_per_page'         => 100,
+			'fields'                 => 'ids',
+			'orderby'                => 'modified',
+			'order'                  => 'ASC',
+			'no_found_rows'          => true,
+			'suppress_filters'       => true,
+			'update_post_meta_cache' => false,
+			'update_post_term_cache' => false,
+			'meta_query'             => array(
+				'relation' => 'OR',
+				array(
+					'key'     => ATH_C12_META_BANK,
+					'compare' => 'EXISTS',
+				),
+				array(
+					'key'     => ATH_C12_META_GUIDES,
+					'compare' => 'EXISTS',
+				),
+			),
+		)
+	);
+
+	$by_id     = array();
+	$order     = array();
+	$guides    = array();
+	$has_cards = false;
+	foreach ( $ids as $post_id ) {
+		$bank_raw = get_post_meta( (int) $post_id, ATH_C12_META_BANK, true );
+		$bank     = null;
+		if ( is_string( $bank_raw ) && $bank_raw !== '' ) {
+			$bank = json_decode( $bank_raw, true );
+		} elseif ( is_array( $bank_raw ) ) {
+			$bank = $bank_raw;
+		}
+		$clean_bank = is_array( $bank ) ? ath_c12_sanitize_bank( $bank ) : array();
+		foreach ( $clean_bank as $row ) {
+			$lid = $row['id'];
+			if ( ! isset( $by_id[ $lid ] ) ) {
+				$order[] = $lid;
+			}
+			$by_id[ $lid ] = $row;
+			$has_cards     = true;
+		}
+
+		$guide_raw = get_post_meta( (int) $post_id, ATH_C12_META_GUIDES, true );
+		$guide     = null;
+		if ( is_string( $guide_raw ) && $guide_raw !== '' ) {
+			$guide = json_decode( $guide_raw, true );
+		} elseif ( is_array( $guide_raw ) ) {
+			$guide = $guide_raw;
+		}
+		$clean_guides = is_array( $guide ) ? ath_c12_sanitize_guides( $guide ) : array();
+		foreach ( $clean_guides as $lesson_id => $row ) {
+			$guides[ $lesson_id ] = $row;
+		}
+	}
+
+	if ( $has_cards || $guides ) {
+		$templates = array();
+		foreach ( $order as $lid ) {
+			$templates[] = $by_id[ $lid ];
+		}
+		update_option(
+			ATH_C12_OPTION_CATALOG,
+			ath_c12_encode_catalog(
+				array(
+					'v'         => 1,
+					'courses'   => ath_c12_courses(),
+					'templates' => $templates,
+					'guides'    => $guides ? $guides : array(),
+				)
+			),
+			false
+		);
+	}
+	update_option( ATH_C12_OPTION_CATALOG_MIGRATED, '1', false );
+}
+
+/**
+ * Whether the shared catalog has saved cards or guides.
+ *
+ * @return bool
+ */
+function ath_c12_catalog_saved() {
+	ath_c12_migrate_catalog_once();
+	$data = ath_c12_read_catalog_array();
+	if ( ! $data ) {
+		return false;
+	}
+	$templates = ! empty( $data['templates'] ) && is_array( $data['templates'] );
+	$guides    = ! empty( $data['guides'] ) && is_array( $data['guides'] );
+	return $templates || $guides;
+}
+
+/**
+ * Shared session guides (card teaching content).
+ *
+ * The post id is unused. Guides are not stored per student.
+ *
+ * @param int $post_id Unused. Kept so older callers stay valid.
  * @return array<string, array<string, mixed>>
  */
 function ath_c12_get_guides( $post_id ) {
-	$raw = get_post_meta( (int) $post_id, ATH_C12_META_GUIDES, true );
-	if ( is_string( $raw ) && $raw !== '' ) {
-		$data = json_decode( $raw, true );
-		return ath_c12_sanitize_guides( $data );
+	unset( $post_id );
+	ath_c12_migrate_catalog_once();
+	$data = ath_c12_read_catalog_array();
+	if ( ! $data || empty( $data['guides'] ) || ! is_array( $data['guides'] ) ) {
+		return array();
 	}
-	if ( is_array( $raw ) ) {
-		return ath_c12_sanitize_guides( $raw );
-	}
-	return array();
+	return ath_c12_sanitize_guides( $data['guides'] );
 }
 
 /**
@@ -361,23 +636,24 @@ function ath_c12_replace_kids_bank( $templates ) {
 	return array_merge( $kept, ath_c12_course2_lessons() );
 }
 
+/**
+ * Shared session cards. The post id is unused.
+ *
+ * @param int $post_id Unused. Kept so older callers stay valid.
+ * @return array<int, array<string, mixed>>
+ */
 function ath_c12_get_bank( $post_id ) {
-	$post_id = (int) $post_id;
-	$raw     = get_post_meta( $post_id, ATH_C12_META_BANK, true );
-	$data    = array();
-	if ( is_string( $raw ) && $raw !== '' ) {
-		$decoded = json_decode( $raw, true );
-		$data    = is_array( $decoded ) ? $decoded : array();
-	} elseif ( is_array( $raw ) ) {
-		$data = $raw;
-	}
-	if ( ! $data ) {
+	unset( $post_id );
+	ath_c12_migrate_catalog_once();
+	$data      = ath_c12_read_catalog_array();
+	$templates = ( $data && ! empty( $data['templates'] ) && is_array( $data['templates'] ) ) ? $data['templates'] : array();
+	if ( ! $templates ) {
 		return array();
 	}
-	$clean = ath_c12_sanitize_bank( $data );
+	$clean = ath_c12_sanitize_bank( $templates );
 	if ( $clean && ! ath_c12_bank_kids_current( $clean ) ) {
 		$clean = ath_c12_sanitize_bank( ath_c12_replace_kids_bank( $clean ) );
-		update_post_meta( $post_id, ATH_C12_META_BANK, wp_json_encode( $clean ) );
+		ath_c12_write_catalog( array( 'templates' => $clean ) );
 	}
 	return $clean;
 }
@@ -483,30 +759,41 @@ function ath_c12_save_reviews( $post_id, $reviews ) {
 }
 
 /**
- * Persist guides JSON into post meta.
+ * Persist guides into the shared catalog.
  *
- * @param int   $post_id Post ID.
+ * @param int   $post_id Post ID of the page that saved. Not the storage key.
  * @param mixed $guides  Guides map.
  * @return array<string, array<string, mixed>> Sanitized guides written.
  */
 function ath_c12_save_guides( $post_id, $guides ) {
-	$post_id = (int) $post_id;
-	$clean   = ath_c12_sanitize_guides( $guides );
-	update_post_meta( $post_id, ATH_C12_META_GUIDES, wp_json_encode( $clean ) );
+	unset( $post_id );
+	ath_c12_migrate_catalog_once();
+	$clean = ath_c12_sanitize_guides( $guides );
+	if ( ! $clean ) {
+		return ath_c12_get_guides( 0 );
+	}
+	ath_c12_write_catalog( array( 'guides' => $clean ) );
 	return $clean;
 }
 
 /**
- * Persist bank templates JSON into post meta.
+ * Persist session cards into the shared catalog.
  *
- * @param int   $post_id    Post ID.
- * @param mixed $templates  Templates list.
+ * @param int   $post_id   Post ID of the page that saved. Not the storage key.
+ * @param mixed $templates Templates list.
  * @return array<int, array<string, mixed>> Sanitized bank written.
  */
 function ath_c12_save_bank( $post_id, $templates ) {
-	$post_id = (int) $post_id;
-	$clean   = ath_c12_sanitize_bank( $templates );
-	update_post_meta( $post_id, ATH_C12_META_BANK, wp_json_encode( $clean ) );
+	unset( $post_id );
+	ath_c12_migrate_catalog_once();
+	$clean = ath_c12_sanitize_bank( $templates );
+	if ( ! $clean ) {
+		return ath_c12_get_bank( 0 );
+	}
+	if ( ! ath_c12_bank_kids_current( $clean ) ) {
+		$clean = ath_c12_sanitize_bank( ath_c12_replace_kids_bank( $clean ) );
+	}
+	ath_c12_write_catalog( array( 'templates' => $clean ) );
 	return $clean;
 }
 
@@ -534,12 +821,18 @@ function ath_c12_save_student_state( $post_id, $data ) {
 		update_post_meta( $post_id, ATH_C12_META_MODE, $mode );
 	}
 	if ( array_key_exists( 'active', $data ) ) {
+		$slots = $data['active'];
+		if ( is_string( $slots ) && $slots !== '' ) {
+			$decoded = json_decode( $slots, true );
+			$slots   = is_array( $decoded ) ? $decoded : array();
+		}
 		if ( null === $data['active'] || '' === $data['active'] ) {
 			delete_post_meta( $post_id, ATH_C12_META_ACTIVE );
-		} elseif ( is_array( $data['active'] ) ) {
-			update_post_meta( $post_id, ATH_C12_META_ACTIVE, wp_json_encode( array_values( $data['active'] ) ) );
-		} elseif ( is_string( $data['active'] ) ) {
-			update_post_meta( $post_id, ATH_C12_META_ACTIVE, $data['active'] );
+		} elseif ( is_array( $slots ) ) {
+			$clean = ath_c12_sanitize_active_slots( $slots );
+			if ( $clean ) {
+				update_post_meta( $post_id, ATH_C12_META_ACTIVE, wp_json_encode( $clean ) );
+			}
 		}
 	}
 }
@@ -572,28 +865,32 @@ function ath_c12_front_config( $post_id, $role ) {
 	$bank    = ath_c12_get_bank( $post_id );
 	$reviews = ath_c12_get_reviews( $post_id );
 
-	$has_today = ath_c12_has_today_meta( $post_id );
+	$has_today   = ath_c12_has_today_meta( $post_id );
+	$has_active  = ath_c12_has_active_meta( $post_id );
+	$has_reviews = metadata_exists( 'post', $post_id, ATH_C12_META_REVIEWS );
 
 	return array(
 		'postId'          => $post_id,
 		'version'         => ATH_C12_VERSION,
 		'role'            => $role,
-		// Null when unset so front-end can prefer localStorage until Admin saves Today.
+		// Null when unset so this browser can upload a not-yet-saved today mark once.
 		'today'           => $has_today ? ath_c12_get_today( $post_id ) : null,
 		'todaySaved'      => $has_today,
 		'mode'            => ath_c12_get_mode( $post_id ),
-		'active'          => $active,
+		'active'          => $has_active ? $active : null,
+		'activeSaved'     => $has_active && ! empty( $active ),
 		'guides'          => $guides ? $guides : (object) array(),
 		'reviews'         => $reviews ? $reviews : (object) array(),
+		'reviewsSaved'    => $has_reviews,
 		'bank'            => $bank,
+		'courses'         => ath_c12_courses(),
+		'catalogSaved'    => ath_c12_catalog_saved(),
 		'storagePrefix'   => 'ath-c12-' . $post_id . '-',
 		'studentName'     => get_the_title( $post_id ),
 		'courseTitle'     => ath_c12_course_title(),
 		'restUrl'         => esc_url_raw( rest_url() ),
 		'restNonce'       => is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
-		// Active strip reorder / bank replace still prefers browser localStorage
-		// until an AJAX save path writes ATH_C12_META_ACTIVE from the admin UI.
-		'mockAssignment'  => true,
+		'mockAssignment'  => false,
 		'canGrowActive'   => true,
 		'cloudinary'      => apply_filters(
 			'ath_c12_cloudinary',
