@@ -173,6 +173,9 @@ export function TeacherChat() {
                   <span className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-semibold text-[var(--navy)]">
                       {thread.displayName}
+                      {thread.displayName !== thread.username ? (
+                        <span className="ml-1.5 font-normal text-[var(--muted)]">· {thread.username}</span>
+                      ) : null}
                     </span>
                     {thread.unread ? (
                       <span className="shrink-0 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-ink)]">
@@ -195,6 +198,9 @@ export function TeacherChat() {
         <div className="mt-4 border-t border-[var(--line)] pt-4">
           <p className="text-sm font-semibold text-[var(--navy)]">
             {active?.displayName ?? selected}
+            {active && active.displayName !== active.username ? (
+              <span className="ml-1.5 font-normal text-[var(--muted)]">· {active.username}</span>
+            ) : null}
           </p>
           <div
             ref={scrollerRef}

@@ -186,6 +186,9 @@ export const uiCopy = {
   threadTeacherLink: { vi: "Giáo viên", en: "Teacher page" },
   threadAddStudent: { vi: "Thêm học sinh", en: "Add student" },
   threadAdd: { vi: "Thêm", en: "Add" },
+  threadStudentName: { vi: "Tên học viên", en: "Student name" },
+  threadStudentNameHint: { vi: "VD: Nguyễn Minh Anh", en: "e.g. Minh Anh" },
+  threadStudentNameOptional: { vi: "(không bắt buộc)", en: "(optional)" },
   threadAdded: { vi: "Đã thêm học sinh.", en: "Student added." },
   threadUsernameTaken: {
     vi: "Tên đăng nhập này đã có.",

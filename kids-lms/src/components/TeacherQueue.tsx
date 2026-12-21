@@ -107,6 +107,7 @@ function AddStudentForm({
 }) {
   const { t } = useAppUi();
   const [username, setUsername] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [password, setPassword] = useState("");
   const [ageGroup, setAgeGroup] = useState<ThreadAgeGroup>("4-7");
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
@@ -128,7 +129,7 @@ function AddStudentForm({
     }
     setBusy(true);
     setMessage(null);
-    const result = await addThreadStudent({ username: name, password, ageGroup });
+    const result = await addThreadStudent({ username: name, password, ageGroup, displayName: displayName.trim() });
     setBusy(false);
     if (!result.ok) {
       const text =
@@ -145,11 +146,15 @@ function AddStudentForm({
       return;
     }
     setUsername("");
+    setDisplayName("");
     setPassword("");
     setAgeGroup("4-7");
     setMessage({
       kind: "ok",
-      text: `${t(uiCopy.threadAdded)} (${result.data.username})`,
+      text:
+        result.data.displayName !== result.data.username
+          ? `${t(uiCopy.threadAdded)} (${result.data.displayName} · ${result.data.username})`
+          : `${t(uiCopy.threadAdded)} (${result.data.username})`,
     });
     onAdded(result.data);
   }
@@ -186,6 +191,19 @@ function AddStudentForm({
         </span>
       </summary>
       <form className="mt-4 grid gap-3 sm:max-w-sm" onSubmit={(event) => void onSubmit(event)}>
+        <label className="block text-xs font-semibold text-[var(--navy)]">
+          {t(uiCopy.threadStudentName)}{" "}
+          <span className="font-normal text-[var(--muted)]">{t(uiCopy.threadStudentNameOptional)}</span>
+          <input
+            name="displayName"
+            autoComplete="off"
+            maxLength={80}
+            placeholder={t(uiCopy.threadStudentNameHint)}
+            value={displayName}
+            onChange={(event) => setDisplayName(event.target.value)}
+            className="mt-1.5 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 placeholder:text-[var(--muted)] focus:ring-2"
+          />
+        </label>
         <label className="block text-xs font-semibold text-[var(--navy)]">
           {t(uiCopy.threadUsername)}
           <input
@@ -245,8 +263,8 @@ function AddStudentForm({
             {accounts.map((account) => (
               <li key={account.id} className="flex flex-wrap items-center gap-2">
                 <span>
-                  {account.username}
-                  {account.displayName !== account.username ? ` · ${account.displayName}` : ""}
+                  {account.displayName}
+                  {account.displayName !== account.username ? ` · ${account.username}` : ""}
                 </span>
                 <MediaConsentBadge student={account} />
                 <label className="inline-flex items-center gap-1.5 text-xs text-[var(--muted)]">
@@ -448,9 +466,9 @@ function ThreadTeacherCard({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="flex flex-wrap items-center gap-2 font-medium text-[var(--navy)]">
               <span>
-                {bundle.student.username}
+                {bundle.student.displayName}
                 {bundle.student.displayName !== bundle.student.username
-                  ? ` · ${bundle.student.displayName}`
+                  ? ` · ${bundle.student.username}`
                   : ""}
               </span>
               <MediaConsentBadge student={bundle.student} />
@@ -698,9 +716,9 @@ function Session1TeacherGradeCard({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="flex flex-wrap items-center gap-2 font-medium text-[var(--navy)]">
               <span>
-                {bundle.student.username}
+                {bundle.student.displayName}
                 {bundle.student.displayName !== bundle.student.username
-                  ? ` · ${bundle.student.displayName}`
+                  ? ` · ${bundle.student.username}`
                   : ""}
               </span>
               <MediaConsentBadge student={bundle.student} />
