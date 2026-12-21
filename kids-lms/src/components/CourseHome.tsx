@@ -70,10 +70,7 @@ export function CourseHome() {
               {t(uiCopy.openContest)}
             </a>
           </div>
-          <p className="mt-10 text-xs leading-relaxed text-white/65 sm:mt-12">
-            {t(courseMeta.wildAtArtNote)}
-          </p>
-          <p className="mt-5 text-[11px] leading-relaxed text-white/50 sm:mt-6">
+          <p className="mt-10 text-[11px] leading-relaxed text-white/50 sm:mt-12">
             {courseMeta.heroImage.credit}
           </p>
         </div>

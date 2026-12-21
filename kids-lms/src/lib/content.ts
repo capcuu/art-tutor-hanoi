@@ -38,8 +38,8 @@ export const courseMeta = {
     en: "For students aged 6–16",
   } satisfies LocalizedString,
   summary: {
-    vi: "Bắt đầu bằng Intro để làm quen khóa học, rồi sáu buổi cho một ý tưởng: kỹ sư hệ sinh thái. Mỗi buổi: lý thuyết → ví dụ → bài tập → nộp bài → giáo viên đánh giá. Đạt mới mở buổi tiếp.",
-    en: "Start with Intro (how the course works), then six sessions on one idea: an ecosystem engineer. Each session: theory → examples → exercise → submit → teacher review. Pass unlocks the next session.",
+    vi: "Nội dung buổi intro sẽ giúp học viên làm quen với khóa học. Nội dung sáu buổi tiếp theo sẽ hướng dẫn học viên từng bước thực hành xoay quanh chủ đề cuộc thi. Mỗi buổi bao gồm lần lượt các mục: Học lý thuyết - Xem ví dụ - Làm bài tập - Nộp bài - Giáo viên đánh giá.",
+    en: "The intro session helps students get familiar with the course. The next six sessions guide students step by step through practice around the contest theme. Each session includes, in order: Learn the theory - View examples - Do the exercise - Submit work - Teacher review.",
   } satisfies LocalizedString,
   heroImage: {
     url: artworkUrl("2026/04/Josue-1st-place-4-7-individual.jpg"),
@@ -53,10 +53,6 @@ export const courseMeta = {
     individual: "https://davidshepherd.org/individual-entry/",
     contest: "https://davidshepherd.org/wildlife-art/competitions/global-canvas/",
   },
-  wildAtArtNote: {
-    vi: "Lộ trình 4 bước: Nghiên cứu → Ký họa → Hoàn thiện → Nộp bài — gắn nhẹ vào từng buổi.",
-    en: "Four-step flow: Research → Sketch → Refine → Submit — woven lightly across the sessions.",
-  } satisfies LocalizedString,
 };
 
 export const uiCopy = {
@@ -286,7 +282,7 @@ export const uiCopy = {
   resetDemo: { vi: "Đặt lại demo", en: "Reset demo" },
   nextSession: { vi: "Buổi tiếp theo", en: "Next session" },
   prevSession: { vi: "Buổi trước", en: "Previous session" },
-  checklist: { vi: "Danh sách kiểm tra khi nộp thi", en: "Contest checklist" },
+  checklist: { vi: "Danh mục cần hoàn thành:", en: "Checklist to complete:" },
   sampleData: {
     vi: "Global Canvas 2027 · Kỹ sư hệ sinh thái",
     en: "Global Canvas 2027 · Ecosystem Engineers",
@@ -449,32 +445,28 @@ export const uiCopy = {
 
 export const checklist: LocalizedString[] = [
   {
-    vi: "Học đủ sáu buổi trên khóa này.",
-    en: "Complete all six sessions in this course.",
+    vi: "Học đủ 6 buổi trong khóa này.",
+    en: "Complete all 6 sessions in this course.",
   },
   {
-    vi: "Sau đánh giá buổi 6, chọn một bài hoàn thiện để gửi.",
-    en: "After session 6 review, pick one finished piece to enter.",
+    vi: "Sau buổi đánh giá cuối cùng, chọn một bài hoàn thiện để gửi.",
+    en: "After the final review session, choose one finished piece to submit.",
   },
   {
-    vi: "Chụp hoặc scan rõ, đủ sáng — không ảnh trẻ đang cầm tranh.",
-    en: "Clear well-lit photo/scan — no photo of the child holding the artwork.",
+    vi: "Chụp hoặc scan tranh rõ ràng, đủ sáng (chú ý không có phần học viên cầm tranh).",
+    en: "Photograph or scan the artwork clearly and with good lighting (make sure the student holding the artwork is not in the photo).",
   },
   {
-    vi: "Không dùng AI tạo tranh; bài phải do trẻ làm, không gửi bản cứng.",
-    en: "No AI-generated art; the child must make the work; no physical mail-in.",
+    vi: "Không dùng AI tạo tranh, bài phải do học viên làm, không gửi tranh thật.",
+    en: "Do not use AI to create the artwork; the work must be made by the student; do not send the physical artwork.",
   },
   {
-    vi: "Thu đủ thông tin: họ tên, tuổi (tại 16/2/2027), quốc tịch, tên bài, chất liệu…",
-    en: "Gather name, age (on 16 Feb 2027), nationality, artwork title, medium…",
+    vi: "Điền đầy đủ thông tin: Họ tên, tuổi (tính tới ngày gửi 16/2/2027), quốc tịch, tên bài, chất liệu...",
+    en: "Fill in all details: full name, age (as of the submission date 16 Feb 2027), nationality, artwork title, medium...",
   },
   {
-    vi: "Phụ huynh nộp form cá nhân DSWF trước 06:59 ngày 17/2/2027 (giờ Việt Nam).",
-    en: "Parent submits the DSWF individual form before 06:59 on 17 Feb 2027 (Vietnam time).",
-  },
-  {
-    vi: "Đọc và đồng ý điều khoản cuộc thi trên trang ban tổ chức trước khi gửi.",
-    en: "Read and accept the organizer’s Terms before sending.",
+    vi: "Phụ huynh gửi hồ sơ lên trang web chính thức của ban tổ chức hoặc ủy quyền qua Art Tutor trước 06:59 ngày 17/2/2027 (theo giờ Việt Nam).",
+    en: "Parents submit the entry on the organizer's official website, or authorize Art Tutor to submit it, before 06:59 on 17 Feb 2027 (Vietnam time).",
   },
 ];
 
@@ -528,7 +520,7 @@ export const session6Frames = {
   aboutArtist: {
     title: { vi: "Giới thiệu tác giả", en: "About the Artist" },
     body: {
-      vi: "Họ tên (như trên form), tuổi tại 16/2/2027, quốc tịch, lớp. Một câu: vì sao chọn loài kỹ sư này.",
+      vi: "Họ tên (như trên form), tuổi tại 16/2/2027, quốc tịch, lớp. Một câu: vì sao chọn kỹ sư này.",
       en: "Name (as on the form), age on 16 Feb 2027, nationality, class/studio. One sentence: why this engineer species.",
     },
   },
@@ -810,7 +802,7 @@ export const sessions: SessionContent[] = [
       en: "Define subject and story content",
     },
     subtitle: {
-      vi: "Nghiên cứu hình loài kỹ sư trước khi vào bố cục",
+      vi: "Nghiên cứu hình kỹ sư trước khi vào bố cục",
       en: "Study the engineer’s form before composition",
     },
     wildPhases: ["create"],
