@@ -494,7 +494,9 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
           <h2 className="font-[family-name:var(--font-display)] text-2xl text-[var(--navy)]">
             {t(uiCopy.upload)}
           </h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">{t(uiCopy.uploadHint)}</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            {t(sessionId === "session-2" ? uiCopy.uploadHintSession2 : uiCopy.uploadHint)}
+          </p>
         </div>
         {ready && showLearner && student ? <ThreadStatusBadge posts={posts} /> : null}
       </div>

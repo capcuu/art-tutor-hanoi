@@ -90,6 +90,11 @@ export const uiCopy = {
     vi: "Chụp hoặc scan bài của buổi này (JPG/PNG, chọn được nhiều ảnh). Tiến độ lưu trên trình duyệt của bạn.",
     en: "Photo or scan this session’s work (JPG/PNG, multiple images allowed). Progress is saved in your browser.",
   },
+  /** Session 2 "Nộp bài" hint only (other sessions keep uploadHint). */
+  uploadHintSession2: {
+    vi: "Chụp hoặc scan bài của buổi này (JPG/PNG, chọn được nhiều ảnh)",
+    en: "Take a photo or scan your work from this session (JPG/PNG, multiple images supported)",
+  },
   /** Session 1 text submit (quiz + description; no artwork upload). */
   session1Submit: { vi: "Nộp bài", en: "Submit" },
   session1SubmitHint: {
@@ -843,8 +848,8 @@ export const sessions: SessionContent[] = [
       en: "Draw several poses: standing, sitting or lying, resting, and working. Add a side view, a view from behind, and mid-motion. Practise analysing shapes from the big outline to prepare for placing them into the composition.",
     },
     exercise: {
-      vi: "Một tờ nghiên cứu gồm nhiều phác nhỏ cùng một loài, khác tư thế hoặc góc. Chưa tô màu, chưa xếp trang bài chính.",
-      en: "One study sheet: many small sketches of the same species in different poses or angles. No color, no final layout.",
+      vi: "Vẽ nhiều phác thảo nhỏ của cùng một loại, với tư thế và góc nhìn khác nhau trên cùng 1 trang giấy. Bạn chưa cần tô màu hoặc xếp bố cục hoàn chỉnh",
+      en: "Draw many small sketches of the same kind, in different poses and from different viewpoints, on the same sheet of paper. You do not need to add color or arrange a complete composition yet.",
     },
     demoVideo: beaverDemoVideo,
     difficulty: {
