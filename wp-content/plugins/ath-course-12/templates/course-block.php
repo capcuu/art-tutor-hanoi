@@ -17,24 +17,10 @@ $q_role  = function ( $r ) use ( $base ) {
 };
 $body_role_class = 'sample--' . $role;
 ?>
-<section
-	class="course12 ath-course-12 sample sample--suki <?php echo esc_attr( $body_role_class ); ?>"
-	aria-label="<?php echo esc_attr( $role ); ?>"
-	data-ath-c12-post="<?php echo esc_attr( (string) $post_id ); ?>"
-	data-ath-c12-role="<?php echo esc_attr( $role ); ?>"
-	data-ath-c12-version="<?php echo esc_attr( ATH_C12_VERSION ); ?>"
-	data-ath-lang="en"
->
-	<div class="lang-menu" role="group" aria-label="Language / Ngôn ngữ">
-		<button type="button" data-ath-lang-set="en" aria-pressed="true">EN</button>
-		<button type="button" data-ath-lang-set="vi" aria-pressed="false">VN</button>
-	</div>
+<section class="course12 ath-course-12 sample sample--suki <?php echo esc_attr( $body_role_class ); ?>" aria-label="<?php echo esc_attr( $role ); ?>" data-ath-c12-post="<?php echo esc_attr( (string) $post_id ); ?>" data-ath-c12-role="<?php echo esc_attr( $role ); ?>" data-ath-c12-version="<?php echo esc_attr( ATH_C12_VERSION ); ?>" data-ath-lang="en">
+	<div class="lang-menu" role="group" aria-label="Language / Ngôn ngữ"><button type="button" data-ath-lang-set="en" aria-pressed="true">EN</button> <button type="button" data-ath-lang-set="vi" aria-pressed="false">VN</button></div>
 	<?php if ( is_user_logged_in() ) : ?>
-	<nav class="role-nav" aria-label="<?php echo esc_attr( 'Role / Vai trò' ); ?>">
-		<a href="<?php echo $q_role( 'teacher' ); ?>"<?php echo $role === 'teacher' ? ' aria-current="page"' : ''; ?>><span class="lang-en">Teacher</span> <span class="lang-vi">Giáo viên</span></a>
-		<a href="<?php echo $q_role( 'parent' ); ?>"<?php echo $role === 'parent' ? ' aria-current="page"' : ''; ?>><span class="lang-en">Parent</span> <span class="lang-vi">Phụ huynh</span></a>
-		<a href="<?php echo $q_role( 'admin' ); ?>"<?php echo $role === 'admin' ? ' aria-current="page"' : ''; ?>><span class="lang-en">Admin</span> <span class="lang-vi">Quản trị</span></a>
-	</nav>
+	<nav class="role-nav" aria-label="<?php echo esc_attr( 'Role / Vai trò' ); ?>"><a href="<?php echo $q_role( 'teacher' ); ?>"<?php echo $role === 'teacher' ? ' aria-current="page"' : ''; ?>><span class="lang-en">Teacher</span> <span class="lang-vi">Giáo viên</span></a> <a href="<?php echo $q_role( 'parent' ); ?>"<?php echo $role === 'parent' ? ' aria-current="page"' : ''; ?>><span class="lang-en">Parent</span> <span class="lang-vi">Phụ huynh</span></a> <a href="<?php echo $q_role( 'admin' ); ?>"<?php echo $role === 'admin' ? ' aria-current="page"' : ''; ?>><span class="lang-en">Admin</span> <span class="lang-vi">Quản trị</span></a></nav>
 	<?php endif; ?>
 
 	<p class="section-label" data-course-title></p>

@@ -11,8 +11,9 @@ defined( 'ABSPATH' ) || exit;
  * Register content filter and action hook.
  */
 function ath_c12_register_hooks() {
-	add_filter( 'the_content', 'ath_c12_prepend_to_content', 8 );
-	add_filter( 'the_content', 'ath_c12_defer_chartjs', 12 );
+	// After wpautop (10) and do_shortcode (11), so paragraph formatting cannot rewrite the block.
+	add_filter( 'the_content', 'ath_c12_prepend_to_content', 12 );
+	add_filter( 'the_content', 'ath_c12_defer_chartjs', 13 );
 	add_action( 'ath_course_12_render', 'ath_c12_do_render_action', 10, 2 );
 	add_filter( 'body_class', 'ath_c12_body_class' );
 	add_action( 'wp_enqueue_scripts', 'ath_c12_maybe_enqueue_on_singular', 20 );
@@ -97,7 +98,7 @@ function ath_c12_body_class( $classes ) {
 /**
  * Prepend the course block above the student gallery/body when enabled.
  *
- * Skips when the post content already contains the shortcode (avoid double).
+ * Skips when the post content already contains the shortcode or a rendered block.
  *
  * @param string $content Post content.
  * @return string
@@ -112,7 +113,7 @@ function ath_c12_prepend_to_content( $content ) {
 		return $content;
 	}
 
-	if ( has_shortcode( (string) $content, 'ath_course_12' ) ) {
+	if ( has_shortcode( (string) $content, 'ath_course_12' ) || false !== strpos( (string) $content, 'ath-course-12' ) ) {
 		return $content;
 	}
 
