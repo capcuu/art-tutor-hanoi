@@ -1063,7 +1063,7 @@
   }
 
   function confirmActiveRemove() {
-    return window.confirm("Xóa thật không?");
+    return window.confirm(uiText("Delete this session?", "Xóa buổi này?"));
   }
 
   function removeActive(sid, skipConfirm) {
@@ -1193,13 +1193,36 @@
     return saved;
   }
 
-  function bilingual(role) {
-    return role === "admin" || role === "teacher";
+  function ui(en, vi) {
+    return esc(en) + ' <span class="lang-vi">' + esc(vi) + "</span>";
   }
 
-  function displayName(s, role) {
-    if (bilingual(role) && s.nameVi) return s.name + " / " + s.nameVi;
-    return s.name;
+  function uiText(en, vi) {
+    return en + " / " + vi;
+  }
+
+  function displayName(s) {
+    var en = String((s && s.name) || "").trim();
+    var vi = String((s && s.nameVi) || "").trim();
+    if (en && vi && en !== vi) return en + " / " + vi;
+    return en || vi;
+  }
+
+  function nameHtml(s) {
+    var en = String((s && (s.name || s.title)) || "").trim();
+    var vi = String((s && s.nameVi) || "").trim();
+    if (en && vi && en !== vi) {
+      return '<span class="lang-en">' + esc(en) + '</span><span class="lang-vi">' + esc(vi) + "</span>";
+    }
+    return esc(en || vi);
+  }
+
+  function noteLabelHtml(label) {
+    if (label === "Done") return ui("Done", "Đã làm");
+    if (label === "Worked") return ui("Worked", "Làm tốt");
+    if (label === "To practice") return ui("To practice", "Cần luyện");
+    if (label === "Next time") return ui("Next time", "Lần sau");
+    return esc(label);
   }
 
   function parentSentence(state) {
@@ -1208,10 +1231,27 @@
     var idx = Number(state.session) - 1;
     var slot = sessions[idx];
     var prev = idx > 0 ? sessions[idx - 1] : null;
-    // Later slot of a continue pair uses “finish”; otherwise “Today is”.
     var continuing = isContinuePair(prev, slot);
-    var lead = continuing ? "Today, finish session " : "Today is session ";
-    return lead + lesson.n + " — " + lesson.name + ". " + lesson.goal;
+    var enLead = continuing ? "Today, finish session " : "Today is session ";
+    var viLead = continuing ? "Hôm nay, làm nốt buổi " : "Hôm nay là buổi ";
+    var en = enLead + lesson.n + " — " + (lesson.name || "") + ".";
+    var vi = viLead + lesson.n + " — " + (lesson.nameVi || lesson.name || "") + ".";
+    return en + " " + vi + (lesson.goal ? " " + lesson.goal : "");
+  }
+
+  function parentSentenceHtml(state) {
+    var lesson = find(state.session);
+    if (!lesson) return "";
+    var idx = Number(state.session) - 1;
+    var slot = sessions[idx];
+    var prev = idx > 0 ? sessions[idx - 1] : null;
+    var continuing = isContinuePair(prev, slot);
+    var enLead = continuing ? "Today, finish session " : "Today is session ";
+    var viLead = continuing ? "Hôm nay, làm nốt buổi " : "Hôm nay là buổi ";
+    var html = '<span class="lang-en">' + esc(enLead + lesson.n + " — " + (lesson.name || "") + ".") + "</span>";
+    html += '<span class="lang-vi">' + esc(viLead + lesson.n + " — " + (lesson.nameVi || lesson.name || "") + ".") + "</span>";
+    if (lesson.goal) html += '<span class="today-goal">' + esc(lesson.goal) + "</span>";
+    return html;
   }
 
   function fileName() {
@@ -1231,7 +1271,7 @@
     s.examples.forEach(function (img) {
       html += '<img src="' + img.src + '" alt="' + img.alt + '" width="500" height="375" loading="lazy">';
     });
-    html += "<figcaption>Example pictures</figcaption></figure>";
+    html += "<figcaption>" + ui("Example pictures", "Ảnh ví dụ") + "</figcaption></figure>";
     return html;
   }
 
@@ -1241,9 +1281,9 @@
     var picks = [artwork[start], artwork[(start + 1) % artwork.length]];
     var html = '<figure class="session-examples">';
     picks.forEach(function (id) {
-      html += '<img src="https://res.cloudinary.com/dmmlu0ebu/image/upload/c_limit,w_600/' + id + '" alt="Suki’s artwork" width="500" height="375">';
+      html += '<img src="https://res.cloudinary.com/dmmlu0ebu/image/upload/c_limit,w_600/' + id + '" alt="' + esc(uiText("Suki’s artwork", "Bài vẽ của Suki")) + '" width="500" height="375">';
     });
-    html += "<figcaption>Suki’s artwork</figcaption></figure>";
+    html += "<figcaption>" + ui("Suki’s artwork", "Bài vẽ của Suki") + "</figcaption></figure>";
     return html;
   }
 
@@ -1260,15 +1300,15 @@
   function reviewHtml(s) {
     var review = reviews[s.lessonId || s.id];
     if (!review) return "";
-    var html = '<section class="parent-eval" aria-label="Teacher’s marks">';
-    html += "<h3>Teacher’s marks</h3><ul class=\"parent-stars\">";
+    var html = '<section class="parent-eval" aria-label="' + esc(uiText("Teacher’s marks", "Nhận xét của giáo viên")) + '">';
+    html += "<h3>" + ui("Teacher’s marks", "Nhận xét của giáo viên") + "</h3><ul class=\"parent-stars\">";
     review.marks.forEach(function (mark) {
-      var words = mark.stars === 1 ? "1 star" : mark.stars + " stars";
-      html += "<li><span>" + esc(mark.label) + '</span><span class="parent-stars__mark" aria-label="' + words + '">' + starGlyph(mark.stars) + "</span></li>";
+      var words = mark.stars === 1 ? uiText("1 star", "1 sao") : uiText(mark.stars + " stars", mark.stars + " sao");
+      html += "<li><span>" + esc(mark.label) + '</span><span class="parent-stars__mark" aria-label="' + esc(words) + '">' + starGlyph(mark.stars) + "</span></li>";
     });
-    html += '</ul><div class="parent-note"><h3>Note for you</h3>';
+    html += '</ul><div class="parent-note"><h3>' + ui("Note for you", "Ghi chú cho bạn") + "</h3>";
     review.note.forEach(function (part) {
-      html += "<p><strong>" + esc(part.label) + ".</strong> " + esc(part.text) + "</p>";
+      html += "<p><strong>" + noteLabelHtml(part.label) + ".</strong> " + esc(part.text) + "</p>";
     });
     html += "</div></section>";
     return html;
@@ -1372,8 +1412,8 @@
   function starRadios(name, selected) {
     var html = "";
     [1, 2, 3].forEach(function (n) {
-      var words = n === 1 ? "1 star" : n + " stars";
-      html += '<label><input type="radio" name="' + name + '" value="' + n + '"' + (Number(selected) === n ? " checked" : "") + ' aria-label="' + words + '"><span aria-hidden="true">' + starGlyph(n) + "</span></label>";
+      var words = n === 1 ? uiText("1 star", "1 sao") : uiText(n + " stars", n + " sao");
+      html += '<label><input type="radio" name="' + name + '" value="' + n + '"' + (Number(selected) === n ? " checked" : "") + ' aria-label="' + esc(words) + '"><span aria-hidden="true">' + starGlyph(n) + "</span></label>";
     });
     return html;
   }
@@ -1382,20 +1422,20 @@
     var id = String(lesson.lessonId || lesson.id);
     var review = afterClassById[id];
     if (!reviewComplete(review)) return "";
-    var html = '<section class="after-class after-class--saved" aria-label="After class">';
-    html += "<h2>After class</h2>";
+    var html = '<section class="after-class after-class--saved" aria-label="' + esc(uiText("After class", "Sau buổi học")) + '">';
+    html += "<h2>" + ui("After class", "Sau buổi học") + "</h2>";
     html += '<ul class="parent-stars">';
     review.marks.forEach(function (mark) {
       var stars = Number(mark.stars);
-      var words = stars === 1 ? "1 star" : stars + " stars";
-      html += "<li><span>" + esc(mark.label) + '</span><span class="parent-stars__mark" aria-label="' + words + '">' + starGlyph(stars) + "</span></li>";
+      var words = stars === 1 ? uiText("1 star", "1 sao") : uiText(stars + " stars", stars + " sao");
+      html += "<li><span>" + esc(mark.label) + '</span><span class="parent-stars__mark" aria-label="' + esc(words) + '">' + starGlyph(stars) + "</span></li>";
     });
     html += "</ul>";
     if (review.note && review.note.length) {
       html += '<div class="parent-note">';
       review.note.forEach(function (part) {
         if (!part || !String(part.text || "").trim()) return;
-        html += "<p><strong>" + esc(part.label) + ".</strong> " + esc(part.text) + "</p>";
+        html += "<p><strong>" + noteLabelHtml(part.label) + ".</strong> " + esc(part.text) + "</p>";
       });
       html += "</div>";
     }
@@ -1417,24 +1457,24 @@
       });
     }
     var html = '<section class="after-class" data-after-lesson="' + esc(id) + '" aria-labelledby="after-class-live">';
-    html += '<h2 id="after-class-live">After class</h2>';
-    html += "<p>Mark 1, 2, or 3 stars for each line, then write a short note for the parent. The parent sees this After class note after you save a complete evaluation.</p>";
+    html += '<h2 id="after-class-live">' + ui("After class", "Sau buổi học") + "</h2>";
+    html += "<p>" + ui("Mark 1, 2, or 3 stars for each line, then write a short note for the parent. The parent sees this After class note after you save a complete evaluation.", "Chấm 1, 2 hoặc 3 sao cho từng dòng, rồi viết ghi chú ngắn cho phụ huynh. Phụ huynh thấy ghi chú sau buổi học khi bạn lưu đủ đánh giá.") + "</p>";
     html += '<form class="after-class__form">';
-    html += '<fieldset class="after-class__checks"><legend>Evaluation</legend>';
+    html += '<fieldset class="after-class__checks"><legend>' + ui("Evaluation", "Đánh giá") + "</legend>";
     ["a", "b", "c"].forEach(function (key, i) {
       html += '<div class="star-row"><p data-mark-label="' + key + '">' + esc(labels[i]) + "</p>";
       html += '<div class="star-pick" role="radiogroup">' + starRadios("mark_" + key, stars[i]) + "</div></div>";
     });
     html += "</fieldset>";
-    html += '<label>What is done<input type="text" name="done" value="' + esc(noteText(saved, "Done")) + '" placeholder="What the child finished"></label>';
-    html += '<label>What worked<input type="text" name="strength" value="' + esc(noteText(saved, "Worked")) + '" placeholder="What went well"></label>';
-    html += '<label>What to fix<input type="text" name="fix" value="' + esc(noteText(saved, "To practice")) + '" placeholder="What to practice"></label>';
-    html += '<label>Next time<input type="text" name="next" value="' + esc(noteText(saved, "Next time")) + '" placeholder="What to do next time"></label>';
-    html += '<label class="after-class__file">Photo of the drawing<input type="file" accept="image/*" name="photo"></label>';
+    html += '<label>' + ui("What is done", "Đã làm được") + '<input type="text" name="done" value="' + esc(noteText(saved, "Done")) + '" placeholder="' + esc(uiText("What the child finished", "Việc học viên đã làm xong")) + '"></label>';
+    html += '<label>' + ui("What worked", "Làm tốt") + '<input type="text" name="strength" value="' + esc(noteText(saved, "Worked")) + '" placeholder="' + esc(uiText("What went well", "Điều đã làm tốt")) + '"></label>';
+    html += '<label>' + ui("What to fix", "Cần sửa") + '<input type="text" name="fix" value="' + esc(noteText(saved, "To practice")) + '" placeholder="' + esc(uiText("What to practice", "Điều cần luyện")) + '"></label>';
+    html += '<label>' + ui("Next time", "Lần sau") + '<input type="text" name="next" value="' + esc(noteText(saved, "Next time")) + '" placeholder="' + esc(uiText("What to do next time", "Việc làm lần sau")) + '"></label>';
+    html += '<label class="after-class__file">' + ui("Photo of the drawing", "Ảnh bài vẽ") + '<input type="file" accept="image/*" name="photo"></label>';
     html += '<img class="after-class__preview" alt="" hidden>';
-    html += '<p class="hint">The photo stays on this page. Stars and the note are what the parent sees.</p>';
-    html += '<button class="btn" type="submit">Save note</button>';
-    html += '<p class="after-class__status" role="status">' + (reviewComplete(saved) ? "Saved. The parent can see this After class note." : "") + "</p>";
+    html += '<p class="hint">' + ui("The photo stays on this page. Stars and the note are what the parent sees.", "Ảnh chỉ hiện trên trang này. Phụ huynh thấy sao và ghi chú.") + "</p>";
+    html += '<button class="btn" type="submit">' + ui("Save note", "Lưu ghi chú") + "</button>";
+    html += '<p class="after-class__status" role="status">' + (reviewComplete(saved) ? esc(uiText("Saved. The parent can see this After class note.", "Đã lưu. Phụ huynh xem được ghi chú sau buổi học.")) : "") + "</p>";
     html += "</form></section>";
     return html;
   }
@@ -1758,11 +1798,11 @@
   }
 
   function confirmBankDuplicate() {
-    return window.confirm("Duplicate this session?");
+    return window.confirm(uiText("Duplicate this session?", "Nhân bản buổi này?"));
   }
 
   function confirmBankDelete() {
-    return window.confirm("Xóa thật không?");
+    return window.confirm(uiText("Delete this session?", "Xóa buổi này?"));
   }
 
   function deleteBankTemplate(lessonId, skipConfirm) {
@@ -1861,8 +1901,8 @@
     html += '<input type="hidden" name="' + srcName + '" value="' + esc(img.src || "") + '" data-step-image-src>';
     html += '<input type="hidden" name="' + altName + '" value="' + esc(img.alt || "") + '" data-step-image-alt>';
     html += '<div class="bank-edit-media-actions">';
-    html += '<label class="btn btn--small btn--ghost bank-edit-file-btn">Upload<input type="file" accept="image/*" data-step-image-file hidden></label>';
-    html += '<button type="button" class="btn btn--small btn--ghost" data-remove-step-image="1">Delete</button>';
+    html += '<label class="btn btn--small btn--ghost bank-edit-file-btn">' + ui("Upload", "Tải lên") + '<input type="file" accept="image/*" data-step-image-file hidden></label>';
+    html += '<button type="button" class="btn btn--small btn--ghost" data-remove-step-image="1">' + ui("Delete", "Xóa") + "</button>";
     html += "</div></div>";
     return html;
   }
@@ -1875,12 +1915,12 @@
     step = step || { summary: "", body: "", images: [], video: "" };
     var images = Array.isArray(step.images) ? step.images : [];
     var html = '<fieldset class="bank-edit-step" data-step-row>';
-    html += "<legend>Step " + (index + 1) + "</legend>";
-    html += '<label>Summary <input name="step_summary" type="text" value="' + esc(step.summary || "") + '"></label>';
-    html += '<label>Body <textarea name="step_body" rows="3">' + esc(step.body || "") + "</textarea></label>";
+    html += "<legend>" + ui("Step " + (index + 1), "Bước " + (index + 1)) + "</legend>";
+    html += '<label>' + ui("Summary", "Tóm tắt") + ' <input name="step_summary" type="text" value="' + esc(step.summary || "") + '"></label>';
+    html += '<label>' + ui("Body", "Nội dung") + ' <textarea name="step_body" rows="3">' + esc(step.body || "") + "</textarea></label>";
 
     html += '<div class="bank-edit-step-media">';
-    html += '<p class="bank-edit-sublabel">Images</p>';
+    html += '<p class="bank-edit-sublabel">' + ui("Images", "Ảnh") + "</p>";
     html += '<div data-step-images>';
     if (images.length) {
       images.forEach(function (img) { html += stepImageRowHtml(img); });
@@ -1888,30 +1928,30 @@
       html += stepImageRowHtml({ src: "", alt: "" });
     }
     html += "</div>";
-    html += '<button type="button" class="btn btn--small btn--ghost" data-add-step-image="1">Add image</button>';
+    html += '<button type="button" class="btn btn--small btn--ghost" data-add-step-image="1">' + ui("Add image", "Thêm ảnh") + "</button>";
     html += "</div>";
 
     html += '<div class="bank-edit-step-video">';
-    html += '<p class="bank-edit-sublabel">Video</p>';
-    html += '<label>Video URL <input name="step_video" type="url" value="' + esc(step.video || "") + '" data-step-video-url></label>';
+    html += '<p class="bank-edit-sublabel">' + ui("Video", "Video") + "</p>";
+    html += '<label>' + ui("Video URL", "Đường dẫn video") + ' <input name="step_video" type="url" value="' + esc(step.video || "") + '" data-step-video-url></label>';
     if (step.video && /youtube|youtu\.be|vimeo|nocookie/i.test(step.video)) {
-      html += '<div class="bank-edit-video-preview"><iframe src="' + esc(step.video) + '" title="Step video" loading="lazy" allowfullscreen></iframe></div>';
+      html += '<div class="bank-edit-video-preview"><iframe src="' + esc(step.video) + '" title="' + esc(uiText("Step video", "Video bước")) + '" loading="lazy" allowfullscreen></iframe></div>';
     } else if (step.video && /\.(mp4|webm|ogg)(\?|$)/i.test(step.video)) {
       html += '<div class="bank-edit-video-preview"><video src="' + esc(step.video) + '" controls preload="metadata"></video></div>';
     } else {
       html += '<div class="bank-edit-video-preview" hidden></div>';
     }
     html += '<div class="bank-edit-media-actions">';
-    html += '<label class="btn btn--small btn--ghost bank-edit-file-btn">Upload video<input type="file" accept="video/*" data-step-video-file hidden></label>';
-    html += '<button type="button" class="btn btn--small btn--ghost" data-clear-step-video="1">Clear video</button>';
+    html += '<label class="btn btn--small btn--ghost bank-edit-file-btn">' + ui("Upload video", "Tải video") + '<input type="file" accept="video/*" data-step-video-file hidden></label>';
+    html += '<button type="button" class="btn btn--small btn--ghost" data-clear-step-video="1">' + ui("Clear video", "Xóa video") + "</button>";
     html += "</div>";
     if (!cloudinaryConfig() || !cloudinaryConfig().uploadPreset) {
-      html += '<p class="guide-mock-note">Upload uses local preview until Cloudinary uploadPreset is set (ATH_CLOUDINARY / ATH_COURSE_12.cloudinary).</p>';
+      html += '<p class="guide-mock-note">' + ui("Upload uses local preview until Cloudinary uploadPreset is set.", "Tải lên chỉ xem trước trên máy cho đến khi đặt uploadPreset của Cloudinary.") + "</p>";
     }
     html += "</div>";
 
     html += '<div class="bank-edit-step-tools">';
-    html += '<button type="button" class="btn btn--small btn--ghost" data-delete-step="1">Delete</button>';
+    html += '<button type="button" class="btn btn--small btn--ghost" data-delete-step="1">' + ui("Delete", "Xóa") + "</button>";
     html += "</div>";
 
     html += "</fieldset>";
@@ -1998,13 +2038,13 @@
   function guideBodyHtml(lesson) {
     var guide = getGuide(lesson) || {};
     var html = "";
-    if (guide.goal) html += '<p class="lesson-goal"><strong>Goal.</strong> ' + esc(guide.goal) + "</p>";
-    if (guide.done) html += '<p class="done-cue"><strong>Done when:</strong> ' + esc(guide.done) + "</p>";
-    if (guide.unfinished) html += "<p><strong>If it is not finished.</strong> " + esc(guide.unfinished) + "</p>";
+    if (guide.goal) html += '<p class="lesson-goal"><strong>' + ui("Goal.", "Mục tiêu.") + "</strong> " + esc(guide.goal) + "</p>";
+    if (guide.done) html += '<p class="done-cue"><strong>' + ui("Done when:", "Hoàn thành khi:") + "</strong> " + esc(guide.done) + "</p>";
+    if (guide.unfinished) html += "<p><strong>" + ui("If it is not finished.", "Nếu chưa xong.") + "</strong> " + esc(guide.unfinished) + "</p>";
 
     var pics = (guide.examples && guide.examples.length) ? guide.examples : ((lesson && lesson.examples) || []);
     if ((guide.prepare && guide.prepare.length) || pics.length) {
-      html += '<section class="guide-section"><p class="section-label">Prepare</p>';
+      html += '<section class="guide-section"><p class="section-label">' + ui("Prepare", "Chuẩn bị") + "</p>";
       if (guide.prepare && guide.prepare.length) {
         html += '<ul class="plain-list">';
         guide.prepare.forEach(function (item) {
@@ -2017,13 +2057,13 @@
         pics.forEach(function (img) {
           html += '<img src="' + esc(img.src) + '" alt="' + esc(img.alt || "") + '" width="500" height="375" loading="lazy">';
         });
-        html += "<figcaption>Prepare pictures</figcaption></figure>";
+        html += "<figcaption>" + ui("Prepare pictures", "Ảnh chuẩn bị") + "</figcaption></figure>";
       }
       html += "</section>";
     }
 
     if (guide.steps && guide.steps.length) {
-      html += '<section class="guide-section"><p class="section-label">In class</p><div class="inclass-text">';
+      html += '<section class="guide-section"><p class="section-label">' + ui("In class", "Trong lớp") + '</p><div class="inclass-text">';
       guide.steps.forEach(function (step) {
         var summary = String(step.summary || "").trim();
         var body = String(step.body || "").trim();
@@ -2031,7 +2071,7 @@
         if (summary) html += "<p><strong>" + esc(summary) + "</strong></p>";
         if (body && body !== summary) html += "<p>" + esc(body) + "</p>";
         if (step.video) {
-          html += '<div class="explain__video"><iframe src="' + esc(step.video) + '" title="' + esc(summary || "Step video") + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
+          html += '<div class="explain__video"><iframe src="' + esc(step.video) + '" title="' + esc(summary || uiText("Step video", "Video bước")) + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
         }
         if (step.images && step.images.length) {
           html += '<figure class="explain__figs">';
@@ -2056,23 +2096,23 @@
     var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
     var html = '<article class="roadmap__item lesson guide-view ' + cls + '" id="session-detail">';
     html += '<div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span></div>';
-    html += '<p class="section-label">Teacher guide / Giáo án</p>';
-    html += "<h2>" + esc(displayName({ name: guide.title || s.name, nameVi: s.nameVi }, isAdmin ? "admin" : role)) + "</h2>";
+    html += '<p class="section-label">' + ui("Teacher guide", "Giáo án") + "</p>";
+    html += "<h2>" + nameHtml({ name: guide.title || s.name, nameVi: s.nameVi }) + "</h2>";
     if (isAdmin) {
-      html += '<div class="guide-mock-tools"><button type="button" class="btn btn--small" data-edit-bank="' + esc(s.lessonId || s.id) + '">Edit session</button>';
-      html += '<span class="guide-mock-note">Edits the shared session card (every student)</span></div>';
+      html += '<div class="guide-mock-tools"><button type="button" class="btn btn--small" data-edit-bank="' + esc(s.lessonId || s.id) + '">' + ui("Edit session", "Sửa buổi") + "</button>";
+      html += '<span class="guide-mock-note">' + ui("Edits the shared session card (every student)", "Sửa thẻ buổi dùng chung cho mọi học viên") + "</span></div>";
     }
     html += guideBodyHtml(s);
 
     if (isAdmin) {
       html += '<div class="admin-session-tools">';
       if (word !== "Today") {
-        html += '<button type="button" class="btn btn--small" data-mark-today="' + s.n + '">Mark as Today / Đặt Hôm nay</button>';
+        html += '<button type="button" class="btn btn--small" data-mark-today="' + s.n + '">' + ui("Mark as Today", "Đặt Hôm nay") + "</button>";
       } else {
-        html += '<p class="admin-session-tools__now">This is Today / Đây là Hôm nay.</p>';
+        html += '<p class="admin-session-tools__now">' + ui("This is Today", "Đây là Hôm nay") + "</p>";
       }
       if (meta.laterOfPair) {
-        html += '<button type="button" class="btn btn--small btn--ghost" data-split-sid="' + esc(s.sid) + '">Split / Tách</button>';
+        html += '<button type="button" class="btn btn--small btn--ghost" data-split-sid="' + esc(s.sid) + '">' + ui("Split", "Tách") + "</button>";
       }
       html += "</div>";
     }
@@ -2088,11 +2128,11 @@
   function templateGuideHtml(lesson) {
     if (!lesson) return "";
     var html = '<article class="roadmap__item lesson guide-view bank-view" id="session-detail">';
-    html += '<p class="section-label">Teacher guide / Giáo án</p>';
-    html += "<h2>" + esc(displayName(lesson, "admin")) + "</h2>";
-    html += '<p class="guide-course">Course: ' + esc(courseName(lesson.course)) + "</p>";
-    html += '<div class="guide-mock-tools"><button type="button" class="btn btn--small" data-edit-bank="' + esc(lesson.id) + '">Edit session</button>';
-    html += '<span class="guide-mock-note">Viewing Sessions bank template</span></div>';
+    html += '<p class="section-label">' + ui("Teacher guide", "Giáo án") + "</p>";
+    html += "<h2>" + nameHtml(lesson) + "</h2>";
+    html += '<p class="guide-course">' + ui("Course:", "Khóa:") + " " + esc(courseName(lesson.course)) + "</p>";
+    html += '<div class="guide-mock-tools"><button type="button" class="btn btn--small" data-edit-bank="' + esc(lesson.id) + '">' + ui("Edit session", "Sửa buổi") + "</button>";
+    html += '<span class="guide-mock-note">' + ui("Viewing Sessions bank template", "Đang xem mẫu trong ngân hàng buổi") + "</span></div>";
     html += guideBodyHtml(lesson);
     html += "</article>";
     return html;
@@ -2105,27 +2145,27 @@
     var examples = (guide.examples && guide.examples.length) ? guide.examples : (lesson.examples || []);
     var steps = (guide.steps && guide.steps.length) ? guide.steps : defaultGuideFor(lesson).steps;
     var html = '<article class="roadmap__item lesson guide-view bank-edit" id="session-detail">';
-    html += '<p class="section-label">Edit session template</p>';
-    html += "<h2>" + esc(displayName(lesson, "admin")) + "</h2>";
+    html += '<p class="section-label">' + ui("Edit session template", "Sửa mẫu buổi") + "</p>";
+    html += "<h2>" + nameHtml(lesson) + "</h2>";
     html += '<form class="bank-edit-form" data-bank-edit="' + esc(lesson.id) + '">';
 
     html += '<section class="bank-edit-section">';
-    html += '<h3 class="bank-edit-section__title">Title &amp; goal</h3>';
+    html += '<h3 class="bank-edit-section__title">' + ui("Title and goal", "Tên và mục tiêu") + "</h3>";
     html += '<div class="bank-edit-section__body">';
-    html += '<label>Course<select name="course">' + courseOptionsHtml(normalizeCourse(lesson.course, lesson.id)) + "</select></label>";
-    html += '<label>Title (EN)<input name="name" type="text" value="' + esc(lesson.name || "") + '" required></label>';
-    html += '<label>Title (VI)<input name="nameVi" type="text" value="' + esc(lesson.nameVi || "") + '"></label>';
-    html += '<label>Goal<textarea name="goal" rows="3">' + esc(guide.goal || "") + "</textarea></label>";
-    html += '<label>Done when<textarea name="done" rows="2">' + esc(guide.done || "") + "</textarea></label>";
-    html += '<label>If unfinished<textarea name="unfinished" rows="2">' + esc(guide.unfinished || "") + "</textarea></label>";
+    html += '<label>' + ui("Course", "Khóa") + '<select name="course">' + courseOptionsHtml(normalizeCourse(lesson.course, lesson.id)) + "</select></label>";
+    html += '<label>' + ui("Title (EN)", "Tên tiếng Anh") + '<input name="name" type="text" value="' + esc(lesson.name || "") + '" required></label>';
+    html += '<label>' + ui("Title (VI)", "Tên tiếng Việt") + '<input name="nameVi" type="text" value="' + esc(lesson.nameVi || "") + '"></label>';
+    html += '<label>' + ui("Goal", "Mục tiêu") + '<textarea name="goal" rows="3">' + esc(guide.goal || "") + "</textarea></label>";
+    html += '<label>' + ui("Done when", "Hoàn thành khi") + '<textarea name="done" rows="2">' + esc(guide.done || "") + "</textarea></label>";
+    html += '<label>' + ui("If unfinished", "Nếu chưa xong") + '<textarea name="unfinished" rows="2">' + esc(guide.unfinished || "") + "</textarea></label>";
     html += "</div></section>";
 
     html += '<section class="bank-edit-section">';
-    html += '<h3 class="bank-edit-section__title">Prepare</h3>';
+    html += '<h3 class="bank-edit-section__title">' + ui("Prepare", "Chuẩn bị") + "</h3>";
     html += '<div class="bank-edit-section__body">';
-    html += '<label class="bank-edit-block">Prepare text <span class="bank-edit-hint">(one item per line)</span>';
+    html += '<label class="bank-edit-block">' + ui("Prepare text", "Chữ chuẩn bị") + ' <span class="bank-edit-hint">' + ui("(one item per line)", "(mỗi dòng một ý)") + "</span>";
     html += '<textarea name="prepare" rows="4">' + esc(prepareText) + "</textarea></label>";
-    html += '<p class="bank-edit-sublabel">Prepare pictures</p>';
+    html += '<p class="bank-edit-sublabel">' + ui("Prepare pictures", "Ảnh chuẩn bị") + "</p>";
     html += '<div class="bank-edit-prepare-images" data-prepare-images>';
     if (examples.length) {
       examples.forEach(function (img) { html += prepareImageRowHtml(img); });
@@ -2133,29 +2173,29 @@
       html += prepareImageRowHtml({ src: "", alt: "" });
     }
     html += "</div>";
-    html += '<button type="button" class="btn btn--small btn--ghost" data-add-prepare-image="1">Add image</button>';
+    html += '<button type="button" class="btn btn--small btn--ghost" data-add-prepare-image="1">' + ui("Add image", "Thêm ảnh") + "</button>";
     html += "</div></section>";
 
     html += '<section class="bank-edit-section">';
-    html += '<h3 class="bank-edit-section__title">In class</h3>';
+    html += '<h3 class="bank-edit-section__title">' + ui("In class", "Trong lớp") + "</h3>";
     html += '<div class="bank-edit-section__body">';
     html += '<div class="bank-edit-steps" data-bank-steps>';
     steps.forEach(function (step, i) {
       html += stepEditorHtml(step, i);
     });
     html += "</div>";
-    html += '<button type="button" class="btn btn--small btn--ghost" data-add-step="1">Add step</button>';
+    html += '<button type="button" class="btn btn--small btn--ghost" data-add-step="1">' + ui("Add step", "Thêm bước") + "</button>";
     html += "</div></section>";
 
     html += '<div class="admin-session-tools bank-edit-actions">';
-    html += '<button type="submit" class="btn btn--small">Save</button>';
-    html += '<button type="button" class="btn btn--small btn--ghost" data-bank-cancel="1">Cancel</button>';
+    html += '<button type="submit" class="btn btn--small">' + ui("Save", "Lưu") + "</button>";
+    html += '<button type="button" class="btn btn--small btn--ghost" data-bank-cancel="1">' + ui("Cancel", "Hủy") + "</button>";
     if (!bankInUse(lesson.id) && templates.length > 1) {
-      html += '<button type="button" class="btn btn--small btn--ghost" data-delete-bank="' + esc(lesson.id) + '">Delete template</button>';
+      html += '<button type="button" class="btn btn--small btn--ghost" data-delete-bank="' + esc(lesson.id) + '">' + ui("Delete template", "Xóa mẫu") + "</button>";
     } else if (bankInUse(lesson.id)) {
-      html += '<span class="guide-mock-note">In Active — remove from Active before deleting</span>';
+      html += '<span class="guide-mock-note">' + ui("In Active — remove from Active before deleting", "Đang dùng — bỏ khỏi danh sách đang dùng trước khi xóa") + "</span>";
     }
-    html += '<span class="guide-mock-note">Saved for every student</span>';
+    html += '<span class="guide-mock-note">' + ui("Saved for every student", "Lưu cho mọi học viên") + "</span>";
     html += "</div></form></article>";
     return html;
   }
@@ -2169,13 +2209,13 @@
     var cls = word === "Done" ? "is-done" : (word === "Today" ? "is-now" : "");
     var idx = Number(s.n) - 1;
     var meta = continueMeta(idx);
-    var html = '<article class="roadmap__item ' + cls + '" id="session-detail"><div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span></div><h2>' + esc(displayName(s, role)) + "</h2>";
+    var html = '<article class="roadmap__item ' + cls + '" id="session-detail"><div class="roadmap__head"><span class="roadmap__num">' + s.n + '</span></div><h2>' + nameHtml(s) + "</h2>";
     if (meta.continuing) {
       html += meta.laterOfPair
-        ? '<p class="continue-note">Continue / Làm nốt — same artwork as session ' + (idx) + ".</p>"
-        : '<p class="continue-note">Continue / Làm nốt — continues into the next session.</p>';
+        ? '<p class="continue-note">' + ui("Continue — same artwork as session " + idx + ".", "Làm nốt — cùng bài với buổi " + idx + ".") + "</p>"
+        : '<p class="continue-note">' + ui("Continue — continues into the next session.", "Làm nốt — tiếp sang buổi sau.") + "</p>";
     } else if (idx > 0 && sessions[idx - 1] && sessions[idx - 1].lessonId === s.lessonId && sessions[idx - 1].artworkId !== s.artworkId) {
-      html += '<p class="continue-note continue-note--split">New artwork, same skill / Tác phẩm mới, cùng kỹ năng.</p>';
+      html += '<p class="continue-note continue-note--split">' + ui("New artwork, same skill", "Tác phẩm mới, cùng kỹ năng") + "</p>";
     }
     html += guideBodyHtml(s);
     if (role === "parent" && word === "Done") html += artworkHtml(s);
@@ -2365,7 +2405,7 @@
   }
 
   function cardInner(s, role, state, openN, bank) {
-    var title = esc(displayName(s, role));
+    var title = nameHtml(s);
     if (bank) {
       var chip = bankSort === "abc"
         ? '<span class="track__course">' + esc(courseName(normalizeCourse(s.course, s.id))) + "</span>"
@@ -2380,13 +2420,13 @@
     if (!s) return "";
     if (bank) {
       var tools = '<div class="track__bank-tools">' +
-        '<button type="button" class="track__bank-dup" data-duplicate-bank="' + esc(s.id) + '" title="Duplicate template" aria-label="Duplicate ' + esc(displayName(s, role)) + '">⧉</button>' +
-        '<button type="button" class="track__bank-x" data-delete-bank="' + esc(s.id) + '" title="Delete template" aria-label="Delete ' + esc(displayName(s, role)) + '">×</button>' +
+        '<button type="button" class="track__bank-dup" data-duplicate-bank="' + esc(s.id) + '" title="' + esc(uiText("Duplicate template", "Nhân bản mẫu")) + '" aria-label="' + esc(uiText("Duplicate", "Nhân bản") + " " + displayName(s)) + '">⧉</button>' +
+        '<button type="button" class="track__bank-x" data-delete-bank="' + esc(s.id) + '" title="' + esc(uiText("Delete template", "Xóa mẫu")) + '" aria-label="' + esc(uiText("Delete", "Xóa") + " " + displayName(s)) + '">×</button>' +
         "</div>";
       var selected = viewingBankId === s.id || editingBankId === s.id;
       var openCls = selected ? " is-open" : "";
       return '<li class="track__item is-bank' + openCls + '" data-lesson-id="' + s.id + '" data-pool="bank">' +
-        '<button type="button" data-view-bank="' + esc(s.id) + '" aria-pressed="' + (selected ? "true" : "false") + '" aria-controls="session-detail" aria-label="' + esc(displayName(s, role)) + ' (bank)">' +
+        '<button type="button" data-view-bank="' + esc(s.id) + '" aria-pressed="' + (selected ? "true" : "false") + '" aria-controls="session-detail" aria-label="' + esc(displayName(s) + " " + uiText("(bank)", "(ngân hàng)")) + '">'
         cardInner(s, role, state, openN, true) + "</button>" + tools + "</li>";
     }
     var word = statusWord(s, state.session);
@@ -2401,10 +2441,10 @@
     } else if (index > 0 && sessions[index - 1].lessonId === s.lessonId && sessions[index - 1].artworkId !== s.artworkId) {
       cls += " is-split-peer";
     }
-    var label = word === "Coming up" ? ' aria-label="Session ' + s.n + " — " + esc(displayName(s, role)) + '"' : "";
+    var label = word === "Coming up" ? ' aria-label="' + esc(uiText("Session", "Buổi") + " " + s.n + " — " + displayName(s)) + '"' : "";
     var splitBtn = "";
     if (role === "admin" && meta.laterOfPair) {
-      splitBtn = '<button type="button" class="track__split" data-split-sid="' + esc(s.sid) + '" title="Split / Tách">Split / Tách</button>';
+      splitBtn = '<button type="button" class="track__split" data-split-sid="' + esc(s.sid) + '" title="' + esc(uiText("Split", "Tách")) + '">' + ui("Split", "Tách") + "</button>";
     }
     return '<li class="track__item ' + cls + '" data-slot-id="' + esc(s.sid) + '" data-lesson-id="' + esc(s.lessonId) + '" data-pool="active">' +
       '<button type="button" data-open-session="' + s.n + '" aria-pressed="' + (s.n === openN ? "true" : "false") + '" aria-controls="session-detail"' + label + ">" +
@@ -2544,7 +2584,7 @@
     function renumberStepLegends(wrap) {
       wrap.querySelectorAll("[data-step-row]").forEach(function (row, i) {
         var legend = row.querySelector("legend");
-        if (legend) legend.textContent = "Step " + (i + 1);
+        if (legend) legend.innerHTML = ui("Step " + (i + 1), "Bước " + (i + 1));
       });
     }
 
@@ -2597,7 +2637,7 @@
             status.setAttribute("data-upload-status", "");
             row.appendChild(status);
           }
-          status.textContent = "Uploading…";
+          status.textContent = uiText("Uploading…", "Đang tải…");
           uploadMediaFile(file, "image").then(function (url) {
             if (!url) throw new Error("empty-url");
             if (srcInput) {
@@ -2608,9 +2648,9 @@
               preview.src = url;
               preview.hidden = false;
             }
-            status.textContent = cloudinaryConfig() && cloudinaryConfig().uploadPreset ? ("Uploaded to Cloudinary (“" + currentSessionCardMeta().folderSlug + "”).") : "Local preview (paste a Cloudinary URL when ready).";
+            status.textContent = cloudinaryConfig() && cloudinaryConfig().uploadPreset ? uiText("Uploaded to Cloudinary (“" + currentSessionCardMeta().folderSlug + "”).", "Đã tải lên Cloudinary (“" + currentSessionCardMeta().folderSlug + "”).") : uiText("Local preview (paste a Cloudinary URL when ready).", "Xem trước trên máy (dán đường dẫn Cloudinary khi sẵn sàng).");
           }).catch(function () {
-            status.textContent = "Upload failed. Try again.";
+            status.textContent = uiText("Upload failed. Try again.", "Tải lên không được. Thử lại.");
           }).then(function () {
             input.value = "";
           });
@@ -2650,7 +2690,7 @@
             note.setAttribute("data-video-upload-status", "");
             block.appendChild(note);
           }
-          if (note) note.textContent = "Uploading…";
+          if (note) note.textContent = uiText("Uploading…", "Đang tải…");
           uploadMediaFile(file, "video").then(function (url) {
             if (!url) throw new Error("empty-url");
             if (urlInput) urlInput.value = url;
@@ -2659,12 +2699,12 @@
               if (/^data:video\//i.test(url) || /\.(mp4|webm|ogg)(\?|$)/i.test(url)) {
                 preview.innerHTML = '<video src="' + esc(url) + '" controls preload="metadata"></video>';
               } else {
-                preview.innerHTML = '<p class="guide-mock-note">Video URL set.</p>';
+                preview.innerHTML = '<p class="guide-mock-note">' + ui("Video URL set.", "Đã đặt đường dẫn video.") + "</p>";
               }
             }
-            if (note) note.textContent = cloudinaryConfig() && cloudinaryConfig().uploadPreset ? ("Uploaded to Cloudinary (“" + currentSessionCardMeta().folderSlug + "”).") : "Local preview URL set.";
+            if (note) note.textContent = cloudinaryConfig() && cloudinaryConfig().uploadPreset ? uiText("Uploaded to Cloudinary (“" + currentSessionCardMeta().folderSlug + "”).", "Đã tải lên Cloudinary (“" + currentSessionCardMeta().folderSlug + "”).") : uiText("Local preview URL set.", "Đã đặt đường dẫn xem trước trên máy.");
           }).catch(function () {
-            if (note) note.textContent = "Upload failed. Paste a Video URL instead.";
+            if (note) note.textContent = uiText("Upload failed. Paste a Video URL instead.", "Tải lên không được. Dán đường dẫn video thay thế.");
           }).then(function () {
             input.value = "";
           });
@@ -3181,21 +3221,21 @@
     if (!el) return;
     var lesson = find(state.session);
     if (!lesson) return;
-    el.textContent = "Session " + lesson.n + " — " + displayName(lesson, "admin");
+    el.innerHTML = ui("Session " + lesson.n, "Buổi " + lesson.n) + " — " + nameHtml(lesson);
   }
 
   function bankSortToolbarHtml() {
-    var html = '<div class="pool-sort" role="group" aria-label="Sort sessions">';
-    html += '<span class="pool-sort__label">Sort</span>';
-    html += '<button type="button" class="btn btn--small' + (bankSort === "course" ? "" : " btn--ghost") + '" data-bank-sort="course" aria-pressed="' + (bankSort === "course" ? "true" : "false") + '">By course</button>';
-    html += '<button type="button" class="btn btn--small' + (bankSort === "abc" ? "" : " btn--ghost") + '" data-bank-sort="abc" aria-pressed="' + (bankSort === "abc" ? "true" : "false") + '">A–Z</button>';
+    var html = '<div class="pool-sort" role="group" aria-label="' + esc(uiText("Sort sessions", "Sắp xếp buổi")) + '">';
+    html += '<span class="pool-sort__label">' + ui("Sort", "Sắp xếp") + "</span>";
+    html += '<button type="button" class="btn btn--small' + (bankSort === "course" ? "" : " btn--ghost") + '" data-bank-sort="course" aria-pressed="' + (bankSort === "course" ? "true" : "false") + '">' + ui("By course", "Theo khóa") + "</button>";
+    html += '<button type="button" class="btn btn--small' + (bankSort === "abc" ? "" : " btn--ghost") + '" data-bank-sort="abc" aria-pressed="' + (bankSort === "abc" ? "true" : "false") + '">' + ui("A–Z", "A–Z") + "</button>";
     html += "</div>";
     return html;
   }
 
   function courseFilterHtml() {
-    var html = '<label class="pool-course-filter">Course <select data-bank-course-filter aria-label="Show course">';
-    html += '<option value=""' + (bankCourseFilter ? "" : " selected") + ">All courses</option>";
+    var html = '<label class="pool-course-filter">' + ui("Course", "Khóa") + ' <select data-bank-course-filter aria-label="' + esc(uiText("Show course", "Hiện khóa")) + '">';
+    html += '<option value=""' + (bankCourseFilter ? "" : " selected") + ">" + esc(uiText("All courses", "Mọi khóa")) + "</option>";
     COURSES.forEach(function (course) {
       html += '<option value="' + esc(course.id) + '"' + (bankCourseFilter === course.id ? " selected" : "") + ">" + esc(course.name) + "</option>";
     });
@@ -3209,17 +3249,17 @@
       html += cardHtml(lesson, role, state, openN, true, -1);
     });
     if (courseId) {
-      html += '<li class="track__item is-bank is-bank-add" data-pool="bank"><button type="button" data-add-bank="' + esc(courseId) + '" aria-label="Add session">+ Add session</button></li>';
+      html += '<li class="track__item is-bank is-bank-add" data-pool="bank"><button type="button" data-add-bank="' + esc(courseId) + '" aria-label="' + esc(uiText("Add session", "Thêm buổi")) + '">+ ' + ui("Add session", "Thêm buổi") + "</button></li>";
     }
     html += "</ol>";
     return html;
   }
 
   function bankPoolBodyHtml(role, state, openN) {
-    var aria = "Lesson bank. Click to view. Edit opens from Edit session. Drag onto Active to replace. Drag out to delete.";
+    var aria = uiText("Lesson bank. Click to view. Edit opens from Edit session. Drag onto Active to replace. Drag out to delete.", "Ngân hàng buổi. Bấm để xem. Sửa buổi mở từ nút Sửa buổi. Kéo vào danh sách đang dùng để thay. Kéo ra để xóa.");
     var addCourse = bankCourseFilter || "kids";
     var html = '<div class="pool-actions">';
-    html += '<button type="button" class="btn btn--small" data-add-bank="' + esc(addCourse) + '">Add session</button>';
+    html += '<button type="button" class="btn btn--small" data-add-bank="' + esc(addCourse) + '">' + ui("Add session", "Thêm buổi") + "</button>";
     html += bankSortToolbarHtml();
     html += "</div>";
     if (bankSort === "abc") {
@@ -3263,20 +3303,20 @@
     updateCourseTitle(state);
 
     var html = "";
-    html += '<p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> ' + esc(parentSentence(state)) + "</p>";
+    html += '<p class="today-signal"><span class="today-signal__dot" aria-hidden="true"></span> ' + parentSentenceHtml(state) + "</p>";
     html += next
-      ? '<p class="next-session">Next: Session ' + next.n + " — " + esc(displayName(next, role === "parent" ? "parent" : role)) + ".</p>"
-      : '<p class="next-session">This is the last session in ' + esc(todayCourseLabel(state)) + ".</p>";
+      ? '<p class="next-session"><span class="lang-en">Next: Session ' + next.n + " — " + esc(next.name || "") + '.</span><span class="lang-vi">Tiếp theo: Buổi ' + next.n + " — " + esc(next.nameVi || next.name || "") + ".</span></p>"
+      : '<p class="next-session">' + ui("This is the last session in " + todayCourseLabel(state) + ".", "Đây là buổi cuối của " + todayCourseLabel(state) + ".") + "</p>";
     if (role === "teacher") {
-      html += '<p class="assign-note">Today you teach only the assigned session: session ' + state.session + ". Opening another session shows its full teacher guide. It does not change today’s lesson.</p>";
+      html += '<p class="assign-note">' + ui("Today you teach only the assigned session: session " + state.session + ". Opening another session shows its full teacher guide. It does not change today’s lesson.", "Hôm nay bạn chỉ dạy buổi được giao: buổi " + state.session + ". Mở buổi khác chỉ để xem giáo án. Việc đó không đổi bài hôm nay.") + "</p>";
     }
     if (canSort && cfg.canSaveSheet) {
-      html += '<p class="sheet-save"><button type="button" class="btn btn--small" data-save-sheet>Save to Google Sheet</button> <span data-save-sheet-status></span></p>';
+      html += '<p class="sheet-save"><button type="button" class="btn btn--small" data-save-sheet>' + ui("Save to Google Sheet", "Lưu vào Google Sheet") + '</button> <span data-save-sheet-status></span></p>';
     }
     if (canSort) {
-      html += '<p class="pool-label">Active (' + sessions.length + ')</p>';
+      html += '<p class="pool-label">' + ui("Active", "Đang dùng") + " (" + sessions.length + ")</p>";
     }
-    html += '<ol class="track track--twelve' + (canSort ? " track--sortable" : "") + '" data-pool="active" aria-label="' + (canSort ? "Active sessions. Drag to reorder, replace from bank, or drag out to remove. Not capped at 12." : "Active sessions") + '">';
+    html += '<ol class="track track--twelve' + (canSort ? " track--sortable" : "") + '" data-pool="active" aria-label="' + esc(canSort ? uiText("Active sessions. Drag to reorder, replace from bank, or drag out to remove. Not capped at 12.", "Các buổi đang dùng. Kéo để sắp xếp, thay từ ngân hàng, hoặc kéo ra để bỏ. Không giới hạn 12.") : uiText("Active sessions", "Các buổi đang dùng")) + '">';
     sessions.forEach(function (slot, index) {
       var lesson = lessonOf(slot);
       if (!lesson) return;
@@ -3286,7 +3326,7 @@
     if (canSort) {
       if (viewingBankId || editingBankId) bankPoolOpen = true;
       html += '<details class="fold pool-bank"' + (bankPoolOpen ? " open" : "") + '>';
-      html += "<summary>Sessions (" + templates.length + ")</summary>";
+      html += "<summary>" + ui("Sessions", "Các buổi") + " (" + templates.length + ")</summary>";
       html += '<div class="fold__body">';
       html += bankPoolBodyHtml(role, state, openN);
       html += "</div></details>";
@@ -3320,7 +3360,7 @@
     btn.addEventListener("click", function () {
       var status = root.querySelector("[data-save-sheet-status]");
       btn.disabled = true;
-      if (status) status.textContent = "Saving…";
+      if (status) status.textContent = uiText("Saving…", "Đang lưu…");
       var url = String(cfg.restUrl || "").replace(/\/?$/, "/") + "ath-course-12/v1/sheet-backup";
       fetch(url, {
         method: "POST",
@@ -3331,10 +3371,10 @@
           if (!res.ok || !body || body.ok === false) {
             throw new Error((body && body.message) || "sheet");
           }
-          if (status) status.textContent = "Saved " + (body.date || "");
+          if (status) status.textContent = uiText("Saved", "Đã lưu") + " " + (body.date || "");
         });
       }).catch(function () {
-        if (status) status.textContent = "Could not save";
+        if (status) status.textContent = uiText("Could not save", "Không lưu được");
       }).then(function () {
         btn.disabled = false;
       });
@@ -3360,7 +3400,7 @@
           var reader = new FileReader();
           reader.onload = function () {
             preview.src = reader.result;
-            preview.alt = "Preview of the photo for this note";
+            preview.alt = uiText("Preview of the photo for this note", "Xem trước ảnh của ghi chú này");
             preview.hidden = false;
           };
           reader.readAsDataURL(pic);
@@ -3384,7 +3424,7 @@
           });
         });
         if (missing) {
-          if (status) status.textContent = "Choose 1, 2, or 3 stars for each line before saving.";
+          if (status) status.textContent = uiText("Choose 1, 2, or 3 stars for each line before saving.", "Chọn 1, 2 hoặc 3 sao cho từng dòng trước khi lưu.");
           return;
         }
         var note = [];
@@ -3400,7 +3440,7 @@
         });
         afterClassById[lessonId] = { marks: marks, note: note };
         saveAfterClass();
-        if (status) status.textContent = "Saved. The parent can see this After class note.";
+        if (status) status.textContent = uiText("Saved. The parent can see this After class note.", "Đã lưu. Phụ huynh xem được ghi chú sau buổi học.");
       });
     });
   }

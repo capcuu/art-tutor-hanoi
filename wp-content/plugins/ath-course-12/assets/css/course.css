@@ -1477,7 +1477,7 @@ details.fold summary::-webkit-details-marker {
 }
 
 details.fold summary::after {
-  content: "Open";
+  content: "Open / Mở";
   position: absolute;
   right: 16px;
   top: 16px;
@@ -1489,7 +1489,30 @@ details.fold summary::after {
 }
 
 details.fold[open] summary::after {
-  content: "Close";
+  content: "Close / Đóng";
+}
+
+.lang-en {
+  display: block;
+}
+
+.lang-vi {
+  font-weight: 400;
+}
+
+h2 .lang-vi,
+.track__name .lang-vi,
+.today-signal .lang-vi,
+.next-session .lang-vi,
+.section-label .lang-vi,
+.lesson-goal .lang-vi,
+.done-cue .lang-vi {
+  display: block;
+}
+
+.today-goal {
+  display: block;
+  margin-top: 4px;
 }
 
 .fold__body {

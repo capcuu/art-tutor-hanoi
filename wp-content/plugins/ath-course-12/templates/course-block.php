@@ -24,15 +24,17 @@ $body_role_class = 'sample--' . $role;
 	data-ath-c12-role="<?php echo esc_attr( $role ); ?>"
 	data-ath-c12-version="<?php echo esc_attr( ATH_C12_VERSION ); ?>"
 >
-	<nav class="role-nav" aria-label="<?php esc_attr_e( 'Role', 'ath-course-12' ); ?>">
-		<a href="<?php echo $q_role( 'teacher' ); ?>"<?php echo $role === 'teacher' ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Teacher', 'ath-course-12' ); ?></a>
-		<a href="<?php echo $q_role( 'parent' ); ?>"<?php echo $role === 'parent' ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Parent', 'ath-course-12' ); ?></a>
-		<a href="<?php echo $q_role( 'admin' ); ?>"<?php echo $role === 'admin' ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Admin', 'ath-course-12' ); ?></a>
+	<?php if ( is_user_logged_in() ) : ?>
+	<nav class="role-nav" aria-label="<?php echo esc_attr( 'Role / Vai trò' ); ?>">
+		<a href="<?php echo $q_role( 'teacher' ); ?>"<?php echo $role === 'teacher' ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Teacher', 'ath-course-12' ); ?> <span class="lang-vi">Giáo viên</span></a>
+		<a href="<?php echo $q_role( 'parent' ); ?>"<?php echo $role === 'parent' ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Parent', 'ath-course-12' ); ?> <span class="lang-vi">Phụ huynh</span></a>
+		<a href="<?php echo $q_role( 'admin' ); ?>"<?php echo $role === 'admin' ? ' aria-current="page"' : ''; ?>><?php esc_html_e( 'Admin', 'ath-course-12' ); ?> <span class="lang-vi">Quản trị</span></a>
 	</nav>
+	<?php endif; ?>
 
 	<p class="section-label" data-course-title></p>
 	<?php if ( $role === 'admin' ) : ?>
-		<p><?php esc_html_e( 'Current session:', 'ath-course-12' ); ?> <strong id="current-label"><?php esc_html_e( '…', 'ath-course-12' ); ?></strong></p>
+		<p><?php esc_html_e( 'Current session:', 'ath-course-12' ); ?> <span class="lang-vi">Buổi hiện tại:</span> <strong id="current-label"><?php esc_html_e( '…', 'ath-course-12' ); ?></strong></p>
 	<?php endif; ?>
 
 	<div id="roadmap-root"></div>
@@ -44,6 +46,7 @@ $body_role_class = 'sample--' . $role;
 	<?php if ( ! empty( $config['mockAssignment'] ) ) : ?>
 		<p class="ath-course-12__mock-note" role="note">
 			<?php esc_html_e( 'Active strip order and bank replace stay in this browser until an editor saves them. A logged-in editor’s After class save is stored on this student. The parent sees that note after the evaluation is complete. The photo is not uploaded.', 'ath-course-12' ); ?>
+			<span class="lang-vi">Thứ tự dải buổi và việc thay từ ngân hàng chỉ nằm trên trình duyệt này cho đến khi người sửa lưu. Ghi chú After class của người đã đăng nhập được lưu trên học viên này. Phụ huynh thấy ghi chú sau khi đánh giá đủ. Ảnh không được tải lên.</span>
 		</p>
 	<?php endif; ?>
 </section>
