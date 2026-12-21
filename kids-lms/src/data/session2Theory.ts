@@ -100,7 +100,7 @@ const FALLBACK_PARAGRAPHS: LocalizedString[] = [
     en: "Session 1 does not have a main animal yet, so this hint stays general. Finish the Session 1 quiz (pick the animal, write what it is doing and where it is), then reopen Session 2 — this section will name your animal.",
   },
   {
-    vi: "Trong lúc đó: ký họa loài kỹ sư hệ sinh thái đang tương tác với môi trường xung quanh. Tìm trên mạng hình ảnh loài đó đang làm việc, tương tác với cây cối hoặc nơi sống. Rồi vẽ nhiều dáng, nhiều hành động và môi trường xung quanh.",
+    vi: "Trong lúc đó: ký họa kỹ sư hệ sinh thái đang tương tác với môi trường xung quanh. Tìm trên mạng hình ảnh loài đó đang làm việc, tương tác với cây cối hoặc nơi sống. Rồi vẽ nhiều dáng, nhiều hành động và môi trường xung quanh.",
     en: "Meanwhile: sketch the engineer species interacting with its surroundings. Search online for pictures of that animal at work, with trees or the place it lives. Then draw many poses, many actions, and the surrounding environment.",
   },
 ];

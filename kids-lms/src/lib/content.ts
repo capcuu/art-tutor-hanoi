@@ -18,7 +18,7 @@ export const courseMeta = {
     en: "Global Canvas 2027",
   } satisfies LocalizedString,
   theme: {
-    vi: "Loài kỹ sư hệ sinh thái",
+    vi: "Kỹ sư hệ sinh thái",
     en: "Ecosystem Engineers",
   } satisfies LocalizedString,
   tagline: {
@@ -38,7 +38,7 @@ export const courseMeta = {
     en: "For students aged 6–16",
   } satisfies LocalizedString,
   summary: {
-    vi: "Bắt đầu bằng Intro để làm quen khóa học, rồi sáu buổi cho một ý tưởng: loài kỹ sư hệ sinh thái. Mỗi buổi: lý thuyết → ví dụ → bài tập → nộp bài → giáo viên đánh giá. Đạt mới mở buổi tiếp.",
+    vi: "Bắt đầu bằng Intro để làm quen khóa học, rồi sáu buổi cho một ý tưởng: kỹ sư hệ sinh thái. Mỗi buổi: lý thuyết → ví dụ → bài tập → nộp bài → giáo viên đánh giá. Đạt mới mở buổi tiếp.",
     en: "Start with Intro (how the course works), then six sessions on one idea: an ecosystem engineer. Each session: theory → examples → exercise → submit → teacher review. Pass unlocks the next session.",
   } satisfies LocalizedString,
   heroImage: {
@@ -288,7 +288,7 @@ export const uiCopy = {
   prevSession: { vi: "Buổi trước", en: "Previous session" },
   checklist: { vi: "Danh sách kiểm tra khi nộp thi", en: "Contest checklist" },
   sampleData: {
-    vi: "Global Canvas 2027 · Loài kỹ sư hệ sinh thái",
+    vi: "Global Canvas 2027 · Kỹ sư hệ sinh thái",
     en: "Global Canvas 2027 · Ecosystem Engineers",
   },
   sessionNote: { vi: "Ghi chú buổi", en: "Session note" },
@@ -761,7 +761,7 @@ export const sessions: SessionContent[] = [
       en: "Theme research & idea development",
     },
     subtitle: {
-      vi: "Chọn một ý tưởng loài kỹ sư hệ sinh thái cho cả sáu buổi",
+      vi: "Chọn một ý tưởng kỹ sư hệ sinh thái cho cả sáu buổi",
       en: "Pick one Ecosystem Engineers idea for all six sessions",
     },
     wildPhases: ["research"],
@@ -771,11 +771,11 @@ export const sessions: SessionContent[] = [
     },
     theory: [
       {
-        vi: "Đọc đề Global Canvas 2027: Ecosystem Engineers — Build. Shape. Thrive. (Những loài kỹ sư hệ sinh thái — Xây dựng. Định hình. Phát triển.)",
+        vi: "Đọc đề Global Canvas 2027: Ecosystem Engineers — Build. Shape. Thrive. (Những kỹ sư hệ sinh thái — Xây dựng. Định hình. Phát triển.)",
         en: "Read the Global Canvas 2027 brief: Ecosystem Engineers — Build. Shape. Thrive.",
       },
       {
-        vi: "Loài kỹ sư hệ sinh thái xây và định hình môi trường sống: tạo chỗ cho thực vật và động vật khác, giữ đất, nước và dinh dưỡng. Ví dụ: voi châu Phi đẩy cây; bọ phân; hải ly; mối; san hô.",
+        vi: "Kỹ sư hệ sinh thái xây và định hình môi trường sống: tạo chỗ cho thực vật và động vật khác, giữ đất, nước và dinh dưỡng. Ví dụ: voi châu Phi đẩy cây; bọ phân; hải ly; mối; san hô.",
         en: "Ecosystem engineers build and shape habitats: creating space for other life, holding soil, water, and nutrients. Examples: African elephants pushing trees; dung beetles; beavers; termites; coral…",
       },
       {
@@ -815,7 +815,7 @@ export const sessions: SessionContent[] = [
     },
     wildPhases: ["create"],
     note: {
-      vi: "Chủ thể là loài kỹ sư hệ sinh thái. Nội dung là hành động xây, sửa hoặc giữ môi trường.",
+      vi: "Chủ thể là kỹ sư hệ sinh thái. Nội dung là hành động xây, sửa hoặc giữ môi trường.",
       en: "Subject = engineer species. Content = the building / shaping / sustaining action.",
     },
     theory: [
