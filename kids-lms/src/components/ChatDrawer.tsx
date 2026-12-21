@@ -25,6 +25,14 @@ import {
 import { useAppUi } from "@/lib/i18n";
 import { useStudentAuth } from "@/lib/studentAuth";
 import { formatThreadStamp } from "@/lib/submissionThread";
+import {
+  ChatBubbleImages,
+  ChatImageButton,
+  ChatPendingImages,
+  chatImageCopy,
+  isChatLightboxOpen,
+  useChatImages,
+} from "./ChatImages";
 
 const POLL_MS = 4000;
 
@@ -89,6 +97,7 @@ function ChatDrawer() {
   const [sending, setSending] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const attach = useChatImages();
   const context = chatPageContext(pathname, locale);
   const threadKey = open && student ? student.id : "";
   const [loadedKey, setLoadedKey] = useState(threadKey);
@@ -103,7 +112,8 @@ function ChatDrawer() {
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     function onKey(event: globalThis.KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      // Escape inside the image lightbox only closes the lightbox.
+      if (event.key === "Escape" && !isChatLightboxOpen()) setOpen(false);
     }
     document.addEventListener("keydown", onKey);
     return () => {
@@ -166,18 +176,22 @@ function ChatDrawer() {
 
   async function onSend() {
     const text = draft.trim();
-    if (!text || sending || !student) return;
+    const images = attach.dataUrls;
+    if ((!text && images.length === 0) || sending || attach.preparing || !student) return;
     setSending(true);
     setSendError("");
-    const result = await sendMyChat(text, context);
+    const result = await sendMyChat(text, context, images);
     setSending(false);
     if (!result.ok) {
       if (result.reason === "login") markSignedOut();
       else if (result.reason === "rate") setSendError(t(uiCopy.chatRate));
+      else if (result.reason === "too_large") setSendError(t(chatImageCopy.tooLarge));
+      else if (result.reason === "image") setSendError(t(chatImageCopy.rejected));
       else setSendError(t(uiCopy.chatFailed));
       return;
     }
     setDraft("");
+    attach.clear();
     setMessages((current) => mergeChatMessages(current, [result.message]));
   }
 
@@ -308,6 +322,7 @@ function ChatDrawer() {
               <p className="text-[11px] font-semibold text-[var(--teal-dark)]">
                 {t(uiCopy.chatContextLabel)}: {context}
               </p>
+              <ChatPendingImages state={attach} />
               <textarea
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
@@ -326,13 +341,16 @@ function ChatDrawer() {
                 >
                   {t(uiCopy.threadSignOut)}
                 </button>
+                <div className="flex items-center gap-2">
+                <ChatImageButton state={attach} disabled={sending} />
                 <button
                   type="submit"
-                  disabled={sending || draft.trim() === ""}
+                  disabled={sending || attach.preparing || (draft.trim() === "" && attach.images.length === 0)}
                   className="rounded-full bg-[var(--navy)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--teal-dark)] disabled:cursor-not-allowed disabled:opacity-45"
                 >
                   {t(uiCopy.chatSend)}
                 </button>
+                </div>
               </div>
             </form>
           </>
@@ -369,7 +387,10 @@ function ChatBubble({ message, mine }: { message: ChatMessage; mine: boolean }) 
           {mine ? t(uiCopy.chatYou) : t(uiCopy.chatTeacher)}
           {stamp ? ` · ${stamp}` : ""}
         </p>
-        <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed">{message.body}</p>
+        {message.body ? (
+          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed">{message.body}</p>
+        ) : null}
+        <ChatBubbleImages images={message.images} messageId={message.id} />
         {message.sessionContext ? (
           <p className={`mt-1 text-[10px] ${mine ? "text-white/70" : "text-[var(--muted)]"}`}>
             {message.sessionContext}

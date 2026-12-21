@@ -405,6 +405,183 @@ function kchat_self_test(): int
             return $failed;
         }
 
+        // --- image attachments ---
+        $png = 'data:image/png;base64,' . base64_encode(
+            (string) base64_decode(
+                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+                true
+            )
+        );
+        $jpeg = 'data:image/jpeg;base64,' . base64_encode("\xFF\xD8\xFF\xE0" . str_repeat("\x00", 20) . "\xFF\xD9");
+        $columns = $pdo->query('PRAGMA table_info(chat_messages)')->fetchAll(PDO::FETCH_COLUMN, 1);
+        if (!is_array($columns) || !in_array('images_json', $columns, true)) {
+            return kchat_fail('images column');
+        }
+        kchat_schema($pdo);
+        kchat_ensure_images_column($pdo);
+
+        $_COOKIE[KCHAT_COOKIE] = $token;
+        [$status, $payload] = kchat_dispatch($pdo, 'POST', [], [
+            'action' => 'send',
+            'body' => 'Ảnh bài của con',
+            'images' => [$png],
+            'sessionContext' => 'Buổi 3',
+        ]);
+        $failed = kchat_expect($status, $payload, 200, '', 'student text+image');
+        if ($failed !== null) {
+            return $failed;
+        }
+        $msg = $payload['message'] ?? null;
+        if (!is_array($msg) || ($msg['images'] ?? null) !== [$png] || ($msg['body'] ?? '') !== 'Ảnh bài của con') {
+            return kchat_fail('student text+image saved');
+        }
+        if (($GLOBALS['kchat_dry_last_text'] ?? '') !== "[Học viên: Bé Một · Buổi 3]\nẢnh bài của con\n[Ảnh]") {
+            return kchat_fail('telegram text+image');
+        }
+
+        [$status, $payload] = kchat_dispatch($pdo, 'POST', [], [
+            'action' => 'send',
+            'body' => '',
+            'images' => [$jpeg, $png],
+        ]);
+        $failed = kchat_expect($status, $payload, 200, '', 'student image-only');
+        if ($failed !== null) {
+            return $failed;
+        }
+        $msg = $payload['message'] ?? null;
+        if (!is_array($msg) || ($msg['images'] ?? null) !== [$jpeg, $png] || ($msg['body'] ?? null) !== '') {
+            return kchat_fail('student image-only saved');
+        }
+        if (($GLOBALS['kchat_dry_last_text'] ?? '') !== "[Học viên: Bé Một]\n[2 ảnh]") {
+            return kchat_fail('telegram image-only');
+        }
+        if (str_contains((string) ($GLOBALS['kchat_dry_last_text'] ?? ''), 'base64')) {
+            return kchat_fail('telegram base64 leak');
+        }
+
+        [$status, $payload] = kchat_dispatch($pdo, 'GET', ['action' => 'messages'], null);
+        $listed = is_array($payload['messages'] ?? null) ? end($payload['messages']) : null;
+        if ($status !== 200 || !is_array($listed) || ($listed['images'] ?? null) !== [$jpeg, $png]) {
+            return kchat_fail('list images');
+        }
+        foreach ($payload['messages'] as $row) {
+            if (!is_array($row) || !is_array($row['images'] ?? null)) {
+                return kchat_fail('list images key');
+            }
+        }
+
+        $_COOKIE[KCHAT_COOKIE] = $adminToken;
+        [$status, $payload] = kchat_dispatch($pdo, 'GET', ['action' => 'threads', 'role' => 'teacher'], null);
+        $latest = null;
+        foreach (is_array($payload['threads'] ?? null) ? $payload['threads'] : [] as $row) {
+            if (is_array($row) && ($row['username'] ?? '') === 'learner1') {
+                $latest = $row;
+            }
+        }
+        if ($status !== 200 || !is_array($latest) || ($latest['latestBody'] ?? '') !== '[2 ảnh]') {
+            return kchat_fail('threads image preview');
+        }
+        [$status, $payload] = kchat_dispatch($pdo, 'GET', [
+            'action' => 'thread',
+            'role' => 'teacher',
+            'username' => 'learner1',
+        ], null);
+        $listed = is_array($payload['messages'] ?? null) ? end($payload['messages']) : null;
+        if ($status !== 200 || !is_array($listed) || ($listed['images'] ?? null) !== [$jpeg, $png]) {
+            return kchat_fail('thread images');
+        }
+
+        [$status, $payload] = kchat_dispatch($pdo, 'POST', [], [
+            'action' => 'reply',
+            'role' => 'teacher',
+            'username' => 'learner1',
+            'body' => '',
+            'images' => [$png, $jpeg, $png],
+        ]);
+        $failed = kchat_expect($status, $payload, 200, '', 'teacher image reply');
+        if ($failed !== null) {
+            return $failed;
+        }
+        $msg = $payload['message'] ?? null;
+        if (
+            !is_array($msg)
+            || ($msg['sender'] ?? '') !== 'teacher'
+            || ($msg['images'] ?? null) !== [$png, $jpeg, $png]
+        ) {
+            return kchat_fail('teacher image reply saved');
+        }
+        [$status, $payload] = kchat_dispatch($pdo, 'GET', ['action' => 'threads', 'role' => 'teacher'], null);
+        foreach (is_array($payload['threads'] ?? null) ? $payload['threads'] : [] as $row) {
+            if (is_array($row) && ($row['username'] ?? '') === 'learner1' && ($row['latestBody'] ?? '') !== '[3 ảnh]') {
+                return kchat_fail('threads teacher image preview');
+            }
+        }
+
+        // Student cookie must not be able to reply with images.
+        $_COOKIE[KCHAT_COOKIE] = $token;
+        [$status, $payload] = kchat_dispatch($pdo, 'POST', [], [
+            'action' => 'reply',
+            'role' => 'teacher',
+            'username' => 'learner1',
+            'body' => '',
+            'images' => [$png],
+        ]);
+        $failed = kchat_expect($status, $payload, 403, 'role', 'student reply images role');
+        if ($failed !== null) {
+            return $failed;
+        }
+
+        $before = kchat_count($pdo, 'learner1');
+        $bad = [
+            ['empty both', ['action' => 'send', 'body' => '  ', 'images' => []], 'body'],
+            ['empty images no body', ['action' => 'send', 'images' => []], 'body'],
+            ['svg', ['action' => 'send', 'body' => 'x', 'images' => ['data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=']], 'image'],
+            ['not data url', ['action' => 'send', 'body' => '', 'images' => ['https://example.com/a.jpg']], 'image'],
+            ['fake png', ['action' => 'send', 'body' => '', 'images' => ['data:image/png;base64,' . base64_encode('not an image at all')]], 'image'],
+            ['bad base64', ['action' => 'send', 'body' => '', 'images' => ['data:image/png;base64,!!!!']], 'image'],
+            ['images not array', ['action' => 'send', 'body' => 'x', 'images' => $png], 'images'],
+            ['too many', ['action' => 'send', 'body' => 'x', 'images' => [$png, $png, $png, $png, $png]], 'images_too_many'],
+            [
+                'oversized',
+                ['action' => 'send', 'body' => '', 'images' => ['data:image/png;base64,' . str_repeat('A', KCHAT_IMAGE_MAX)]],
+                'image_too_large',
+            ],
+        ];
+        foreach ($bad as [$label, $request, $error]) {
+            [$status, $payload] = kchat_dispatch($pdo, 'POST', [], $request);
+            $failed = kchat_expect($status, $payload, 400, $error, 'reject ' . $label);
+            if ($failed !== null) {
+                return $failed;
+            }
+        }
+        $_COOKIE[KCHAT_COOKIE] = $adminToken;
+        [$status, $payload] = kchat_dispatch($pdo, 'POST', [], [
+            'action' => 'reply',
+            'role' => 'teacher',
+            'username' => 'learner1',
+            'body' => '',
+            'images' => [],
+        ]);
+        $failed = kchat_expect($status, $payload, 400, 'body', 'teacher reply empty both');
+        if ($failed !== null) {
+            return $failed;
+        }
+        [$status, $payload] = kchat_dispatch($pdo, 'POST', [], [
+            'action' => 'reply',
+            'role' => 'teacher',
+            'username' => 'learner1',
+            'body' => '',
+            'images' => [$png, $png, $png, $png, $png],
+        ]);
+        $failed = kchat_expect($status, $payload, 400, 'images_too_many', 'teacher reply too many');
+        if ($failed !== null) {
+            return $failed;
+        }
+        if (kchat_count($pdo, 'learner1') !== $before) {
+            return kchat_fail('rejected image saved');
+        }
+        $_COOKIE[KCHAT_COOKIE] = $adminToken;
+
         $ids = $pdo->query('SELECT id FROM chat_messages')->fetchAll(PDO::FETCH_COLUMN);
         if (!is_array($ids) || $ids === []) {
             return kchat_fail('ids');

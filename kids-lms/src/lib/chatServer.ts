@@ -3,12 +3,21 @@ import type { Locale } from "@/lib/types";
 
 const ENDPOINT = "/api/chat.php";
 const TIMEOUT_MS = 15000;
+/** Image messages are larger, so allow more time on slow mobile connections. */
+const IMAGE_TIMEOUT_MS = 60000;
+
+/** Max images attached to one chat message (matches chat-lib.php). */
+export const CHAT_IMAGE_MAX_COUNT = 4;
+/** Max length of one image data URL (matches KCHAT_IMAGE_MAX). */
+export const CHAT_IMAGE_MAX_CHARS = 2097152;
 
 export type ChatMessage = {
   id: number;
   sender: "student" | "teacher";
   sessionContext: string | null;
   body: string;
+  /** Attached image data URLs (0–4). */
+  images: string[];
   createdAt: string;
 };
 
@@ -24,7 +33,7 @@ export type ChatThreadSummary = {
 
 export type ChatSendResult =
   | { ok: true; message: ChatMessage }
-  | { ok: false; reason: "login" | "rate" | "invalid" | "unavailable" };
+  | { ok: false; reason: "login" | "rate" | "invalid" | "image" | "too_large" | "unavailable" };
 
 type ChatOp<T> = { ok: true; data: T } | { ok: false; reason: "login" | "unavailable" };
 
@@ -61,7 +70,10 @@ function parseMessage(value: unknown): ChatMessage | null {
   const row = value as Record<string, unknown>;
   if (typeof row.id !== "number" || !Number.isInteger(row.id) || row.id < 1) return null;
   if (row.sender !== "student" && row.sender !== "teacher") return null;
-  if (typeof row.body !== "string" || row.body.length < 1 || row.body.length > 8000) return null;
+  if (typeof row.body !== "string" || row.body.length > 8000) return null;
+  const images = parseImages(row.images);
+  if (images === null) return null;
+  if (row.body.length < 1 && images.length === 0) return null;
   if (typeof row.createdAt !== "string" || row.createdAt.length < 10 || row.createdAt.length > 40) {
     return null;
   }
@@ -75,8 +87,27 @@ function parseMessage(value: unknown): ChatMessage | null {
     sender: row.sender,
     sessionContext,
     body: row.body,
+    images,
     createdAt: row.createdAt,
   };
+}
+
+/** Missing images (older server) -> []. Invalid -> null. */
+function parseImages(value: unknown): string[] | null {
+  if (value == null) return [];
+  if (!Array.isArray(value) || value.length > CHAT_IMAGE_MAX_COUNT) return null;
+  const images: string[] = [];
+  for (const item of value) {
+    if (typeof item !== "string" || !item.startsWith("data:image/")) return null;
+    images.push(item);
+  }
+  return images;
+}
+
+/** Short preview for a message with no text, e.g. after an image-only reply. */
+export function chatPreviewText(body: string, images: readonly string[] | undefined): string {
+  if (body.trim() !== "" || !images || images.length === 0) return body;
+  return images.length === 1 ? "[Ảnh]" : "[" + images.length + " ảnh]";
 }
 
 function parseMessages(value: unknown): ChatMessage[] | null {
@@ -125,9 +156,10 @@ async function requestChat(
   init:
     | { method: "GET"; query: Record<string, string> }
     | { method: "POST"; body: Record<string, unknown> },
+  timeoutMs = TIMEOUT_MS,
 ): Promise<{ status: number; data: unknown } | null> {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const query = init.method === "GET" ? `?${new URLSearchParams(init.query).toString()}` : "";
     const res = await fetch(`${ENDPOINT}${query}`, {
@@ -158,7 +190,15 @@ async function requestChat(
 function failReason(status: number, data: unknown): ChatSendResult {
   if (status === 401) return { ok: false, reason: "login" };
   if (status === 429 || errorCode(data) === "rate_limited") return { ok: false, reason: "rate" };
-  if (status === 400) return { ok: false, reason: "invalid" };
+  if (status === 413) return { ok: false, reason: "too_large" };
+  if (status === 400) {
+    const code = errorCode(data);
+    if (code === "image_too_large") return { ok: false, reason: "too_large" };
+    if (code === "image" || code === "images" || code === "images_too_many") {
+      return { ok: false, reason: "image" };
+    }
+    return { ok: false, reason: "invalid" };
+  }
   return { ok: false, reason: "unavailable" };
 }
 
@@ -176,11 +216,18 @@ export async function loadMyChat(since = 0): Promise<ChatOp<ChatMessage[]>> {
   return { ok: true, data: messages };
 }
 
-export async function sendMyChat(body: string, sessionContext: string): Promise<ChatSendResult> {
-  const res = await requestChat({
-    method: "POST",
-    body: { action: "send", body, sessionContext },
-  });
+export async function sendMyChat(
+  body: string,
+  sessionContext: string,
+  images: string[] = [],
+): Promise<ChatSendResult> {
+  const res = await requestChat(
+    {
+      method: "POST",
+      body: images.length > 0 ? { action: "send", body, sessionContext, images } : { action: "send", body, sessionContext },
+    },
+    images.length > 0 ? IMAGE_TIMEOUT_MS : TIMEOUT_MS,
+  );
   if (!res || res.status !== 200) return failReason(res?.status ?? 0, res?.data);
   const message = parseMessage(
     res.data && typeof res.data === "object" ? (res.data as { message?: unknown }).message : null,
@@ -230,11 +277,21 @@ export async function loadTeacherChat(
   return { ok: true, data: { displayName, messages } };
 }
 
-export async function replyTeacherChat(username: string, body: string): Promise<ChatSendResult> {
-  const res = await requestChat({
-    method: "POST",
-    body: { action: "reply", role: "teacher", username, body },
-  });
+export async function replyTeacherChat(
+  username: string,
+  body: string,
+  images: string[] = [],
+): Promise<ChatSendResult> {
+  const res = await requestChat(
+    {
+      method: "POST",
+      body:
+        images.length > 0
+          ? { action: "reply", role: "teacher", username, body, images }
+          : { action: "reply", role: "teacher", username, body },
+    },
+    images.length > 0 ? IMAGE_TIMEOUT_MS : TIMEOUT_MS,
+  );
   if (!res || res.status !== 200) return failReason(res?.status ?? 0, res?.data);
   const message = parseMessage(
     res.data && typeof res.data === "object" ? (res.data as { message?: unknown }).message : null,

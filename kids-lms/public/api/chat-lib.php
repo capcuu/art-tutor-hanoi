@@ -28,6 +28,13 @@ if (PHP_SAPI !== 'cli') {
 
 const KCHAT_COOKIE = 'kids_lms_thread';
 const KCHAT_BODY_MAX = 2000;
+const KCHAT_IMAGES_MAX = 4;
+/** Max length of one image data URL (~1.5MB decoded), same unit as submission-thread.php. */
+const KCHAT_IMAGE_MAX = 2097152;
+/** Max combined length of all image data URLs in one message. */
+const KCHAT_IMAGES_TOTAL_MAX = 8388608;
+/** Max JSON POST body when images may be attached. */
+const KCHAT_POST_MAX = 12582912;
 const KCHAT_CONTEXT_MAX = 80;
 const KCHAT_RATE_MAX = 10;
 const KCHAT_ADMIN_USERNAME = 'teacher';
@@ -294,6 +301,7 @@ function kchat_schema(PDO $pdo): void
         'CREATE INDEX IF NOT EXISTS chat_messages_by_telegram
          ON chat_messages (telegram_message_id)'
     );
+    kchat_ensure_images_column($pdo);
     $info = $pdo->query('PRAGMA table_info(thread_accounts)');
     $rows = $info === false ? [] : $info->fetchAll();
     $hasRole = false;
@@ -307,6 +315,160 @@ function kchat_schema(PDO $pdo): void
             "ALTER TABLE thread_accounts ADD COLUMN role TEXT NOT NULL DEFAULT 'student'"
         );
     }
+}
+
+/** Add images_json (JSON array of image data URLs) on older databases. Never drops rows. */
+function kchat_ensure_images_column(PDO $pdo): void
+{
+    $info = $pdo->query('PRAGMA table_info(chat_messages)');
+    $rows = $info === false ? [] : $info->fetchAll();
+    foreach ($rows as $row) {
+        if (is_array($row) && ($row['name'] ?? '') === 'images_json') {
+            return;
+        }
+    }
+    $pdo->exec('ALTER TABLE chat_messages ADD COLUMN images_json TEXT');
+}
+
+/**
+ * Validate one attached image data URL (jpeg/jpg/png/webp/gif, base64, real magic bytes).
+ *
+ * @return array{image: string}|array{error: string}
+ */
+function kchat_check_image(mixed $value): array
+{
+    if (is_array($value)) {
+        $value = $value['dataUrl'] ?? $value['imageDataUrl'] ?? null;
+    }
+    if (!is_string($value) || $value === '') {
+        return ['error' => 'image'];
+    }
+    if (strlen($value) > KCHAT_IMAGE_MAX) {
+        return ['error' => 'image_too_large'];
+    }
+    if (
+        preg_match(
+            '#^data:image/(jpeg|jpg|png|webp|gif);base64,([A-Za-z0-9+/]+={0,2})$#i',
+            $value,
+            $m
+        ) !== 1
+    ) {
+        return ['error' => 'image'];
+    }
+    $bin = base64_decode($m[2], true);
+    if (!is_string($bin) || strlen($bin) < 12) {
+        return ['error' => 'image'];
+    }
+    $mime = strtolower($m[1]);
+    $ok = false;
+    if ($mime === 'jpeg' || $mime === 'jpg') {
+        $ok = str_starts_with($bin, "\xFF\xD8\xFF");
+    } elseif ($mime === 'png') {
+        $ok = str_starts_with($bin, "\x89PNG\r\n\x1a\n");
+    } elseif ($mime === 'gif') {
+        $ok = str_starts_with($bin, 'GIF87a') || str_starts_with($bin, 'GIF89a');
+    } elseif ($mime === 'webp') {
+        $ok = str_starts_with($bin, 'RIFF') && substr($bin, 8, 4) === 'WEBP';
+    }
+    return $ok ? ['image' => $value] : ['error' => 'image'];
+}
+
+/**
+ * Optional images on send/reply: missing or null means none.
+ *
+ * @return array{images: list<string>}|array{error: string}
+ */
+function kchat_parse_images(mixed $value): array
+{
+    if ($value === null) {
+        return ['images' => []];
+    }
+    if (!is_array($value)) {
+        return ['error' => 'images'];
+    }
+    if ($value !== [] && array_keys($value) !== range(0, count($value) - 1)) {
+        return ['error' => 'images'];
+    }
+    if (count($value) > KCHAT_IMAGES_MAX) {
+        return ['error' => 'images_too_many'];
+    }
+    $images = [];
+    $total = 0;
+    foreach ($value as $item) {
+        $checked = kchat_check_image($item);
+        if (isset($checked['error'])) {
+            return ['error' => $checked['error']];
+        }
+        $total += strlen($checked['image']);
+        if ($total > KCHAT_IMAGES_TOTAL_MAX) {
+            return ['error' => 'image_too_large'];
+        }
+        $images[] = $checked['image'];
+    }
+    return ['images' => $images];
+}
+
+/** @return list<string> */
+function kchat_decode_images(mixed $json): array
+{
+    if (!is_string($json) || $json === '') {
+        return [];
+    }
+    $parsed = json_decode($json, true);
+    if (!is_array($parsed)) {
+        return [];
+    }
+    $images = [];
+    foreach ($parsed as $item) {
+        if (is_string($item) && strncmp($item, 'data:image/', 11) === 0) {
+            $images[] = $item;
+        }
+    }
+    return $images;
+}
+
+/** "[Ảnh]" / "[2 ảnh]" label used in thread previews and Telegram notices. */
+function kchat_image_label(int $count): string
+{
+    if ($count < 1) {
+        return '';
+    }
+    return $count === 1 ? '[Ảnh]' : '[' . $count . ' ảnh]';
+}
+
+/**
+ * Message text + images for send/reply. Text may be empty when images exist;
+ * rejected only when both are empty.
+ *
+ * @param array<string, mixed> $body
+ * @return array{text: string, images: list<string>}|array{error: string}
+ */
+function kchat_parse_content(array $body): array
+{
+    $imagesParsed = kchat_parse_images($body['images'] ?? null);
+    if (isset($imagesParsed['error'])) {
+        return ['error' => $imagesParsed['error']];
+    }
+    $images = $imagesParsed['images'];
+    $raw = $body['body'] ?? ($body['text'] ?? null);
+    if ($raw === null) {
+        $text = '';
+    } else {
+        $parsed = kchat_parse_body($raw);
+        if (isset($parsed['error'])) {
+            if ($parsed['error'] === 'body' && is_string($raw)) {
+                $text = '';
+            } else {
+                return ['error' => $parsed['error']];
+            }
+        } else {
+            $text = $parsed['text'];
+        }
+    }
+    if ($text === '' && $images === []) {
+        return ['error' => 'body'];
+    }
+    return ['text' => $text, 'images' => $images];
 }
 
 /** Same idempotent admin seed as submission-thread.php. */
@@ -444,6 +606,7 @@ function kchat_public_message(array $row): array
         'sender' => (string) $row['sender'],
         'sessionContext' => is_string($context) && $context !== '' ? $context : null,
         'body' => (string) $row['body'],
+        'images' => kchat_decode_images($row['images_json'] ?? null),
         'createdAt' => (string) $row['created_at'],
         'telegramMessageId' => $telegramId,
     ];
@@ -453,7 +616,7 @@ function kchat_public_message(array $row): array
 function kchat_list_messages(PDO $pdo, string $username, int $since): array
 {
     $stmt = $pdo->prepare(
-        'SELECT id, sender, session_context, body, telegram_message_id, created_at
+        'SELECT id, sender, session_context, body, images_json, telegram_message_id, created_at
          FROM chat_messages
          WHERE student_username = ? AND id > ?
          ORDER BY id ASC
@@ -476,14 +639,20 @@ function kchat_insert_message(
     string $sender,
     ?string $context,
     string $body,
-    ?int $telegramId
+    ?int $telegramId,
+    array $images = []
 ): array {
+    $json = null;
+    if ($images !== []) {
+        $encoded = json_encode(array_values($images), JSON_UNESCAPED_SLASHES);
+        $json = is_string($encoded) ? $encoded : null;
+    }
     $stmt = $pdo->prepare(
         'INSERT INTO chat_messages
-            (student_username, sender, session_context, body, telegram_message_id, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)'
+            (student_username, sender, session_context, body, telegram_message_id, created_at, images_json)
+         VALUES (?, ?, ?, ?, ?, ?, ?)'
     );
-    $stmt->execute([$username, $sender, $context, $body, $telegramId, gmdate('c')]);
+    $stmt->execute([$username, $sender, $context, $body, $telegramId, gmdate('c'), $json]);
     $id = (int) $pdo->lastInsertId();
     $loaded = kchat_message_by_id($pdo, $id);
     if ($loaded === null) {
@@ -496,7 +665,7 @@ function kchat_insert_message(
 function kchat_message_by_id(PDO $pdo, int $id): ?array
 {
     $stmt = $pdo->prepare(
-        'SELECT id, sender, session_context, body, telegram_message_id, created_at
+        'SELECT id, sender, session_context, body, images_json, telegram_message_id, created_at
          FROM chat_messages WHERE id = ?'
     );
     $stmt->execute([$id]);
@@ -679,7 +848,8 @@ function kchat_notify_teacher(
     string $displayName,
     string $username,
     ?string $context,
-    string $body
+    string $body,
+    int $imageCount = 0
 ): void {
     try {
         $file = kchat_read_telegram();
@@ -697,7 +867,12 @@ function kchat_notify_teacher(
         }
         $where = $context === null ? '' : kchat_one_line($context, KCHAT_CONTEXT_MAX);
         $head = $where !== '' ? "[Học viên: {$who} · {$where}]" : "[Học viên: {$who}]";
-        $text = kchat_cut($head . "\n" . $body, 4000);
+        $label = kchat_image_label($imageCount);
+        $content = $body;
+        if ($label !== '') {
+            $content = $body === '' ? $label : $body . "\n" . $label;
+        }
+        $text = kchat_cut($head . "\n" . $content, 4000);
         $telegramId = kchat_telegram_send($token, $chatId, $text);
         if ($telegramId === null) {
             return;
@@ -907,7 +1082,7 @@ function kchat_dispatch_post(PDO $pdo, array $body): array
         if ($account === null) {
             return kchat_result(401, ['error' => 'login_required']);
         }
-        $parsed = kchat_parse_body($body['body'] ?? null);
+        $parsed = kchat_parse_content($body);
         if (isset($parsed['error'])) {
             return kchat_result(400, ['error' => $parsed['error']]);
         }
@@ -915,14 +1090,23 @@ function kchat_dispatch_post(PDO $pdo, array $body): array
             return kchat_result(429, ['error' => 'rate_limited']);
         }
         $context = kchat_context($body['sessionContext'] ?? null);
-        $saved = kchat_insert_message($pdo, $account['username'], 'student', $context, $parsed['text'], null);
+        $saved = kchat_insert_message(
+            $pdo,
+            $account['username'],
+            'student',
+            $context,
+            $parsed['text'],
+            null,
+            $parsed['images']
+        );
         kchat_notify_teacher(
             $pdo,
             (int) $saved['id'],
             $account['displayName'],
             $account['username'],
             $context,
-            $parsed['text']
+            $parsed['text'],
+            count($parsed['images'])
         );
         $fresh = kchat_message_by_id($pdo, (int) $saved['id']) ?? $saved;
         return kchat_result(200, ['ok' => true, 'message' => $fresh]);
@@ -939,12 +1123,20 @@ function kchat_dispatch_post(PDO $pdo, array $body): array
         if ($owner === null) {
             return kchat_result(404, ['error' => 'student']);
         }
-        $parsed = kchat_parse_body($body['body'] ?? null);
+        $parsed = kchat_parse_content($body);
         if (isset($parsed['error'])) {
             return kchat_result(400, ['error' => $parsed['error']]);
         }
         $context = kchat_context($body['sessionContext'] ?? null);
-        $saved = kchat_insert_message($pdo, $owner['username'], 'teacher', $context, $parsed['text'], null);
+        $saved = kchat_insert_message(
+            $pdo,
+            $owner['username'],
+            'teacher',
+            $context,
+            $parsed['text'],
+            null,
+            $parsed['images']
+        );
         return kchat_result(200, ['ok' => true, 'message' => $saved]);
     }
     if ($action === 'cleanup') {
@@ -986,7 +1178,7 @@ function kchat_dispatch(PDO $pdo, string $method, array $query, ?array $body): a
 /** @return list<array<string, mixed>> */
 function kchat_threads(PDO $pdo): array
 {
-    $sql = 'SELECT m.student_username, m.sender, m.body, m.created_at, m.id, a.display_name
+    $sql = 'SELECT m.student_username, m.sender, m.body, m.images_json, m.created_at, m.id, a.display_name
             FROM chat_messages m
             INNER JOIN (
                 SELECT student_username, MAX(id) AS max_id
@@ -1013,11 +1205,16 @@ function kchat_threads(PDO $pdo): array
             $display = trim($row['display_name']);
         }
         $sender = (string) $row['sender'];
+        $latestBody = (string) $row['body'];
+        $latestImages = kchat_decode_images($row['images_json'] ?? null);
+        if (trim($latestBody) === '' && $latestImages !== []) {
+            $latestBody = kchat_image_label(count($latestImages));
+        }
         $threads[] = [
             'username' => $username,
             'displayName' => $display !== '' ? $display : $username,
             'latestId' => (int) $row['id'],
-            'latestBody' => (string) $row['body'],
+            'latestBody' => $latestBody,
             'latestAt' => (string) $row['created_at'],
             'latestSender' => $sender,
             'unread' => $sender === 'student',
@@ -1078,7 +1275,7 @@ function kchat_handle(): void
         $pdo = kchat_db();
         $body = null;
         if ($method === 'POST') {
-            $body = kchat_read_json(65536);
+            $body = kchat_read_json(KCHAT_POST_MAX);
             if ($body === null) {
                 kchat_json(400, ['error' => 'body']);
                 return;

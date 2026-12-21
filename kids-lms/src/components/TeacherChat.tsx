@@ -5,6 +5,7 @@ import { uiCopy } from "@/lib/content";
 import {
   loadTeacherChat,
   loadTeacherThreads,
+  chatPreviewText,
   mergeChatMessages,
   replyTeacherChat,
   type ChatMessage,
@@ -12,6 +13,13 @@ import {
 } from "@/lib/chatServer";
 import { useAppUi } from "@/lib/i18n";
 import { formatThreadStamp } from "@/lib/submissionThread";
+import {
+  ChatBubbleImages,
+  ChatImageButton,
+  ChatPendingImages,
+  chatImageCopy,
+  useChatImages,
+} from "./ChatImages";
 
 const POLL_MS = 4000;
 
@@ -25,11 +33,13 @@ export function TeacherChat() {
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState(false);
   const scrollerRef = useRef<HTMLDivElement>(null);
+  const attach = useChatImages();
   const [loadedUser, setLoadedUser] = useState(selected);
   if (selected !== loadedUser) {
     setLoadedUser(selected);
     setMessages([]);
     setError("");
+    attach.clear();
   }
   const active = threads.find((thread) => thread.username === selected) ?? null;
 
@@ -93,16 +103,21 @@ export function TeacherChat() {
   async function onReply(event?: FormEvent) {
     event?.preventDefault();
     const text = draft.trim();
-    if (!text || sending || !selected) return;
+    const images = attach.dataUrls;
+    if ((!text && images.length === 0) || sending || attach.preparing || !selected) return;
     setSending(true);
     setError("");
-    const result = await replyTeacherChat(selected, text);
+    const result = await replyTeacherChat(selected, text, images);
     setSending(false);
     if (!result.ok) {
-      setError(result.reason === "rate" ? t(uiCopy.chatRate) : t(uiCopy.chatFailed));
+      if (result.reason === "rate") setError(t(uiCopy.chatRate));
+      else if (result.reason === "too_large") setError(t(chatImageCopy.tooLarge));
+      else if (result.reason === "image") setError(t(chatImageCopy.rejected));
+      else setError(t(uiCopy.chatFailed));
       return;
     }
     setDraft("");
+    attach.clear();
     setMessages((current) => mergeChatMessages(current, [result.message]));
     setThreads((current) =>
       current.map((thread) =>
@@ -110,7 +125,7 @@ export function TeacherChat() {
           ? {
               ...thread,
               latestId: result.message.id,
-              latestBody: result.message.body,
+              latestBody: chatPreviewText(result.message.body, result.message.images),
               latestAt: result.message.createdAt,
               latestSender: "teacher",
               unread: false,
@@ -207,9 +222,12 @@ export function TeacherChat() {
                         {stamp ? ` · ${stamp}` : ""}
                         {message.sessionContext ? ` · ${message.sessionContext}` : ""}
                       </p>
-                      <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed">
-                        {message.body}
-                      </p>
+                      {message.body ? (
+                        <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed">
+                          {message.body}
+                        </p>
+                      ) : null}
+                      <ChatBubbleImages images={message.images} messageId={message.id} />
                     </div>
                   </article>
                 );
@@ -217,6 +235,7 @@ export function TeacherChat() {
             )}
           </div>
           <form className="mt-3" onSubmit={(event) => void onReply(event)}>
+            <ChatPendingImages state={attach} />
             <textarea
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
@@ -227,13 +246,16 @@ export function TeacherChat() {
               className="w-full resize-none rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
             />
             {error ? <p className="mt-2 text-sm text-[var(--danger)]">{error}</p> : null}
+            <div className="mt-2 flex items-center gap-2">
+            <ChatImageButton state={attach} disabled={sending} />
             <button
               type="submit"
-              disabled={sending || draft.trim() === ""}
-              className="mt-2 rounded-full bg-[var(--teal)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--teal-dark)] disabled:cursor-not-allowed disabled:opacity-45"
+              disabled={sending || attach.preparing || (draft.trim() === "" && attach.images.length === 0)}
+              className="rounded-full bg-[var(--teal)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--teal-dark)] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {t(uiCopy.teacherChatSend)}
             </button>
+            </div>
           </form>
         </div>
       ) : threads.length > 0 ? (
