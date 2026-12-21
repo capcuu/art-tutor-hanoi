@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import { bookingConfig } from "@/data/bookingConfig";
 import {
   session6Frames,
@@ -11,7 +11,8 @@ import {
   uiCopy,
 } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
-import { useProgress } from "@/lib/progress";
+import { useSessionAccess } from "@/lib/sessionAccess";
+import { useStudentAuth } from "@/lib/studentAuth";
 import {
   briefPageUrl,
   contestPageUrl,
@@ -52,12 +53,16 @@ type Props = {
 
 export function LessonView({ session }: Props) {
   const { t, locale } = useAppUi();
-  const { isUnlocked } = useProgress();
+  const access = useSessionAccess();
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const unlocked = isUnlocked(session.number);
+  const isStudio = !session.isIntro && session.number >= 1;
+  const checkingAccess = isStudio && !access.authReady;
+  const lockReason = access.lockReason(session);
+  const unlocked = lockReason === null;
   const prev = sessions.find((s) => s.number === session.number - 1);
   const next = sessions.find((s) => s.number === session.number + 1);
-  const nextUnlocked = next ? isUnlocked(next.number) : false;
+  const nextUnlocked = next ? access.isUnlocked(next) : false;
+  const prevUnlocked = prev ? access.isUnlocked(prev) : false;
   const artworkSlides: LightboxSlide[] = useMemo(
     () =>
       session.artworks.map((art, i) => ({
@@ -70,24 +75,19 @@ export function LessonView({ session }: Props) {
     [session.artworks, session.id, t],
   );
 
-  if (!unlocked) {
+  if (checkingAccess) {
     return (
-      <div className="animate-rise mx-auto max-w-2xl rounded-2xl border border-[var(--line)] bg-white/80 p-8 text-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-          {sessionListLabel(session, t)}
-        </p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-[var(--navy)]">
-          {t(session.title)}
-        </h1>
-        <p className="mt-3 text-[var(--muted)]">{t(uiCopy.locked)}</p>
-        <StaticLink
-          href="/"
-          className="mt-6 inline-flex rounded-full bg-[var(--navy)] px-5 py-2.5 text-sm font-semibold text-white"
-        >
-          {t(uiCopy.courseHome)}
-        </StaticLink>
+      <div
+        className="animate-rise mx-auto max-w-2xl rounded-2xl border border-[var(--line)] bg-white/80 p-8 text-center"
+        aria-busy="true"
+      >
+        <p className="text-sm text-[var(--muted)]">{t({ vi: "Đang tải…", en: "Loading…" })}</p>
       </div>
     );
+  }
+
+  if (!unlocked) {
+    return <LockedSessionCard session={session} reason={lockReason === "signin" ? "signin" : "previous"} />;
   }
 
   return (
@@ -399,13 +399,17 @@ export function LessonView({ session }: Props) {
       )}
 
       <nav className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-6">
-        {prev ? (
+        {prev && prevUnlocked ? (
           <StaticLink
             href={`/sessions/${prev.id}`}
             className="text-sm font-medium text-[var(--teal-dark)] hover:underline"
           >
             ← {t(uiCopy.prevSession)}
           </StaticLink>
+        ) : prev ? (
+          <span className="text-sm text-[var(--muted)]" aria-disabled="true">
+            🔒 {t(uiCopy.prevSession)}
+          </span>
         ) : (
           <span />
         )}
@@ -417,9 +421,138 @@ export function LessonView({ session }: Props) {
             {t(uiCopy.nextSession)} →
           </StaticLink>
         ) : next ? (
-          <span className="text-sm text-[var(--muted)]">{t(uiCopy.locked)}</span>
+          <span className="text-sm text-[var(--muted)]" aria-disabled="true" title={t(uiCopy.locked)}>
+            🔒 {t(uiCopy.nextSession)} · {t(uiCopy.locked)}
+          </span>
         ) : null}
       </nav>
+    </div>
+  );
+}
+
+function LockedSessionCard({
+  session,
+  reason,
+}: {
+  session: SessionContent;
+  reason: "signin" | "previous";
+}) {
+  const { t } = useAppUi();
+  const { login } = useStudentAuth();
+  const access = useSessionAccess();
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<"" | "invalid" | "unavailable">("");
+  const target = access.highestUnlocked;
+
+  async function onLogin(event: FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    setError("");
+    setBusy(true);
+    const result = await login(username.trim(), password);
+    setBusy(false);
+    if (result !== "ok") {
+      setError(result);
+      return;
+    }
+    setPassword("");
+  }
+
+  const previousNumber = session.number - 1;
+  const message =
+    reason === "signin"
+      ? session.number === 1
+        ? t({
+            vi: "Buổi học này đang khóa. Đăng nhập để bắt đầu Buổi 1.",
+            en: "This session is locked. Sign in to start Session 1.",
+          })
+        : t({
+            vi: "Buổi học này đang khóa. Đăng nhập để tiếp tục.",
+            en: "This session is locked. Sign in to continue.",
+          })
+      : t({
+          vi: `Buổi ${session.number} đang khóa. Hoàn thành và được giáo viên chấm Đạt Buổi ${previousNumber} để mở khóa.`,
+          en: `Session ${session.number} is locked. Complete Session ${previousNumber} and get a teacher Pass to unlock it.`,
+        });
+
+  return (
+    <div className="animate-rise mx-auto max-w-2xl rounded-2xl border border-[var(--line)] bg-white/80 p-8 text-center">
+      <p className="text-4xl" aria-hidden>
+        🔒
+      </p>
+      <p className="mt-3 text-sm font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
+        {sessionListLabel(session, t)}
+      </p>
+      <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl text-[var(--navy)]">
+        {t({ vi: "Buổi học đang khóa", en: "Session locked" })}
+      </h1>
+      <p className="mt-3 leading-7 text-[var(--muted)]">{message}</p>
+
+      {reason === "signin" ? (
+        <form className="mx-auto mt-6 max-w-sm space-y-3 text-left" onSubmit={(event) => void onLogin(event)}>
+          <label htmlFor="locked-session-username" className="block text-xs font-semibold text-[var(--navy)]">
+            {t(uiCopy.threadUsername)}
+            <input
+              id="locked-session-username"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              autoComplete="username"
+              className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm font-normal text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
+            />
+          </label>
+          <label htmlFor="locked-session-password" className="block text-xs font-semibold text-[var(--navy)]">
+            {t(uiCopy.threadPassword)}
+            <input
+              id="locked-session-password"
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              autoComplete="current-password"
+              className="mt-1 w-full rounded-xl border border-[var(--line)] bg-white px-3 py-2 text-sm font-normal text-[var(--navy)] outline-none ring-[var(--teal)]/30 focus:ring-2"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={busy || !username.trim() || !password}
+            className="rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--teal-dark)] disabled:cursor-not-allowed disabled:bg-[var(--muted)]"
+          >
+            {t(uiCopy.threadSignIn)}
+          </button>
+          {error ? (
+            <p className="text-sm text-[var(--danger)]">
+              {error === "invalid"
+                ? t(uiCopy.threadSignInFailed)
+                : t(uiCopy.threadLoadFailed)}
+            </p>
+          ) : null}
+        </form>
+      ) : null}
+
+      <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+        {reason === "previous" ? (
+          <StaticLink
+            href={`/sessions/${target.id}/`}
+            className="inline-flex rounded-full bg-[var(--teal)] px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            {t({ vi: "Đến", en: "Go to" })} {sessionListLabel(target, t)}
+          </StaticLink>
+        ) : (
+          <StaticLink
+            href="/sessions/session-intro/"
+            className="inline-flex rounded-full bg-[var(--navy)] px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            {t({ vi: "Xem bài Intro", en: "Open Intro" })}
+          </StaticLink>
+        )}
+        <StaticLink
+          href="/"
+          className="inline-flex rounded-full border border-[var(--line)] bg-white px-5 py-2.5 text-sm font-semibold text-[var(--navy)]"
+        >
+          {t(uiCopy.courseHome)}
+        </StaticLink>
+      </div>
     </div>
   );
 }

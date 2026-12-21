@@ -16,6 +16,7 @@ import {
   loginThreadStudent,
   logoutThreadStudent,
   threadAgeToStudioBand,
+  type ThreadSessionStatuses,
   type ThreadStudent,
 } from "@/lib/threadServer";
 
@@ -32,6 +33,12 @@ type StudentAuthValue = {
   replaceStudent: (student: ThreadStudent) => void;
   /** True only when the server session belongs to the admin (teacher) account. */
   isAdmin: boolean;
+  /** Teacher grades per session from the server (thread_grades). */
+  sessionStatuses: ThreadSessionStatuses;
+  /** Sessions graded Pass by the teacher on the server. */
+  passedSessions: string[];
+  /** Re-read the server session and grades (e.g. after the teacher grades). */
+  refresh: () => Promise<void>;
 };
 
 const StudentAuthContext = createContext<StudentAuthValue | null>(null);
@@ -41,13 +48,30 @@ export function StudentAuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [student, setStudent] = useState<ThreadStudent | null>(null);
   const [unavailable, setUnavailable] = useState(false);
+  const [sessionStatuses, setSessionStatuses] = useState<ThreadSessionStatuses>({});
+  const [passedSessions, setPassedSessions] = useState<string[]>([]);
   const seq = useRef(0);
 
-  const apply = useCallback((next: ThreadStudent | null) => {
-    setStudent(next);
-    setStatus(next ? "in" : "out");
-    setUnavailable(false);
-  }, []);
+  const apply = useCallback(
+    (
+      next: ThreadStudent | null,
+      grades?: { sessionStatuses: ThreadSessionStatuses; passedSessions: string[] },
+    ) => {
+      setStudent(next);
+      setStatus(next ? "in" : "out");
+      setUnavailable(false);
+      setSessionStatuses(next && grades ? grades.sessionStatuses : {});
+      setPassedSessions(next && grades ? grades.passedSessions : []);
+    },
+    [],
+  );
+
+  const refresh = useCallback(async () => {
+    const token = ++seq.current;
+    const result = await loadThreadSession();
+    if (token !== seq.current || !result.ok) return;
+    apply(result.student, result);
+  }, [apply]);
 
   useEffect(() => {
     const token = ++seq.current;
@@ -60,7 +84,7 @@ export function StudentAuthProvider({ children }: { children: ReactNode }) {
         setUnavailable(true);
         return;
       }
-      apply(result.student);
+      apply(result.student, result);
     });
     return () => {
       cancel = true;
@@ -87,7 +111,7 @@ export function StudentAuthProvider({ children }: { children: ReactNode }) {
         setUnavailable(result.reason === "unavailable");
         return result.reason;
       }
-      apply(result.student);
+      apply(result.student, result);
       return "ok";
     },
     [apply],
@@ -117,8 +141,32 @@ export function StudentAuthProvider({ children }: { children: ReactNode }) {
   const isAdmin = status === "in" && student?.role === "admin";
 
   const value = useMemo(
-    () => ({ status, student, unavailable, login, logout, markSignedOut, replaceStudent, isAdmin }),
-    [status, student, unavailable, login, logout, markSignedOut, replaceStudent, isAdmin],
+    () => ({
+      status,
+      student,
+      unavailable,
+      login,
+      logout,
+      markSignedOut,
+      replaceStudent,
+      isAdmin,
+      sessionStatuses,
+      passedSessions,
+      refresh,
+    }),
+    [
+      status,
+      student,
+      unavailable,
+      login,
+      logout,
+      markSignedOut,
+      replaceStudent,
+      isAdmin,
+      sessionStatuses,
+      passedSessions,
+      refresh,
+    ],
   );
 
   return <StudentAuthContext.Provider value={value}>{children}</StudentAuthContext.Provider>;

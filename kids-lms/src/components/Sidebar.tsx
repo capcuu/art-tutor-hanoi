@@ -12,6 +12,8 @@ import { galleryCopy } from "@/lib/gallery";
 import { hubUiCopy } from "@/lib/resources";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import { useSessionAccess } from "@/lib/sessionAccess";
+import type { GradeStatus } from "@/lib/types";
 import { StaticLink } from "./StaticLink";
 
 function StatusDot({
@@ -37,10 +39,15 @@ function StatusDot({
 export function Sidebar() {
   const pathname = usePathname();
   const { t } = useAppUi();
-  const { state, isUnlocked, getSubmission, studioPassedCount } = useProgress();
+  const { getSubmission } = useProgress();
+  const access = useSessionAccess();
+  // Server grades win over this browser's local copy.
+  const statusOf = (sessionId: string): GradeStatus | undefined =>
+    access.sessionStatuses[sessionId] ?? getSubmission(sessionId)?.status;
+  const studioPassedCount = studioSessions.filter((s) => statusOf(s.id) === "pass").length;
   const pct = Math.round((studioPassedCount / studioSessions.length) * 100);
-  const unlockedStudio = studioSessions.filter((s) =>
-    isUnlocked(s.number),
+  const unlockedStudio = studioSessions.filter(
+    (s) => access.authReady && access.isUnlocked(s),
   ).length;
 
   return (
@@ -71,7 +78,7 @@ export function Sidebar() {
           </div>
           <p className="mt-2.5 text-xs leading-relaxed text-[var(--muted)]">
             {unlockedStudio} / {studioSessions.length} {t(uiCopy.unlocked)}
-            {state.unlockedThrough < 1 ? ` · ${t(uiCopy.introLabel)}` : null}
+            {!access.signedIn ? ` · ${t(uiCopy.introLabel)}` : null}
           </p>
         </div>
       </div>
@@ -82,18 +89,19 @@ export function Sidebar() {
         </p>
         <ul className="space-y-2.5">
           {sessions.map((session) => {
-            const unlocked = isUnlocked(session.number);
-            const sub = getSubmission(session.id);
+            const lockReason = access.authReady ? access.lockReason(session) : session.isIntro ? null : "signin";
+            const unlocked = lockReason === null;
+            const subStatus = statusOf(session.id);
             const href = `/sessions/${session.id}/`;
             const active =
               pathname === href || pathname === `/sessions/${session.id}`;
             const status = !unlocked
               ? "locked"
-              : sub?.status === "pass"
+              : subStatus === "pass"
                 ? "pass"
-                : sub?.status === "fail"
+                : subStatus === "fail"
                   ? "fail"
-                  : sub?.status === "pending"
+                  : subStatus === "pending"
                     ? "pending"
                     : "open";
 
@@ -150,7 +158,18 @@ export function Sidebar() {
                     {content}
                   </StaticLink>
                 ) : (
-                  <div className={itemClass} title={t(uiCopy.locked)}>
+                  <div
+                    className={itemClass}
+                    aria-disabled="true"
+                    title={t(
+                      lockReason === "previous"
+                        ? {
+                            vi: `Khóa — cần giáo viên chấm Đạt Buổi ${session.number - 1}`,
+                            en: `Locked — Session ${session.number - 1} needs a teacher Pass`,
+                          }
+                        : { vi: "Khóa — đăng nhập để mở", en: "Locked — sign in to open" },
+                    )}
+                  >
                     {content}
                   </div>
                 )}

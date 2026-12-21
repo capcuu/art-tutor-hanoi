@@ -9,7 +9,8 @@ import {
 } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
-import type { Locale } from "@/lib/types";
+import { useSessionAccess } from "@/lib/sessionAccess";
+import type { GradeStatus, Locale } from "@/lib/types";
 import type { ReactElement } from "react";
 import { StaticLink } from "./StaticLink";
 
@@ -71,15 +72,20 @@ function renderChecklistEntryLinks(text: string, locale: Locale) {
 
 export function CourseHome() {
   const { t, locale } = useAppUi();
-  const { state, isUnlocked, getSubmission, passedCount } = useProgress();
+  const { getSubmission } = useProgress();
+  const access = useSessionAccess();
+  const open = (s: (typeof sessions)[number]) => access.authReady && access.isUnlocked(s);
+  const statusOf = (sessionId: string): GradeStatus | undefined =>
+    access.sessionStatuses[sessionId] ?? getSubmission(sessionId)?.status;
   const continueSession =
-    sessions.find((s) => isUnlocked(s.number) && getSubmission(s.id)?.status !== "pass") ??
-    sessions.find((s) => isUnlocked(s.number)) ??
+    sessions.find((s) => open(s) && statusOf(s.id) !== "pass") ??
+    sessions.find((s) => open(s)) ??
     sessions[0];
   const hasStarted =
-    state.unlockedThrough > 0 ||
-    passedCount > 0 ||
-    Object.keys(state.submissions).length > 0;
+    access.signedIn &&
+    (access.passedSessions.length > 0 ||
+      Object.keys(access.sessionStatuses).length > 0 ||
+      sessions.some((s) => getSubmission(s.id)?.status === "pending"));
 
   return (
     <div className="space-y-16">
@@ -170,8 +176,12 @@ export function CourseHome() {
         </p>
         <ol className="relative z-10 mt-8 divide-y divide-[var(--line)] border-y border-[var(--line)]">
           {sessions.map((session) => {
-            const unlocked = isUnlocked(session.number);
-            const sub = getSubmission(session.id);
+            const unlocked = open(session);
+            const sub = { status: statusOf(session.id) };
+            const lockLabel =
+              access.authReady && access.lockReason(session) === "signin"
+                ? t({ vi: "Khóa — đăng nhập để mở", en: "Locked — sign in to open" })
+                : t(uiCopy.locked);
             const meta = (
               <>
                 <div className="min-w-0">
@@ -199,7 +209,7 @@ export function CourseHome() {
                       : "font-normal text-[var(--muted)]"
                   }`}
                 >
-                  {unlocked ? `${t(uiCopy.openAction)} →` : t(uiCopy.locked)}
+                  {unlocked ? `${t(uiCopy.openAction)} →` : `🔒 ${lockLabel}`}
                 </span>
               </>
             );
@@ -213,7 +223,10 @@ export function CourseHome() {
                     {meta}
                   </StaticLink>
                 ) : (
-                  <div className="flex flex-col gap-3 py-6 opacity-55 sm:flex-row sm:items-center sm:justify-between">
+                  <div
+                    aria-disabled="true"
+                    className="flex flex-col gap-3 py-6 opacity-55 sm:flex-row sm:items-center sm:justify-between"
+                  >
                     {meta}
                   </div>
                 )}

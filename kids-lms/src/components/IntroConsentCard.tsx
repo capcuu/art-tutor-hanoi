@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
+import { useSessionAccess } from "@/lib/sessionAccess";
 import { useStudentAuth } from "@/lib/studentAuth";
 import { saveMediaConsent, type MediaConsent } from "@/lib/threadServer";
 import { StaticLink } from "./StaticLink";
@@ -99,6 +100,9 @@ export function IntroConsentCard() {
 
   const signedIn = authStatus === "in" && student !== null;
   const canSaveLocally = !signedIn || unavailable;
+  const access = useSessionAccess();
+  const session1Open =
+    access.authReady && access.isUnlocked({ id: "session-1", isIntro: false });
 
   useEffect(() => {
     if (authStatus === "loading") return;
@@ -320,12 +324,18 @@ export function IntroConsentCard() {
             {new Date(savedAt).toLocaleString()}
             {savedLocally ? ` · ${t(uiCopy.introConsentSavedLocal)}` : ""}
           </p>
-          <StaticLink
-            href="/sessions/session-1"
-            className="mt-2 inline-flex text-sm font-semibold text-[var(--teal-dark)] hover:underline"
-          >
-            {t(uiCopy.introConsentOpenSession1)} →
-          </StaticLink>
+          {session1Open ? (
+            <StaticLink
+              href="/sessions/session-1"
+              className="mt-2 inline-flex text-sm font-semibold text-[var(--teal-dark)] hover:underline"
+            >
+              {t(uiCopy.introConsentOpenSession1)} →
+            </StaticLink>
+          ) : (
+            <p className="mt-2 text-sm text-[var(--muted)]" aria-disabled="true">
+              🔒 {t({ vi: "Đăng nhập để mở Buổi 1", en: "Sign in to open Session 1" })}
+            </p>
+          )}
         </div>
       ) : null}
     </section>

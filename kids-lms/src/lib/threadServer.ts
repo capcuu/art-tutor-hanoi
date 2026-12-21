@@ -230,22 +230,60 @@ function snapshotResult(
   return { ok: true, data: snapshot };
 }
 
-export async function loadThreadSession(): Promise<
-  { ok: true; student: ThreadStudent | null } | { ok: false }
-> {
+/** Server-side teacher grades per session (from thread_grades). */
+export type ThreadSessionStatuses = Record<string, "pass" | "fail">;
+
+export type ThreadSessionResult =
+  | {
+      ok: true;
+      student: ThreadStudent | null;
+      sessionStatuses: ThreadSessionStatuses;
+      passedSessions: string[];
+    }
+  | { ok: false };
+
+function parseSessionGrades(data: unknown): {
+  sessionStatuses: ThreadSessionStatuses;
+  passedSessions: string[];
+} {
+  const sessionStatuses: ThreadSessionStatuses = {};
+  if (data && typeof data === "object") {
+    const raw = (data as { sessionStatuses?: unknown }).sessionStatuses;
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      for (const [sessionId, status] of Object.entries(raw as Record<string, unknown>)) {
+        if (sessionId.length > 40) continue;
+        if (status === "pass" || status === "fail") sessionStatuses[sessionId] = status;
+      }
+    }
+  }
+  return {
+    sessionStatuses,
+    passedSessions: Object.keys(sessionStatuses).filter((id) => sessionStatuses[id] === "pass"),
+  };
+}
+
+export async function loadThreadSession(): Promise<ThreadSessionResult> {
   const res = await requestThread({ method: "GET", query: { action: "me" } });
   if (!res || res.status !== 200 || !res.data || typeof res.data !== "object") return { ok: false };
   const student = (res.data as { student?: unknown }).student;
-  if (student == null) return { ok: true, student: null };
+  if (student == null) return { ok: true, student: null, sessionStatuses: {}, passedSessions: [] };
   const parsed = parseThreadStudent(student);
   if (!parsed) return { ok: false };
-  return { ok: true, student: parsed };
+  return { ok: true, student: parsed, ...parseSessionGrades(res.data) };
 }
 
 export async function loginThreadStudent(
   username: string,
   password: string,
-): Promise<{ ok: true; student: ThreadStudent } | { ok: false; reason: "invalid" | "unavailable" }> {
+): Promise<
+  | {
+      ok: true;
+      student: ThreadStudent;
+      sessionStatuses: ThreadSessionStatuses;
+      passedSessions: string[];
+    }
+  | { ok: false; reason: "invalid" | "unavailable" }
+> {
   const res = await requestThread({
     method: "POST",
     body: { action: "login", username, password },
@@ -257,7 +295,7 @@ export async function loginThreadStudent(
     res.data && typeof res.data === "object" ? (res.data as { student?: unknown }).student : null,
   );
   if (!student) return { ok: false, reason: "unavailable" };
-  return { ok: true, student };
+  return { ok: true, student, ...parseSessionGrades(res.data) };
 }
 
 export async function logoutThreadStudent(): Promise<boolean> {

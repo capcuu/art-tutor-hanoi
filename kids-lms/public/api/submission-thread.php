@@ -1142,6 +1142,40 @@ function kth_mark_intro_pass(PDO $pdo, string $studentId): void
     $stmt->execute([$studentId, 'session-intro', 'pass', gmdate('c')]);
 }
 
+/**
+ * Per-session teacher grades for one account, read from thread_grades.
+ * Drives session unlocking on the student pages (session N+1 needs session N = pass).
+ *
+ * @return array{sessionStatuses: array<string, string>, passedSessions: list<string>}
+ */
+function kth_session_grades(PDO $pdo, string $studentId): array
+{
+    $stmt = $pdo->prepare(
+        'SELECT session_id, status FROM thread_grades WHERE student_id = ? ORDER BY session_id'
+    );
+    $stmt->execute([$studentId]);
+    $statuses = [];
+    $passed = [];
+    foreach ($stmt->fetchAll() as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+        $sessionId = (string) $row['session_id'];
+        $status = (string) $row['status'];
+        if ($sessionId === '' || ($status !== 'pass' && $status !== 'fail')) {
+            continue;
+        }
+        $statuses[$sessionId] = $status;
+        if ($status === 'pass') {
+            $passed[] = $sessionId;
+        }
+    }
+    return [
+        'sessionStatuses' => $statuses,
+        'passedSessions' => $passed,
+    ];
+}
+
 /** @return array{posts: array<int, array<string, mixed>>, grade: ?array{status: string, gradedAt: string}} */
 function kth_thread_for_student(PDO $pdo, string $sessionId, string $studentId): array
 {
@@ -1282,7 +1316,10 @@ function kth_dispatch_get(PDO $pdo, array $query): array
         if ($account !== null) {
             kth_claim_sample_for_test($pdo, $account);
         }
-        return kth_result(200, ['student' => $account]);
+        if ($account === null) {
+            return kth_result(200, ['student' => null]);
+        }
+        return kth_result(200, ['student' => $account] + kth_session_grades($pdo, (string) $account['id']));
     }
     if ($action === 'all') {
         if (!kth_current_is_admin($pdo)) {
@@ -1321,7 +1358,7 @@ function kth_dispatch_post(PDO $pdo, array $body): array
         }
         kth_start_session($pdo, $account['id']);
         kth_claim_sample_for_test($pdo, $account);
-        return kth_result(200, ['student' => $account]);
+        return kth_result(200, ['student' => $account] + kth_session_grades($pdo, (string) $account['id']));
     }
     if ($action === 'logout') {
         kth_logout($pdo);
@@ -2459,6 +2496,83 @@ function kth_self_test(): int
         if (in_array('submissions', $tables, true)) {
             return kth_fail('submissions');
         }
+        // Session locking: me / login expose per-session grades from thread_grades.
+        unset($_COOKIE[KTH_THREAD_COOKIE]);
+        [$status, $payload] = kth_dispatch($pdo, 'GET', ['action' => 'me'], null);
+        if ($status !== 200 || ($payload['student'] ?? null) !== null || array_key_exists('passedSessions', $payload)) {
+            return kth_fail('anon me grades');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], ['action' => 'login', 'username' => 'test', 'password' => 'test']);
+        if ($status !== 200 || ($payload['student']['username'] ?? '') !== 'test' || !isset($payload['sessionStatuses'], $payload['passedSessions']) || !is_array($payload['passedSessions'])) {
+            return kth_fail('test login grades');
+        }
+        $hoaRow = kth_account_row($pdo, 'hoa');
+        if (!is_array($hoaRow)) {
+            return kth_fail('hoa account');
+        }
+        $hoaId = (string) $hoaRow['id'];
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], ['action' => 'login', 'username' => 'hoa', 'password' => 'x']);
+        if ($status !== 200 || !is_array($payload['passedSessions'] ?? null) || in_array('session-1', $payload['passedSessions'], true)) {
+            return kth_fail('hoa login before grade');
+        }
+        // Fresh admin session (earlier tests may have logged the old one out).
+        $lockAdminToken = bin2hex(random_bytes(32));
+        $lockAdminId = (string) $pdo->query(
+            "SELECT id FROM thread_accounts WHERE username = 'teacher' AND role = 'admin'"
+        )->fetchColumn();
+        $pdo->prepare(
+            'INSERT INTO thread_sessions (token_hash, account_id, created_at, expires_at) VALUES (?, ?, ?, ?)'
+        )->execute([hash('sha256', $lockAdminToken), $lockAdminId, gmdate('c'), gmdate('c', time() + 3600)]);
+        // A student cannot grade.
+        [$status] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'grade',
+            'sessionId' => 'session-1',
+            'studentId' => $hoaId,
+            'status' => 'pass',
+        ]);
+        if ($status !== 403) {
+            return kth_fail('student grade session-1 blocked');
+        }
+        $_COOKIE[KTH_THREAD_COOKIE] = $lockAdminToken;
+        [$status, $payload] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'grade',
+            'sessionId' => 'session-1',
+            'studentId' => $hoaId,
+            'status' => 'pass',
+            'comment' => '',
+        ]);
+        if ($status !== 200 || ($payload['grade']['status'] ?? '') !== 'pass') {
+            return kth_fail('admin grade session-1');
+        }
+        [$status, $payload] = kth_dispatch($pdo, 'GET', ['action' => 'all', 'sessionId' => 'session-1'], null);
+        $seen = false;
+        foreach (($payload['students'] ?? []) as $item) {
+            if (($item['student']['username'] ?? '') === 'hoa' && ($item['grade']['status'] ?? '') === 'pass') {
+                $seen = true;
+            }
+        }
+        if ($status !== 200 || !$seen) {
+            return kth_fail('admin list session-1 grades');
+        }
+        kth_dispatch($pdo, 'POST', [], ['action' => 'login', 'username' => 'hoa', 'password' => 'x']);
+        [$status, $payload] = kth_dispatch($pdo, 'GET', ['action' => 'me'], null);
+        if ($status !== 200 || ($payload['sessionStatuses']['session-1'] ?? '') !== 'pass' || !in_array('session-1', $payload['passedSessions'] ?? [], true)) {
+            return kth_fail('hoa me after session-1 pass');
+        }
+        $_COOKIE[KTH_THREAD_COOKIE] = $lockAdminToken;
+        [$status] = kth_dispatch($pdo, 'POST', [], [
+            'action' => 'grade',
+            'sessionId' => 'session-1',
+            'studentId' => $hoaId,
+            'status' => 'fail',
+        ]);
+        kth_dispatch($pdo, 'POST', [], ['action' => 'login', 'username' => 'hoa', 'password' => 'x']);
+        [$status2, $payload] = kth_dispatch($pdo, 'GET', ['action' => 'me'], null);
+        if ($status !== 200 || $status2 !== 200 || ($payload['sessionStatuses']['session-1'] ?? '') !== 'fail' || in_array('session-1', $payload['passedSessions'] ?? [], true)) {
+            return kth_fail('hoa me after session-1 fail');
+        }
+        unset($_COOKIE[KTH_THREAD_COOKIE]);
+
         fwrite(STDOUT, "self-test ok\n");
         return 0;
     } catch (Throwable $error) {
