@@ -215,7 +215,7 @@ export const hubUiCopy = {
     en: "Evergreen layer",
   } satisfies LocalizedString,
   season: {
-    vi: "Mùa 2027 · Kỹ sư hệ sinh thái",
+    vi: "Mùa 2027 · Kỹ sư sinh thái",
     en: "Season 2027 · Ecosystem Engineers",
   } satisfies LocalizedString,
   filterAll: { vi: "Tất cả", en: "All" } satisfies LocalizedString,

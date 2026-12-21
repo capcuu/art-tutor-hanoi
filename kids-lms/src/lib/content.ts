@@ -18,7 +18,7 @@ export const courseMeta = {
     en: "Global Canvas 2027",
   } satisfies LocalizedString,
   theme: {
-    vi: "Kỹ sư hệ sinh thái",
+    vi: "Kỹ sư sinh thái",
     en: "Ecosystem Engineers",
   } satisfies LocalizedString,
   tagline: {
@@ -287,7 +287,7 @@ export const uiCopy = {
   prevSession: { vi: "Buổi trước", en: "Previous session" },
   checklist: { vi: "Danh mục cần hoàn thành:", en: "Checklist to complete:" },
   sampleData: {
-    vi: "Global Canvas 2027 · Kỹ sư hệ sinh thái",
+    vi: "Global Canvas 2027 · Kỹ sư sinh thái",
     en: "Global Canvas 2027 · Ecosystem Engineers",
   },
   sessionNote: { vi: "Ghi chú buổi", en: "Session note" },
@@ -760,7 +760,7 @@ export const sessions: SessionContent[] = [
       en: "Theme research & idea development",
     },
     subtitle: {
-      vi: "Chọn ý tưởng cho đề tài kỹ sư hệ sinh thái",
+      vi: "Chọn ý tưởng cho đề tài kỹ sư sinh thái",
       en: "Choose an idea for the Ecosystem Engineers theme",
     },
     homeLabel: {
@@ -774,11 +774,11 @@ export const sessions: SessionContent[] = [
     },
     theory: [
       {
-        vi: "Đọc đề Global Canvas 2027: Ecosystem Engineers — Build. Shape. Thrive. (Những kỹ sư hệ sinh thái — Xây dựng. Định hình. Phát triển.)",
+        vi: "Đọc đề Global Canvas 2027: Ecosystem Engineers — Build. Shape. Thrive. (Những kỹ sư sinh thái — Xây dựng. Định hình. Phát triển.)",
         en: "Read the Global Canvas 2027 brief: Ecosystem Engineers — Build. Shape. Thrive.",
       },
       {
-        vi: "Đề tài: Kỹ sư hệ sinh thái xây dựng và định hình môi trường sống: Loài sinh vật hoạt động, tạo không gian sinh sống cho các loại động vật và thực vật khác, giữ đất, nước và chất dinh dưỡng. Ví dụ: Hải ly đắp đập trên sông suối để tạo ra các vùng đất ngập nước (đầm lầy), giun đất đào hang và tiêu hóa chất hữu cơ làm đất tơi xốp, giúp đất giữ nước và không khí tốt hơn.",
+        vi: "Đề tài: Kỹ sư sinh thái xây dựng và định hình môi trường sống: Loài sinh vật hoạt động, tạo không gian sinh sống cho các loại động vật và thực vật khác, giữ đất, nước và chất dinh dưỡng. Ví dụ: Hải ly đắp đập trên sông suối để tạo ra các vùng đất ngập nước (đầm lầy), giun đất đào hang và tiêu hóa chất hữu cơ làm đất tơi xốp, giúp đất giữ nước và không khí tốt hơn.",
         en: "Theme: Ecosystem engineers build and shape habitats—organisms whose activity creates living space for other animals and plants while holding soil, water, and nutrients. Examples: beavers building dams on rivers and streams to create wetlands (marshes), and earthworms burrowing and breaking down organic matter to loosen soil so it holds water and air better.",
       },
       {
@@ -816,9 +816,13 @@ export const sessions: SessionContent[] = [
       vi: "Nghiên cứu loài động vật \"kỹ sư sinh thái\" trước khi đi vào bố cục",
       en: "Study your \"ecosystem engineer\" animal before moving into composition",
     },
+    homeLabel: {
+      vi: "Phác thảo ghi chép tư liệu",
+      en: "Reference sketches and study notes",
+    },
     wildPhases: ["create"],
     note: {
-      vi: "Chủ thể là loài động vật \"kỹ sư hệ sinh thái\". Nội dung là hành động xây, sửa hoặc giữ môi trường.",
+      vi: "Chủ thể là loài động vật \"kỹ sư sinh thái\". Nội dung là hành động xây, sửa hoặc giữ môi trường.",
       en: "Subject = an \"ecosystem engineer\" animal. Content = the building / shaping / sustaining action.",
     },
     theory: [

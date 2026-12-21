@@ -606,7 +606,7 @@
                 "nameEn": "Fill in the blanks",
                 "artistVi": "Mình tên là ___. Mình ___ tuổi và sống ở ___ (quốc gia). Mình thích vẽ ___ vì ___.",
                 "artistEn": "My name is ___. I am ___ years old and I live in ___ (country). I like to draw ___ because ___.",
-                "artworkVi": "Mình vẽ ___ (tên loài). Bạn ấy sống ở ___ và thích ăn ___. Bạn ấy là một 'kỹ sư hệ sinh thái' vì bạn ấy ___ (xây / đào / mở đường / gieo hạt). Nhờ bạn ấy, ___ (loài khác) có chỗ để sống. Khi nghĩ về bạn ấy, mình thấy ___. Mình làm tranh bằng ___.",
+                "artworkVi": "Mình vẽ ___ (tên loài). Bạn ấy sống ở ___ và thích ăn ___. Bạn ấy là một 'kỹ sư sinh thái' vì bạn ấy ___ (xây / đào / mở đường / gieo hạt). Nhờ bạn ấy, ___ (loài khác) có chỗ để sống. Khi nghĩ về bạn ấy, mình thấy ___. Mình làm tranh bằng ___.",
                 "artworkEn": "I drew a ___ (species). It lives in ___ and likes to eat ___. It is an 'ecosystem engineer' because it ___ (builds / digs / opens paths / plants seeds). Thanks to it, ___ (other animals) have a place to live. When I think about it, I feel ___. I made my picture with ___."
             },
             {
@@ -624,7 +624,7 @@
                 "nameEn": "Conservation & artistic intent",
                 "artistVi": "Tôi là ___, ___ tuổi, ở ___. Quan điểm / trải nghiệm khiến tôi quan tâm đến thiên nhiên: ___. Phong cách và chất liệu tôi theo đuổi: ___.",
                 "artistEn": "I am ___, aged ___, from ___. What made me care about nature: ___. The style and materials I work with: ___.",
-                "artworkVi": "1) Loài và vai trò kỹ sư hệ sinh thái: ___ tạo ra/biến đổi ___ nên ___ (tác động lên đất, nước, các loài khác). 2) Mối đe dọa chính do con người gây ra: ___. 3) Ý đồ nghệ thuật: tôi chọn ___ (bố cục, màu sắc, chất liệu, kỹ thuật) để truyền tải ___. 4) Thông điệp / lời kêu gọi: ___. (Dưới ~150 từ; không nêu tên, địa chỉ hay thông tin liên hệ trong ô này.)",
+                "artworkVi": "1) Loài và vai trò kỹ sư sinh thái: ___ tạo ra/biến đổi ___ nên ___ (tác động lên đất, nước, các loài khác). 2) Mối đe dọa chính do con người gây ra: ___. 3) Ý đồ nghệ thuật: tôi chọn ___ (bố cục, màu sắc, chất liệu, kỹ thuật) để truyền tải ___. 4) Thông điệp / lời kêu gọi: ___. (Dưới ~150 từ; không nêu tên, địa chỉ hay thông tin liên hệ trong ô này.)",
                 "artworkEn": "1) Species and engineering role: ___ creates/alters ___ which ___ (effect on soil, water, other species). 2) Main human-caused threat: ___. 3) Artistic intent: I chose ___ (composition, colour, material, technique) to convey ___. 4) Message / call to action: ___. (Aim for ~150 words; do not include names, addresses or contact details in this box.)"
             }
         ],
@@ -1135,7 +1135,7 @@
                 },
                 {
                     "id": "s27-dungbeetle-conv",
-                    "titleVi": "Bọ hung kỹ sư hệ sinh thái – The Conversation",
+                    "titleVi": "Bọ hung kỹ sư sinh thái – The Conversation",
                     "titleEn": "How the humble dung beetle engineers better ecosystems – The Conversation",
                     "url": "https://theconversation.com/how-the-humble-dung-beetle-engineers-better-ecosystems-in-australia-101975",
                     "lang": "EN",

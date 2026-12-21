@@ -133,19 +133,18 @@ export function Sidebar() {
                   >
                     {t(session.title)}
                   </span>
-                  <span className="mt-2 flex flex-wrap gap-1.5">
-                    {session.wildPhases.map((phase) => (
-                      <span
-                        key={phase}
-                        className={`rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide ${
-                          active
-                            ? "bg-white/15 text-white"
-                            : "bg-[var(--mint)] text-[var(--teal-dark)]"
-                        }`}
-                      >
-                        {t(uiCopy.phases[phase])}
-                      </span>
-                    ))}
+                  <span
+                    className={`mt-2 block break-words text-xs leading-relaxed ${
+                      active ? "text-white/75" : "text-[var(--muted)]"
+                    }`}
+                  >
+                    {session.homeLabel
+                      ? t(session.homeLabel)
+                      : session.isIntro
+                        ? t(uiCopy.introLabel)
+                        : session.wildPhases
+                            .map((p) => t(uiCopy.phases[p]))
+                            .join(" · ")}
                   </span>
                 </span>
               </span>
