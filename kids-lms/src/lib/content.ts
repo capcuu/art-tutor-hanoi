@@ -445,8 +445,8 @@ export const uiCopy = {
 
 export const checklist: LocalizedString[] = [
   {
-    vi: "Học đủ 6 buổi trong khóa này.",
-    en: "Complete all 6 sessions in this course.",
+    vi: "Học và làm bài đầy đủ toàn bộ 6 buổi trong khóa này.",
+    en: "Study and complete all 6 sessions in this course.",
   },
   {
     vi: "Sau buổi đánh giá cuối cùng, chọn một bài hoàn thiện để gửi.",
@@ -783,7 +783,7 @@ export const sessions: SessionContent[] = [
         en: "Students should develop several idea directions around a species that actively builds or shapes its habitat like the examples above, then choose the strongest one. Don't just draw a pretty animal—highlight the action of building the habitat.",
       },
       {
-        vi: "Cuộc thi dành cho học viên 6–16 tuổi (tính tuổi tại 16/2/2027).",
+        vi: "Cuộc thi dành cho học viên 6–16 tuổi (tính đến ngày 16/2/2027).",
         en: "The contest is for students aged 6–16 (age on 16 Feb 2027).",
       },
     ],
@@ -796,8 +796,8 @@ export const sessions: SessionContent[] = [
       en: "Answer the quiz and write the descriptions. Session 1 submits quiz + description — no artwork upload. (Planning choices — no right or wrong answers.)",
     },
     difficulty: {
-      vi: "Một hành động, hình rõ, không thêm loài thứ hai. Có khối của loài và khối của việc nó đang làm. Phác đã gợi hướng sáng và chỗ tiếp xúc với môi trường.",
-      en: "One action, clear shapes, no second species. Mass for the animal and mass for what it is building. The sketches already suggest light and where it meets the environment.",
+      vi: "Chọn một loài động vật cụ thể, tìm các hành động đặc trưng rõ ràng. Các hành động này nên thể hiện việc tương tác với môi trường xung quanh.",
+      en: "Choose one specific animal species and identify clear, distinctive actions that show how it interacts with its surrounding environment.",
     },
     artworks: [],
   },
