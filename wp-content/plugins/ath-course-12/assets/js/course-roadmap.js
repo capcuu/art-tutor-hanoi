@@ -2448,7 +2448,7 @@
       var selected = viewingBankId === s.id || editingBankId === s.id;
       var openCls = selected ? " is-open" : "";
       return '<li class="track__item is-bank' + openCls + '" data-lesson-id="' + s.id + '" data-pool="bank">' +
-        '<button type="button" data-view-bank="' + esc(s.id) + '" aria-pressed="' + (selected ? "true" : "false") + '" aria-controls="session-detail" aria-label="' + esc(displayName(s) + " " + uiText("(bank)", "(ngân hàng)")) + '">'
+        '<button type="button" data-view-bank="' + esc(s.id) + '" aria-pressed="' + (selected ? "true" : "false") + '" aria-controls="session-detail" aria-label="' + esc(displayName(s) + " " + uiText("(bank)", "(ngân hàng)")) + '">' +
         cardInner(s, role, state, openN, true) + "</button>" + tools + "</li>";
     }
     var word = statusWord(s, state.session);
