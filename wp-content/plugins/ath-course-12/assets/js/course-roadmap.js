@@ -2023,14 +2023,15 @@
     }
 
     if (guide.steps && guide.steps.length) {
-      html += '<section class="guide-section"><p class="section-label">In class</p><ol class="steps">';
-      guide.steps.forEach(function (step, i) {
-        html += '<li><span class="steps__n">' + (i + 1) + '</span><details class="explain"' + (i === 0 ? " open" : "") + ">";
-        html += "<summary>" + esc(step.summary || ("Step " + (i + 1))) + "</summary>";
-        html += '<div class="explain__body">';
-        if (step.body) html += "<p>" + esc(step.body) + "</p>";
+      html += '<section class="guide-section"><p class="section-label">In class</p><div class="inclass-text">';
+      guide.steps.forEach(function (step) {
+        var summary = String(step.summary || "").trim();
+        var body = String(step.body || "").trim();
+        html += '<div class="inclass-step">';
+        if (summary) html += "<p><strong>" + esc(summary) + "</strong></p>";
+        if (body && body !== summary) html += "<p>" + esc(body) + "</p>";
         if (step.video) {
-          html += '<div class="explain__video"><iframe src="' + esc(step.video) + '" title="' + esc(step.summary || "Step video") + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
+          html += '<div class="explain__video"><iframe src="' + esc(step.video) + '" title="' + esc(summary || "Step video") + '" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>';
         }
         if (step.images && step.images.length) {
           html += '<figure class="explain__figs">';
@@ -2039,9 +2040,9 @@
           });
           html += "</figure>";
         }
-        html += "</div></details></li>";
+        html += "</div>";
       });
-      html += "</ol></section>";
+      html += "</div></section>";
     }
     return html;
   }

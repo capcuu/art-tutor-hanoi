@@ -1351,6 +1351,27 @@ body.is-sorting-track .track--sortable .track__item button {
   transform: rotate(-135deg);
 }
 
+.inclass-text {
+  margin: 8px 0 12px;
+}
+
+.inclass-step {
+  margin: 0 0 16px;
+}
+
+.inclass-step p {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.inclass-step p strong {
+  color: var(--text-dark);
+  font-weight: 600;
+}
+
 .explain__body {
   padding-top: 8px;
 }
