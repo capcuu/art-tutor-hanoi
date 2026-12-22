@@ -7,7 +7,7 @@ import { StaticLink } from "./StaticLink";
 import { TeacherQueue } from "./TeacherQueue";
 
 const copy = {
-  title: { vi: "Kids LMS · Giáo viên", en: "Kids LMS · Teacher" },
+  title: { vi: "Online Prep Course · Giáo viên", en: "Online Prep Course · Teacher" },
   studentSite: { vi: "Trang học viên", en: "Student site" },
   logout: { vi: "Đăng xuất", en: "Sign out" },
   loginTitle: { vi: "Đăng nhập giáo viên", en: "Teacher sign in" },

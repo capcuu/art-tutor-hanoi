@@ -22,7 +22,7 @@ export function TopBar() {
               {t(uiCopy.brand)}
             </span>
             <span className="block truncate text-sm font-semibold text-[var(--navy)]">
-              Kids · LMS
+              Online Prep Course
             </span>
           </span>
         </StaticLink>
