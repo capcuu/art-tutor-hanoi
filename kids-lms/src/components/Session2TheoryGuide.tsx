@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   readSession1StoredQuiz,
   writeSession1StudentQuiz,
@@ -9,46 +9,81 @@ import {
 import {
   displaySession2GuidanceParagraphs,
   pickSession1Guidance,
+  requestSession1Guidance,
   usableStoredGuidance,
 } from "@/data/session2Theory";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { useStudentAuth } from "@/lib/studentAuth";
-import { loadSession1Answers } from "@/lib/threadServer";
+import {
+  loadSession1Answers,
+  saveSession1Guidance,
+} from "@/lib/threadServer";
+import type { StoredSessionGuidance } from "@/lib/types";
 
 const SESSION1_ID = "session-1";
 
+type RemoteState = {
+  answers: Session1QuizSnapshot | null;
+  guidance: StoredSessionGuidance | null;
+};
+
+/** Only Gemini-written guidance counts; a stored template is treated as missing. */
+function geminiOnly(value: StoredSessionGuidance | null | undefined): StoredSessionGuidance | null {
+  const usable = usableStoredGuidance(value ?? undefined);
+  return usable && usable.source === "gemini" ? usable : null;
+}
+
+function sameSnapshot(
+  a: Session1QuizSnapshot | undefined,
+  b: Session1QuizSnapshot | null,
+): boolean {
+  if (!a || !b) return false;
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const key of keys) {
+    if (String(a[key] ?? "").trim() !== String(b[key] ?? "").trim()) return false;
+  }
+  return keys.size > 0;
+}
+
 /**
  * Session 2 theory card.
- * Order: server database (per signed-in student), then browser cache, then template.
+ * Paragraph priority: Gemini guidance saved in SQLite, then this student's matching
+ * local Gemini guidance, then one Gemini request (saved back to SQLite), then template.
  */
 export function Session2TheoryGuide() {
   const { t } = useAppUi();
   const { getSubmission, hydrated } = useProgress();
   const { status: authStatus, student } = useStudentAuth();
   const studentId = authStatus === "in" && student ? student.id : null;
-  const [remoteAnswers, setRemoteAnswers] = useState<Session1QuizSnapshot | null>(null);
+  const [remote, setRemote] = useState<RemoteState | null>(null);
   const [remoteLoadedFor, setRemoteLoadedFor] = useState<string | null>(null);
+  const [generated, setGenerated] = useState<{
+    studentId: string;
+    guidance: StoredSessionGuidance;
+    saved: boolean;
+  } | null>(null);
+  // One Gemini attempt per student per page load, so failures never loop.
+  const attempted = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (!studentId) {
-      setRemoteAnswers(null);
+      setRemote(null);
       setRemoteLoadedFor(null);
       return;
     }
     let cancel = false;
     void loadSession1Answers().then((result) => {
       if (cancel) return;
-      if (
-        result.ok &&
-        result.studentId === studentId &&
-        result.answers &&
-        Object.keys(result.answers).length > 0
-      ) {
-        writeSession1StudentQuiz(studentId, result.answers);
-        setRemoteAnswers(result.answers);
+      if (result.ok && result.studentId === studentId) {
+        const hasAnswers = Boolean(result.answers && Object.keys(result.answers).length > 0);
+        if (hasAnswers && result.answers) writeSession1StudentQuiz(studentId, result.answers);
+        setRemote({
+          answers: hasAnswers ? result.answers : null,
+          guidance: result.guidance,
+        });
       } else {
-        setRemoteAnswers(null);
+        setRemote(null);
       }
       setRemoteLoadedFor(studentId);
     });
@@ -63,20 +98,77 @@ export function Session2TheoryGuide() {
       ? getSubmission(SESSION1_ID)
       : undefined;
 
-  if (!hydrated) return null;
-
-  const dbAnswers = remoteLoadedFor === studentId ? remoteAnswers : null;
+  const remoteReady = Boolean(studentId) && remoteLoadedFor === studentId;
+  const dbAnswers = remoteReady && remote ? remote.answers : null;
   const model = pickSession1Guidance(
     dbAnswers ?? submission?.quizAnswers,
     readSession1StoredQuiz(studentId ?? "__none__"),
   );
-  const local = usableStoredGuidance(submission?.guidance);
-  const stored = dbAnswers ? null : local;
-  const paragraphs = displaySession2GuidanceParagraphs(
-    stored?.paragraphs ?? model.paragraphs,
+
+  const dbGuidance = remoteReady && remote ? geminiOnly(remote.guidance) : null;
+  const localMatches = Boolean(
+    submission && (!dbAnswers || sameSnapshot(submission.quizAnswers, dbAnswers)),
   );
-  const source = stored?.source ?? "template";
-  const store = dbAnswers ? "db" : local ? "local" : "template";
+  const localGuidance = !dbGuidance && localMatches ? geminiOnly(submission?.guidance) : null;
+  const freshGuidance =
+    generated && generated.studentId === studentId ? generated : null;
+
+  const request = model.request;
+  const needsGemini = Boolean(
+    studentId &&
+      remoteReady &&
+      dbAnswers &&
+      model.hasSubject &&
+      request &&
+      !dbGuidance &&
+      !localGuidance,
+  );
+
+  useEffect(() => {
+    if (!needsGemini || !studentId || !request) return;
+    if (attempted.current.has(studentId)) return;
+    attempted.current.add(studentId);
+    let cancel = false;
+    void (async () => {
+      const result = await requestSession1Guidance(request, model.paragraphs);
+      if (cancel || result.source !== "gemini") return;
+      setGenerated({ studentId, guidance: result, saved: false });
+      // Backfill SQLite with the local copy when it exists, otherwise the fresh Gemini text.
+      const toSave = localMatches && geminiOnly(submission?.guidance) ? submission?.guidance ?? result : result;
+      const saved = await saveSession1Guidance(toSave);
+      if (!cancel && saved.ok) {
+        setGenerated({ studentId, guidance: result, saved: true });
+      }
+    })();
+    return () => {
+      cancel = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [needsGemini, studentId]);
+
+  // Backfill SQLite from this browser's matching Gemini guidance without calling Gemini again.
+  useEffect(() => {
+    if (!studentId || !remoteReady || !dbAnswers || dbGuidance || !localGuidance) return;
+    const key = studentId + ":local";
+    if (attempted.current.has(key)) return;
+    attempted.current.add(key);
+    void saveSession1Guidance(localGuidance);
+  }, [studentId, remoteReady, dbAnswers, dbGuidance, localGuidance]);
+
+  if (!hydrated) return null;
+
+  const chosen = dbGuidance
+    ? { guidance: dbGuidance, store: "db" as const }
+    : localGuidance
+      ? { guidance: localGuidance, store: "local" as const }
+      : freshGuidance
+        ? { guidance: freshGuidance.guidance, store: freshGuidance.saved ? ("db" as const) : ("local" as const) }
+        : null;
+  const paragraphs = displaySession2GuidanceParagraphs(
+    chosen?.guidance.paragraphs ?? model.paragraphs,
+  );
+  const source = chosen ? "gemini" : "template";
+  const store = chosen ? chosen.store : "template";
 
   return (
     <div

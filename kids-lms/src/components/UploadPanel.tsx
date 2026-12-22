@@ -232,7 +232,11 @@ function Session1SubmitPanel({ sessionId }: Props) {
         guidance,
       });
       // Save this student's own Session 1 answers to the server database.
-      const saved = await saveSession1Answers(quizAnswers);
+      // Also persist the Gemini guidance (if Gemini answered) so Session 2 reads it from SQLite.
+      const saved = await saveSession1Answers(
+        quizAnswers,
+        guidance.source === "gemini" ? guidance : undefined,
+      );
       if (saved.ok) {
         writeSession1SubmitOwner(sessionId, studentId);
         setServerAnswers(quizAnswers);

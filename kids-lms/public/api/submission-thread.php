@@ -148,6 +148,7 @@ function kth_db(): PDO
     kth_ensure_test_account($pdo);
     kth_ensure_admin_account($pdo);
     kth_ensure_session1_answers_table($pdo);
+    kth_ensure_session1_guidance_column($pdo);
     @chmod($path, 0600);
     return $pdo;
 }
@@ -241,6 +242,82 @@ function kth_ensure_session1_answers_table(PDO $pdo): void
             updated_at TEXT NOT NULL
         )'
     );
+}
+
+/** Add guidance_json (Session 2 Gemini guidance) to session1_answers. Never drops rows. */
+function kth_ensure_session1_guidance_column(PDO $pdo): void
+{
+    $info = $pdo->query('PRAGMA table_info(session1_answers)');
+    $rows = $info === false ? [] : $info->fetchAll();
+    foreach ($rows as $row) {
+        if (is_array($row) && ($row['name'] ?? '') === 'guidance_json') {
+            return;
+        }
+    }
+    $pdo->exec('ALTER TABLE session1_answers ADD COLUMN guidance_json TEXT');
+}
+
+/**
+ * Validate Session 2 guidance: { source: gemini|template, paragraphs: [{vi, en}, ...], generatedAt? }.
+ * Returns the normalized guidance or null when invalid.
+ *
+ * @return array<string, mixed>|null
+ */
+function kth_session1_guidance(mixed $value): ?array
+{
+    if (!is_array($value) || ($value !== [] && array_is_list($value))) {
+        return null;
+    }
+    $source = $value['source'] ?? null;
+    if ($source !== 'gemini' && $source !== 'template') {
+        return null;
+    }
+    $paragraphs = $value['paragraphs'] ?? null;
+    if (!is_array($paragraphs) || !array_is_list($paragraphs) || count($paragraphs) < 1 || count($paragraphs) > 12) {
+        return null;
+    }
+    $out = [];
+    foreach ($paragraphs as $paragraph) {
+        if (!is_array($paragraph)) {
+            return null;
+        }
+        $vi = $paragraph['vi'] ?? null;
+        $en = $paragraph['en'] ?? null;
+        if (!is_string($vi) || !is_string($en)) {
+            return null;
+        }
+        $vi = trim($vi);
+        $en = trim($en);
+        if ($vi === '' || $en === '' || strlen($vi) > 6000 || strlen($en) > 6000) {
+            return null;
+        }
+        $out[] = ['vi' => $vi, 'en' => $en];
+    }
+    $result = ['source' => $source, 'paragraphs' => $out];
+    $generatedAt = $value['generatedAt'] ?? null;
+    if (is_string($generatedAt) && $generatedAt !== '' && strlen($generatedAt) <= 40) {
+        $result['generatedAt'] = $generatedAt;
+    }
+    return $result;
+}
+
+/** @return array<string, mixed>|null */
+function kth_decode_session1_guidance(mixed $json): ?array
+{
+    if (!is_string($json) || $json === '') {
+        return null;
+    }
+    return kth_session1_guidance(json_decode($json, true));
+}
+
+/** Save guidance for an existing Session 1 row only. Returns false when the student has no saved answers. */
+function kth_save_session1_guidance(PDO $pdo, string $studentId, array $guidance): bool
+{
+    $stmt = $pdo->prepare('UPDATE session1_answers SET guidance_json = ? WHERE student_id = ?');
+    $stmt->execute([json_encode($guidance, JSON_UNESCAPED_UNICODE), $studentId]);
+    $check = $pdo->prepare('SELECT 1 FROM session1_answers WHERE student_id = ?');
+    $check->execute([$studentId]);
+    return $check->fetchColumn() !== false;
 }
 
 /** Add age_group on databases created before that column. Never drops rows. */
@@ -1386,30 +1463,57 @@ function kth_session1_answers(mixed $value): ?array
 /** @return array{answers: array<string, string|int>|null, updatedAt: string|null} */
 function kth_load_session1_answers(PDO $pdo, string $studentId): array
 {
-    $stmt = $pdo->prepare('SELECT answers_json, updated_at FROM session1_answers WHERE student_id = ?');
+    $stmt = $pdo->prepare('SELECT answers_json, updated_at, guidance_json FROM session1_answers WHERE student_id = ?');
     $stmt->execute([$studentId]);
     $row = $stmt->fetch();
     if (!is_array($row)) {
-        return ['answers' => null, 'updatedAt' => null];
+        return ['answers' => null, 'updatedAt' => null, 'guidance' => null];
     }
+    $guidance = kth_decode_session1_guidance($row['guidance_json'] ?? null);
     $decoded = json_decode((string) $row['answers_json'], true);
     $answers = kth_session1_answers($decoded);
     return [
         'answers' => $answers ?? [],
         'updatedAt' => (string) $row['updated_at'],
+        'guidance' => $guidance,
     ];
 }
 
-function kth_save_session1_answers(PDO $pdo, string $studentId, array $answers): string
+/**
+ * Save Session 1 answers. Guidance handling:
+ * - $guidance given: store it with the answers.
+ * - $guidance null: keep the stored guidance only when the answers are unchanged
+ *   (e.g. the quiz autosave flushing the same answers); otherwise clear it so
+ *   guidance written for older answers is not reused.
+ */
+function kth_save_session1_answers(PDO $pdo, string $studentId, array $answers, ?array $guidance = null, bool $clearGuidance = false): string
 {
     $now = gmdate('c');
+    $encodedAnswers = json_encode((object) $answers, JSON_UNESCAPED_UNICODE);
+    if ($guidance !== null) {
+        $guidanceJson = json_encode($guidance, JSON_UNESCAPED_UNICODE);
+    } elseif ($clearGuidance) {
+        $guidanceJson = null;
+    } else {
+        $prev = $pdo->prepare('SELECT answers_json, guidance_json FROM session1_answers WHERE student_id = ?');
+        $prev->execute([$studentId]);
+        $prevRow = $prev->fetch();
+        $guidanceJson = null;
+        if (is_array($prevRow)) {
+            $prevAnswers = kth_session1_answers(json_decode((string) $prevRow['answers_json'], true));
+            if ($prevAnswers !== null && $prevAnswers == $answers) {
+                $guidanceJson = is_string($prevRow['guidance_json'] ?? null) ? $prevRow['guidance_json'] : null;
+            }
+        }
+    }
     $stmt = $pdo->prepare(
-        'INSERT INTO session1_answers (student_id, answers_json, updated_at) VALUES (?, ?, ?)
+        'INSERT INTO session1_answers (student_id, answers_json, updated_at, guidance_json) VALUES (?, ?, ?, ?)
          ON CONFLICT(student_id) DO UPDATE SET
             answers_json = excluded.answers_json,
-            updated_at = excluded.updated_at'
+            updated_at = excluded.updated_at,
+            guidance_json = excluded.guidance_json'
     );
-    $stmt->execute([$studentId, json_encode((object) $answers, JSON_UNESCAPED_UNICODE), $now]);
+    $stmt->execute([$studentId, $encodedAnswers, $now, $guidanceJson]);
     return $now;
 }
 
@@ -1521,8 +1625,32 @@ function kth_dispatch_post(PDO $pdo, array $body): array
         }
         // Any student_id sent by the client is ignored: the row is keyed by the session account.
         $studentId = (string) $account['id'];
-        $updatedAt = kth_save_session1_answers($pdo, $studentId, $answers);
+        $guidance = null;
+        $clearGuidance = array_key_exists('guidance', $body) && $body['guidance'] === null;
+        if (array_key_exists('guidance', $body) && $body['guidance'] !== null) {
+            $guidance = kth_session1_guidance($body['guidance']);
+            if ($guidance === null) {
+                return kth_result(400, ['error' => 'guidance']);
+            }
+        }
+        $updatedAt = kth_save_session1_answers($pdo, $studentId, $answers, $guidance, $clearGuidance);
         return kth_result(200, ['studentId' => $studentId, 'answers' => (object) $answers, 'updatedAt' => $updatedAt]);
+    }
+    if ($action === 'session1Guidance') {
+        // Backfill guidance for the signed-in student's already-saved Session 1 answers.
+        $account = kth_current_account($pdo);
+        if ($account === null) {
+            return kth_result(401, ['error' => 'login_required']);
+        }
+        $guidance = kth_session1_guidance($body['guidance'] ?? null);
+        if ($guidance === null) {
+            return kth_result(400, ['error' => 'guidance']);
+        }
+        $studentId = (string) $account['id'];
+        if (!kth_save_session1_guidance($pdo, $studentId, $guidance)) {
+            return kth_result(409, ['error' => 'no_answers']);
+        }
+        return kth_result(200, ['studentId' => $studentId, 'guidance' => $guidance]);
     }
     if ($action === 'logout') {
         kth_logout($pdo);

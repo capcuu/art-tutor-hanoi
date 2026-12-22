@@ -1,3 +1,4 @@
+import type { StoredSessionGuidance } from "@/lib/types";
 import {
   mergeServerThread,
   normalizeThreadPost,
@@ -337,8 +338,26 @@ export type Session1AnswersLoad =
       answers: Record<string, string | number> | null;
       updatedAt: string | null;
       grade: ThreadGradeRecord | null;
+      /** Session 2 guidance saved with the Session 1 answers (SQLite), or null. */
+      guidance: StoredSessionGuidance | null;
     }
   | { ok: false; status: number };
+
+function parseStoredGuidance(value: unknown): StoredSessionGuidance | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const g = value as Record<string, unknown>;
+  if (g.source !== "gemini" && g.source !== "template") return null;
+  if (!Array.isArray(g.paragraphs) || g.paragraphs.length < 1) return null;
+  const paragraphs: { vi: string; en: string }[] = [];
+  for (const item of g.paragraphs) {
+    if (!item || typeof item !== "object") return null;
+    const row = item as Record<string, unknown>;
+    if (typeof row.vi !== "string" || typeof row.en !== "string") return null;
+    if (!row.vi.trim() || !row.en.trim()) return null;
+    paragraphs.push({ vi: row.vi, en: row.en });
+  }
+  return { source: g.source, paragraphs };
+}
 
 function parseSession1Answers(value: unknown): Record<string, string | number> | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
@@ -365,16 +384,32 @@ export async function loadSession1Answers(): Promise<Session1AnswersLoad> {
     answers: data.answers === null ? null : parseSession1Answers(data.answers),
     updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : null,
     grade: parseGrade(data.grade),
+    guidance: parseStoredGuidance(data.guidance),
   };
 }
 
 /** Save the signed-in student's own Session 1 answers to the server database. */
 export async function saveSession1Answers(
   answers: Record<string, string | number>,
+  guidance?: StoredSessionGuidance | null,
 ): Promise<{ ok: boolean; status: number }> {
   const res = await requestThread({
     method: "POST",
-    body: { action: "session1Save", answers },
+    body:
+      guidance === undefined
+        ? { action: "session1Save", answers }
+        : { action: "session1Save", answers, guidance },
+  });
+  return { ok: Boolean(res && res.status === 200), status: res?.status ?? 0 };
+}
+
+/** Save Session 2 guidance for the signed-in student's already-saved Session 1 answers. */
+export async function saveSession1Guidance(
+  guidance: StoredSessionGuidance,
+): Promise<{ ok: boolean; status: number }> {
+  const res = await requestThread({
+    method: "POST",
+    body: { action: "session1Guidance", guidance },
   });
   return { ok: Boolean(res && res.status === 200), status: res?.status ?? 0 };
 }
