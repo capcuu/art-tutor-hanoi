@@ -1,6 +1,11 @@
 "use client";
 
-import { readSession1StoredQuiz, type Session1QuizSnapshot } from "@/data/session1Quiz";
+import { useEffect, useState } from "react";
+import {
+  readSession1StoredQuiz,
+  writeSession1StudentQuiz,
+  type Session1QuizSnapshot,
+} from "@/data/session1Quiz";
 import {
   displaySession2GuidanceParagraphs,
   pickSession1Guidance,
@@ -9,45 +14,69 @@ import {
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { useStudentAuth } from "@/lib/studentAuth";
-import type { StoredSessionGuidance } from "@/lib/types";
+import { loadSession1Answers } from "@/lib/threadServer";
 
 const SESSION1_ID = "session-1";
 
-type RemoteNotes = {
-  guidance: StoredSessionGuidance;
-  quizAnswers: Session1QuizSnapshot;
-};
-
 /**
- * Session 2 theory card. Reads guidance saved for the sample student.
- * Order: database, then localStorage, then the template. Never calls Gemini.
+ * Session 2 theory card.
+ * Order: server database (per signed-in student), then browser cache, then template.
  */
 export function Session2TheoryGuide() {
   const { t } = useAppUi();
   const { getSubmission, hydrated } = useProgress();
   const { status: authStatus, student } = useStudentAuth();
   const studentId = authStatus === "in" && student ? student.id : null;
+  const [remoteAnswers, setRemoteAnswers] = useState<Session1QuizSnapshot | null>(null);
+  const [remoteLoadedFor, setRemoteLoadedFor] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!studentId) {
+      setRemoteAnswers(null);
+      setRemoteLoadedFor(null);
+      return;
+    }
+    let cancel = false;
+    void loadSession1Answers().then((result) => {
+      if (cancel) return;
+      if (
+        result.ok &&
+        result.studentId === studentId &&
+        result.answers &&
+        Object.keys(result.answers).length > 0
+      ) {
+        writeSession1StudentQuiz(studentId, result.answers);
+        setRemoteAnswers(result.answers);
+      } else {
+        setRemoteAnswers(null);
+      }
+      setRemoteLoadedFor(studentId);
+    });
+    return () => {
+      cancel = true;
+    };
+  }, [studentId]);
+
   // Browser progress is shared between accounts: only use it if this student submitted Session 1.
   const submission =
     studentId && readSession1SubmitOwner(SESSION1_ID) === studentId
       ? getSubmission(SESSION1_ID)
       : undefined;
-  // The shared sample-student database row mixed accounts, so it is no longer read.
-  const remote = null as RemoteNotes | null;
 
   if (!hydrated) return null;
 
+  const dbAnswers = remoteLoadedFor === studentId ? remoteAnswers : null;
   const model = pickSession1Guidance(
-    remote?.quizAnswers ?? submission?.quizAnswers,
+    dbAnswers ?? submission?.quizAnswers,
     readSession1StoredQuiz(studentId ?? "__none__"),
   );
   const local = usableStoredGuidance(submission?.guidance);
-  const stored = remote?.guidance ?? local;
+  const stored = dbAnswers ? null : local;
   const paragraphs = displaySession2GuidanceParagraphs(
     stored?.paragraphs ?? model.paragraphs,
   );
   const source = stored?.source ?? "template";
-  const store = remote ? "db" : local ? "local" : "template";
+  const store = dbAnswers ? "db" : local ? "local" : "template";
 
   return (
     <div

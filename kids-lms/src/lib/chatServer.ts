@@ -52,6 +52,32 @@ export function chatPageContext(pathname: string, locale: Locale): string {
   return pick(uiCopy.chatContextOther);
 }
 
+const CHAT_CONTEXT_PAIRS: Array<{ vi: string; en: string }> = [
+  uiCopy.chatContextHome,
+  uiCopy.chatContextResources,
+  uiCopy.chatContextGallery,
+  uiCopy.chatContextTeacher,
+  uiCopy.chatContextOther,
+  { vi: "Giới thiệu", en: "Intro" },
+  { vi: "Buổi 1", en: "Session 1" },
+  { vi: "Buổi 2", en: "Session 2" },
+  { vi: "Buổi 3", en: "Session 3" },
+  { vi: "Buổi 4", en: "Session 4" },
+  { vi: "Buổi 5", en: "Session 5" },
+  { vi: "Buổi 6", en: "Session 6" },
+];
+
+/** Translate stored chat sessionContext labels (VI or EN) into the active locale. */
+export function localizeChatSessionContext(raw: string, locale: Locale): string {
+  const trimmed = raw.trim();
+  for (const pair of CHAT_CONTEXT_PAIRS) {
+    if (trimmed === pair.vi || trimmed === pair.en) {
+      return pair[locale];
+    }
+  }
+  return trimmed;
+}
+
 export function mergeChatMessages(current: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
   const byId = new Map<number, ChatMessage>();
   for (const message of current) byId.set(message.id, message);

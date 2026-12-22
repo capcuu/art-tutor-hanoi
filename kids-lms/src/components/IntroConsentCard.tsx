@@ -330,7 +330,7 @@ export function IntroConsentCard() {
         <div className="mt-5 rounded-xl bg-[var(--sky)]/70 px-4 py-3">
           <p className="text-sm text-[var(--navy)]">
             {t(uiCopy.introConsentSaved)}: {consentLabel(savedConsent, t)} ·{" "}
-            {new Date(savedAt).toLocaleString()}
+            {new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(savedAt))}
             {savedLocally ? ` · ${t(uiCopy.introConsentSavedLocal)}` : ""}
           </p>
           {session1Open ? (

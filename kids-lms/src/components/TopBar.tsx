@@ -8,7 +8,7 @@ import { StaticLink } from "./StaticLink";
 
 export function TopBar() {
   const { locale, setLocale, t } = useAppUi();
-  const { isAdmin } = useStudentAuth();
+  const { isAdmin, status: authStatus, student } = useStudentAuth();
 
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-md">
@@ -30,16 +30,14 @@ export function TopBar() {
         <div className="flex items-center gap-2 sm:gap-3">
           <ChatHeaderButton />
 
-          <span
-            className="hidden max-w-[9rem] truncate rounded-full bg-[var(--mint)] px-2.5 py-1 text-[11px] font-semibold text-[var(--teal-dark)] sm:inline"
-            data-student="sample"
-            title={t({
-              vi: "Tài khoản mẫu, tự đăng nhập",
-              en: "Sample account, signed in automatically",
-            })}
-          >
-            {t({ vi: "Học sinh mẫu", en: "Sample student" })}
-          </span>
+          {authStatus === "in" && student && !isAdmin ? (
+            <span
+              className="hidden max-w-[10rem] truncate rounded-full bg-[var(--mint)] px-2.5 py-1 text-[11px] font-semibold text-[var(--teal-dark)] sm:inline"
+              title={student.displayName}
+            >
+              {student.displayName}
+            </span>
+          ) : null}
 
           <div
             className="flex shrink-0 rounded-full border border-[var(--line)] bg-white/70 p-0.5 text-xs font-medium"

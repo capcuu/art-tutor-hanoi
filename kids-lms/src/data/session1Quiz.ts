@@ -1,4 +1,4 @@
-import type { LocalizedString } from "@/lib/types";
+import type { Locale, LocalizedString } from "@/lib/types";
 
 export type Session1QuizQuestion = {
   id: string;
@@ -73,8 +73,8 @@ export const session1QuizQuestions: Session1QuizQuestion[] = [
     },
     options: [],
     freeTextExample: {
-      vi: "Ví dụ: Con hải ly đang ở bên bờ ao giữa vũ trụ bao la.",
-      en: "e.g. The beaver is by the edge of a pond in the middle of the vast universe.",
+      vi: "Ví dụ: Con hải ly đang đắp đập gỗ bên bờ suối xanh mát trong khu rừng.",
+      en: "e.g. The beaver is building a wooden dam beside a clear forest stream.",
     },
   },
 ];
@@ -270,4 +270,48 @@ export function session1DescriptionFromQuiz(quiz: Session1StoredQuiz): string {
   const q4 = (quiz.freeTexts[SESSION1_Q4_TEXT_KEY] ?? "").trim();
   const q5 = (quiz.freeTexts[SESSION1_Q5_TEXT_KEY] ?? "").trim();
   return [q4, q5].filter(Boolean).join("\n\n");
+}
+
+export type Session1AnswerRow = {
+  id: string;
+  label: string;
+  value: string;
+};
+
+/** Format a Session 1 quiz snapshot into readable Q1–Q5 rows for student & teacher views. */
+export function formatSession1AnswerRows(
+  answers: Session1QuizSnapshot,
+  locale: Locale,
+): Session1AnswerRow[] {
+  return session1QuizQuestions.map((question, index) => {
+    const label = (index + 1) + ". " + question.prompt[locale];
+    if (question.options.length === 0) {
+      const key =
+        question.id === "q4"
+          ? SESSION1_Q4_TEXT_KEY
+          : question.id === "q5"
+            ? SESSION1_Q5_TEXT_KEY
+            : question.id + "Text";
+      const text = String(answers[key] ?? "").trim();
+      return { id: question.id, label, value: text || "—" };
+    }
+    const selected = answers[question.id];
+    if (typeof selected !== "number" || !question.options[selected]) {
+      return { id: question.id, label, value: "—" };
+    }
+    let value = question.options[selected][locale];
+    if (question.id === "q1" && selected === SESSION1_Q1_OTHER_OPTION_INDEX) {
+      const other = String(answers[SESSION1_Q1_OTHER_KEY] ?? "").trim();
+      if (other) value = value + ": " + other;
+    }
+    if (question.id === "q2" && selected === SESSION1_Q2_OTHER_OPTION_INDEX) {
+      const other = String(answers[SESSION1_Q2_OTHER_KEY] ?? "").trim();
+      if (other) value = value + ": " + other;
+    }
+    if (question.id === "q3" && selected === SESSION1_Q3_OTHER_OPTION_INDEX) {
+      const other = String(answers[SESSION1_Q3_OTHER_KEY] ?? "").trim();
+      if (other) value = value + ": " + other;
+    }
+    return { id: question.id, label, value };
+  });
 }

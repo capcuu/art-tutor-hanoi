@@ -18,7 +18,7 @@ const body = Be_Vietnam_Pro({
 export const metadata: Metadata = {
   title: "Online Prep Course · Art Tutor Hanoi",
   description:
-    "Coursera-like bilingual Kids contest prep LMS — Global Canvas 2027 prototype",
+    "Art Tutor Hanoi Online Prep Course — Bilingual guided art course for Global Canvas 2027 (ages 6–16).",
 };
 
 export default function RootLayout({

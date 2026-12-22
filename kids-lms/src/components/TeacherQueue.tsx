@@ -8,6 +8,7 @@ import {
   sessions,
   uiCopy,
 } from "@/lib/content";
+import { formatSession1AnswerRows } from "@/data/session1Quiz";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { hubUiCopy, judgingCriteriaFromHub } from "@/lib/resources";
@@ -626,7 +627,7 @@ function Session1TeacherGradeCard({
   reloadKey: number;
   onAccounts: (students: ThreadStudent[]) => void;
 }) {
-  const { t } = useAppUi();
+  const { t, locale } = useAppUi();
   const session = sessions.find((item) => item.id === "session-1");
   const [bundles, setBundles] = useState<ThreadStudentBundle[]>([]);
   const [comments, setComments] = useState<Record<string, string>>({});
@@ -647,6 +648,15 @@ function Session1TeacherGradeCard({
         return;
       }
       setBundles(loaded.data);
+      setComments((current) => {
+        const next = { ...current };
+        for (const item of loaded.data) {
+          if (item.grade?.comment && !next[item.student.id]) {
+            next[item.student.id] = item.grade.comment;
+          }
+        }
+        return next;
+      });
       onAccounts(loaded.data.map((item) => item.student));
       setReady(true);
     })();
@@ -707,7 +717,12 @@ function Session1TeacherGradeCard({
       {loadError ? (
         <p className="text-sm text-[var(--accent-ink)]">{t(uiCopy.threadLoadFailed)}</p>
       ) : null}
-      {bundles.map((bundle) => (
+      {bundles.map((bundle) => {
+        const s1Answers = bundle.session1?.answers ?? null;
+        const hasS1Answers = Boolean(s1Answers && Object.keys(s1Answers).length > 0);
+        const answerRows = hasS1Answers && s1Answers ? formatSession1AnswerRows(s1Answers, locale) : [];
+        const savedStamp = bundle.session1?.updatedAt ? formatThreadStamp(bundle.session1.updatedAt) : "";
+        return (
         <section
           key={bundle.student.id}
           className="space-y-3 rounded-2xl border border-[var(--line)] bg-white/70 p-4"
@@ -734,6 +749,26 @@ function Session1TeacherGradeCard({
               {gradeLabel(bundle.grade, t)}
             </span>
           </div>
+          {hasS1Answers ? (
+            <div className="rounded-xl border border-[var(--line)] bg-[var(--sky)]/35 px-4 py-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
+                {t({ vi: "Bài Buổi 1 của học viên", en: "Student’s Session 1 answers" })}
+                {savedStamp ? " · " + savedStamp : ""}
+              </p>
+              <ul className="mt-2 space-y-2 text-sm text-[var(--navy)]">
+                {answerRows.map((row) => (
+                  <li key={row.id}>
+                    <p className="font-semibold">{row.label}</p>
+                    <p className="mt-0.5 whitespace-pre-wrap break-words text-[var(--ink)]">{row.value}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <p className="rounded-xl border border-[var(--line)] bg-white/60 px-4 py-2.5 text-sm text-[var(--muted)]">
+              {t({ vi: "Chưa làm bài Buổi 1", en: "Not submitted yet" })}
+            </p>
+          )}
           <div className="rounded-2xl border border-dashed border-[var(--teal)]/50 bg-[var(--mint)]/80 p-5">
             <label className="block">
               <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[var(--muted)]">
@@ -778,7 +813,8 @@ function Session1TeacherGradeCard({
             ) : null}
           </div>
         </section>
-      ))}
+        );
+      })}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   courseMeta,
@@ -49,10 +50,52 @@ export function Sidebar() {
   const unlockedStudio = studioSessions.filter(
     (s) => access.authReady && access.isUnlocked(s),
   ).length;
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  const activeSession = sessions.find(
+    (s) => pathname === "/sessions/" + s.id + "/" || pathname === "/sessions/" + s.id,
+  );
+  const mobileLabel = activeSession
+    ? sessionListLabel(activeSession, t) + " · " + t(activeSession.title)
+    : pathname.startsWith("/resources")
+      ? t(hubUiCopy.nav)
+      : pathname.startsWith("/gallery")
+        ? t(galleryCopy.nav)
+        : t(uiCopy.sessions);
 
   return (
     <aside className="relative z-20 flex w-full flex-col border-b border-[var(--line)] bg-white/55 lg:w-[300px] lg:shrink-0 lg:border-b-0 lg:border-r">
-      <div className="border-b border-[var(--line)] px-5 py-6">
+      <button
+        type="button"
+        onClick={() => setMobileOpen((open) => !open)}
+        aria-expanded={mobileOpen}
+        aria-controls="course-sidebar-content"
+        className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left lg:hidden"
+      >
+        <span className="min-w-0">
+          <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--teal-dark)]">
+            {t(uiCopy.sessions)} · {studioPassedCount}/{studioSessions.length} ({pct}%)
+          </span>
+          <span className="mt-0.5 block truncate text-sm font-semibold text-[var(--navy)]">
+            {mobileLabel}
+          </span>
+        </span>
+        <span
+          aria-hidden
+          className={"shrink-0 text-sm text-[var(--muted)] transition-transform duration-200 " + (mobileOpen ? "rotate-180" : "")}
+        >
+          ▾
+        </span>
+      </button>
+      <div
+        id="course-sidebar-content"
+        className={(mobileOpen ? "flex" : "hidden") + " flex-col lg:flex lg:flex-1"}
+      >
+      <div className="border-t border-b border-[var(--line)] px-5 py-6 lg:border-t-0">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--teal-dark)]">
           {t(uiCopy.progress)}
         </p>
@@ -241,6 +284,7 @@ export function Sidebar() {
           </li>
         </ul>
       </nav>
+      </div>
     </aside>
   );
 }

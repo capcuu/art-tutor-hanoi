@@ -216,6 +216,7 @@ function kth_schema(PDO $pdo): void
     kth_ensure_media_consent_columns($pdo);
     kth_ensure_thread_image_columns($pdo);
     kth_ensure_role_column($pdo);
+    kth_ensure_thread_grades_comment_columns($pdo);
     $pdo->exec(
         'CREATE TABLE IF NOT EXISTS thread_sessions (
             token_hash TEXT PRIMARY KEY,
@@ -230,7 +231,7 @@ function kth_schema(PDO $pdo): void
     );
 }
 
-/** Per-student Session 1 quiz answers (private to the student; not shown to the teacher). */
+/** Per-student Session 1 quiz answers (saved per student; visible to the student and teacher). */
 function kth_ensure_session1_answers_table(PDO $pdo): void
 {
     $pdo->exec(
@@ -308,6 +309,25 @@ function kth_ensure_role_column(PDO $pdo): void
     $pdo->exec(
         "ALTER TABLE thread_accounts ADD COLUMN role TEXT NOT NULL DEFAULT 'student'"
     );
+}
+
+/** Add grade comment columns on thread_grades for databases created before them. Never drops rows. */
+function kth_ensure_thread_grades_comment_columns(PDO $pdo): void
+{
+    $info = $pdo->query('PRAGMA table_info(thread_grades)');
+    $rows = $info === false ? [] : $info->fetchAll();
+    $names = [];
+    foreach ($rows as $row) {
+        if (is_array($row) && isset($row['name']) && is_string($row['name'])) {
+            $names[$row['name']] = true;
+        }
+    }
+    if (!isset($names['comment'])) {
+        $pdo->exec("ALTER TABLE thread_grades ADD COLUMN comment TEXT NOT NULL DEFAULT ''");
+    }
+    if (!isset($names['comment_updated_at'])) {
+        $pdo->exec('ALTER TABLE thread_grades ADD COLUMN comment_updated_at TEXT');
+    }
 }
 
 /**
@@ -1100,15 +1120,31 @@ function kth_apply_grade(
 ): void {
     $pdo->beginTransaction();
     try {
-        $stmt = $pdo->prepare(
-            'INSERT INTO thread_grades (student_id, session_id, status, graded_at)
-             VALUES (?, ?, ?, ?)
-             ON CONFLICT(student_id, session_id) DO UPDATE SET
-                status = excluded.status,
-                graded_at = excluded.graded_at'
-        );
-        $stmt->execute([$studentId, $sessionId, $status, gmdate('c')]);
+        $now = gmdate('c');
         $comment = trim($comment);
+        $commentAt = $comment !== '' ? $now : null;
+        if ($sessionId === 'session-1') {
+            $stmt = $pdo->prepare(
+                'INSERT INTO thread_grades (student_id, session_id, status, graded_at, comment, comment_updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?)
+                 ON CONFLICT(student_id, session_id) DO UPDATE SET
+                    status = excluded.status,
+                    graded_at = excluded.graded_at,
+                    comment = excluded.comment,
+                    comment_updated_at = excluded.comment_updated_at'
+            );
+        } else {
+            $stmt = $pdo->prepare(
+                'INSERT INTO thread_grades (student_id, session_id, status, graded_at, comment, comment_updated_at)
+                 VALUES (?, ?, ?, ?, ?, ?)
+                 ON CONFLICT(student_id, session_id) DO UPDATE SET
+                    status = excluded.status,
+                    graded_at = excluded.graded_at,
+                    comment = CASE WHEN excluded.comment <> \'\' THEN excluded.comment ELSE thread_grades.comment END,
+                    comment_updated_at = CASE WHEN excluded.comment <> \'\' THEN excluded.comment_updated_at ELSE thread_grades.comment_updated_at END'
+            );
+        }
+        $stmt->execute([$studentId, $sessionId, $status, $now, $comment, $commentAt]);
         $hasImages = is_array($teacherImages) && count($teacherImages) > 0;
         if ($comment !== '' || $hasImages) {
             $target = $postId;
@@ -1230,7 +1266,7 @@ function kth_thread_for_student(PDO $pdo, string $sessionId, string $studentId):
         $posts[] = $post;
     }
     $gradeStmt = $pdo->prepare(
-        'SELECT status, graded_at FROM thread_grades WHERE student_id = ? AND session_id = ?'
+        'SELECT status, graded_at, comment, comment_updated_at FROM thread_grades WHERE student_id = ? AND session_id = ?'
     );
     $gradeStmt->execute([$studentId, $sessionId]);
     $gradeRow = $gradeStmt->fetch();
@@ -1238,9 +1274,15 @@ function kth_thread_for_student(PDO $pdo, string $sessionId, string $studentId):
     if (is_array($gradeRow)) {
         $status = (string) $gradeRow['status'];
         if ($status === 'pass' || $status === 'fail') {
+            $gradeComment = is_string($gradeRow['comment'] ?? null) ? $gradeRow['comment'] : '';
+            $gradeCommentAt = is_string($gradeRow['comment_updated_at'] ?? null) && $gradeRow['comment_updated_at'] !== ''
+                ? $gradeRow['comment_updated_at']
+                : null;
             $grade = [
                 'status' => $status,
                 'gradedAt' => (string) $gradeRow['graded_at'],
+                'comment' => $gradeComment,
+                'commentUpdatedAt' => $gradeCommentAt,
             ];
         }
     }
@@ -1282,11 +1324,19 @@ function kth_load_all(PDO $pdo, string $sessionId): array
         }
         $account = kth_public_account($row);
         $body = kth_thread_for_student($pdo, $sessionId, $account['id']);
-        $students[] = [
+        $entry = [
             'student' => $account,
             'posts' => $body['posts'],
             'grade' => $body['grade'],
         ];
+        if ($sessionId === 'session-1') {
+            $s1 = kth_load_session1_answers($pdo, $account['id']);
+            if (is_array($s1['answers'])) {
+                $s1['answers'] = (object) $s1['answers'];
+            }
+            $entry['session1'] = $s1;
+        }
+        $students[] = $entry;
     }
     return [
         'sessionId' => $sessionId,
@@ -1413,7 +1463,8 @@ function kth_dispatch_get(PDO $pdo, array $query): array
         if (is_array($loaded['answers'])) {
             $loaded['answers'] = (object) $loaded['answers'];
         }
-        return kth_result(200, ['studentId' => (string) $account['id']] + $loaded);
+        $thread = kth_thread_for_student($pdo, 'session-1', (string) $account['id']);
+        return kth_result(200, ['studentId' => (string) $account['id'], 'grade' => $thread['grade']] + $loaded);
     }
     if ($action === 'all') {
         if (!kth_current_is_admin($pdo)) {

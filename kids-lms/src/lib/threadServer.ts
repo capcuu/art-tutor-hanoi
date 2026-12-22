@@ -40,6 +40,13 @@ export function threadAgeToStudioBand(age: string | null | undefined): StudioAge
 export type ThreadGradeRecord = {
   status: "pass" | "fail";
   gradedAt: string;
+  comment?: string;
+  commentUpdatedAt?: string | null;
+};
+
+export type Session1StudentBundleData = {
+  answers: Record<string, string | number> | null;
+  updatedAt: string | null;
 };
 
 export type ThreadServerSnapshot = {
@@ -53,6 +60,7 @@ export type ThreadStudentBundle = {
   student: ThreadStudent;
   posts: ThreadPost[];
   grade: ThreadGradeRecord | null;
+  session1?: Session1StudentBundleData | null;
 };
 
 export type ThreadOpResult<T> =
@@ -81,7 +89,17 @@ function parseGrade(value: unknown): ThreadGradeRecord | null {
   if (typeof grade.gradedAt !== "string" || grade.gradedAt.length < 1 || grade.gradedAt.length > 40) {
     return null;
   }
-  return { status: grade.status, gradedAt: grade.gradedAt };
+  const comment = typeof grade.comment === "string" ? grade.comment : undefined;
+  const commentUpdatedAt =
+    typeof grade.commentUpdatedAt === "string" && grade.commentUpdatedAt.length > 0
+      ? grade.commentUpdatedAt
+      : null;
+  return {
+    status: grade.status,
+    gradedAt: grade.gradedAt,
+    ...(comment !== undefined ? { comment } : {}),
+    ...(commentUpdatedAt !== null ? { commentUpdatedAt } : {}),
+  };
 }
 
 function parseThreadAgeGroup(value: unknown): ThreadAgeGroup | undefined {
@@ -165,10 +183,19 @@ function parseBundles(value: unknown, sessionId: string): ThreadStudentBundle[] 
       const parsed = normalizeThreadPost(post);
       if (parsed) posts.push(parsed);
     }
+    let session1: Session1StudentBundleData | null | undefined;
+    if (row.session1 && typeof row.session1 === "object") {
+      const s1 = row.session1 as Record<string, unknown>;
+      session1 = {
+        answers: s1.answers === null ? null : parseSession1Answers(s1.answers),
+        updatedAt: typeof s1.updatedAt === "string" ? s1.updatedAt : null,
+      };
+    }
     bundles.push({
       student,
       posts: orderThreadPosts(posts),
       grade: parseGrade(row.grade),
+      ...(session1 !== undefined ? { session1 } : {}),
     });
   }
   return bundles;
@@ -304,7 +331,13 @@ export async function logoutThreadStudent(): Promise<boolean> {
 }
 
 export type Session1AnswersLoad =
-  | { ok: true; studentId: string; answers: Record<string, string | number> | null; updatedAt: string | null }
+  | {
+      ok: true;
+      studentId: string;
+      answers: Record<string, string | number> | null;
+      updatedAt: string | null;
+      grade: ThreadGradeRecord | null;
+    }
   | { ok: false; status: number };
 
 function parseSession1Answers(value: unknown): Record<string, string | number> | null {
@@ -331,6 +364,7 @@ export async function loadSession1Answers(): Promise<Session1AnswersLoad> {
     studentId: data.studentId,
     answers: data.answers === null ? null : parseSession1Answers(data.answers),
     updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : null,
+    grade: parseGrade(data.grade),
   };
 }
 

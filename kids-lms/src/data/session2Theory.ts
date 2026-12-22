@@ -92,7 +92,7 @@ const ROW_LABELS: Record<string, LocalizedString> = {
   q3: { vi: "Loài vật / chủ thể", en: "Animal / subject" },
   q4: { vi: "Hành động", en: "Action" },
   q5: { vi: "Nơi / môi trường", en: "Place / setting" },
-  q1: { vi: "Loại màu", en: "Colour" },
+  q1: { vi: "Chất liệu", en: "Medium" },
   q2: { vi: "Kích thước", en: "Picture size" },
 };
 

@@ -87,8 +87,8 @@ export const uiCopy = {
   exercise: { vi: "Bài tập", en: "Exercise" },
   upload: { vi: "Nộp bài", en: "Submit artwork" },
   uploadHint: {
-    vi: "Chụp hoặc scan bài của buổi này (JPG, PNG, WebP, HEIC, chọn được nhiều ảnh). Tiến độ lưu trên trình duyệt của bạn.",
-    en: "Photo or scan this session’s work (JPG, PNG, WebP, HEIC; multiple images allowed). Progress is saved in your browser.",
+    vi: "Chụp hoặc scan bài của buổi này (JPG, PNG, WebP, HEIC, chọn được nhiều ảnh).",
+    en: "Photo or scan this session’s work (JPG, PNG, WebP, HEIC; multiple images allowed).",
   },
   /** Session 2 "Nộp bài" hint only (other sessions keep uploadHint). */
   uploadHintSession2: {
@@ -273,8 +273,8 @@ export const uiCopy = {
   roleLearner: { vi: "Học viên", en: "Learner" },
   roleTeacher: { vi: "Giáo viên", en: "Teacher" },
   demoNote: {
-    vi: "Đổi vai trò Học viên / Giáo viên để nộp bài và chấm trên máy này.",
-    en: "Switch Learner / Teacher to submit and grade on this device.",
+    vi: "Quản lý tài khoản học viên, chấm bài và phản hồi.",
+    en: "Manage student accounts, review submissions, and send feedback.",
   },
   teacherQueue: { vi: "Hàng chờ chấm", en: "Review queue" },
   teacherEmpty: {
@@ -556,7 +556,7 @@ export const session6StudentSteps: LocalizedString[] = [
     en: "Step 3. The learner revises from feedback; the teacher approves the final piece and photos/scans it.",
   },
   {
-    vi: "Bước 4. Phụ huynh nộp qua form cá nhân https://davidshepherd.org/individual-entry/ ; hạn chính thức 23:59 16/2/2027 giờ Anh (06:59 17/2/2027 giờ Việt Nam); khuyến nghị nộp sớm hơn khoảng 1 tuần.",
+    vi: "Bước 4. Phụ huynh nộp qua form cá nhân https://davidshepherd.org/individual-entry/ ; hạn chính thức 23:59 16/2/2027 theo giờ Vương quốc Anh (06:59 17/2/2027 giờ Việt Nam); khuyến nghị nộp sớm hơn khoảng 1 tuần.",
     en: "Step 4. A parent submits via the individual form https://davidshepherd.org/individual-entry/ ; official deadline 23:59 16 Feb 2027 UK time (06:59 17 Feb 2027 Vietnam time); submit about a week earlier if possible.",
   },
 ];
@@ -849,8 +849,8 @@ export const sessions: SessionContent[] = [
       en: "Draw several poses: standing, sitting or lying, resting, and working. Add a side view, a view from behind, and mid-motion. Practise analysing shapes from the big outline to prepare for placing them into the composition.",
     },
     exercise: {
-      vi: "Vẽ nhiều phác thảo nhỏ của cùng một loại, với tư thế và góc nhìn khác nhau trên cùng 1 trang giấy. Bạn chưa cần tô màu hoặc xếp bố cục hoàn chỉnh",
-      en: "Draw many small sketches of the same kind, in different poses and from different viewpoints, on the same sheet of paper. You do not need to add color or arrange a complete composition yet.",
+      vi: "Vẽ nhiều phác thảo nhỏ của cùng một loài, với tư thế và góc nhìn khác nhau trên cùng 1 trang giấy. Bạn chưa cần tô màu hoặc xếp bố cục hoàn chỉnh.",
+      en: "Draw many small sketches of the same animal, in different poses and from different viewpoints, on the same sheet of paper. You do not need to add color or arrange a complete composition yet.",
     },
     demoVideo: beaverDemoVideo,
     difficulty: {
@@ -1033,8 +1033,8 @@ export const sessions: SessionContent[] = [
     },
     wildPhases: ["submit"],
     note: {
-      vi: "Hoàn thiện bài → giáo viên chấm và góp ý → sửa và duyệt cuối → phụ huynh nộp form cá nhân (hạn 23:59 16/2/2027 giờ Anh / 06:59 17/2/2027 giờ VN).",
-      en: "Finish the piece → teacher grades and gives notes → revise and final approve → parent submits the individual form (deadline 23:59 16 Feb 2027 UK / 06:59 17 Feb 2027 VN).",
+      vi: "Hoàn thiện bài → giáo viên chấm và góp ý → sửa và duyệt cuối → phụ huynh nộp form cá nhân (hạn 23:59 16/2/2027 theo giờ Vương quốc Anh / 06:59 17/2/2027 giờ VN).",
+      en: "Finish the piece → teacher grades and gives notes → revise and final approve → parent submits the individual form (deadline 23:59 16 Feb 2027 UK time / 06:59 17 Feb 2027 VN).",
     },
     theory: [
       {
@@ -1050,8 +1050,8 @@ export const sessions: SessionContent[] = [
         en: "After final teacher approval and photo/scan: fill About the Artist / About the Artwork; a parent submits the individual form.",
       },
       {
-        vi: "Ảnh/scan rõ; không ảnh trẻ cầm tranh; không AI; không gửi bản cứng. Hạn chính thức: 23:59 16/2/2027 giờ Anh (= 06:59 17/2/2027 giờ VN); nên nộp sớm hơn khoảng 1 tuần.",
-        en: "Clear photo/scan; no child-holding-art photo; no AI; no physical mail. Official deadline: 23:59 16 Feb 2027 UK (= 06:59 17 Feb 2027 VN); aim to submit about a week earlier.",
+        vi: "Ảnh/scan rõ; không ảnh trẻ cầm tranh; không AI; không gửi bản cứng. Hạn chính thức: 23:59 16/2/2027 theo giờ Vương quốc Anh (= 06:59 17/2/2027 giờ VN); nên nộp sớm hơn khoảng 1 tuần.",
+        en: "Clear photo/scan; no child-holding-art photo; no AI; no physical mail. Official deadline: 23:59 16 Feb 2027 UK time (= 06:59 17 Feb 2027 VN); aim to submit about a week earlier.",
       },
       {
         vi: "Chỉ dùng form cá nhân DSWF: https://davidshepherd.org/individual-entry/",

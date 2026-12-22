@@ -2,17 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  SESSION1_Q1_OTHER_KEY,
-  SESSION1_Q1_OTHER_OPTION_INDEX,
-  SESSION1_Q2_OTHER_KEY,
-  SESSION1_Q3_OTHER_KEY,
-  SESSION1_Q4_TEXT_KEY,
-  SESSION1_Q5_TEXT_KEY,
+  formatSession1AnswerRows,
   isSession1QuizComplete,
   readSession1StudentQuiz,
   session1DescriptionFromQuiz,
-  session1QuizQuestions,
   toSession1QuizSnapshot,
+  type Session1QuizSnapshot,
 } from "@/data/session1Quiz";
 import { pickSession1Guidance, requestSession1Guidance } from "@/data/session2Theory";
 import { uiCopy } from "@/lib/content";
@@ -20,9 +15,13 @@ import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { useStudentAuth } from "@/lib/studentAuth";
 import { compressThreadImage, isSupportedUploadImage, RAW_IMAGE_MAX_BYTES } from "@/lib/imageCompress";
-import { saveSession1Answers } from "@/lib/threadServer";
+import {
+  loadSession1Answers,
+  saveSession1Answers,
+  type ThreadGradeRecord,
+} from "@/lib/threadServer";
 import { usesSubmissionThread } from "@/lib/submissionThread";
-import type { Locale, Submission } from "@/lib/types";
+import type { Locale } from "@/lib/types";
 import { SubmissionThread } from "./SubmissionThread";
 
 type Props = {
@@ -138,17 +137,42 @@ function ArtworkUploadPanel({ sessionId }: Props) {
 function Session1SubmitPanel({ sessionId }: Props) {
   const { t, role, locale } = useAppUi();
   const { getSubmission, submitSession1Text } = useProgress();
-  const { status: authStatus, student } = useStudentAuth();
+  const { status: authStatus, student, sessionStatuses } = useStudentAuth();
   const studentId = authStatus === "in" && student ? student.id : null;
   // Progress is shared by the browser, so only show it when this student submitted it.
   const submission =
     studentId && readSession1SubmitOwner(sessionId) === studentId
       ? getSubmission(sessionId)
       : undefined;
+  const [serverAnswers, setServerAnswers] = useState<Session1QuizSnapshot | null>(null);
+  const [serverUpdatedAt, setServerUpdatedAt] = useState<string | null>(null);
+  const [serverGrade, setServerGrade] = useState<ThreadGradeRecord | null>(null);
   const [quizReady, setQuizReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [savedNote, setSavedNote] = useState<"saved" | "error" | "">("");
+
+  useEffect(() => {
+    if (!studentId) {
+      setServerAnswers(null);
+      setServerUpdatedAt(null);
+      setServerGrade(null);
+      return;
+    }
+    let cancel = false;
+    void loadSession1Answers().then((result) => {
+      if (cancel) return;
+      if (result.ok && result.studentId === studentId) {
+        const hasAnswers = Boolean(result.answers && Object.keys(result.answers).length > 0);
+        setServerAnswers(hasAnswers ? result.answers : null);
+        setServerUpdatedAt(result.updatedAt);
+        setServerGrade(result.grade);
+      }
+    });
+    return () => {
+      cancel = true;
+    };
+  }, [studentId]);
 
   useEffect(() => {
     function refresh() {
@@ -165,7 +189,17 @@ function Session1SubmitPanel({ sessionId }: Props) {
     };
   }, [studentId]);
 
-  const status = submission?.status ?? "none";
+  const effectiveAnswers = serverAnswers ?? submission?.quizAnswers ?? null;
+  const hasEffectiveAnswers = Boolean(effectiveAnswers && Object.keys(effectiveAnswers).length > 0);
+  const effectiveUpdatedAt = serverUpdatedAt ?? submission?.uploadedAt;
+  const effectiveComment = (serverGrade?.comment ?? submission?.comment ?? "").trim();
+  const serverStatus = serverGrade?.status ?? sessionStatuses[sessionId];
+  const status: "none" | "pending" | "pass" | "fail" =
+    serverStatus === "pass" || serverStatus === "fail"
+      ? serverStatus
+      : hasEffectiveAnswers || submission
+        ? "pending"
+        : "none";
 
   async function onSubmit() {
     if (saving) return;
@@ -201,6 +235,8 @@ function Session1SubmitPanel({ sessionId }: Props) {
       const saved = await saveSession1Answers(quizAnswers);
       if (saved.ok) {
         writeSession1SubmitOwner(sessionId, studentId);
+        setServerAnswers(quizAnswers);
+        setServerUpdatedAt(new Date().toISOString());
         setSavedNote("saved");
       } else {
         setSavedNote("error");
@@ -224,22 +260,26 @@ function Session1SubmitPanel({ sessionId }: Props) {
         <StatusBadge status={status} />
       </div>
 
-      {submission && (submission.quizAnswers || submission.description) ? (
+      {hasEffectiveAnswers || submission?.description ? (
         <Session1SubmissionPreview
-          submission={submission}
+          answers={effectiveAnswers ?? {}}
+          uploadedAt={effectiveUpdatedAt}
+          description={submission?.description}
           locale={locale}
           t={t}
         />
       ) : null}
 
-      {submission?.comment && status !== "pending" && (
+      {effectiveComment ? (
         <div className="mt-4 rounded-xl bg-[var(--sky)]/70 px-4 py-3">
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
             {t(uiCopy.teacherComment)}
           </p>
-          <p className="mt-1 text-sm text-[var(--navy)]">{submission.comment}</p>
+          <p className="mt-1 whitespace-pre-wrap break-words text-sm text-[var(--navy)]">
+            {effectiveComment}
+          </p>
         </div>
-      )}
+      ) : null}
 
       {role === "learner" && (
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -253,7 +293,7 @@ function Session1SubmitPanel({ sessionId }: Props) {
           >
             {saving
               ? t({ vi: "Đang lưu gợi ý…", en: "Saving guidance…" })
-              : submission
+              : hasEffectiveAnswers || submission
                 ? t(uiCopy.session1Resubmit)
                 : t(uiCopy.session1SubmitButton)}
           </button>
@@ -313,66 +353,37 @@ function writeSession1SubmitOwner(sessionId: string, studentId: string): void {
 }
 
 function Session1SubmissionPreview({
-  submission,
+  answers,
+  uploadedAt,
+  description,
   locale,
   t,
 }: {
-  submission: Submission;
+  answers: Session1QuizSnapshot;
+  uploadedAt?: string;
+  description?: string;
   locale: Locale;
   t: (s: { vi: string; en: string }) => string;
 }) {
-  const answers = submission.quizAnswers ?? {};
-  const rows = session1QuizQuestions.map((question, index) => {
-    const label = `${index + 1}. ${question.prompt[locale]}`;
-    if (question.options.length === 0) {
-      const key =
-        question.id === "q4"
-          ? SESSION1_Q4_TEXT_KEY
-          : question.id === "q5"
-            ? SESSION1_Q5_TEXT_KEY
-            : `${question.id}Text`;
-      const text = String(answers[key] ?? "").trim();
-      return { label, value: text || "—" };
-    }
-    const selected = answers[question.id];
-    if (typeof selected !== "number" || !question.options[selected]) {
-      return { label, value: "—" };
-    }
-    let value = question.options[selected][locale];
-    if (question.id === "q1" && selected === SESSION1_Q1_OTHER_OPTION_INDEX) {
-      const other = String(answers[SESSION1_Q1_OTHER_KEY] ?? "").trim();
-      if (other) value = [value, other].join(": ");
-    }
-    if (question.id === "q2" && selected === 2) {
-      const other = String(answers[SESSION1_Q2_OTHER_KEY] ?? "").trim();
-      if (other) value = `${value}: ${other}`;
-    }
-    if (question.id === "q3" && selected === 5) {
-      const other = String(answers[SESSION1_Q3_OTHER_KEY] ?? "").trim();
-      if (other) value = `${value}: ${other}`;
-    }
-    return { label, value };
-  });
+  const rows = formatSession1AnswerRows(answers, locale);
 
   return (
     <div className="mt-4 space-y-3 rounded-xl border border-[var(--line)] bg-[var(--mint)]/60 px-4 py-3">
       <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--teal-dark)]">
         {t(uiCopy.yourWork)}
-        {submission.uploadedAt
-          ? ` · ${new Date(submission.uploadedAt).toLocaleString()}`
-          : ""}
+        {uploadedAt ? " · " + new Date(uploadedAt).toLocaleString() : ""}
       </p>
       <ul className="space-y-2 text-sm text-[var(--navy)]">
         {rows.map((row) => (
-          <li key={row.label}>
+          <li key={row.id}>
             <p className="font-semibold">{row.label}</p>
             <p className="mt-0.5 whitespace-pre-wrap text-[var(--ink)]">{row.value}</p>
           </li>
         ))}
       </ul>
-      {submission.description && rows.every((r) => r.value === "—") ? (
+      {description && rows.every((r) => r.value === "—") ? (
         <p className="whitespace-pre-wrap text-sm text-[var(--ink)]">
-          {submission.description}
+          {description}
         </p>
       ) : null}
     </div>

@@ -17,6 +17,7 @@ import { usePathname } from "next/navigation";
 import { uiCopy } from "@/lib/content";
 import {
   chatPageContext,
+  localizeChatSessionContext,
   loadMyChat,
   mergeChatMessages,
   sendMyChat,
@@ -374,7 +375,7 @@ function ChatWelcome() {
 }
 
 function ChatBubble({ message, mine }: { message: ChatMessage; mine: boolean }) {
-  const { t } = useAppUi();
+  const { t, locale } = useAppUi();
   const stamp = formatThreadStamp(message.createdAt);
   return (
     <article className={`flex ${mine ? "justify-end" : "justify-start"}`}>
@@ -393,7 +394,7 @@ function ChatBubble({ message, mine }: { message: ChatMessage; mine: boolean }) 
         <ChatBubbleImages images={message.images} messageId={message.id} />
         {message.sessionContext ? (
           <p className={`mt-1 text-[10px] ${mine ? "text-white/70" : "text-[var(--muted)]"}`}>
-            {message.sessionContext}
+            {localizeChatSessionContext(message.sessionContext, locale)}
           </p>
         ) : null}
       </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import type { ThreadGradeRecord } from "@/lib/threadServer";
+
 import { useEffect, useRef, useState } from "react";
 import { uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
@@ -34,7 +36,8 @@ import {
   type ThreadPost,
 } from "@/lib/submissionThread";
 import { useStudentAuth } from "@/lib/studentAuth";
-import { addSubmissionThreadPost, pullSubmissionThread } from "@/lib/threadServer";
+import { addSubmissionThreadPost, pullSubmissionThread 
+} from "@/lib/threadServer";
 import { ThreadImageGallery, ThreadImageThumbs } from "./ThreadImageGallery";
 
 const chooseButtonClass =
@@ -49,25 +52,46 @@ function postedComment(post: ThreadPost): string {
   return post.teacherComment?.trim() ?? "";
 }
 
-function ThreadStatusBadge({ posts }: { posts: ThreadPost[] }) {
+function ThreadStatusBadge({
+  posts,
+  gradeStatus,
+}: {
+  posts: ThreadPost[];
+  gradeStatus?: "pass" | "fail";
+}) {
   const { t } = useAppUi();
   const latest = posts[posts.length - 1];
-  const kind = !latest ? "none" : threadPostHasFeedback(latest) ? "commented" : "waiting";
+  const kind =
+    gradeStatus === "pass"
+      ? "pass"
+      : gradeStatus === "fail"
+        ? "fail"
+        : !latest
+          ? "none"
+          : threadPostHasFeedback(latest)
+            ? "commented"
+            : "waiting";
   const className =
     kind === "none"
       ? "bg-[var(--mint)] text-[var(--muted)]"
-      : kind === "waiting"
-        ? "bg-[var(--accent)]/15 text-[var(--accent-ink)]"
-        : "bg-[var(--teal)]/15 text-[var(--teal-dark)]";
+      : kind === "fail"
+        ? "bg-[var(--danger)]/15 text-[var(--danger)]"
+        : kind === "waiting"
+          ? "bg-[var(--accent)]/15 text-[var(--accent-ink)]"
+          : "bg-[var(--teal)]/15 text-[var(--teal-dark)]";
   const label =
-    kind === "none"
-      ? t(uiCopy.statusLabels.none)
-      : kind === "waiting"
-        ? t(uiCopy.waitingReview)
-        : t(uiCopy.session2TeacherCommented);
+    kind === "pass"
+      ? t(uiCopy.statusLabels.pass)
+      : kind === "fail"
+        ? t(uiCopy.statusLabels.fail)
+        : kind === "none"
+          ? t(uiCopy.statusLabels.none)
+          : kind === "waiting"
+            ? t(uiCopy.waitingReview)
+            : t(uiCopy.session2TeacherCommented);
 
   return (
-    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${className}`}>
+    <span className={"rounded-full px-3 py-1 text-xs font-semibold " + className}>
       {label}
     </span>
   );
@@ -78,7 +102,15 @@ function byline(name: string, iso: string | undefined): string {
   return stamp ? `${name} · ${stamp}` : name;
 }
 
-function ThreadPostCard({ post }: { post: ThreadPost }) {
+function ThreadPostCard({
+  post,
+  isLatest,
+  gradeStatus,
+}: {
+  post: ThreadPost;
+  isLatest: boolean;
+  gradeStatus?: "pass" | "fail";
+}) {
   const { t } = useAppUi();
   const comment = postedComment(post);
   const teacherImages = threadTeacherImages(post);
@@ -124,7 +156,16 @@ function ThreadPostCard({ post }: { post: ThreadPost }) {
             ) : null}
           </div>
         ) : (
-          <p className="text-sm text-[var(--muted)]">{t(uiCopy.session2WaitingComment)}</p>
+          <p className="text-sm text-[var(--muted)]">
+            {isLatest && gradeStatus === "fail"
+              ? t({
+                  vi: "Giáo viên đã chấm Chưa đạt — hãy xem góp ý hoặc nộp lại bản mới.",
+                  en: "Marked Needs revision — please review feedback or upload a revised version.",
+                })
+              : isLatest && gradeStatus === "pass"
+                ? t({ vi: "Giáo viên đã chấm Đạt buổi này.", en: "Teacher marked this session Passed." })
+                : t(uiCopy.session2WaitingComment)}
+          </p>
         )}
       </div>
     </article>
@@ -140,6 +181,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
     login: loginStudent,
     logout: logoutStudent,
     markSignedOut,
+    sessionStatuses,
   } = useStudentAuth();
   const { hydrated, getSubmission, commitProgressState } = useProgress();
   const submissionRef = useRef(getSubmission(sessionId));
@@ -158,6 +200,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
   const [loginBusy, setLoginBusy] = useState(false);
   const [ready, setReady] = useState(false);
   const [posts, setPosts] = useState<ThreadPost[]>([]);
+  const [serverGrade, setServerGrade] = useState<ThreadGradeRecord | null>(null);
   const [serverNotice, setServerNotice] = useState<"post" | "auth" | null>(null);
   const [text, setText] = useState("");
   const [draftImages, setDraftImages] = useState<ThreadImage[]>([]);
@@ -172,6 +215,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
     setTrackedStudentId(studentId);
     if (!studentId) {
       setPosts([]);
+      setServerGrade(null);
       setReady(false);
       setDraftImages([]);
       setText("");
@@ -278,6 +322,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
       );
       postsRef.current = next;
       setPosts(next);
+      setServerGrade(pulled.data.grade);
       writeSubmissionThread(sessionId, studentId, next);
       if (droppedProvisional) {
         setText(readThreadDraft(sessionId, studentId));
@@ -497,7 +542,12 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
             {t(sessionId === "session-2" ? uiCopy.uploadHintSession2 : uiCopy.uploadHint)}
           </p>
         </div>
-        {ready && showLearner && student ? <ThreadStatusBadge posts={posts} /> : null}
+        {ready && showLearner && student ? (
+          <ThreadStatusBadge
+            posts={posts}
+            gradeStatus={serverGrade?.status ?? sessionStatuses[sessionId]}
+          />
+        ) : null}
       </div>
 
       {message ? <p className="mt-3 text-sm text-[var(--danger)]">{message}</p> : null}
@@ -630,8 +680,13 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
 
       {ready && showLearner && student && posts.length > 0 ? (
         <div className="mt-5 space-y-4">
-          {posts.map((post) => (
-            <ThreadPostCard key={post.id} post={post} />
+          {posts.map((post, idx) => (
+            <ThreadPostCard
+              key={post.id}
+              post={post}
+              isLatest={idx === posts.length - 1}
+              gradeStatus={serverGrade?.status ?? sessionStatuses[sessionId]}
+            />
           ))}
         </div>
       ) : null}
