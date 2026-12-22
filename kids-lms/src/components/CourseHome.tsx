@@ -257,16 +257,6 @@ export function CourseHome() {
             </li>
           ))}
         </ol>
-        <div className="mt-7 flex flex-wrap gap-4">
-          <a
-            href={courseMeta.formUrls.individual}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm font-semibold text-[var(--teal-dark)] hover:underline"
-          >
-            {t(uiCopy.openForm)} →
-          </a>
-        </div>
         </details>
       </section>
     </div>
