@@ -130,7 +130,7 @@ export function Session2TheoryGuide() {
     attempted.current.add(studentId);
     let cancel = false;
     void (async () => {
-      const result = await requestSession1Guidance(request, model.paragraphs);
+      const result = await requestSession1Guidance(request, model.paragraphs, student?.ageGroup);
       if (cancel || result.source !== "gemini") return;
       setGenerated({ studentId, guidance: result, saved: false });
       // Backfill SQLite with the local copy when it exists, otherwise the fresh Gemini text.
@@ -166,6 +166,7 @@ export function Session2TheoryGuide() {
         : null;
   const paragraphs = displaySession2GuidanceParagraphs(
     chosen?.guidance.paragraphs ?? model.paragraphs,
+    student?.ageGroup,
   );
   const source = chosen ? "gemini" : "template";
   const store = chosen ? chosen.store : "template";

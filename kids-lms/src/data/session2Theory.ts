@@ -12,6 +12,7 @@ import {
   type Session1StoredQuiz,
 } from "@/data/session1Quiz";
 import type { LocalizedString, StoredSessionGuidance } from "@/lib/types";
+import type { ThreadAgeGroup } from "@/lib/threadServer";
 
 /** Fields sent to the server so Gemini can write richer sketch notes. No API key. */
 export type Session2GuidanceRequest = {
@@ -23,6 +24,8 @@ export type Session2GuidanceRequest = {
   mediumEn: string;
   sizeVi: string;
   sizeEn: string;
+  /** Registered age group: 4-7 → "bé", 8-11 → "em", 12-16 / missing → "bạn". */
+  ageGroup?: ThreadAgeGroup;
 };
 
 export type Session2TheoryModel = {
@@ -353,13 +356,31 @@ export const SAMPLE_ELEPHANT_REVISED_VI = [
   'Bắt đầu với việc vẽ nhiều bản phác thảo nhanh trên giấy khổ A3 bằng màu chì với nhiều tư thế và hành động khác nhau của con voi. Hãy tập trung vẽ cảnh con voi đang đứng giữa khu rừng với rất nhiều cây cối, thể hiện rõ hành động kéo gỗ để xây nhà mà bạn đã tưởng tượng.',
 ] as const;
 
-const VI_STUDENT_PRONOUN =
-  /(?<![\p{L}\p{N}])(Em|em|Bé|bé)(?![\p{L}\p{N}])/gu;
+/** Vietnamese address for the student by registered age group (Trang, 22/12/2026). */
+export function viStudentPronounForAge(ageGroup: string | null | undefined): "bé" | "em" | "bạn" {
+  if (ageGroup === "4-7") return "bé";
+  if (ageGroup === "8-11") return "em";
+  return "bạn";
+}
 
-function normalizeViStudentPronouns(text: string): string {
-  return text.replace(VI_STUDENT_PRONOUN, (word) =>
-    word === "Em" || word === "Bé" ? "Bạn" : "bạn",
-  );
+const VI_STUDENT_PRONOUN =
+  /(?<![\p{L}\p{N}])(Bạn|bạn|Em|em|Bé|bé)(?![\p{L}\p{N}])/gu;
+
+/**
+ * Display-only: make standalone Vietnamese student pronouns match the age group.
+ * "bạn bè" (friends) is left alone. Capitalization follows the original word.
+ */
+function normalizeViStudentPronouns(text: string, target: "bé" | "em" | "bạn"): string {
+  return text.replace(VI_STUDENT_PRONOUN, (word, _g, offset: number, full: string) => {
+    if (
+      (word === "Bạn" || word === "bạn") &&
+      /^\s+[Bb]è(?![\p{L}\p{N}])/u.test(full.slice(offset + word.length))
+    ) {
+      return word;
+    }
+    const capitalized = word === "Bạn" || word === "Em" || word === "Bé";
+    return capitalized ? target.charAt(0).toUpperCase() + target.slice(1) : target;
+  });
 }
 
 function isSavedElephantGuidance(paragraphs: LocalizedString[]): boolean {
@@ -370,18 +391,23 @@ function isSavedElephantGuidance(paragraphs: LocalizedString[]): boolean {
   );
 }
 
-/** Display-only: rewrite the saved elephant notes, otherwise swap standalone em/bé for bạn. */
+/**
+ * Display-only: rewrite the saved elephant notes, then adapt standalone Vietnamese
+ * pronouns (bạn / em / bé) to the student's age group: 4-7 "bé", 8-11 "em", 12-16 "bạn".
+ */
 export function displaySession2GuidanceParagraphs(
   paragraphs: LocalizedString[],
+  ageGroup?: string | null,
 ): LocalizedString[] {
-  if (isSavedElephantGuidance(paragraphs)) {
-    return paragraphs.map((paragraph, index) => ({
-      vi: SAMPLE_ELEPHANT_REVISED_VI[index] ?? paragraph.vi,
-      en: paragraph.en,
-    }));
-  }
-  return paragraphs.map((paragraph) => ({
-    vi: normalizeViStudentPronouns(paragraph.vi),
+  const target = viStudentPronounForAge(ageGroup);
+  const base = isSavedElephantGuidance(paragraphs)
+    ? paragraphs.map((paragraph, index) => ({
+        vi: SAMPLE_ELEPHANT_REVISED_VI[index] ?? paragraph.vi,
+        en: paragraph.en,
+      }))
+    : paragraphs;
+  return base.map((paragraph) => ({
+    vi: normalizeViStudentPronouns(paragraph.vi, target),
     en: paragraph.en,
   }));
 }
@@ -410,6 +436,7 @@ export function usableStoredGuidance(
 export async function requestSession1Guidance(
   request: Session2GuidanceRequest | null,
   template: LocalizedString[],
+  ageGroup?: ThreadAgeGroup | null,
 ): Promise<StoredSessionGuidance> {
   const fallback: StoredSessionGuidance = { source: "template", paragraphs: template };
   if (!request) return fallback;
@@ -422,7 +449,7 @@ export async function requestSession1Guidance(
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-      body: JSON.stringify(request),
+      body: JSON.stringify(ageGroup ? { ...request, ageGroup } : request),
       signal: ctrl.signal,
     });
     if (!res.ok) return fallback;

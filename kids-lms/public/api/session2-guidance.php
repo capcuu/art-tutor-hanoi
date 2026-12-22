@@ -19,7 +19,7 @@ const S2G_MODEL = 'gemini-3.5-flash-lite';
 const S2G_KEY_FILE = '/home1/zmuxibmy/.secrets/gemini-api-key';
 const S2G_RATE_LIMIT = 120;
 const S2G_CACHE_TTL = 43200;
-const S2G_PROMPT_VERSION = 'ban-v1';
+const S2G_PROMPT_VERSION = 'age-pronoun-v1';
 
 function s2g_key(): string
 {
@@ -68,6 +68,48 @@ function s2g_fields(mixed $body): ?array
         'mediumEn' => s2g_clip($body['mediumEn'] ?? '', 80),
         'sizeVi' => s2g_clip($body['sizeVi'] ?? '', 80),
         'sizeEn' => s2g_clip($body['sizeEn'] ?? '', 80),
+        'ageGroup' => s2g_age_group($body['ageGroup'] ?? null),
+    ];
+}
+
+/** Registered age group of the student. Anything missing or unknown uses 12-16 ("bạn"). */
+function s2g_age_group(mixed $value): string
+{
+    if (!is_string($value)) {
+        return '12-16';
+    }
+    $value = str_replace(['–', '—'], '-', trim($value));
+    return in_array($value, ['4-7', '8-11', '12-16'], true) ? $value : '12-16';
+}
+
+/**
+ * Vietnamese pronoun for the student by registered age group, and the pronouns that must not address them.
+ *
+ * @return array{lower: string, upper: string, other: list<string>, tone: string}
+ */
+function s2g_pronoun_rule(string $ageGroup): array
+{
+    if ($ageGroup === '4-7') {
+        return [
+            'lower' => 'bé',
+            'upper' => 'Bé',
+            'other' => ['em', 'bạn'],
+            'tone' => 'The student is 4 to 7 years old. Use very warm, cheerful, simple short sentences a young child understands easily.',
+        ];
+    }
+    if ($ageGroup === '8-11') {
+        return [
+            'lower' => 'em',
+            'upper' => 'Em',
+            'other' => ['bé', 'bạn'],
+            'tone' => 'The student is 8 to 11 years old. Use a friendly, encouraging tone with clear, simple sentences.',
+        ];
+    }
+    return [
+        'lower' => 'bạn',
+        'upper' => 'Bạn',
+        'other' => ['bé', 'em'],
+        'tone' => 'The student is 12 to 16 years old. Use a friendly but slightly more grown-up tone.',
     ];
 }
 
@@ -79,6 +121,12 @@ function s2g_prompt(array $fields): string
     $place = $fields['place'] !== '' ? $fields['place'] : $blank;
     $medium = $fields['mediumVi'] !== '' ? $fields['mediumVi'] . ' / ' . $fields['mediumEn'] : $blank;
     $size = $fields['sizeVi'] !== '' ? $fields['sizeVi'] . ' / ' . $fields['sizeEn'] : $blank;
+    $rule = s2g_pronoun_rule($fields['ageGroup'] ?? '12-16');
+    $pronoun = $rule['lower'];
+    $pronounCap = $rule['upper'];
+    $others = '"' . $rule['other'][0] . '" or "' . $rule['other'][1] . '"';
+    $tone = $rule['tone'];
+    $ageGroup = $fields['ageGroup'] ?? '12-16';
 
     return <<<PROMPT
 You are an art teacher helping a child plan sketches for one Global Canvas picture about an ecosystem engineer.
@@ -99,7 +147,7 @@ Paragraph 2: tell them to search the web for reference photos. Name searches for
 
 Paragraph 3: tell them to draw many poses, many actions, and the environment around the animal. If they wrote an action or a place, tie the poses to that idea.
 
-Vietnamese always addresses the student as "bạn", and capitalizes "Bạn" at the start of a sentence. Never use "em" or "bé". English is simple. No links, no prices, no hashtags, no other species as the main subject. The Vietnamese paragraphs must include "{$fields['subjectVi']}". The English paragraphs must include "{$fields['subjectEn']}".
+The student is in age group {$ageGroup}. In Vietnamese, always address the student as "{$pronoun}", capitalized as "{$pronounCap}" at the start of a sentence. Use "{$pronoun}" at least once, and never address the student as {$others}. {$tone} English is simple. No links, no prices, no hashtags, no other species as the main subject. The Vietnamese paragraphs must include "{$fields['subjectVi']}". The English paragraphs must include "{$fields['subjectEn']}".
 PROMPT;
 }
 
@@ -125,21 +173,42 @@ function s2g_validate_copy(mixed $parsed, array $fields): ?array
     if (!str_contains($enBlob, mb_strtolower($fields['subjectEn']))) {
         return null;
     }
+    $rule = s2g_pronoun_rule($fields['ageGroup'] ?? '12-16');
+    $hasPronoun = false;
     foreach ($vi as $paragraph) {
-        if (s2g_vi_has_child_pronoun($paragraph)) {
+        if (s2g_vi_has_pronoun($paragraph, $rule['other'])) {
             return null;
         }
+        if (s2g_vi_has_pronoun($paragraph, [$rule['lower']])) {
+            $hasPronoun = true;
+        }
+    }
+    if (!$hasPronoun) {
+        return null;
     }
     return ['vi' => $vi, 'en' => $en];
 }
 
-function s2g_vi_has_child_pronoun(string $text): bool
+/**
+ * True when the Vietnamese text uses one of the pronouns as a standalone word.
+ * Unicode-aware boundaries, so "tìm kiếm" never counts as "em". "bạn bè" (friends) is not an address.
+ *
+ * @param list<string> $pronouns lowercase pronouns
+ */
+function s2g_vi_has_pronoun(string $text, array $pronouns): bool
 {
-    $matched = preg_match(
-        '/(?<![\p{L}\p{N}])(?:[Ee]m|[Bb]é)(?![\p{L}\p{N}])/u',
-        $text,
-    );
-    return $matched !== 0;
+    $alts = [];
+    foreach ($pronouns as $pronoun) {
+        $first = mb_substr($pronoun, 0, 1);
+        $rest = mb_substr($pronoun, 1);
+        $alts[] = '(?:' . $first . '|' . mb_strtoupper($first) . ')' . preg_quote($rest, '/');
+    }
+    $tail = '';
+    if (in_array('bạn', $pronouns, true)) {
+        $tail = '(?!\s+[Bb]è(?![\p{L}\p{N}]))';
+    }
+    $pattern = '/(?<![\p{L}\p{N}])(?:' . implode('|', $alts) . ')(?![\p{L}\p{N}])' . $tail . '/u';
+    return preg_match($pattern, $text) === 1;
 }
 
 /** @return list<string>|null */
@@ -410,8 +479,52 @@ function s2g_self_test(): int
         fwrite(STDERR, "prompt missing the student's choices\n");
         return 1;
     }
-    if (!str_contains($prompt, 'bạn') || str_contains($prompt, 'Vietnamese uses "em"')) {
-        fwrite(STDERR, "prompt must address the student as bạn\n");
+    if (!str_contains($prompt, '"bạn"') || str_contains($prompt, 'Vietnamese uses "em"')) {
+        fwrite(STDERR, "prompt must address a student without age group as bạn\n");
+        return 1;
+    }
+    // Age-group pronouns: 4-7 bé, 8-11 em, 12-16 / unknown bạn.
+    $cases = [
+        '4-7' => ['bé', 'Bé đã chọn Voi. Voi thật thường đẩy cây, kéo gỗ và đào hố nước giữa rừng.', 'Em đã chọn Voi.', 'Bạn đã chọn Voi.'],
+        '8-11' => ['em', 'Em đã chọn Voi. Voi thật thường đẩy cây, kéo gỗ và đào hố nước giữa rừng.', 'Bé đã chọn Voi.', 'Bạn đã chọn Voi.'],
+        '12-16' => ['bạn', 'Bạn đã chọn Voi. Voi thật thường đẩy cây, kéo gỗ và đào hố nước giữa rừng.', 'Bé đã chọn Voi.', 'Em đã chọn Voi.'],
+    ];
+    foreach ($cases as $age => [$pronoun, $okText, $badA, $badB]) {
+        $ageFields = $fields;
+        $ageFields['ageGroup'] = s2g_age_group($age);
+        $copy = $good;
+        $copy['vi'][0] = $okText;
+        $copy['vi'][1] = 'Hãy lên mạng tìm kiếm ảnh Voi đang làm việc và Voi đứng cạnh cây cối, cùng bạn bè xem.';
+        $copy['vi'][1] = str_replace('bạn bè', $pronoun === 'bạn' ? 'cả nhà' : 'bạn bè', $copy['vi'][1]);
+        if (s2g_validate_copy($copy, $ageFields) === null) {
+            fwrite(STDERR, "expected $pronoun copy to pass for $age\n");
+            return 1;
+        }
+        foreach ([$badA, $badB] as $bad) {
+            $badCopy = $copy;
+            $badCopy['vi'][0] = $bad . ' Voi thật thường đẩy cây, kéo gỗ và đào hố nước giữa rừng.';
+            if (s2g_validate_copy($badCopy, $ageFields) !== null) {
+                fwrite(STDERR, "expected wrong pronoun to fail for $age: $bad\n");
+                return 1;
+            }
+        }
+        if (!str_contains(s2g_prompt($ageFields), 'address the student as "' . $pronoun . '"')) {
+            fwrite(STDERR, "prompt must use $pronoun for $age\n");
+            return 1;
+        }
+    }
+    foreach ([null, '', 'all', 5, '9-10'] as $unknown) {
+        if (s2g_age_group($unknown) !== '12-16') {
+            fwrite(STDERR, "unknown age group must default to 12-16\n");
+            return 1;
+        }
+    }
+    if (s2g_age_group('4–7') !== '4-7' || s2g_age_group(' 8-11 ') !== '8-11') {
+        fwrite(STDERR, "age group normalization failed\n");
+        return 1;
+    }
+    if (s2g_vi_has_pronoun('Hãy tìm kiếm ảnh.', ['em']) || s2g_vi_has_pronoun('Voi và bạn bè.', ['bạn'])) {
+        fwrite(STDERR, "word boundary check failed\n");
         return 1;
     }
     fwrite(STDOUT, "self-test ok\n");

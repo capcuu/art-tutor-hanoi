@@ -224,7 +224,7 @@ function Session1SubmitPanel({ sessionId }: Props) {
     const model = pickSession1Guidance(quizAnswers, quiz);
     setSaving(true);
     try {
-      const guidance = await requestSession1Guidance(model.request, model.paragraphs);
+      const guidance = await requestSession1Guidance(model.request, model.paragraphs, student?.ageGroup);
       const description = session1DescriptionFromQuiz(quiz);
       submitSession1Text(sessionId, {
         description,
