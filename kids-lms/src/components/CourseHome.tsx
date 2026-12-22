@@ -13,6 +13,7 @@ import { useSessionAccess } from "@/lib/sessionAccess";
 import type { GradeStatus, Locale } from "@/lib/types";
 import type { ReactElement } from "react";
 import { StaticLink } from "./StaticLink";
+import { HomeLoginContact } from "./HomeLoginContact";
 
 const CHECKLIST_ENTRY_LINKS: Record<
   Locale,
@@ -259,6 +260,8 @@ export function CourseHome() {
         </ol>
         </details>
       </section>
+
+      <HomeLoginContact />
     </div>
   );
 }

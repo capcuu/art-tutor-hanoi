@@ -253,6 +253,12 @@ export const uiCopy = {
     en: "Sign in with a student account to save this choice. If you have no account or the server is unavailable, your choice is still saved on this device.",
   },
   introContactTitle: { vi: "Liên hệ để đăng ký", en: "Contact to register" },
+  homeLoginTitle: { vi: "Đăng nhập học viên", en: "Student sign in" },
+  homeLoginHint: {
+    vi: "Đăng nhập tài khoản học viên để mở các buổi học và nộp bài.",
+    en: "Sign in with your student account to open the sessions and submit your work.",
+  },
+  homeAuthChecking: { vi: "Đang kiểm tra đăng nhập…", en: "Checking sign-in…" },
   introContactWhatsapp: { vi: "Nhắn tin qua WhatsApp", en: "Message us on WhatsApp" },
   introContactZalo: { vi: "Nhắn tin qua Zalo", en: "Message us on Zalo" },
   introContactKakao: { vi: "Gọi qua KakaoTalk: (+84) 98 828 8302", en: "KakaoTalk via phone: (+84) 98 828 8302" },
