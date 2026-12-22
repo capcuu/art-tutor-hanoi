@@ -56,6 +56,67 @@ function consentLabel(
   return consent === "agree" ? t(uiCopy.introConsentAgree) : t(uiCopy.introConsentDisagree);
 }
 
+const contactButtonClass =
+  "inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--teal)]/40";
+
+const contactChannels = [
+  {
+    key: "whatsapp",
+    label: "WhatsApp",
+    href: "https://wa.me/84988288302",
+    external: true,
+    aria: uiCopy.introContactWhatsapp,
+    className: "border-[#25D366]/50 bg-[#25D366]/10 text-[#128C4B] hover:bg-[#25D366]/20",
+    dotClass: "bg-[#25D366]",
+  },
+  {
+    key: "zalo",
+    label: "Zalo",
+    href: "https://zalo.me/84988288302",
+    external: true,
+    aria: uiCopy.introContactZalo,
+    className: "border-[#0068FF]/40 bg-[#0068FF]/10 text-[#0068FF] hover:bg-[#0068FF]/15",
+    dotClass: "bg-[#0068FF]",
+  },
+  {
+    key: "kakao",
+    label: "Kakao",
+    href: "tel:+84988288302",
+    external: false,
+    aria: uiCopy.introContactKakao,
+    className: "border-[#F5D400] bg-[#FEE500]/40 text-[#3C1E1E] hover:bg-[#FEE500]/70",
+    dotClass: "bg-[#F7D900]",
+  },
+] as const;
+
+/** Registration contact buttons shown beside the signed-out student sign-in form. */
+function IntroContactButtons({ t }: { t: (copy: { vi: string; en: string }) => string }) {
+  return (
+    <aside
+      aria-labelledby="intro-contact-title"
+      className="rounded-2xl border border-[var(--line)] bg-[var(--mint)]/70 px-4 py-4 md:mt-1"
+    >
+      <p id="intro-contact-title" className="text-sm font-semibold text-[var(--navy)]">
+        {t(uiCopy.introContactTitle)}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2.5">
+        {contactChannels.map((channel) => (
+          <a
+            key={channel.key}
+            href={channel.href}
+            aria-label={t(channel.aria)}
+            {...(channel.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className={contactButtonClass + " " + channel.className}
+          >
+            <span aria-hidden="true" className={"h-2.5 w-2.5 rounded-full " + channel.dotClass} />
+            {channel.label}
+          </a>
+        ))}
+      </div>
+    </aside>
+  );
+}
+
 /** Unlock Session 1 when a signed-in student's server consent is already saved. */
 export function IntroConsentProgressSync() {
   const { status, student, unavailable } = useStudentAuth();
@@ -298,7 +359,8 @@ export function IntroConsentCard() {
       ) : null}
 
       {role === "learner" && authStatus === "out" ? (
-        <form className="mt-4 max-w-sm space-y-3" onSubmit={(event) => void onLogin(event)}>
+        <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] md:items-start md:gap-6">
+        <form className="max-w-sm space-y-3" onSubmit={(event) => void onLogin(event)}>
           <p className="text-sm text-[var(--muted)]">{t(uiCopy.introConsentSignInHint)}</p>
           <label htmlFor="intro-consent-username" className="block text-xs font-semibold text-[var(--navy)]">
             {t(uiCopy.threadUsername)}
@@ -336,6 +398,8 @@ export function IntroConsentCard() {
             {t(uiCopy.threadSignIn)}
           </button>
         </form>
+          <IntroContactButtons t={t} />
+        </div>
       ) : null}
 
       {role === "learner" && signedIn ? (
