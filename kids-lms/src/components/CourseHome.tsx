@@ -236,9 +236,20 @@ export function CourseHome() {
       </section>
 
       <section className="animate-rise delay-3">
-        <h2 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--navy)]">
-          {t(uiCopy.checklist)}
-        </h2>
+        <details className="group rounded-2xl border border-[var(--line)] bg-white/75 px-4 py-4 sm:px-5">
+        <summary className="cursor-pointer list-none rounded-lg marker:content-none outline-none focus-visible:ring-2 focus-visible:ring-[var(--teal)]/40 [&::-webkit-details-marker]:hidden">
+          <span className="flex items-center justify-between gap-3">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl leading-snug text-[var(--navy)]">
+              {t(uiCopy.checklist)}
+            </h2>
+            <span
+              aria-hidden
+              className="shrink-0 text-sm font-semibold text-[var(--teal-dark)] transition group-open:rotate-180"
+            >
+              ▾
+            </span>
+          </span>
+        </summary>
         <ol className="mt-5 list-decimal space-y-3 pl-5 text-sm leading-7 text-[var(--ink)]">
           {checklist.map((item, i) => (
             <li key={i}>
@@ -256,6 +267,7 @@ export function CourseHome() {
             {t(uiCopy.openForm)} →
           </a>
         </div>
+        </details>
       </section>
     </div>
   );
