@@ -9,8 +9,8 @@ const CLD = "https://res.cloudinary.com/duljd9uqm";
 const DSWF = "https://davidshepherd.org/wp-content/uploads";
 
 export const introVideoUrl = {
-  vi: `${CLD}/video/upload/v1797912525/kid-contest/kids-lms-intro-vi-1080p-v3.mp4`,
-  en: `${CLD}/video/upload/v1797912527/kid-contest/kids-lms-intro-en-1080p-v3.mp4`,
+  vi: `${CLD}/video/upload/v1797914018/kid-contest/kids-lms-intro-vi-1080p-v4.mp4`,
+  en: `${CLD}/video/upload/v1797914020/kid-contest/kids-lms-intro-en-1080p-v4.mp4`,
 };
 
 /** Session 2 sample pencil sketches. Shown for every contest age. */
