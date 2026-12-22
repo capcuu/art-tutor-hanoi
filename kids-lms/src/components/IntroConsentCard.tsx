@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
@@ -99,7 +99,6 @@ export function IntroConsentCard() {
   const [loginBusy, setLoginBusy] = useState(false);
 
   const signedIn = authStatus === "in" && student !== null;
-  const canSaveLocally = !signedIn || unavailable;
   const access = useSessionAccess();
   const session1Open =
     access.authReady && access.isUnlocked({ id: "session-1", isIntro: false });
@@ -115,7 +114,14 @@ export function IntroConsentCard() {
       return;
     }
     if (signedIn) {
-      setSavedLocally(false);
+      // Signed in but no server record yet: show the choice saved on this device, if any.
+      const pendingLocal = readLocalConsent();
+      if (pendingLocal) {
+        setChoice((prev) => prev ?? pendingLocal.consent);
+        setSavedConsent((prev) => prev ?? pendingLocal.consent);
+        setSavedAt((prev) => prev ?? pendingLocal.at);
+        setSavedLocally(true);
+      }
       return;
     }
     const local = readLocalConsent();
@@ -143,44 +149,65 @@ export function IntroConsentCard() {
     setError("");
   }
 
-  async function onConfirm() {
-    if (!choice || busy) return;
-    setError("");
+  const saveSeq = useRef(0);
+  /** Student ids for which the local choice was already pushed to the server after sign-in. */
+  const syncedFor = useRef<Set<string>>(new Set());
+  /** Send a choice to the server for the signed-in student. */
+  async function syncToServer(next: MediaConsent, seq: number) {
     setBusy(true);
     try {
-      if (signedIn && !unavailable) {
-        const saved = await saveMediaConsent(choice);
-        if (!saved.ok) {
-          if (saved.reason === "login") markSignedOut();
-          setError(t(uiCopy.introConsentSaveFailed));
-          return;
-        }
-        replaceStudent(saved.data);
-        setSavedConsent(saved.data.mediaConsent);
-        setSavedAt(saved.data.mediaConsentAt);
-        setSavedLocally(false);
-        confirmIntroPassed();
-        return;
-      }
-      if (!canSaveLocally) {
-        setError(t(uiCopy.introConsentNeedSignIn));
-        return;
-      }
-      const at = new Date().toISOString();
-      if (!writeLocalConsent({ consent: choice, at })) {
+      const saved = await saveMediaConsent(next);
+      if (seq !== saveSeq.current) return;
+      if (!saved.ok) {
+        if (saved.reason === "login") markSignedOut();
         setError(t(uiCopy.introConsentSaveFailed));
         return;
       }
-      setSavedConsent(choice);
+      replaceStudent(saved.data);
+      setSavedConsent(saved.data.mediaConsent);
+      setSavedAt(saved.data.mediaConsentAt);
+      setSavedLocally(false);
+      confirmIntroPassed();
+    } catch {
+      if (seq === saveSeq.current) setError(t(uiCopy.introConsentSaveFailed));
+    } finally {
+      if (seq === saveSeq.current) setBusy(false);
+    }
+  }
+
+  /** Selecting Agree / Do not agree saves right away (device + server when signed in). */
+  function onSelect(next: MediaConsent) {
+    setChoice(next);
+    setError("");
+    const seq = ++saveSeq.current;
+    const at = new Date().toISOString();
+    const wrote = writeLocalConsent({ consent: next, at });
+    if (wrote) {
+      setSavedConsent(next);
       setSavedAt(at);
       setSavedLocally(true);
       confirmIntroPassed();
-    } catch {
-      setError(t(uiCopy.introConsentSaveFailed));
-    } finally {
-      setBusy(false);
     }
+    if (signedIn && !unavailable) {
+      if (student) syncedFor.current.add(student.id);
+      void syncToServer(next, seq);
+      return;
+    }
+    setBusy(false);
+    if (!wrote) setError(t(uiCopy.introConsentSaveFailed));
   }
+
+  // After signing in without a server record yet, push the choice already saved on this device.
+  useEffect(() => {
+    if (!signedIn || !student || unavailable || student.mediaConsent) return;
+    if (syncedFor.current.has(student.id)) return;
+    const pending = choice ?? readLocalConsent()?.consent ?? null;
+    if (!pending) return;
+    syncedFor.current.add(student.id);
+    const seq = ++saveSeq.current;
+    void syncToServer(pending, seq);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [choice, signedIn, student, unavailable]);
 
   return (
     <section className="animate-rise rounded-2xl border border-[var(--line)] bg-white/85 p-5 shadow-[0_18px_40px_-28px_rgba(26,58,92,0.35)]">
@@ -190,6 +217,81 @@ export function IntroConsentCard() {
       <p className="mt-3 text-sm leading-7 text-[var(--ink)] sm:text-base">
         {t(uiCopy.introConsentBody)}
       </p>
+
+      <fieldset className="mt-5 space-y-3">
+        <legend className="sr-only">{t(uiCopy.introConsentTitle)}</legend>
+        {(
+          [
+            {
+              value: "agree" as const,
+              title: uiCopy.introConsentAgree,
+              detail: uiCopy.introConsentAgreeDetail,
+            },
+            {
+              value: "disagree" as const,
+              title: uiCopy.introConsentDisagree,
+              detail: uiCopy.introConsentDisagreeDetail,
+            },
+          ] as const
+        ).map((option) => {
+          const selected = choice === option.value;
+          return (
+            <label
+              key={option.value}
+              className={`flex cursor-pointer gap-3 rounded-2xl border px-4 py-4 transition ${
+                selected
+                  ? "border-[var(--teal)] bg-[var(--mint)]/70"
+                  : "border-[var(--line)] bg-white/80 hover:border-[var(--teal)]/50"
+              }`}
+            >
+              <input
+                type="radio"
+                name="intro-media-consent"
+                value={option.value}
+                checked={selected}
+                onChange={() => onSelect(option.value)}
+                className="mt-1 h-4 w-4 accent-[var(--teal)]"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-[var(--navy)]">
+                  {t(option.title)}
+                </span>
+                <span className="mt-1 block text-sm leading-6 text-[var(--ink)]">
+                  {t(option.detail)}
+                </span>
+              </span>
+            </label>
+          );
+        })}
+      </fieldset>
+
+      {savedConsent && savedAt ? (
+        <div className="mt-5 rounded-xl bg-[var(--sky)]/70 px-4 py-3">
+          <p className="text-sm text-[var(--navy)]">
+            {t(uiCopy.introConsentSaved)}: {consentLabel(savedConsent, t)} ·{" "}
+            {new Date(savedAt).toLocaleString()}
+            {savedLocally ? ` · ${t(uiCopy.introConsentSavedLocal)}` : ""}
+          </p>
+          {session1Open ? (
+            <StaticLink
+              href="/sessions/session-1"
+              className="mt-2 inline-flex text-sm font-semibold text-[var(--teal-dark)] hover:underline"
+            >
+              {t(uiCopy.introConsentOpenSession1)} →
+            </StaticLink>
+          ) : (
+            <p className="mt-2 text-sm text-[var(--muted)]" aria-disabled="true">
+              🔒 {t({ vi: "Đăng nhập để mở Buổi 1", en: "Sign in to open Session 1" })}
+            </p>
+          )}
+        </div>
+      ) : null}
+
+      {busy ? (
+        <p className="mt-3 text-sm text-[var(--muted)]">{t(uiCopy.introConsentSaving)}</p>
+      ) : null}
+
+      {error ? <p className="mt-3 text-sm text-[var(--danger)]">{error}</p> : null}
 
       {role === "learner" && authStatus === "loading" ? (
         <p className="mt-4 text-sm text-[var(--muted)]">{t(uiCopy.threadLoading)}</p>
@@ -251,93 +353,6 @@ export function IntroConsentCard() {
         </div>
       ) : null}
 
-      <fieldset className="mt-5 space-y-3">
-        <legend className="sr-only">{t(uiCopy.introConsentTitle)}</legend>
-        {(
-          [
-            {
-              value: "agree" as const,
-              title: uiCopy.introConsentAgree,
-              detail: uiCopy.introConsentAgreeDetail,
-            },
-            {
-              value: "disagree" as const,
-              title: uiCopy.introConsentDisagree,
-              detail: uiCopy.introConsentDisagreeDetail,
-            },
-          ] as const
-        ).map((option) => {
-          const selected = choice === option.value;
-          return (
-            <label
-              key={option.value}
-              className={`flex cursor-pointer gap-3 rounded-2xl border px-4 py-4 transition ${
-                selected
-                  ? "border-[var(--teal)] bg-[var(--mint)]/70"
-                  : "border-[var(--line)] bg-white/80 hover:border-[var(--teal)]/50"
-              }`}
-            >
-              <input
-                type="radio"
-                name="intro-media-consent"
-                value={option.value}
-                checked={selected}
-                onChange={() => {
-                  setChoice(option.value);
-                  setError("");
-                }}
-                className="mt-1 h-4 w-4 accent-[var(--teal)]"
-              />
-              <span>
-                <span className="block text-sm font-semibold text-[var(--navy)]">
-                  {t(option.title)}
-                </span>
-                <span className="mt-1 block text-sm leading-6 text-[var(--ink)]">
-                  {t(option.detail)}
-                </span>
-              </span>
-            </label>
-          );
-        })}
-      </fieldset>
-
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          disabled={!choice || busy}
-          onClick={() => void onConfirm()}
-          className={chooseButtonClass}
-        >
-          {busy ? t(uiCopy.introConsentSaving) : t(uiCopy.introConsentConfirm)}
-        </button>
-        {!choice ? (
-          <p className="text-sm text-[var(--muted)]">{t(uiCopy.introConsentPickFirst)}</p>
-        ) : null}
-      </div>
-
-      {error ? <p className="mt-3 text-sm text-[var(--danger)]">{error}</p> : null}
-
-      {savedConsent && savedAt ? (
-        <div className="mt-5 rounded-xl bg-[var(--sky)]/70 px-4 py-3">
-          <p className="text-sm text-[var(--navy)]">
-            {t(uiCopy.introConsentSaved)}: {consentLabel(savedConsent, t)} ·{" "}
-            {new Date(savedAt).toLocaleString()}
-            {savedLocally ? ` · ${t(uiCopy.introConsentSavedLocal)}` : ""}
-          </p>
-          {session1Open ? (
-            <StaticLink
-              href="/sessions/session-1"
-              className="mt-2 inline-flex text-sm font-semibold text-[var(--teal-dark)] hover:underline"
-            >
-              {t(uiCopy.introConsentOpenSession1)} →
-            </StaticLink>
-          ) : (
-            <p className="mt-2 text-sm text-[var(--muted)]" aria-disabled="true">
-              🔒 {t({ vi: "Đăng nhập để mở Buổi 1", en: "Sign in to open Session 1" })}
-            </p>
-          )}
-        </div>
-      ) : null}
     </section>
   );
 }

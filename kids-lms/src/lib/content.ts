@@ -233,15 +233,7 @@ export const uiCopy = {
     vi: "Không đồng ý sử dụng hình ảnh bài vẽ ngoài lớp học.",
     en: "No, please keep the student's artwork private to the class.",
   },
-  introConsentConfirm: {
-    vi: "Xác nhận & Mở Buổi 1",
-    en: "Confirm & Start Session 1",
-  },
   introConsentSaving: { vi: "Đang lưu…", en: "Saving…" },
-  introConsentPickFirst: {
-    vi: "Chọn một mục trước khi xác nhận.",
-    en: "Choose an option before confirming.",
-  },
   introConsentSaved: { vi: "Đã lưu", en: "Saved" },
   introConsentSavedLocal: {
     vi: "lưu trên máy này",
@@ -257,8 +249,8 @@ export const uiCopy = {
     en: "Sign in with a student account to save this confirmation.",
   },
   introConsentSignInHint: {
-    vi: "Đăng nhập tài khoản học viên để lưu lựa chọn. Nếu chưa có tài khoản hoặc máy chủ không dùng được, bạn vẫn có thể xác nhận trên máy này.",
-    en: "Sign in with a student account to save this choice. If you have no account or the server is unavailable, you can still confirm on this device.",
+    vi: "Đăng nhập tài khoản học viên để lưu lựa chọn. Nếu chưa có tài khoản hoặc máy chủ không dùng được, lựa chọn của bạn vẫn được lưu trên máy này.",
+    en: "Sign in with a student account to save this choice. If you have no account or the server is unavailable, your choice is still saved on this device.",
   },
   mediaConsentAgree: { vi: "Được đăng ảnh", en: "Media: OK" },
   mediaConsentDisagree: { vi: "Không đăng ảnh", en: "Media: No" },
