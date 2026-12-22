@@ -19,7 +19,7 @@ const S2G_MODEL = 'gemini-3.5-flash-lite';
 const S2G_KEY_FILE = '/home1/zmuxibmy/.secrets/gemini-api-key';
 const S2G_RATE_LIMIT = 120;
 const S2G_CACHE_TTL = 43200;
-const S2G_PROMPT_VERSION = 'age-pronoun-v1';
+const S2G_PROMPT_VERSION = 'age-pronoun-v2';
 
 function s2g_key(): string
 {
@@ -147,7 +147,7 @@ Paragraph 2: tell them to search the web for reference photos. Name searches for
 
 Paragraph 3: tell them to draw many poses, many actions, and the environment around the animal. If they wrote an action or a place, tie the poses to that idea.
 
-The student is in age group {$ageGroup}. In Vietnamese, always address the student as "{$pronoun}", capitalized as "{$pronounCap}" at the start of a sentence. Use "{$pronoun}" at least once, and never address the student as {$others}. {$tone} English is simple. No links, no prices, no hashtags, no other species as the main subject. The Vietnamese paragraphs must include "{$fields['subjectVi']}". The English paragraphs must include "{$fields['subjectEn']}".
+The student is in age group {$ageGroup}. In Vietnamese, always address the student as "{$pronoun}", capitalized as "{$pronounCap}" at the start of a sentence. Use "{$pronoun}" at least once, and never address the student as {$others}. {$tone} Do not open with a greeting or a cute way of calling the student: never write "Bé yêu ơi", "Bé yêu", "Bé ơi", "Em yêu ơi", "Em ơi", "Bạn ơi", "Chào bé", "Chào em", "Chào bạn" or similar. Start paragraph 1 directly and naturally, for example "{$pronounCap} đã chọn ...". English is simple. No links, no prices, no hashtags, no other species as the main subject. The Vietnamese paragraphs must include "{$fields['subjectVi']}". The English paragraphs must include "{$fields['subjectEn']}".
 PROMPT;
 }
 
@@ -177,6 +177,9 @@ function s2g_validate_copy(mixed $parsed, array $fields): ?array
     $hasPronoun = false;
     foreach ($vi as $paragraph) {
         if (s2g_vi_has_pronoun($paragraph, $rule['other'])) {
+            return null;
+        }
+        if (s2g_vi_has_cutesy_vocative($paragraph)) {
             return null;
         }
         if (s2g_vi_has_pronoun($paragraph, [$rule['lower']])) {
@@ -209,6 +212,15 @@ function s2g_vi_has_pronoun(string $text, array $pronouns): bool
     }
     $pattern = '/(?<![\p{L}\p{N}])(?:' . implode('|', $alts) . ')(?![\p{L}\p{N}])' . $tail . '/u';
     return preg_match($pattern, $text) === 1;
+}
+
+/** True when Vietnamese text calls the student in a cutesy way, e.g. "Bé yêu ơi", "Em ơi", "Chào bạn". */
+function s2g_vi_has_cutesy_vocative(string $text): bool
+{
+    return preg_match(
+        '/(?<![\p{L}\p{N}])(?:bé\s+yêu(?:\s+ơi)?|bé\s+ơi|em\s+yêu(?:\s+ơi)?|em\s+ơi|bạn\s+yêu(?:\s+ơi)?|bạn\s+ơi|chào\s+(?:bé|em|bạn))(?![\p{L}\p{N}])/iu',
+        $text,
+    ) === 1;
 }
 
 /** @return list<string>|null */
@@ -512,6 +524,26 @@ function s2g_self_test(): int
             fwrite(STDERR, "prompt must use $pronoun for $age\n");
             return 1;
         }
+    }
+    $young = $fields;
+    $young['ageGroup'] = '4-7';
+    foreach (['Bé yêu ơi, Bé đã chọn Voi.', 'Bé ơi, Bé đã chọn Voi.', 'Chào bé! Bé đã chọn Voi.', 'Bé đã chọn Voi. Em ơi hãy xem.'] as $cute) {
+        $cuteCopy = $good;
+        $cuteCopy['vi'][0] = $cute . ' Voi thật thường đẩy cây, kéo gỗ và đào hố nước giữa rừng.';
+        if (s2g_validate_copy($cuteCopy, $young) !== null) {
+            fwrite(STDERR, "expected a cutesy vocative to fail: $cute\n");
+            return 1;
+        }
+    }
+    $plainYoung = $good;
+    $plainYoung['vi'][0] = 'Bé đã chọn Voi. Voi thật thường đẩy cây, kéo gỗ và đào hố nước giữa rừng.';
+    if (s2g_validate_copy($plainYoung, $young) === null) {
+        fwrite(STDERR, "expected a plain Bé opening to pass for 4-7\n");
+        return 1;
+    }
+    if (!str_contains(s2g_prompt($young), 'Bé yêu ơi')) {
+        fwrite(STDERR, "prompt must forbid cutesy vocatives\n");
+        return 1;
     }
     foreach ([null, '', 'all', 5, '9-10'] as $unknown) {
         if (s2g_age_group($unknown) !== '12-16') {
