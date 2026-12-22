@@ -19,6 +19,7 @@ import { uiCopy } from "@/lib/content";
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { useStudentAuth } from "@/lib/studentAuth";
+import { compressThreadImage, isSupportedUploadImage, RAW_IMAGE_MAX_BYTES } from "@/lib/imageCompress";
 import { saveSession1Answers } from "@/lib/threadServer";
 import { usesSubmissionThread } from "@/lib/submissionThread";
 import type { Locale, Submission } from "@/lib/types";
@@ -50,25 +51,24 @@ function ArtworkUploadPanel({ sessionId }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
 
-  function onFile(file: File | undefined) {
+  async function onFile(file: File | undefined) {
     setError("");
     if (!file) return;
-    if (!file.type.startsWith("image/")) {
-      setError(t({ vi: "Chỉ nhận ảnh JPG/PNG.", en: "Images only (JPG/PNG)." }));
+    if (!isSupportedUploadImage(file)) {
+      setError(t(uiCopy.threadImageType));
       return;
     }
-    if (file.size > 6 * 1024 * 1024) {
-      setError(t({ vi: "Tối đa 6MB cho bản demo.", en: "Max 6MB for this demo." }));
+    if (file.size > RAW_IMAGE_MAX_BYTES) {
+      setError(t(uiCopy.threadImageSize));
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = reader.result;
-      if (typeof result === "string") {
-        uploadArtwork(sessionId, result, file.name);
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      // Convert/downscale to JPEG (handles WebP, HEIC and large photos) before storing.
+      const compressed = await compressThreadImage(file);
+      uploadArtwork(sessionId, compressed.dataUrl, file.name);
+    } catch {
+      setError(t(uiCopy.threadImageRead));
+    }
   }
 
   const status = submission?.status ?? "none";
@@ -113,9 +113,9 @@ function ArtworkUploadPanel({ sessionId }: Props) {
           <input
             ref={inputRef}
             type="file"
-            accept="image/*"
+            accept="image/*,.heic,.heif"
             className="hidden"
-            onChange={(e) => onFile(e.target.files?.[0])}
+            onChange={(e) => void onFile(e.target.files?.[0])}
           />
           <button
             type="button"

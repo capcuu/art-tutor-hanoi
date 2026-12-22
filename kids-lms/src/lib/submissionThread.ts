@@ -28,6 +28,8 @@ const REMOVED_TEST_POST_IDS = new Set([
 export const THREAD_IDEA_MAX = 500;
 export const THREAD_IMAGE_MAX_COUNT = 8;
 export const THREAD_IMAGE_MAX_BYTES = 6 * 1024 * 1024;
+/** Max size of the ORIGINAL file a student/teacher may pick, checked BEFORE compression (25 MB). */
+export const RAW_IMAGE_MAX_BYTES = 25 * 1024 * 1024;
 
 export type ThreadImage = {
   dataUrl: string;

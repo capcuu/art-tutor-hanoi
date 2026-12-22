@@ -4,14 +4,13 @@ import { useEffect, useState, type ChangeEvent } from "react";
 import { uiCopy } from "@/lib/content";
 import { CHAT_IMAGE_MAX_CHARS, CHAT_IMAGE_MAX_COUNT } from "@/lib/chatServer";
 import { useAppUi } from "@/lib/i18n";
-import { compressThreadImage, isJpegOrPng } from "@/lib/imageCompress";
-import { THREAD_IMAGE_MAX_BYTES } from "@/lib/submissionThread";
+import { compressThreadImage, isSupportedUploadImage, RAW_IMAGE_MAX_BYTES } from "@/lib/imageCompress";
 import { ArtworkLightbox, type LightboxSlide } from "./ArtworkLightbox";
 
 /** VI/EN copy for chat image attachments (kept local so content.ts stays untouched). */
 export const chatImageCopy = {
   attach: { vi: "Gửi ảnh", en: "Send image" },
-  type: { vi: "Chỉ nhận ảnh JPG, PNG, WebP hoặc GIF.", en: "Images only (JPG, PNG, WebP or GIF)." },
+  type: { vi: "Chỉ nhận ảnh JPG, PNG, WebP, HEIC hoặc GIF.", en: "Images only (JPG, PNG, WebP, HEIC or GIF)." },
   remove: { vi: "Bỏ ảnh", en: "Remove image" },
   preparing: { vi: "Đang xử lý ảnh…", en: "Preparing images…" },
   max: { vi: "Tối đa 4 ảnh mỗi tin nhắn.", en: "Max 4 images per message." },
@@ -20,8 +19,8 @@ export const chatImageCopy = {
     en: "Image too large. Choose a smaller image or send fewer images.",
   },
   rejected: {
-    vi: "Không gửi được ảnh. Hãy thử ảnh JPG/PNG khác.",
-    en: "Couldn't send the image. Try another JPG/PNG image.",
+    vi: "Không gửi được ảnh. Hãy thử ảnh khác (JPG, PNG, WebP, HEIC).",
+    en: "Couldn't send the image. Try another image (JPG, PNG, WebP, HEIC).",
   },
   alt: { vi: "Ảnh trong tin nhắn", en: "Image in message" },
   open: { vi: "Xem ảnh lớn", en: "View full image" },
@@ -35,14 +34,6 @@ let pendingSeq = 0;
 let chatLightboxOpen = false;
 export function isChatLightboxOpen(): boolean {
   return chatLightboxOpen;
-}
-
-/** JPG/PNG like homework uploads, plus WebP/GIF which the chat API also accepts. */
-function isChatImageFile(file: File): boolean {
-  if (isJpegOrPng(file)) return true;
-  const type = file.type.toLowerCase();
-  if (type === "image/webp" || type === "image/gif") return true;
-  return !type && /\.(webp|gif)$/i.test(file.name);
 }
 
 function loadDataUrl(dataUrl: string): Promise<HTMLImageElement> {
@@ -101,11 +92,11 @@ export function useChatImages() {
     }
     const chosen = files.slice(0, room);
     for (const file of chosen) {
-      if (!isChatImageFile(file)) {
+      if (!isSupportedUploadImage(file, { allowGif: true })) {
         setError(t(chatImageCopy.type));
         return;
       }
-      if (file.size > THREAD_IMAGE_MAX_BYTES) {
+      if (file.size > RAW_IMAGE_MAX_BYTES) {
         setError(t(uiCopy.threadImageSize));
         return;
       }
@@ -169,7 +160,7 @@ export function ChatImageButton({ state, disabled }: { state: ChatImagesState; d
     >
       <input
         type="file"
-        accept="image/*"
+        accept="image/*,.heic,.heif"
         multiple
         disabled={off}
         aria-label={label}

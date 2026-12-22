@@ -9,10 +9,9 @@ import {
   withThreadLatestPost,
   writeProgressState,
 } from "@/lib/progress";
-import { compressThreadImage, isJpegOrPng } from "@/lib/imageCompress";
+import { compressThreadImage, isSupportedUploadImage, RAW_IMAGE_MAX_BYTES } from "@/lib/imageCompress";
 import {
   THREAD_IDEA_MAX,
-  THREAD_IMAGE_MAX_BYTES,
   THREAD_IMAGE_MAX_COUNT,
   clearThreadDraft,
   createThreadPostId,
@@ -334,12 +333,12 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
       setFileError(t(uiCopy.threadImageMax));
     }
     for (const file of chosen) {
-      if (!isJpegOrPng(file)) {
+      if (!isSupportedUploadImage(file)) {
         setStorageError(false);
         setFileError(t(uiCopy.threadImageType));
         return;
       }
-      if (file.size > THREAD_IMAGE_MAX_BYTES) {
+      if (file.size > RAW_IMAGE_MAX_BYTES) {
         setStorageError(false);
         setFileError(t(uiCopy.threadImageSize));
         return;
@@ -577,7 +576,7 @@ export function SubmissionThread({ sessionId }: { sessionId: string }) {
             <input
               ref={inputRef}
               type="file"
-              accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+              accept="image/*,.heic,.heif"
               className="hidden"
               multiple
               onChange={(event) => void onFiles(event.target.files)}

@@ -11,9 +11,8 @@ import {
 import { useAppUi } from "@/lib/i18n";
 import { useProgress } from "@/lib/progress";
 import { hubUiCopy, judgingCriteriaFromHub } from "@/lib/resources";
-import { compressThreadImage, isJpegOrPng } from "@/lib/imageCompress";
+import { compressThreadImage, isSupportedUploadImage, RAW_IMAGE_MAX_BYTES } from "@/lib/imageCompress";
 import {
-  THREAD_IMAGE_MAX_BYTES,
   THREAD_IMAGE_MAX_COUNT,
   formatThreadStamp,
   threadPostHasFeedback,
@@ -362,11 +361,11 @@ function ThreadTeacherCard({
     }
     const chosen = files.slice(0, room);
     for (const file of chosen) {
-      if (!isJpegOrPng(file)) {
+      if (!isSupportedUploadImage(file)) {
         setAttachError((prev) => ({ ...prev, [postId]: t(uiCopy.threadImageType) }));
         return;
       }
-      if (file.size > THREAD_IMAGE_MAX_BYTES) {
+      if (file.size > RAW_IMAGE_MAX_BYTES) {
         setAttachError((prev) => ({ ...prev, [postId]: t(uiCopy.threadImageSize) }));
         return;
       }
@@ -550,7 +549,7 @@ function ThreadTeacherCard({
                         attachInputs.current[post.id] = node;
                       }}
                       type="file"
-                      accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                      accept="image/*,.heic,.heif"
                       multiple
                       className="hidden"
                       onChange={(event) => void onAttachFiles(post.id, event.target.files)}

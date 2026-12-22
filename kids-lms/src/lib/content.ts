@@ -87,13 +87,13 @@ export const uiCopy = {
   exercise: { vi: "Bài tập", en: "Exercise" },
   upload: { vi: "Nộp bài", en: "Submit artwork" },
   uploadHint: {
-    vi: "Chụp hoặc scan bài của buổi này (JPG/PNG, chọn được nhiều ảnh). Tiến độ lưu trên trình duyệt của bạn.",
-    en: "Photo or scan this session’s work (JPG/PNG, multiple images allowed). Progress is saved in your browser.",
+    vi: "Chụp hoặc scan bài của buổi này (JPG, PNG, WebP, HEIC, chọn được nhiều ảnh). Tiến độ lưu trên trình duyệt của bạn.",
+    en: "Photo or scan this session’s work (JPG, PNG, WebP, HEIC; multiple images allowed). Progress is saved in your browser.",
   },
   /** Session 2 "Nộp bài" hint only (other sessions keep uploadHint). */
   uploadHintSession2: {
-    vi: "Chụp hoặc scan bài của buổi này (JPG/PNG, chọn được nhiều ảnh)",
-    en: "Take a photo or scan your work from this session (JPG/PNG, multiple images supported)",
+    vi: "Chụp hoặc scan bài của buổi này (JPG, PNG, WebP, HEIC, chọn được nhiều ảnh)",
+    en: "Take a photo or scan your work from this session (JPG, PNG, WebP, HEIC; multiple images supported)",
   },
   /** Session 1 text submit (quiz + description; no artwork upload). */
   session1Submit: { vi: "Nộp bài", en: "Submit" },
@@ -115,8 +115,8 @@ export const uiCopy = {
   },
   threadAddImages: { vi: "Thêm ảnh", en: "Add more images" },
   threadRemoveImage: { vi: "Xóa", en: "Remove" },
-  threadImageType: { vi: "Chỉ nhận ảnh JPG/PNG.", en: "Images only (JPG/PNG)." },
-  threadImageSize: { vi: "Mỗi ảnh tối đa 6MB.", en: "Each image max 6MB." },
+  threadImageType: { vi: "Chỉ nhận ảnh JPG, PNG, WebP hoặc HEIC.", en: "Images only (JPG, PNG, WebP or HEIC)." },
+  threadImageSize: { vi: "Mỗi ảnh tối đa 25MB.", en: "Each image max 25MB." },
   threadImageMax: { vi: "Tối đa 8 ảnh mỗi lần nộp.", en: "Max 8 images per submission." },
   threadImageRead: { vi: "Không đọc được ảnh.", en: "Couldn't read that image." },
   threadAttachFeedback: {
