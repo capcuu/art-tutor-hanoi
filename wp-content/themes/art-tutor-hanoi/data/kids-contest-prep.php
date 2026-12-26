@@ -73,7 +73,7 @@ return array(
 				'credit' => 'Josue · Global Canvas 2026 · 1st place, 4–7 Individual · The Book of Life · © artist / DSWF',
 			),
 			'label_list'      => '',
-			'summary'         => 'Sáu buổi cho một ý: Ecosystem Engineers — loài “kỹ sư hệ sinh thái” xây, sửa và giữ môi trường sống. Buổi 1–5 lý thuyết + ví dụ thắng cuộc năm trước + bài tập. Buổi 6 đánh giá, chỉnh sửa và gửi theo checklist.',
+			'summary'         => 'Sáu buổi cho một ý: Ecosystem Engineers — loài “kỹ sư sinh thái” xây, sửa và giữ môi trường sống. Buổi 1–5 lý thuyết + ví dụ thắng cuộc năm trước + bài tập. Buổi 6 đánh giá, chỉnh sửa và gửi theo checklist.',
 			'ages_note'       => 'Chương trình studio nhận 6–18 tuổi, nhóm 6–9, 10–14 và 15–18. Cùng sáu buổi và cùng bài tập. Ví dụ và độ khó đổi theo nhóm. Kỳ này dừng ở 16 tuổi, nên học viên 17 và 18 tuổi không nộp.',
 			'facts'           => array(
 				'Tên: Global Canvas 2027 (David Shepherd Wildlife Foundation).',
@@ -123,7 +123,7 @@ return array(
 				'session-1-theme-research' => array(
 					'theory'   => array(
 						'Đọc đề Global Canvas 2027 trên trang David Shepherd Wildlife Foundation. Chủ đề: Ecosystem Engineers — Build. Shape. Thrive.',
-						'Ecosystem engineers là những loài xây và định hình môi trường sống: tạo chỗ cho thực vật và động vật khác, giữ đất, nước và dinh dưỡng. Ví dụ trên đề: voi châu Phi đẩy cây mở không gian mới; bọ phân lăn và chôn phân giúp đất khỏe; hải ly, mối, san hô… cũng là kỹ sư hệ sinh thái.',
+						'Ecosystem engineers là những loài xây và định hình môi trường sống: tạo chỗ cho thực vật và động vật khác, giữ đất, nước và dinh dưỡng. Ví dụ trên đề: voi châu Phi đẩy cây mở không gian mới; bọ phân lăn và chôn phân giúp đất khỏe; hải ly, mối, san hô… cũng là kỹ sư sinh thái.',
 						'Phát triển vài hướng ý quanh một loài đang thay đổi chỗ ở. Chọn một ý đi suốt sáu buổi. Không vẽ “động vật đẹp” mà quên hành động xây / sửa môi trường.',
 						'Ghi nhóm tuổi trên lớp: 6–9, 10–14 hoặc 15–18. Đối chiếu với tuổi trên thể lệ (4–16). Học viên 17–18 tuổi làm bài lớp nhưng không nộp kỳ này.',
 					),

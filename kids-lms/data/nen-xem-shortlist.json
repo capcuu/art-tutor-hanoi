@@ -1,0 +1,102 @@
+{
+  "mustSee": [
+    "gc-main",
+    "gc-entry-individual",
+    "s27-elephant-nk",
+    "s27-elephant-vi",
+    "s27-mangrove-cangio",
+    "s27-beaver-nk",
+    "s27-beaver-mos",
+    "s27-mangrove-amnh",
+    "s27-elephant-mongabay",
+    "s27-pangolin-svw",
+    "nk-animals",
+    "gc-finalists-2026"
+  ],
+  "sessions": {
+    "session-intro": [
+      "gc-main",
+      "gc-terms"
+    ],
+    "session-1": [
+      "s27-beaver-mos",
+      "s27-elephant-nk",
+      "s27-elephant-vi"
+    ],
+    "session-2": [
+      "nk-animals",
+      "s27-pangolin-svw",
+      "s27-beaver-nk"
+    ],
+    "session-3": [
+      "gc-finalists-2026",
+      "dswf-charcoal"
+    ],
+    "session-4": [
+      "tate-collage",
+      "tate-paint-draw",
+      "gc-finalists-2026"
+    ],
+    "session-5": [
+      "dswf-emboss",
+      "dswf-charcoal",
+      "gc-finalists-2026"
+    ],
+    "session-6": [
+      "gc-entry-individual",
+      "gc-terms",
+      "gc-main"
+    ]
+  },
+  "more": [
+    "dswf-species",
+    "dswf-elephants",
+    "dswf-pangolins",
+    "dswf-rhinos",
+    "dswf-snow-leopards",
+    "dswf-painted-dog",
+    "dswf-tigers",
+    "dswf-chimpanzees",
+    "dswf-lions",
+    "dswf-activity-hub",
+    "dswf-learn-species",
+    "dswf-printables",
+    "dswf-eco-actions",
+    "wwf-vn-elephant-en",
+    "dswf-emboss",
+    "dswf-charcoal",
+    "tate-paint-draw",
+    "tate-collage",
+    "tate-junky",
+    "tate-cardboard",
+    "tate-paper-sculpture",
+    "rspb-upcycling",
+    "s27-elephant-chester",
+    "s27-coral-video",
+    "s27-coral-nk",
+    "s27-termite-nk",
+    "s27-termite-bbc",
+    "s27-mangrove-wwf",
+    "s27-seaotter-nk",
+    "s27-seaotter-bbc",
+    "s27-bee-nk",
+    "s27-dungbeetle-nk",
+    "s27-dungbeetle-conv"
+  ],
+  "teacherOnly": [
+    "gc-terms",
+    "gc-masterclasses",
+    "wwf-wild-classroom",
+    "dswf-secondary-resources",
+    "dswf-protecting-species",
+    "dswf-conservation",
+    "svw-strategy",
+    "iucn-home",
+    "iucn-asian-elephant",
+    "wwf-species-directory",
+    "wwf-vn-species-vi",
+    "svw-home",
+    "wwf-vn-elephant-vi",
+    "svw-pangolin-vi"
+  ]
+}
