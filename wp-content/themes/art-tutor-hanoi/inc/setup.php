@@ -85,7 +85,7 @@ function ath_seed_pages() {
 	ath_ensure_guide_page();
 	ath_ensure_workshop_pages();
 	ath_ensure_adult_course_pages();
-	ath_ensure_kids_contest_prep_pages();
+	// Kids contest prep seed retired (LMS Next.js); do not call ath_ensure_kids_contest_prep_pages().
 }
 
 add_action( 'after_switch_theme', 'ath_seed_pages' );
