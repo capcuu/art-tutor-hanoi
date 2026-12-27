@@ -229,7 +229,7 @@ return array(
 			'qa'    => array(
 				array(
 					'q' => 'Where is the studio? How do I get there?',
-					'a' => 'We\'re in Tây Hồ (West Lake), Hanoi — 82 Ngách 264/15 Ngõ 374 Đường Âu Cơ. Grab or taxi is easiest; {maps:open Google Maps} for directions.',
+					'a' => 'We\'re in Tây Hồ (West Lake), Hanoi — 82A Ngách 264/15 Ngõ 374 Đường Âu Cơ. Grab or taxi is easiest; {maps:open Google Maps} for directions.',
 				),
 				array(
 					'q' => 'What should I wear or bring?',

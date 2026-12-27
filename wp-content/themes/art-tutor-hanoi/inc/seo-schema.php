@@ -35,7 +35,7 @@ function ath_schema_postal_address() {
 
 	return array(
 		'@type'           => 'PostalAddress',
-		'streetAddress'   => '82 Ngách 264/15 Ngõ 374 Đường Âu Cơ',
+		'streetAddress'   => '82A Ngách 264/15 Ngõ 374 Đường Âu Cơ',
 		'addressLocality' => 'Tay Ho',
 		'addressRegion'   => 'Hanoi',
 		'addressCountry'  => 'VN',
