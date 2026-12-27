@@ -18,14 +18,14 @@
 /wp-content/upgrade/
 /wp-content/backup*/
 /wp-content/boost-cache/
-/wp-content/mu-plugins/
+/wp-content/mu-plugins/*
+!/wp-content/mu-plugins/ath-art-feedback-v2-ingest.php
 /wp-content/debug.log
 /wp-content/autoptimize_404_handler.php*
 /wp-content/boost-cache*/
 /wp-content/gallery*/
 /wp-content/jetpack-waf*/
 /wp-content/jpcrm-storage*/
-/wp-content/mu-plugins*/
 /wp-content/smush-webp*/
 /wp-content/updraft/
 /wp-content/wflogs*/
