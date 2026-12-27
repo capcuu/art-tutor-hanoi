@@ -65,6 +65,7 @@ require_once ATH_THEME_DIR . '/inc/seo-onpage.php';
 require_once ATH_THEME_DIR . '/inc/seo-content.php';
 require_once ATH_THEME_DIR . '/inc/seo-monitor.php';
 require_once ATH_THEME_DIR . '/inc/seo-page.php';
+require_once ATH_THEME_DIR . '/inc/i18n-locale.php';
 require_once ATH_THEME_DIR . '/inc/guide-page.php';
 require_once ATH_THEME_DIR . '/inc/setup.php';
 
