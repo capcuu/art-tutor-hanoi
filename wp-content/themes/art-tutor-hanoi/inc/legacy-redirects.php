@@ -15,6 +15,7 @@ defined( 'ABSPATH' ) || exit;
 function ath_legacy_redirect_paths() {
 	$map = array(
 		'book-a-trial-art-session-art-tutor-hanoi' => ath_page_url( 'book' ),
+		'last-minute-art-class-hanoi'              => ath_page_url( 'book' ),
 		'meet-the-artists'                         => ath_page_url( 'about' ),
 		'art-tutor-fine-art-courses-hanoi'         => ath_page_url( 'courses' ),
 		'art-class-pricing-in-hanoi'               => ath_page_url( 'pricing' ),
@@ -29,7 +30,12 @@ function ath_legacy_redirect_paths() {
 		'1-day-creative-workshops-in-hanoi'        => ath_page_url( 'workshops' ),
 		'top-5-art-workshops-in-hanoi-for-expats-travelers' => ath_page_url( 'workshops' ),
 		'art-workshops-in-hanoi-for-travelers-2025' => ath_page_url( 'workshops' ),
-		'ai-art-critique-trained-by-artists'    => ath_page_url( 'art-feedback' ),
+		'art-class-in-hanoi-for-japanese-korean-students' => ath_page_url( 'kids-academic-west-lake' ),
+		'drawing-and-painting-lessons-for-japanese-and-korean-families' => ath_page_url( 'kids-academic-west-lake' ),
+		'best-place-for-japanese-women-learning-art-in-hanoi' => ath_page_url( 'kids-academic-west-lake' ),
+		'best-korean-students-in-hanoi-art-classes' => ath_page_url( 'kids-academic-west-lake' ),
+		'art-workshops-in-hanoi-for-japanesekoreanexpats' => ath_page_url( 'workshops' ),
+		'ai-art-critique-trained-by-artists'              => ath_page_url( 'art-feedback' ),
 	);
 
 	return apply_filters( 'ath_legacy_redirect_paths', $map );
@@ -74,7 +80,7 @@ function ath_handle_legacy_redirects() {
 	exit;
 }
 
-add_action( 'template_redirect', 'ath_handle_legacy_redirects', 1 );
+add_action( 'init', 'ath_handle_legacy_redirects', 1 );
 
 /**
  * Redirect legacy Learner's artworks category archives → /students-artworks/.
@@ -117,3 +123,48 @@ function ath_redirect_learner_artworks_category_archive() {
 }
 
 add_action( 'template_redirect', 'ath_redirect_learner_artworks_category_archive', 0 );
+
+/**
+ * 301 temporary Bluehost hostnames (*.mybluehost.me) to https://arttutorhanoi.com.
+ * Path preserved. Canonical domain is never redirected.
+ */
+function ath_redirect_temp_bluehost_host() {
+	if ( is_admin() || ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) || ( function_exists( 'wp_doing_cron' ) && wp_doing_cron() ) ) {
+		return;
+	}
+
+	// Prefer the early mu-plugin when present.
+	if ( function_exists( 'ath_canonical_host_redirect' ) ) {
+		return;
+	}
+
+	$host = isset( $_SERVER['HTTP_HOST'] ) ? strtolower( (string) $_SERVER['HTTP_HOST'] ) : '';
+	$host = preg_replace( '/:\d+$/', '', $host );
+	if ( $host === '' || false === strpos( $host, 'mybluehost.me' ) ) {
+		return;
+	}
+	if ( 'arttutorhanoi.com' === $host || 'www.arttutorhanoi.com' === $host ) {
+		return;
+	}
+
+	$uri  = isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '/';
+	$path = wp_parse_url( $uri, PHP_URL_PATH );
+	$path = is_string( $path ) ? $path : '/';
+
+	if ( 0 === strpos( $path, '/website_c1e4d7c9/' ) ) {
+		$path = substr( $path, strlen( '/website_c1e4d7c9' ) );
+	} elseif ( '/website_c1e4d7c9' === $path ) {
+		$path = '/';
+	}
+
+	$query  = wp_parse_url( $uri, PHP_URL_QUERY );
+	$target = 'https://arttutorhanoi.com' . ( $path !== '' ? $path : '/' );
+	if ( is_string( $query ) && $query !== '' ) {
+		$target .= '?' . $query;
+	}
+
+	wp_redirect( $target, 301 );
+	exit;
+}
+
+add_action( 'init', 'ath_redirect_temp_bluehost_host', 0 );
