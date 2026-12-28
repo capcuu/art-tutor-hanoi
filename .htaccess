@@ -1,3 +1,18 @@
+# BEGIN ATH Canonical Host
+# Temporary Bluehost hostnames (*.mybluehost.me) must never be indexed: 301 to the real domain.
+# wp-admin, wp-login, cron, REST and AJAX stay reachable on the temp host (they get noindex instead).
+<IfModule mod_rewrite.c>
+	RewriteEngine On
+	RewriteCond %{HTTP_HOST} (^|\.)mybluehost\.me(:\d+)?$ [NC]
+	RewriteCond %{REQUEST_URI} !^/(website_[a-z0-9]+/)?(wp-admin/|wp-login\.php|wp-cron\.php|xmlrpc\.php|wp-json/) [NC]
+	RewriteRule ^(?:website_[a-z0-9]+/?)?(.*)$ https://arttutorhanoi.com/$1 [R=301,L,NE]
+</IfModule>
+<IfModule mod_headers.c>
+	SetEnvIfNoCase Host "(^|\.)mybluehost\.me(:\d+)?$" ATH_TEMP_HOST=1
+	Header set X-Robots-Tag "noindex, nofollow" env=ATH_TEMP_HOST
+</IfModule>
+# END ATH Canonical Host
+
 # BEGIN WordPress
 # The directives (lines) between "BEGIN WordPress" and "END WordPress" are
 # dynamically generated, and should only be modified via WordPress filters.

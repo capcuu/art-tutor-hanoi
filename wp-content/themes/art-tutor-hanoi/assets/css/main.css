@@ -5997,3 +5997,45 @@ a {
     background: rgba(255, 255, 255, 0.45);
   }
 }
+
+.ath-trial-cta {
+  max-width: 720px;
+  margin: 48px auto 0;
+  padding: 32px 24px;
+  text-align: center;
+  background: var(--mint);
+  border: 1px solid var(--section-divider);
+  border-radius: 8px;
+}
+
+.ath-trial-cta__title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 500;
+  color: var(--navy);
+  margin-bottom: 12px;
+}
+
+.ath-trial-cta__text {
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.ath-trial-cta__btn {
+  display: inline-block;
+  padding: 14px 32px;
+  background: var(--teal);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.ath-trial-cta__btn:hover,
+.ath-trial-cta__btn:focus {
+  background: var(--teal-dark);
+  color: var(--white);
+}
