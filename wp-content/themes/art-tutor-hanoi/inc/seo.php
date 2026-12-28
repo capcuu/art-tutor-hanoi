@@ -156,9 +156,14 @@ function ath_rank_math_page_defaults() {
 			'focus_keyword'  => 'art supplies hanoi',
 		),
 		'free-art-feedback'    => array(
-			'title'          => 'Free Online Art Feedback | Rate My Art',
-			'description'    => 'Submit your artwork for free constructive feedback from Art Tutor Hanoi instructors. Improve your drawing and painting skills online.',
+			'title'          => 'Free Art Feedback from Real Artists | Art Tutor Hanoi',
+			'description'    => 'Get free art feedback online from real artists at Art Tutor Hanoi, not AI. Upload your drawing or painting, or order a guaranteed critique in 24 hours.',
 			'focus_keyword'  => 'free art feedback',
+		),
+		'rate-my-art-online-free' => array(
+			'title'          => 'Rate My Art Online Free | Real Artist Critique',
+			'description'    => 'Rate my art online for free: share your drawing or painting and get honest critique from real artists at Art Tutor Hanoi. Fast, friendly, no AI.',
+			'focus_keyword'  => 'rate my art online free',
 		),
 		'students-artworks'    => array(
 			'title'          => 'Student Artworks Portfolio | Art Tutor Hanoi',

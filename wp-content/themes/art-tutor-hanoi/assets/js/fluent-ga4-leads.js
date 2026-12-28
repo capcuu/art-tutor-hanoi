@@ -170,7 +170,7 @@
         return String(formId) + ':' + String(candidates[i]);
       }
     }
-    return String(formId) + ':' + pagePath() + ':' + String(Date.now());
+    return String(formId) + ':' + pagePath() + ':no-id';
   }
 
   function valueFromForm(el) {
@@ -263,8 +263,9 @@
       };
     }
 
-    if (!gaBootstrapped && MEASUREMENT_ID) {
+    if (!gaBootstrapped && !window.__athGtagBootstrapped && MEASUREMENT_ID) {
       gaBootstrapped = true;
+      window.__athGtagBootstrapped = true;
       if (!document.querySelector('script[src*="googletagmanager.com/gtag/js?id=' + MEASUREMENT_ID + '"]')) {
         var s = document.createElement('script');
         s.async = true;
@@ -303,10 +304,19 @@
     }
 
     var key = submissionKey(payload, formId);
-    if (fired[key]) {
+    if (fired[key] && !/:no-id$/.test(key)) {
       return;
     }
-    fired[key] = true;
+    if (/:no-id$/.test(key)) {
+      // Same submit can reach body and document listeners; without an id, dedupe by time window.
+      var now = Date.now();
+      if (fired[key] && now - fired[key] < 3000) {
+        return;
+      }
+      fired[key] = now;
+    } else {
+      fired[key] = true;
+    }
 
     var params = buildParams(formId, formEl, payload);
 
