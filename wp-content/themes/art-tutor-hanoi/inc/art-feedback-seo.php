@@ -1,9 +1,9 @@
 <?php
 /**
- * Free art feedback pages — GA4 art_feedback_* events, CTR title/meta, bottom trial CTA.
+ * Free art feedback pages/posts — GA4 art_feedback_* events, CTR title/meta, bottom trial CTA.
  *
  * Page bodies stay in WordPress (editor content). Titles/meta default to Rank Math
- * values stored in the DB; this file overrides them for the two pages below.
+ * values stored in the DB; this file overrides them for the two slugs below (WordPress page or post).
  *
  * @package Art_Tutor_Hanoi
  */
@@ -46,7 +46,7 @@ function ath_feedback_seo_copy() {
  * @return string
  */
 function ath_feedback_current_slug() {
-	if ( is_admin() || ! is_singular( 'page' ) ) {
+	if ( is_admin() || ! is_singular( array( 'page', 'post' ) ) ) {
 		return '';
 	}
 
@@ -174,20 +174,22 @@ add_filter( 'rank_math/frontend/title', 'ath_feedback_rank_math_title', 30 );
 add_filter( 'rank_math/frontend/description', 'ath_feedback_rank_math_description', 30 );
 
 /**
- * Document title fallback when Rank Math is not active.
+ * Final document title for the feedback pages and posts.
+ *
+ * Runs after the theme's late single-post title (`<post title> — Art Tutor Hanoi`,
+ * priority 99) and after Rank Math, so the CTR title wins on pages and posts.
  *
  * @param string $title Title.
  * @return string
  */
 function ath_feedback_document_title( $title ) {
-	if ( function_exists( 'rank_math' ) ) {
-		return $title;
-	}
+	$slug = ath_feedback_current_slug();
+	$copy = ath_feedback_seo_copy();
 
-	return ath_feedback_rank_math_title( $title );
+	return isset( $copy[ $slug ] ) ? $copy[ $slug ]['title'] : $title;
 }
 
-add_filter( 'pre_get_document_title', 'ath_feedback_document_title', 30 );
+add_filter( 'pre_get_document_title', 'ath_feedback_document_title', PHP_INT_MAX );
 
 /**
  * Bottom "Book a trial" CTA (studio trial booking URL used across the theme).
