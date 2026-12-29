@@ -1,9 +1,10 @@
 <?php
 /**
- * Kids contest prep — Gutenberg pages under /kids-contest-prep/.
+ * Kids contest prep — helpers for /kids-contest-prep/ (legacy WP surface).
  *
- * One fixed 6-session framework. A contest is a data fill: name, theme,
- * sample art, examples, exercises, plus short facts. First fill is Global Canvas.
+ * Auto-seeding is retired: contest prep moved to the Next.js LMS prototype.
+ * Block builders and page detection remain for any leftover WP pages; they
+ * must never create or republish pages on init / theme switch.
  *
  * @package Art_Tutor_Hanoi
  */
@@ -942,211 +943,29 @@ function ath_kids_contest_migrate_session_slugs() {
 }
 
 /**
- * Create the shell and every seeded contest tree. Does not overwrite editor content.
+ * Retired: kids contest prep pages are no longer auto-seeded.
+ *
+ * Kept as a named no-op so leftover callers (theme seed, wp eval) cannot
+ * recreate Luyện thi Kids / Global Canvas trees after trash.
  */
 function ath_ensure_kids_contest_prep_pages() {
-	ath_kids_contest_migrate_session_slugs();
-
-	$shell = ath_kids_contest_place_page(
-		'kids-contest-prep',
-		(string) ( ath_kids_contest_prep_data()['shell']['title'] ?? 'Luyện thi Kids' ),
-		0,
-		'ath_kids_contest_shell_blocks'
-	);
-
-	if ( ! $shell['id'] ) {
-		return;
-	}
-
-	$needs_flush = $shell['created'];
-
-	foreach ( ath_kids_contest_seed_slugs() as $slug ) {
-		$contest = ath_kids_contest_by_slug( $slug );
-		if ( ! $contest ) {
-			continue;
-		}
-
-		$instance = ath_kids_contest_place_page(
-			'kids-contest-prep/' . $slug,
-			(string) ( $contest['title'] ?? $slug ),
-			$shell['id'],
-			static function () use ( $contest ) {
-				return ath_kids_contest_landing_blocks( $contest );
-			}
-		);
-
-		if ( ! $instance['id'] ) {
-			continue;
-		}
-
-		$needs_flush = $needs_flush || $instance['created'];
-		$parent_id   = $instance['id'];
-
-		$hub = ath_kids_contest_place_page(
-			'kids-contest-prep/' . $slug . '/sessions',
-			'Lộ trình 6 buổi',
-			$parent_id,
-			static function () use ( $contest ) {
-				return ath_kids_contest_hub_blocks( $contest );
-			},
-			array( 'menu_order' => 1 )
-		);
-		$needs_flush = $needs_flush || $hub['created'];
-
-		foreach ( ath_kids_contest_session_defs() as $index => $def ) {
-			$placed = ath_kids_contest_place_page(
-				'kids-contest-prep/' . $slug . '/' . $def['slug'],
-				(string) $def['title'],
-				$parent_id,
-				static function () use ( $contest, $index ) {
-					return ath_kids_contest_session_blocks( $contest, $index );
-				},
-				array(
-					'comments'   => true,
-					'menu_order' => $index + 2,
-				)
-			);
-			$needs_flush = $needs_flush || $placed['created'];
-		}
-
-		$submit = ath_kids_contest_place_page(
-			'kids-contest-prep/' . $slug . '/submit',
-			'Cách nộp bài',
-			$parent_id,
-			static function () use ( $contest ) {
-				return ath_kids_contest_submit_blocks( $contest );
-			},
-			array( 'menu_order' => 8 )
-		);
-		$needs_flush = $needs_flush || $submit['created'];
-
-		$checklist = ath_kids_contest_place_page(
-			'kids-contest-prep/' . $slug . '/mailing-checklist',
-			'Checklist nộp bài',
-			$parent_id,
-			static function () use ( $contest ) {
-				return ath_kids_contest_checklist_blocks( $contest );
-			},
-			array( 'menu_order' => 9 )
-		);
-		$needs_flush = $needs_flush || $checklist['created'];
-	}
-
-	$stored = (string) get_option( 'ath_kids_contest_prep_version', '' );
-	if ( $needs_flush || $stored !== ATH_KIDS_CONTEST_PREP_VERSION ) {
-		flush_rewrite_rules( false );
-		update_option( 'ath_kids_contest_prep_version', ATH_KIDS_CONTEST_PREP_VERSION, false );
-	}
+	// Intentionally empty — contest prep lives in the Next.js LMS now.
 }
 
 /**
- * Force-update titles and Gutenberg bodies for shell + seeded contests.
+ * Retired: do not recreate or rewrite kids contest prep pages.
  *
- * Call explicitly (wp eval) when curriculum copy changes. Seed create path
- * never overwrites non-empty editor content; this helper does.
- *
- * Also renames legacy v1 session slugs in place when those pages still exist.
+ * Previously force-updated Gutenberg bodies via wp eval; that path also
+ * called ensure and could recreate trashed trees. Returns a retired notice.
  *
  * @return array<string, mixed> Summary for operators.
  */
 function ath_force_update_kids_contest_prep_pages() {
-	$updated = ath_kids_contest_migrate_session_slugs();
-
-	ath_ensure_kids_contest_prep_pages();
-
-	// If init already created new-slug pages beside legacy ones, trash the leftovers.
-	$aliases = ath_kids_contest_session_slug_aliases();
-	foreach ( ath_kids_contest_seed_slugs() as $slug ) {
-		$base = 'kids-contest-prep/' . $slug;
-		foreach ( $aliases as $old_slug => $new_slug ) {
-			$legacy = get_page_by_path( $base . '/' . $old_slug );
-			$fresh  = get_page_by_path( $base . '/' . $new_slug );
-			if ( ! $legacy || ! $fresh || (int) $legacy->ID === (int) $fresh->ID ) {
-				continue;
-			}
-			wp_trash_post( (int) $legacy->ID );
-			$updated[] = 'trash:' . $base . '/' . $old_slug;
-		}
-	}
-
-	$shell = get_page_by_path( 'kids-contest-prep' );
-	if ( $shell ) {
-		ath_prepare_gutenberg_page( (int) $shell->ID, ath_kids_contest_shell_blocks() );
-		wp_update_post(
-			array(
-				'ID'         => (int) $shell->ID,
-				'post_title' => (string) ( ath_kids_contest_prep_data()['shell']['title'] ?? 'Luyện thi Kids' ),
-			)
-		);
-		$updated[] = 'kids-contest-prep';
-	}
-
-	foreach ( ath_kids_contest_seed_slugs() as $slug ) {
-		$contest = ath_kids_contest_by_slug( $slug );
-		if ( ! $contest ) {
-			continue;
-		}
-
-		$base = 'kids-contest-prep/' . $slug;
-		$map  = array(
-			$base                        => array(
-				'title'   => (string) ( $contest['title'] ?? $slug ),
-				'content' => static function () use ( $contest ) {
-					return ath_kids_contest_landing_blocks( $contest );
-				},
-			),
-			$base . '/sessions'          => array(
-				'title'   => 'Lộ trình 6 buổi',
-				'content' => static function () use ( $contest ) {
-					return ath_kids_contest_hub_blocks( $contest );
-				},
-			),
-			$base . '/submit'            => array(
-				'title'   => 'Cách nộp bài',
-				'content' => static function () use ( $contest ) {
-					return ath_kids_contest_submit_blocks( $contest );
-				},
-			),
-			$base . '/mailing-checklist' => array(
-				'title'   => 'Checklist nộp bài',
-				'content' => static function () use ( $contest ) {
-					return ath_kids_contest_checklist_blocks( $contest );
-				},
-			),
-		);
-
-		foreach ( ath_kids_contest_session_defs() as $index => $def ) {
-			$map[ $base . '/' . $def['slug'] ] = array(
-				'title'   => (string) $def['title'],
-				'content' => static function () use ( $contest, $index ) {
-					return ath_kids_contest_session_blocks( $contest, $index );
-				},
-			);
-		}
-
-		foreach ( $map as $path => $row ) {
-			$page = get_page_by_path( $path );
-			if ( ! $page ) {
-				continue;
-			}
-			$content = is_callable( $row['content'] ) ? (string) call_user_func( $row['content'] ) : '';
-			ath_prepare_gutenberg_page( (int) $page->ID, $content );
-			wp_update_post(
-				array(
-					'ID'         => (int) $page->ID,
-					'post_title' => (string) $row['title'],
-				)
-			);
-			$updated[] = $path;
-		}
-	}
-
-	flush_rewrite_rules( false );
-	update_option( 'ath_kids_contest_prep_version', ATH_KIDS_CONTEST_PREP_VERSION, false );
-
 	return array(
 		'version' => ATH_KIDS_CONTEST_PREP_VERSION,
-		'updated' => array_values( array_unique( $updated ) ),
+		'retired' => true,
+		'updated' => array(),
+		'note'    => 'Kids contest prep auto-seed and force-update are retired; pages are not created or rewritten.',
 	);
 }
 
@@ -1233,6 +1052,5 @@ add_filter( 'body_class', 'ath_kids_contest_body_class' );
 
 add_action( 'wp_footer', 'ath_kids_contest_print_lightbox', 25 );
 
-add_action( 'after_switch_theme', 'ath_ensure_kids_contest_prep_pages' );
-
-add_action( 'init', 'ath_ensure_kids_contest_prep_pages', 5 );
+// Auto-seed hooks removed: ath_ensure_kids_contest_prep_pages must not run on
+// init / after_switch_theme (trashed WP pages were immediately recreated).
