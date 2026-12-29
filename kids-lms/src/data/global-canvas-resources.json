@@ -1,0 +1,254 @@
+{
+  "contest": "Global Canvas",
+  "organizer": "David Shepherd Wildlife Foundation",
+  "seasons": {
+    "2027": {
+      "theme": "Ecosystem Engineers",
+      "track": "individual",
+      "gallery": [
+        {
+          "id": "gc-1st-4-7",
+          "src": "https://res.cloudinary.com/duljd9uqm/image/upload/v1797171128/kid-contest/1st-place-4-7.jpg",
+          "ageGroup": "4–7",
+          "awardVi": "Giải nhất · 4–7 · Cá nhân",
+          "awardEn": "1st place · 4–7 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Nhìn cách nhân vật chính đứng giữa trang và nền trống giúp ý đọc nhanh từ xa.",
+          "studyTipEn": "See how the main figure sits center with empty ground so the idea reads from afar."
+        },
+        {
+          "id": "gc-2nd-4-7",
+          "src": "https://res.cloudinary.com/duljd9uqm/image/upload/v1797171135/kid-contest/2nd-place-4-7.jpg",
+          "ageGroup": "4–7",
+          "awardVi": "Giải nhì · 4–7 · Cá nhân",
+          "awardEn": "2nd place · 4–7 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Quan sát màu phẳng lớn: một hành động rõ, ít chi tiết phụ.",
+          "studyTipEn": "Notice big flat color shapes: one clear action, few extra details."
+        },
+        {
+          "id": "gc-3rd-4-7",
+          "src": "https://res.cloudinary.com/duljd9uqm/image/upload/v1797171141/kid-contest/3rd-place-4-7.jpg",
+          "ageGroup": "4–7",
+          "awardVi": "Giải ba · 4–7 · Cá nhân",
+          "awardEn": "3rd place · 4–7 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Xem đường viền và khối lớn giúp câu chuyện vẫn đọc được dù hình đơn giản.",
+          "studyTipEn": "Watch outline and big masses — the story still reads with simple forms."
+        },
+        {
+          "id": "gc-1st-8-11",
+          "src": "https://res.cloudinary.com/duljd9uqm/image/upload/v1797171148/kid-contest/1st-place-8-11.jpg",
+          "ageGroup": "8–11",
+          "awardVi": "Giải nhất · 8–11 · Cá nhân",
+          "awardEn": "1st place · 8–11 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Chú ý một khoảnh khắc đang xảy ra — nhân vật và môi trường cùng kể chuyện.",
+          "studyTipEn": "Focus on one happening moment — figure and place tell the story together."
+        },
+        {
+          "id": "gc-1st-12-16",
+          "src": "https://res.cloudinary.com/duljd9uqm/image/upload/v1797171154/kid-contest/1st-place-12-16.jpg",
+          "ageGroup": "12–16",
+          "awardVi": "Giải nhất · 12–16 · Cá nhân",
+          "awardEn": "1st place · 12–16 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Xem ánh sáng và độ sâu: chỗ sáng / tối dẫn mắt theo hành động chính.",
+          "studyTipEn": "Study light and depth: light/dark leads the eye along the main action."
+        },
+        {
+          "id": "gc-2nd-12-16",
+          "src": "https://res.cloudinary.com/duljd9uqm/image/upload/v1797171160/kid-contest/2nd-place-12-16.jpg",
+          "ageGroup": "12–16",
+          "awardVi": "Giải nhì · 12–16 · Cá nhân",
+          "awardEn": "2nd place · 12–16 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Quan sát bố cục tầng: tiền cảnh / trung cảnh / hậu cảnh không chen nhau.",
+          "studyTipEn": "Notice layered composition: foreground / mid / background without crowding."
+        },
+        {
+          "id": "gc-3rd-12-16",
+          "src": "https://res.cloudinary.com/duljd9uqm/image/upload/v1797171167/kid-contest/3rd-place-12-16.jpg",
+          "ageGroup": "12–16",
+          "awardVi": "Giải ba · 12–16 · Cá nhân",
+          "awardEn": "3rd place · 12–16 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Nhìn cách màu và chất liệu hỗ trợ cảm xúc mà không làm mất chủ thể.",
+          "studyTipEn": "See how color and medium support mood without losing the subject."
+        },
+        {
+          "id": "gc-finalist-12-16-bruno",
+          "src": "/gallery/finalist-12-16-bruno.jpg",
+          "ageGroup": "12–16",
+          "awardVi": "Chung kết · 12–16 · Cá nhân",
+          "awardEn": "Finalist · 12–16 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Xem ánh sáng và độ sâu dẫn mắt theo hành động chính trên trang.",
+          "studyTipEn": "Watch how light and depth guide the eye along the main action."
+        },
+        {
+          "id": "gc-finalist-12-16-xuan",
+          "src": "/gallery/finalist-12-16-xuan.jpg",
+          "ageGroup": "12–16",
+          "awardVi": "Chung kết · 12–16 · Cá nhân",
+          "awardEn": "Finalist · 12–16 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Quan sát bố cục tầng: tiền cảnh và hậu cảnh không chen nhau.",
+          "studyTipEn": "Notice layered space: foreground and background without crowding."
+        },
+        {
+          "id": "gc-finalist-4-7-duru",
+          "src": "/gallery/finalist-4-7-duru.jpg",
+          "ageGroup": "4–7",
+          "awardVi": "Chung kết · 4–7 · Cá nhân",
+          "awardEn": "Finalist · 4–7 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Nhìn nhân vật chính đứng rõ giữa trang — ý đọc nhanh từ xa.",
+          "studyTipEn": "See the main figure sit clear on the page so the idea reads from afar."
+        },
+        {
+          "id": "gc-finalist-4-7-licoco",
+          "src": "/gallery/finalist-4-7-licoco.jpg",
+          "ageGroup": "4–7",
+          "awardVi": "Chung kết · 4–7 · Cá nhân",
+          "awardEn": "Finalist · 4–7 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Quan sát màu phẳng lớn: một hành động rõ, ít chi tiết phụ.",
+          "studyTipEn": "Notice big flat color: one clear action, few extra details."
+        },
+        {
+          "id": "gc-finalist-4-7-mantra",
+          "src": "/gallery/finalist-4-7-mantra.jpg",
+          "ageGroup": "4–7",
+          "awardVi": "Chung kết · 4–7 · Cá nhân",
+          "awardEn": "Finalist · 4–7 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Xem đường viền và khối lớn giúp câu chuyện vẫn đọc được.",
+          "studyTipEn": "Watch outline and big masses — the story still reads clearly."
+        },
+        {
+          "id": "gc-finalist-4-7-avyukta",
+          "src": "/gallery/finalist-4-7-avyukta.jpg",
+          "ageGroup": "4–7",
+          "awardVi": "Chung kết · 4–7 · Cá nhân",
+          "awardEn": "Finalist · 4–7 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Chú ý một khoảnh khắc đang xảy ra — hình kể chuyện gọn.",
+          "studyTipEn": "Focus on one happening moment — the picture tells a tight story."
+        },
+        {
+          "id": "gc-finalist-4-7-twisha",
+          "src": "/gallery/finalist-4-7-twisha.jpg",
+          "ageGroup": "4–7",
+          "awardVi": "Chung kết · 4–7 · Cá nhân",
+          "awardEn": "Finalist · 4–7 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Nhìn cách màu và hình đơn giản vẫn giữ chủ thể nổi bật.",
+          "studyTipEn": "See how simple color and shape still keep the subject strong."
+        },
+        {
+          "id": "gc-finalist-4-7-angelina",
+          "src": "/gallery/finalist-4-7-angelina.jpg",
+          "ageGroup": "4–7",
+          "awardVi": "Chung kết · 4–7 · Cá nhân",
+          "awardEn": "Finalist · 4–7 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Quan sát khoảng trống quanh nhân vật giúp ý đọc rõ hơn.",
+          "studyTipEn": "Notice empty space around the figure so the idea reads cleaner."
+        },
+        {
+          "id": "gc-finalist-4-7-stella",
+          "src": "/gallery/finalist-4-7-stella.jpg",
+          "ageGroup": "4–7",
+          "awardVi": "Chung kết · 4–7 · Cá nhân",
+          "awardEn": "Finalist · 4–7 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Xem khối màu lớn dẫn mắt tới hành động chính.",
+          "studyTipEn": "Watch big color masses lead the eye to the main action."
+        },
+        {
+          "id": "gc-finalist-4-7-sebastian",
+          "src": "/gallery/finalist-4-7-sebastian.jpg",
+          "ageGroup": "4–7",
+          "awardVi": "Chung kết · 4–7 · Cá nhân",
+          "awardEn": "Finalist · 4–7 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Nhìn nhân vật và môi trường cùng kể một câu chuyện ngắn.",
+          "studyTipEn": "See figure and place tell one short story together."
+        },
+        {
+          "id": "gc-finalist-4-7-hara",
+          "src": "/gallery/finalist-4-7-hara.jpg",
+          "ageGroup": "4–7",
+          "awardVi": "Chung kết · 4–7 · Cá nhân",
+          "awardEn": "Finalist · 4–7 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Quan sát nét và màu: ít chi tiết nhưng ý vẫn rõ.",
+          "studyTipEn": "Notice line and color: few details, but the idea stays clear."
+        },
+        {
+          "id": "gc-finalist-8-11-hoang",
+          "src": "/gallery/finalist-8-11-hoang.jpg",
+          "ageGroup": "8–11",
+          "awardVi": "Chung kết · 8–11 · Cá nhân",
+          "awardEn": "Finalist · 8–11 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Chú ý một khoảnh khắc — nhân vật và môi trường cùng kể chuyện.",
+          "studyTipEn": "Focus on one moment — figure and place tell the story together."
+        },
+        {
+          "id": "gc-finalist-8-11-yunshu",
+          "src": "/gallery/finalist-8-11-yunshu.jpg",
+          "ageGroup": "8–11",
+          "awardVi": "Chung kết · 8–11 · Cá nhân",
+          "awardEn": "Finalist · 8–11 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Xem bố cục dẫn mắt từ tiền cảnh tới chủ thể chính.",
+          "studyTipEn": "Watch composition lead the eye from foreground to the main subject."
+        },
+        {
+          "id": "gc-finalist-8-11-crystal",
+          "src": "/gallery/finalist-8-11-crystal.jpg",
+          "ageGroup": "8–11",
+          "awardVi": "Chung kết · 8–11 · Cá nhân",
+          "awardEn": "Finalist · 8–11 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Quan sát màu và chất liệu hỗ trợ cảm xúc mà không mất chủ thể.",
+          "studyTipEn": "Notice color and medium support mood without losing the subject."
+        },
+        {
+          "id": "gc-finalist-8-11-grace",
+          "src": "/gallery/finalist-8-11-grace.jpg",
+          "ageGroup": "8–11",
+          "awardVi": "Chung kết · 8–11 · Cá nhân",
+          "awardEn": "Finalist · 8–11 · Individual",
+          "year": 2026,
+          "credit": "© Artist / David Shepherd Wildlife Foundation — Global Canvas",
+          "studyTipVi": "Nhìn cách các khối hình kể chuyện rõ dù trang còn nhiều chi tiết.",
+          "studyTipEn": "See how big shapes keep the story clear even with more detail."
+        }
+      ]
+    }
+  }
+}
