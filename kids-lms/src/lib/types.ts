@@ -1,0 +1,51 @@
+export type Locale = "vi" | "en";
+export type Role = "learner" | "teacher";
+export type GradeStatus = "none" | "pending" | "pass" | "fail";
+export type WildPhase = "research" | "create" | "reflect" | "submit";
+
+export type LocalizedString = { vi: string; en: string };
+
+export type ArtworkExample = {
+  url: string;
+  alt: LocalizedString;
+  credit: string;
+  note: LocalizedString;
+};
+
+export type SessionContent = {
+  id: string;
+  number: number;
+  slug: string;
+  title: LocalizedString;
+  subtitle: LocalizedString;
+  wildPhases: WildPhase[];
+  theory: LocalizedString[];
+  examples: {
+    "6-9": LocalizedString;
+    "10-14": LocalizedString;
+    "15-18": LocalizedString;
+  };
+  exercise: LocalizedString;
+  difficulty: {
+    "6-9": LocalizedString;
+    "10-14": LocalizedString;
+    "15-18": LocalizedString;
+  };
+  artworks: ArtworkExample[];
+  note?: LocalizedString;
+};
+
+export type Submission = {
+  sessionId: string;
+  imageDataUrl: string;
+  fileName: string;
+  uploadedAt: string;
+  status: GradeStatus;
+  comment: string;
+  gradedAt?: string;
+};
+
+export type ProgressState = {
+  unlockedThrough: number;
+  submissions: Record<string, Submission>;
+};

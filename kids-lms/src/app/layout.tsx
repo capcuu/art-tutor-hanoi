@@ -1,0 +1,36 @@
+import type { Metadata } from "next";
+import { Be_Vietnam_Pro, Literata } from "next/font/google";
+import { Providers } from "@/components/Providers";
+import "./globals.css";
+
+const display = Literata({
+  variable: "--font-display",
+  subsets: ["latin", "latin-ext", "vietnamese"],
+  weight: ["500", "600", "700"],
+});
+
+const body = Be_Vietnam_Pro({
+  variable: "--font-body",
+  subsets: ["latin", "latin-ext", "vietnamese"],
+  weight: ["400", "500", "600", "700"],
+});
+
+export const metadata: Metadata = {
+  title: "Kids LMS · Art Tutor Hanoi",
+  description:
+    "Coursera-like bilingual Kids contest prep LMS — Global Canvas 2027 prototype",
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="vi" className={`${display.variable} ${body.variable} h-full antialiased`}>
+      <body className="min-h-full">
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
+}
