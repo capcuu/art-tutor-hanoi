@@ -8,7 +8,7 @@
 return array(
 	'intro' => array(
 		'Clear, simple rates for every way to study at our Hanoi studio.',
-		'All prices are in USD. Long-term course packages are valid for 12 months.',
+		'All prices are in USD. Long-term course packages are valid for 4 months.',
 	),
 	'faq_url'   => 'faq',
 	'faq_label' => 'FAQ',

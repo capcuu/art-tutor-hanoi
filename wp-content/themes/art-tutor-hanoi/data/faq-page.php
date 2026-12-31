@@ -150,7 +150,7 @@ return array(
 				),
 				array(
 					'q' => 'Package validity',
-					'a' => 'Course packages must be completed within their validity period. Long-term packages are valid for 12 months — see {pricing}pricing{/pricing} for details.',
+					'a' => 'Course packages must be completed within their validity period. Long-term packages are valid for 4 months — see {pricing}pricing{/pricing} for details.',
 				),
 				array(
 					'q' => 'Pausing the course',
