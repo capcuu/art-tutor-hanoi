@@ -5,7 +5,7 @@
  * Art Tutor Hanoi feedback is real-artist only. The ath-ai-critique plugin
  * still renders the artwork receipt (free artist pool and paid teacher
  * reviews). This file stops the public AI critique: the run endpoint, the
- * AI button, and the promo URL.
+ * AI button, the AI FAQ, and the promo URL.
  *
  * @package Art_Tutor_Hanoi
  */
@@ -153,6 +153,9 @@ function ath_strip_ai_critique_shortcode( $output, $tag ) {
 		"//*[contains(concat(' ', normalize-space(@class), ' '), ' ath-aic__refused ')]",
 		"//*[contains(concat(' ', normalize-space(@class), ' '), ' ath-aic__btn--ai ')]",
 		'//*[@data-aic-run]',
+		"//*[@data-aic='offer']",
+		"//*[@data-aic='loading']",
+		"//*[@data-aic='result']",
 	);
 
 	foreach ( $queries as $query ) {
@@ -171,6 +174,7 @@ function ath_strip_ai_critique_shortcode( $output, $tag ) {
 		}
 	}
 
+	ath_strip_ai_faq_copy( $xpath );
 	ath_rewrite_ai_receipt_copy( $xpath );
 
 	$roots = $xpath->query( "//*[@id='ath-ai-strip-root']" );
@@ -260,6 +264,64 @@ function ath_art_feedback_confirmation_redirect( $confirmation, $form_data, $for
 }
 
 add_filter( 'fluentform/submission_confirmation', 'ath_art_feedback_confirmation_redirect', 20, 3 );
+
+/**
+ * Drop the AI critique FAQ and rewrite leftover AI sentences.
+ *
+ * The receipt plugin prints "How does the AI critique work?" and a kids
+ * answer that still offers a free AI critique. Those nodes are not the
+ * offer button, so the class strip above does not catch them.
+ *
+ * @param DOMXPath $xpath Parsed receipt.
+ */
+function ath_strip_ai_faq_copy( DOMXPath $xpath ) {
+	$details = $xpath->query( '//details' );
+	$remove  = array();
+	if ( $details ) {
+		foreach ( $details as $node ) {
+			$summary = '';
+			foreach ( $node->childNodes as $child ) {
+				if ( $child instanceof DOMElement && 'summary' === strtolower( $child->nodeName ) ) {
+					$summary .= $child->textContent;
+				}
+			}
+			if ( preg_match( '/ai critique/i', $summary ) ) {
+				$remove[] = $node;
+			}
+		}
+	}
+	foreach ( $remove as $node ) {
+		if ( $node->parentNode ) {
+			$node->parentNode->removeChild( $node );
+		}
+	}
+
+	$paragraphs = $xpath->query( '//p' );
+	if ( ! $paragraphs ) {
+		return;
+	}
+	foreach ( $paragraphs as $node ) {
+		$text = $node->textContent;
+		if ( ! is_string( $text ) || $text === '' ) {
+			continue;
+		}
+		$new = $text;
+		if ( false !== stripos( $text, 'free AI critique' ) ) {
+			$replaced = preg_replace( '/\s*for the free AI critique/i', '', $text );
+			$new      = is_string( $replaced ) ? $replaced : $text;
+		}
+		if ( false !== stripos( $text, 'the AI is not run' ) ) {
+			$new = 'Demo preview — clicks are not sent.';
+		}
+		if ( $new === $text ) {
+			continue;
+		}
+		while ( $node->firstChild ) {
+			$node->removeChild( $node->firstChild );
+		}
+		$node->appendChild( $node->ownerDocument->createTextNode( $new ) );
+	}
+}
 
 /**
  * Replace AI pitches in the receipt heading and lead.
