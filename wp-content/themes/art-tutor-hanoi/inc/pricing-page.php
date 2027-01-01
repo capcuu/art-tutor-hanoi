@@ -1,13 +1,16 @@
 <?php
 /**
- * Pricing page — Gutenberg intro + accordion shortcode.
+ * Pricing page — native Gutenberg (intro + details accordion).
+ *
+ * Seed data: data/pricing-programs.php (first import / reset only).
+ * Editor is source of truth after migration.
  *
  * @package Art_Tutor_Hanoi
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'ATH_PRICING_GUTENBERG_VERSION', '1' );
+define( 'ATH_PRICING_GUTENBERG_VERSION', '4' );
 
 /**
  * Pricing page (/pricing/).
@@ -32,11 +35,15 @@ function ath_pricing_data() {
 		$data = require ATH_THEME_DIR . '/data/pricing-programs.php';
 	}
 
-	return $data;
+	return is_array( $data ) ? $data : array();
 }
 
 /**
- * USD→VND rate from the /book/ staff setting (option ath_usd2vnd).
+ * USD→VND rate from the booking staff setting.
+ *
+ * Production already defines ath_usd2vnd_get() in config/fluent-qr.php
+ * (option ath_usd2vnd_rate). Do not load inc/usd2vnd.php beside it:
+ * that file redeclares the same functions.
  *
  * @return int
  */
@@ -84,21 +91,16 @@ function ath_pricing_vnd_label( $price ) {
 }
 
 /**
- * Public URL for a pricing-table path (keeps ?query and #hash).
+ * Whether post content is native Gutenberg pricing (not shortcode).
  *
- * @param string $path Site path or absolute URL.
+ * @param string $content Raw post content.
  */
-function ath_pricing_public_url( $path ) {
-	$path = trim( (string) $path );
-	if ( $path === '' ) {
-		return '';
-	}
+function ath_pricing_is_native_gutenberg( $content ) {
+	$content = (string) $content;
 
-	if ( preg_match( '#^https?://#i', $path ) ) {
-		return $path;
-	}
-
-	return home_url( '/' . ltrim( $path, '/' ) );
+	return strpos( $content, 'pricing-table--master' ) !== false
+		|| ( strpos( $content, 'wp:details' ) !== false
+			&& ( strpos( $content, 'pricing-row' ) !== false || strpos( $content, 'pricing-list' ) !== false ) );
 }
 
 /**
@@ -115,7 +117,7 @@ function ath_pricing_intro_blocks() {
 		$blocks[] = ath_gutenberg_paragraph( (string) $paragraph, $class );
 	}
 
-	$faq_url = ath_resolve_url( (string) ( $data['faq_url'] ?? 'faq' ) );
+	$faq_url  = ath_resolve_url( (string) ( $data['faq_url'] ?? 'faq' ) );
 	$blocks[] = ath_gutenberg_paragraph_html(
 		'Questions about course validity or scheduling? '
 		. '<a href="' . esc_url( $faq_url ) . '">' . esc_html( (string) ( $data['faq_label'] ?? 'FAQ' ) ) . '</a>',
@@ -126,17 +128,274 @@ function ath_pricing_intro_blocks() {
 }
 
 /**
- * Gutenberg block markup for /pricing/ page.
+ * Body rows for the unified pricing table.
+ *
+ * @param array<int, array<string, mixed>> $sections Section rows from seed data.
+ * @return array<int, array{class?: string, cells: array<int, array{content?: string, class?: string}>}>
+ */
+function ath_pricing_master_table_body_rows( array $sections ) {
+	$rows = array();
+
+	foreach ( $sections as $section ) {
+		if ( ! is_array( $section ) ) {
+			continue;
+		}
+
+		$program     = trim( (string) ( $section['num'] ?? '' ) . '  ' . (string) ( $section['title'] ?? '' ) );
+		$section_url = trim( (string) ( $section['url'] ?? '' ) );
+		$items       = array();
+
+		if ( ! empty( $section['items'] ) && is_array( $section['items'] ) ) {
+			$items = $section['items'];
+		} elseif ( ! empty( $section['price'] ) ) {
+			$items = array(
+				array(
+					'title' => 'Session fee',
+					'price' => (string) $section['price'],
+					'url'   => $section_url,
+				),
+			);
+		}
+
+		if ( ! $items ) {
+			continue;
+		}
+
+		$first = true;
+		foreach ( $items as $item ) {
+			if ( ! is_array( $item ) ) {
+				continue;
+			}
+
+			$option   = (string) ( $item['title'] ?? '' );
+			$price    = (string) ( $item['price'] ?? '' );
+			$item_url = trim( (string) ( $item['url'] ?? $section_url ) );
+			if ( $option === '' && $price === '' ) {
+				continue;
+			}
+
+			$program_cell = array(
+				'content' => $first ? $program : '',
+				'class'   => $first ? 'pricing-table__program' : '',
+			);
+			if ( $first && $section_url !== '' ) {
+				$program_cell['url'] = $section_url;
+			}
+
+			$option_cell = array( 'content' => $option );
+			if ( $item_url !== '' ) {
+				$option_cell['url'] = $item_url;
+			}
+
+			$row = array(
+				'cells' => array(
+					$program_cell,
+					$option_cell,
+					array(
+						'content' => $price,
+						'class'   => 'pricing-table__price',
+					),
+					array(
+						'content' => ath_pricing_vnd_label( $price ),
+						'class'   => 'pricing-table__vnd',
+					),
+				),
+			);
+
+			if ( $first ) {
+				$row['class'] = 'pricing-table__section-start';
+			}
+
+			$rows[] = $row;
+			$first  = false;
+		}
+	}
+
+	return $rows;
+}
+
+/**
+ * Unified pricing table (Program | Option | Price | VND).
+ */
+function ath_gutenberg_pricing_master_table() {
+	$data     = ath_pricing_data();
+	$sections = (array) ( $data['sections'] ?? array() );
+	$rows     = ath_pricing_master_table_body_rows( $sections );
+
+	if ( ! $rows ) {
+		return '';
+	}
+
+	$head_rows = array(
+		array(
+			array( 'content' => 'Program', 'tag' => 'th' ),
+			array( 'content' => 'Option', 'tag' => 'th' ),
+			array( 'content' => 'Price', 'tag' => 'th' ),
+			array( 'content' => 'VND', 'tag' => 'th', 'class' => 'pricing-table__vnd' ),
+		),
+	);
+
+	return ath_gutenberg_table( $head_rows, $rows, 'pricing-table pricing-table--master' );
+}
+
+/**
+ * Short book-now label for a pricing section title.
+ *
+ * @param string $title Section title from seed data.
+ */
+function ath_pricing_book_label( $title ) {
+	$labels = array(
+		'Trial Art Class'  => 'Book Trial',
+		'Workshops'        => 'Book Workshops',
+		'Adult Classes'    => 'Book Adult',
+		'Kids Classes'     => 'Book Kids',
+		'Artist Residency' => 'Book Residency',
+		'Home Tutoring'    => 'Book Home Tutoring',
+	);
+
+	$title = (string) $title;
+
+	return $labels[ $title ] ?? ( 'Book ' . $title );
+}
+
+/**
+ * Book-now anchor markup (no shortcode wrappers).
+ */
+function ath_pricing_book_links_html() {
+	$data     = ath_pricing_data();
+	$sections = (array) ( $data['sections'] ?? array() );
+	$links    = array();
+
+	foreach ( $sections as $section ) {
+		if ( ! is_array( $section ) ) {
+			continue;
+		}
+
+		$title = (string) ( $section['title'] ?? '' );
+		if ( $title === '' ) {
+			continue;
+		}
+
+		$book_tab = (string) ( $section['book_tab'] ?? 'adult' );
+		$link     = ath_btn_html(
+			ath_pricing_book_label( $title ),
+			ath_book_url( $book_tab ),
+			array(
+				'style' => 'cta',
+				'class' => 'pricing-book-link',
+			)
+		);
+
+		if ( $link !== '' ) {
+			$links[] = $link;
+		}
+	}
+
+	return implode( '', $links );
+}
+
+/**
+ * Book-now links below the pricing table.
+ */
+function ath_pricing_book_links_block() {
+	$data     = ath_pricing_data();
+	$sections = (array) ( $data['sections'] ?? array() );
+	$buttons  = array();
+
+	foreach ( $sections as $section ) {
+		if ( ! is_array( $section ) ) {
+			continue;
+		}
+
+		$title = (string) ( $section['title'] ?? '' );
+		if ( $title === '' ) {
+			continue;
+		}
+
+		$book_tab  = (string) ( $section['book_tab'] ?? 'adult' );
+		$buttons[] = ath_gutenberg_btn(
+			ath_pricing_book_label( $title ),
+			ath_book_url( $book_tab ),
+			'cta',
+			'pricing-book-link'
+		);
+	}
+
+	if ( ! $buttons ) {
+		return '';
+	}
+
+	return ath_gutenberg_group( implode( "\n\n", $buttons ), 'pricing-book-links' );
+}
+
+/**
+ * Pricing table + book links for frontend render (no shortcode wrappers).
+ */
+function ath_pricing_master_table_render_html() {
+	$parts = array();
+
+	$table_block = ath_gutenberg_pricing_master_table();
+	if ( $table_block !== '' ) {
+		$table_html = do_blocks( $table_block );
+		if ( is_string( $table_html ) && $table_html !== '' ) {
+			$parts[] = $table_html;
+		}
+	}
+
+	$links = ath_pricing_book_links_html();
+	if ( $links !== '' ) {
+		$parts[] = '<div class="wp-block-group pricing-book-links">' . $links . '</div>';
+	}
+
+	return implode( "\n\n", $parts );
+}
+
+/**
+ * Pricing table + book links block markup.
+ */
+function ath_pricing_master_table_markup() {
+	$blocks = array();
+
+	$table = ath_gutenberg_pricing_master_table();
+	if ( $table !== '' ) {
+		$blocks[] = $table;
+	}
+
+	$links = ath_pricing_book_links_block();
+	if ( $links !== '' ) {
+		$blocks[] = $links;
+	}
+
+	return implode( "\n\n", $blocks );
+}
+
+/**
+ * Program list blocks (unified table).
+ *
+ * @return string[]
+ */
+function ath_pricing_sections_blocks() {
+	$markup = ath_pricing_master_table_markup();
+	if ( $markup === '' ) {
+		return array();
+	}
+
+	return array(
+		ath_gutenberg_group( $markup, 'pricing-rates', array( 'anchor' => 'pricing-list' ) ),
+	);
+}
+
+/**
+ * Full Gutenberg block markup for /pricing/.
  */
 function ath_pricing_to_gutenberg_blocks() {
-	$blocks   = ath_pricing_intro_blocks();
-	$blocks[] = "<!-- wp:shortcode -->\n[ath_pricing]\n<!-- /wp:shortcode -->";
+	$blocks = array_merge( ath_pricing_intro_blocks(), ath_pricing_sections_blocks() );
 
 	return trim( implode( "\n\n", $blocks ) );
 }
 
 /**
- * Migrate /pricing/ to intro blocks + accordion shortcode.
+ * Migrate /pricing/ to native Gutenberg blocks.
  *
  * @param bool $overwrite Replace existing editor content.
  * @return array{updated: string[], skipped: string[], errors: string[]}
@@ -154,7 +413,13 @@ function ath_migrate_pricing_page( $overwrite = false ) {
 		return $results;
 	}
 
-	if ( ! $overwrite && ath_page_has_editor_content( $page ) ) {
+	$content = (string) $page->post_content;
+	if ( ! $overwrite && ath_pricing_is_native_gutenberg( $content ) ) {
+		$results['skipped'][] = 'pricing';
+		return $results;
+	}
+
+	if ( ! $overwrite && ath_page_has_editor_content( $page ) && strpos( $content, '[ath_pricing]' ) === false ) {
 		$results['skipped'][] = 'pricing';
 		return $results;
 	}
@@ -172,76 +437,7 @@ function ath_migrate_pricing_page( $overwrite = false ) {
 }
 
 /**
- * Whether post content is missing accordion markup / shortcode.
- *
- * @param string $content Raw post content.
- */
-function ath_pricing_needs_shortcode_swap( $content ) {
-	if ( strpos( $content, 'pricing-list' ) !== false || strpos( $content, '[ath_pricing]' ) !== false ) {
-		return false;
-	}
-
-	return (bool) preg_match(
-		'/Trial Art Class|Workshops|Adult Classes|Kids Classes|Artist Residency|pricing-row|pricing-programs/s',
-		$content
-	);
-}
-
-/**
- * Intro block markup from post content (paragraphs before pricing sections).
- *
- * @param string $content Raw post content.
- */
-function ath_pricing_intro_blocks_from_content( $content ) {
-	$content = (string) $content;
-
-	if ( preg_match_all(
-		'/<!-- wp:paragraph(?:\s[^\n]*)? -->.*?<!-- \/wp:paragraph -->/s',
-		$content,
-		$matches
-	) ) {
-		$blocks = array();
-		foreach ( $matches[0] as $block ) {
-			if ( preg_match( '/pricing-row|pathway--pricing|Trial Art Class|Workshops|Adult Classes|Session fee/s', $block ) ) {
-				break;
-			}
-			if ( preg_match( '/<!-- wp:heading/s', $block ) ) {
-				break;
-			}
-			$blocks[] = trim( $block );
-			if ( count( $blocks ) >= 3 ) {
-				break;
-			}
-		}
-
-		if ( $blocks !== array() ) {
-			return implode( "\n\n", $blocks );
-		}
-	}
-
-	return implode( "\n\n", ath_pricing_intro_blocks() );
-}
-
-/**
- * Swap broken flat pricing body for accordion shortcode.
- *
- * @param string $content Post content.
- */
-function ath_pricing_editor_content( $content ) {
-	if ( ! is_page( 'pricing' ) || ! ath_pricing_needs_shortcode_swap( $content ) ) {
-		return $content;
-	}
-
-	$intro     = ath_pricing_intro_blocks_from_content( $content );
-	$shortcode = "<!-- wp:shortcode -->\n[ath_pricing]\n<!-- /wp:shortcode -->";
-
-	return $intro . "\n\n" . $shortcode;
-}
-
-add_filter( 'the_content', 'ath_pricing_editor_content', 7 );
-
-/**
- * Auto-upgrade pricing page when theme version bumps.
+ * Auto-upgrade pricing page once to native Gutenberg.
  */
 function ath_maybe_migrate_pricing_page() {
 	if ( ! is_admin() || ! current_user_can( 'manage_options' ) ) {
@@ -253,7 +449,8 @@ function ath_maybe_migrate_pricing_page() {
 	}
 
 	$page = ath_pricing_page();
-	if ( $page && ath_pricing_needs_shortcode_swap( (string) $page->post_content ) ) {
+	// Editor content is the source of truth. Do not rebuild it from the seed.
+	if ( $page && ! ath_pricing_is_native_gutenberg( (string) $page->post_content ) ) {
 		ath_migrate_pricing_page( true );
 	}
 
@@ -277,7 +474,7 @@ function ath_sync_pricing_page_meta( $post_id ) {
 		return;
 	}
 
-	if ( strpos( (string) $page->post_content, '[ath_pricing]' ) === false ) {
+	if ( ! ath_page_has_editor_content( $page ) ) {
 		return;
 	}
 
@@ -287,7 +484,7 @@ function ath_sync_pricing_page_meta( $post_id ) {
 add_action( 'save_post_page', 'ath_sync_pricing_page_meta', 20 );
 
 /**
- * Whether the current page uses pricing layout (hero + accordion body).
+ * Whether the current page uses pricing layout (hero + programs body).
  *
  * @param WP_Post|int|null $post Page post.
  */
@@ -298,7 +495,7 @@ function ath_page_uses_pricing_layout( $post = null ) {
 }
 
 /**
- * Intro blocks for pricing hero (from editor content).
+ * Intro blocks for pricing hero (leading paragraphs before programs).
  *
  * @param WP_Post|int|null $post Page post.
  */
@@ -309,26 +506,33 @@ function ath_pricing_hero_blocks_markup( $post = null ) {
 	}
 
 	$content = (string) $post->post_content;
+	$cut     = strlen( $content );
+
+	foreach ( array( '<!-- wp:group', '<!-- wp:table', '<!-- wp:details', '<!-- wp:shortcode', '[ath_pricing]' ) as $marker ) {
+		$pos = strpos( $content, $marker );
+		if ( $pos !== false ) {
+			$cut = min( $cut, $pos );
+		}
+	}
+
+	$head   = substr( $content, 0, $cut );
+	$blocks = array();
 
 	if ( preg_match_all(
 		'/<!-- wp:paragraph(?:\s[^\n]*)? -->.*?<!-- \/wp:paragraph -->/s',
-		$content,
+		$head,
 		$matches
 	) ) {
-		$blocks = array();
 		foreach ( $matches[0] as $block ) {
-			if ( preg_match( '/pricing-row|pathway--pricing|\[ath_pricing\]/s', $block ) ) {
-				break;
-			}
 			$blocks[] = trim( $block );
 			if ( count( $blocks ) >= 3 ) {
 				break;
 			}
 		}
+	}
 
-		if ( $blocks !== array() ) {
-			return implode( "\n\n", $blocks );
-		}
+	if ( $blocks !== array() ) {
+		return implode( "\n\n", $blocks );
 	}
 
 	return implode( "\n\n", ath_pricing_intro_blocks() );
@@ -410,3 +614,150 @@ function ath_strip_pricing_hero_from_content( $content ) {
 }
 
 add_filter( 'the_content', 'ath_strip_pricing_hero_from_content', 12 );
+
+/**
+ * Render legacy pricing list blocks as tables on /pricing/.
+ *
+ * @param string $block_content Block HTML.
+ * @param array  $block         Parsed block.
+ */
+function ath_render_pricing_list_as_table( $block_content, $block ) {
+	if ( ! is_array( $block ) || ( $block['blockName'] ?? '' ) !== 'core/list' ) {
+		return $block_content;
+	}
+
+	$class = (string) ( $block['attrs']['className'] ?? '' );
+	if ( strpos( $class, 'pricing-items' ) === false ) {
+		return $block_content;
+	}
+
+	if ( ! preg_match_all(
+		'/pricing-item__title"[^>]*>(.*?)<\/span>\s*<span class="pricing-item__price"[^>]*>(.*?)<\/span>/s',
+		$block_content,
+		$matches,
+		PREG_SET_ORDER
+	) ) {
+		return $block_content;
+	}
+
+	$items = array();
+	foreach ( $matches as $match ) {
+		$items[] = array(
+			'title' => html_entity_decode( wp_strip_all_tags( $match[1] ), ENT_QUOTES, 'UTF-8' ),
+			'price' => html_entity_decode( wp_strip_all_tags( $match[2] ), ENT_QUOTES, 'UTF-8' ),
+		);
+	}
+
+	if ( ! $items || ! function_exists( 'ath_gutenberg_pricing_items' ) ) {
+		return $block_content;
+	}
+
+	$table = do_blocks( ath_gutenberg_pricing_items( $items ) );
+
+	return is_string( $table ) && $table !== '' ? $table : $block_content;
+}
+
+/**
+ * Render legacy single-price paragraph as a table on /pricing/.
+ *
+ * @param string $block_content Block HTML.
+ * @param array  $block         Parsed block.
+ */
+function ath_render_pricing_single_as_table( $block_content, $block ) {
+	if ( ! is_array( $block ) || ( $block['blockName'] ?? '' ) !== 'core/paragraph' ) {
+		return $block_content;
+	}
+
+	$class = (string) ( $block['attrs']['className'] ?? '' );
+	if ( strpos( $class, 'pricing-single' ) === false ) {
+		return $block_content;
+	}
+
+	if ( ! preg_match(
+		'/pricing-single__label"[^>]*>(.*?)<\/span>\s*<span class="pricing-single__price"[^>]*>(.*?)<\/span>/s',
+		$block_content,
+		$match
+	) ) {
+		return $block_content;
+	}
+
+	if ( ! function_exists( 'ath_gutenberg_pricing_items' ) ) {
+		return $block_content;
+	}
+
+	$table = do_blocks(
+		ath_gutenberg_pricing_items(
+			array(
+				array(
+					'title' => html_entity_decode( wp_strip_all_tags( $match[1] ), ENT_QUOTES, 'UTF-8' ),
+					'price' => html_entity_decode( wp_strip_all_tags( $match[2] ), ENT_QUOTES, 'UTF-8' ),
+				),
+			)
+		)
+	);
+
+	return is_string( $table ) && $table !== '' ? $table : $block_content;
+}
+
+/**
+ * Gutenberg group.pricing-rates is the source of truth.
+ *
+ * This used to replace that group with ath_pricing_master_table_render_html().
+ * It now leaves the saved blocks in place. ath_pricing_vnd_label() remains
+ * for shortcode and seed paths.
+ *
+ * @param string $block_content Block HTML.
+ * @param array  $block         Parsed block.
+ */
+function ath_render_pricing_list_as_master_table( $block_content, $block ) {
+	if ( ! is_array( $block ) ) {
+		return $block_content;
+	}
+
+	return $block_content;
+}
+
+/**
+ * Render book links without shortcode block wrappers (even button sizes).
+ *
+ * @param string $block_content Block HTML.
+ * @param array  $block         Parsed block.
+ */
+function ath_render_pricing_book_links_group( $block_content, $block ) {
+	if ( ! is_array( $block ) || ( $block['blockName'] ?? '' ) !== 'core/group' ) {
+		return $block_content;
+	}
+
+	$class = (string) ( $block['attrs']['className'] ?? '' );
+	if ( strpos( $class, 'pricing-book-links' ) === false ) {
+		return $block_content;
+	}
+
+	$html = ath_pricing_book_links_html();
+	if ( $html === '' ) {
+		return $block_content;
+	}
+
+	return '<div class="wp-block-group pricing-book-links">' . $html . '</div>';
+}
+
+/**
+ * Swap legacy pricing price lists for tables on the frontend.
+ *
+ * @param string $block_content Block HTML.
+ * @param array  $block         Parsed block.
+ */
+function ath_render_pricing_blocks_as_tables( $block_content, $block ) {
+	if ( ! is_singular( 'page' ) || ! ath_page_uses_pricing_layout() ) {
+		return $block_content;
+	}
+
+	$block_content = ath_render_pricing_list_as_master_table( $block_content, $block );
+	$block_content = ath_render_pricing_book_links_group( $block_content, $block );
+	$block_content = ath_render_pricing_list_as_table( $block_content, $block );
+	$block_content = ath_render_pricing_single_as_table( $block_content, $block );
+
+	return $block_content;
+}
+
+add_filter( 'render_block', 'ath_render_pricing_blocks_as_tables', 10, 2 );
