@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Art Tutor Hanoi · Sample simple homepage</title>
+<meta name="description" content="Simpler sample homepage for Art Tutor Hanoi. Workshops, courses, trials, calendar, and free art feedback in Tây Hồ.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=20261205s">
+</head>
+<body>
+
+<header class="site-bar">
+  <a class="site-bar__mark" href="#top">
+    <img src="assets/logo.png" width="84" height="56" alt="Art Tutor Hanoi">
+    <span>Art Tutor Hanoi</span>
+  </a>
+  <a class="site-bar__cta" href="https://arttutorhanoi.com/book/">Book</a>
+</header>
+
+<main id="top">
+
+  <!-- 1 · Hero -->
+  <section class="hero" aria-label="Art Tutor Hanoi">
+    <div class="hero__atmosphere" aria-hidden="true"></div>
+    <video
+      class="hero__video"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      poster="assets/hero2.jpg"
+    >
+      <source src="assets/hero-banner.mp4" type="video/mp4">
+      <source src="https://res.cloudinary.com/dwy4wtjtc/video/upload/q_auto,w_1920,c_limit/f_auto/v1780352977/Banner_tmdhl6.mp4" type="video/mp4">
+    </video>
+    <div class="hero__scrim" aria-hidden="true"></div>
+    <div class="hero__copy">
+      <p class="hero__brand">Art Tutor Hanoi</p>
+      <h1>A fine art studio on West Lake.</h1>
+      <p class="hero__lede">Workshops for travelers. Courses for adults and kids. Taught by academically trained artists in Tây Hồ.</p>
+      <p class="hero__actions">
+        <a class="cta" href="https://arttutorhanoi.com/book/">Book</a>
+        <a class="cta cta--ghost" href="#calendar">This week’s classes</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 2 · Paths -->
+  <section class="section paths" aria-labelledby="paths-heading">
+    <div class="wrap">
+      <div class="section__intro reveal">
+        <h2 id="paths-heading">Choose how you start.</h2>
+        <p>Three clear doors into the studio. No residency clutter here.</p>
+      </div>
+      <div class="paths__grid">
+        <a class="path reveal" href="https://arttutorhanoi.com/workshops/">
+          <span class="path__media"><img src="assets/path-workshop.jpg" width="800" height="533" alt="Students painting in a workshop"></span>
+          <h3>Workshops</h3>
+          <p>One-day sessions for travelers. Local culture, your own Hanoi artwork.</p>
+        </a>
+        <a class="path reveal" href="https://arttutorhanoi.com/courses/">
+          <span class="path__media"><img src="assets/path-course.jpg" width="800" height="533" alt="Weekly class in progress"></span>
+          <h3>Courses</h3>
+          <p>Weekly classes for adults and kids. Long-term skill, not a souvenir rush.</p>
+        </a>
+        <a class="path reveal" href="https://arttutorhanoi.com/workshops/trial-art-class/">
+          <span class="path__media"><img src="assets/path-trial.jpg" width="800" height="533" alt="Trial class at the studio"></span>
+          <h3>Trial</h3>
+          <p>One session to test our teaching before you commit.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · Calendar teaser -->
+  <section class="section calendar" id="calendar" aria-labelledby="cal-heading">
+    <div class="wrap">
+      <div class="section__intro reveal">
+        <h2 id="cal-heading">This week’s classes.</h2>
+        <p>Tap a time. Pick Adult, Kids, or Workshop. Mock book form opens here. Full timetable stays on the weekly calendar page.</p>
+      </div>
+      <div class="slot-sheet reveal" role="group" aria-label="Sample class times this week">
+        <div class="slot-sheet__day">
+          <h3>Mon</h3>
+          <button type="button" class="slot" data-slot="Mon 9:30" data-kind="Adult">9:30 Adult</button>
+          <button type="button" class="slot" data-slot="Mon 14:00" data-kind="Kids">14:00 Kids</button>
+          <button type="button" class="slot" data-slot="Mon 18:00" data-kind="Adult">18:00 Adult</button>
+        </div>
+        <div class="slot-sheet__day">
+          <h3>Tue</h3>
+          <button type="button" class="slot" data-slot="Tue 10:00" data-kind="Workshop">10:00 Workshop</button>
+          <button type="button" class="slot" data-slot="Tue 16:00" data-kind="Kids">16:00 Kids</button>
+        </div>
+        <div class="slot-sheet__day">
+          <h3>Wed</h3>
+          <button type="button" class="slot" data-slot="Wed 9:30" data-kind="Adult">9:30 Adult</button>
+          <button type="button" class="slot" data-slot="Wed 14:00" data-kind="Adult">14:00 Adult</button>
+          <button type="button" class="slot" data-slot="Wed 18:30" data-kind="Kids">18:30 Kids</button>
+        </div>
+        <div class="slot-sheet__day">
+          <h3>Thu</h3>
+          <button type="button" class="slot" data-slot="Thu 10:00" data-kind="Workshop">10:00 Workshop</button>
+          <button type="button" class="slot" data-slot="Thu 15:00" data-kind="Kids">15:00 Kids</button>
+        </div>
+        <div class="slot-sheet__day">
+          <h3>Fri</h3>
+          <button type="button" class="slot" data-slot="Fri 9:30" data-kind="Adult">9:30 Adult</button>
+          <button type="button" class="slot" data-slot="Fri 17:00" data-kind="Adult">17:00 Adult</button>
+        </div>
+        <div class="slot-sheet__day">
+          <h3>Sat</h3>
+          <button type="button" class="slot" data-slot="Sat 10:00" data-kind="Workshop">10:00 Workshop</button>
+          <button type="button" class="slot" data-slot="Sat 14:00" data-kind="Kids">14:00 Kids</button>
+          <button type="button" class="slot" data-slot="Sat 16:00" data-kind="Adult">16:00 Adult</button>
+        </div>
+      </div>
+      <p class="calendar__note reveal">
+        <a href="https://arttutorhanoi.com/weekly-calendar/">View full weekly calendar</a>
+        · Times shown are sample slots for this prototype.
+      </p>
+    </div>
+  </section>
+
+  <!-- 4 · Student art + stats -->
+  <section class="section proof" id="proof" aria-labelledby="proof-heading">
+    <div class="wrap">
+      <div class="section__intro reveal">
+        <h2 id="proof-heading">Student work. Studio numbers.</h2>
+        <p>Live marketing figures, shown with student work — not a hero dashboard.</p>
+      </div>
+      <dl class="proof-stats reveal" id="proof-stats">
+        <div>
+          <dt><span class="stat-num" data-count-to="150" data-count-from="0" data-count-suffix="+">0+</span></dt>
+          <dd>artists taught</dd>
+        </div>
+        <div>
+          <dt><span class="stat-num" data-count-to="40" data-count-from="0" data-count-suffix="+">0+</span></dt>
+          <dd>countries</dd>
+        </div>
+        <div>
+          <dt><span class="stat-num" data-count-to="2021" data-count-from="2015">2015</span></dt>
+          <dd>studio since</dd>
+        </div>
+        <div>
+          <dt><span class="stat-num" data-count-to="2026" data-count-from="2020">2020</span></dt>
+          <dd>kids contest prizes · US &amp; AU</dd>
+        </div>
+        <div>
+          <dt><span class="stat-num" data-count-to="3" data-count-from="0">0</span></dt>
+          <dd>free critiques / email / month</dd>
+        </div>
+      </dl>
+      <p class="proof-stats__source reveal">Sources: community line on live site; studio since 2021 (v2); kids exhibition 2026; free-art-feedback offer (3 / email / month).</p>
+      <div class="art-grid">
+        <article class="art reveal">
+          <img src="assets/kids-nhaan-sm.jpg" width="900" height="900" alt="Kids student artwork by Nhã An">
+          <h3>Nhã An</h3>
+          <p>Kids · contest winner</p>
+        </article>
+        <article class="art reveal">
+          <img src="assets/art-1-sm.jpg" width="900" height="1260" alt="Adult student artwork: insect army painting">
+          <h3>Aoi</h3>
+          <p>Adult · insect army</p>
+        </article>
+        <article class="art reveal">
+          <img src="assets/kids-linhlam-sm.jpg" width="900" height="900" alt="Kids student artwork by Hồ Linh Lam">
+          <h3>Linh Lam</h3>
+          <p>Kids · honorable mention</p>
+        </article>
+        <article class="art reveal">
+          <img src="assets/art-2-sm.jpg" width="900" height="636" alt="Adult student artwork: pointillism">
+          <h3>Choah</h3>
+          <p>Adult · pointillism</p>
+        </article>
+        <article class="art reveal">
+          <img src="assets/kids-hajun-sm.jpg" width="900" height="900" alt="Kids student artwork by Hajune">
+          <h3>Hajune</h3>
+          <p>Kids · young talent</p>
+        </article>
+        <article class="art reveal">
+          <img src="assets/art-4-sm.jpg" width="900" height="900" alt="Adult student artwork from the studio wall">
+          <h3>Studio wall</h3>
+          <p>Adult · life drawing</p>
+        </article>
+      </div>
+      <p class="proof__cta reveal"><a class="cta cta--ghost" href="https://arttutorhanoi.com/students-artworks/">See student artworks</a></p>
+    </div>
+  </section>
+
+  <!-- 5 · Free art feedback -->
+  <section class="section feedback" id="feedback" aria-labelledby="feedback-heading">
+    <div class="wrap feedback__wrap">
+      <div class="feedback__copy reveal">
+        <h2 id="feedback-heading">Free art feedback.</h2>
+        <p>Send a piece. Get notes from a real artist. Up to 3 free critiques per email each month. Traditional handmade work only — not the kids contest promo.</p>
+        <p><a class="cta" href="https://arttutorhanoi.com/free-art-feedback/">Rate my art</a></p>
+      </div>
+      <figure class="feedback__figure reveal">
+        <img src="assets/gallery-1-sm.jpg" width="1400" height="933" alt="Students working with instructor feedback in the studio">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 6 · Testimonials -->
+  <section class="section close" id="book" aria-labelledby="close-heading">
+    <div class="wrap">
+      <div class="section__intro reveal">
+        <h2 id="close-heading">Come draw with us.</h2>
+      </div>
+      <div class="quotes">
+        <blockquote class="reveal">
+          <p>Perfect! In three days I learned a lot about sketching. The whole team is extraordinary.</p>
+          <footer>Marc Dunand-Roux · France</footer>
+        </blockquote>
+        <blockquote class="reveal">
+          <p>They made sure it was the real deal, not just another YouTube-surface lesson.</p>
+          <footer>Theo Coppen · Sweden</footer>
+        </blockquote>
+        <blockquote class="reveal">
+          <p>A total highlight of our trip. Extra care for our family of seven.</p>
+          <footer>Joey &amp; Jasmine Tell · USA</footer>
+        </blockquote>
+      </div>
+      <p class="close__cta reveal"><a class="cta" href="https://arttutorhanoi.com/book/">Book</a></p>
+      <footer class="foot">
+        <p>Art Tutor Hanoi · 82 Ngách 264/15 Ngõ 374 Âu Cơ, Tây Hồ · Sample simple homepage · not live WordPress</p>
+        <p class="foot__alt"><a href="/sample/">Scroll Craft sample</a></p>
+      </footer>
+    </div>
+  </section>
+
+</main>
+
+<dialog class="book-lite" id="book-lite" aria-labelledby="book-lite-title">
+  <form method="dialog" class="book-lite__panel">
+    <header class="book-lite__head">
+      <h2 id="book-lite-title">Book this slot</h2>
+      <button type="submit" class="book-lite__close" value="cancel" aria-label="Close">×</button>
+    </header>
+    <p class="book-lite__slot" id="book-lite-slot">Mon 9:30</p>
+    <fieldset class="book-lite__kinds">
+      <legend>Choose a path</legend>
+      <label><input type="radio" name="kind" value="Adult" checked> Adult</label>
+      <label><input type="radio" name="kind" value="Kids"> Kids</label>
+      <label><input type="radio" name="kind" value="Workshop"> Workshop</label>
+    </fieldset>
+    <div class="book-lite__fields">
+      <label>Name <input type="text" name="name" autocomplete="name" placeholder="Your name"></label>
+      <label>Email <input type="email" name="email" autocomplete="email" placeholder="you@email.com"></label>
+      <label>WhatsApp <input type="tel" name="phone" autocomplete="tel" placeholder="+84 …"></label>
+      <label>Note <textarea name="note" rows="3" placeholder="Level, age, or what you want to learn"></textarea></label>
+    </div>
+    <p class="book-lite__mock">Mock form only. Nothing is sent. Live booking stays on arttutorhanoi.com/book/</p>
+    <div class="book-lite__actions">
+      <button type="button" class="cta" id="book-lite-submit">Request slot</button>
+      <button type="submit" class="cta cta--ghost" value="cancel">Cancel</button>
+    </div>
+    <p class="book-lite__thanks" id="book-lite-thanks" hidden>Thanks. In production this would open the real book flow for your path.</p>
+  </form>
+</dialog>
+
+<script src="site.js?v=20261205s"></script>
+</body>
+</html>
