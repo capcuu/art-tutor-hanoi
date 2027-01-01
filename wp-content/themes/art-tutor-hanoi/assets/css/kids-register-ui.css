@@ -1,0 +1,321 @@
+/*
+ * Kids exhibition register UI — quieter hero, form shell, spacing.
+ * Loaded on EN /kids-art-exhibition-en/register/ and VN /kids-art-exhibition/dang-ky/.
+ * Does not change Fluent Form #42 field names or submit behavior.
+ */
+body.ath-v2 .generic-page--kids-register,
+body.ath-v2.page-id-23001,
+body.ath-v2.page-id-23002 {
+	--kr-teal: #2fa39c;
+	--kr-teal-deep: #1f7a74;
+	--kr-teal-soft: #eef7f5;
+	--kr-teal-line: #cfe7df;
+	--kr-navy: #1a3a5c;
+	--kr-paper: #fbfbfa;
+	--kr-line: #e4e0d8;
+	--kr-muted: #5c5c5c;
+	--kr-radius: 14px;
+	--kr-shadow: 0 10px 28px rgba(26, 58, 92, 0.06);
+}
+
+/* Shared page selectors: class from page-content + page-id fallback */
+body.ath-v2 .generic-page--kids-register > .courses-hero,
+body.ath-v2.page-id-23001 > .generic-page > .courses-hero,
+body.ath-v2.page-id-23002 > .generic-page > .courses-hero,
+body.ath-v2.page-id-23001 .courses-hero,
+body.ath-v2.page-id-23002 .courses-hero {
+	background: linear-gradient(160deg, #f3f7f6 0%, #eaf4f2 48%, #f7f5f0 100%);
+	border-bottom: 0;
+	padding: 52px 24px 36px;
+}
+
+body.ath-v2 .generic-page--kids-register > .courses-hero .courses-hero__inner,
+body.ath-v2.page-id-23001 .courses-hero__inner,
+body.ath-v2.page-id-23002 .courses-hero__inner {
+	max-width: 720px;
+}
+
+body.ath-v2 .generic-page--kids-register > .courses-hero .courses-hero__title,
+body.ath-v2.page-id-23001 .courses-hero__title,
+body.ath-v2.page-id-23002 .courses-hero__title {
+	font-family: "Playfair Display", Georgia, serif;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	text-transform: none;
+	font-size: clamp(2rem, 4.6vw, 2.75rem);
+	line-height: 1.12;
+	color: var(--kr-navy, #1a3a5c);
+	margin: 0;
+	text-wrap: balance;
+}
+
+/* ---------- Soft page atmosphere ---------- */
+body.ath-v2 .generic-page--kids-register .generic-page__body,
+body.ath-v2.page-id-23001 .generic-page__body,
+body.ath-v2.page-id-23002 .generic-page__body {
+	padding: 28px 24px 88px;
+	background: linear-gradient(180deg, #f7faf9 0%, #fff 200px);
+}
+
+body.ath-v2 .generic-page--kids-register .generic-page__inner,
+body.ath-v2.page-id-23001 .generic-page__inner,
+body.ath-v2.page-id-23002 .generic-page__inner {
+	max-width: 720px;
+}
+
+/* Lead + footer paragraphs */
+body.ath-v2 .generic-page--kids-register .generic-page__content > p.has-text-align-center:first-of-type,
+body.ath-v2.page-id-23001 .generic-page__content > p.has-text-align-center:first-of-type,
+body.ath-v2.page-id-23002 .generic-page__content > p.has-text-align-center:first-of-type {
+	margin: 0 0 1.35rem;
+	font-family: "Montserrat", Arial, sans-serif;
+	font-size: clamp(0.98rem, 1.8vw, 1.12rem);
+	font-weight: 500;
+	line-height: 1.55;
+	color: var(--kr-muted, #5c5c5c);
+	text-wrap: balance;
+}
+
+body.ath-v2 .generic-page--kids-register .generic-page__content > p.has-text-align-center:nth-of-type(2),
+body.ath-v2 .generic-page--kids-register .generic-page__content > p.has-text-align-center:nth-of-type(3),
+body.ath-v2.page-id-23001 .generic-page__content > p.has-text-align-center:nth-of-type(2),
+body.ath-v2.page-id-23001 .generic-page__content > p.has-text-align-center:nth-of-type(3),
+body.ath-v2.page-id-23002 .generic-page__content > p.has-text-align-center:nth-of-type(2),
+body.ath-v2.page-id-23002 .generic-page__content > p.has-text-align-center:nth-of-type(3) {
+	margin: 1.35rem 0 0;
+	font-family: "Montserrat", Arial, sans-serif;
+	font-size: 0.92rem;
+	line-height: 1.55;
+	color: var(--kr-muted, #5c5c5c);
+}
+
+body.ath-v2 .generic-page--kids-register .generic-page__content > p.has-text-align-center:nth-of-type(3),
+body.ath-v2.page-id-23001 .generic-page__content > p.has-text-align-center:nth-of-type(3),
+body.ath-v2.page-id-23002 .generic-page__content > p.has-text-align-center:nth-of-type(3) {
+	margin-top: 0.85rem;
+	font-size: 0.875rem;
+	opacity: 0.92;
+}
+
+body.ath-v2 .generic-page--kids-register .generic-page__content a,
+body.ath-v2.page-id-23001 .generic-page__content a,
+body.ath-v2.page-id-23002 .generic-page__content a {
+	color: var(--kr-teal-deep, #1f7a74);
+	font-weight: 600;
+	text-underline-offset: 3px;
+}
+
+body.ath-v2 .generic-page--kids-register .generic-page__content a:hover,
+body.ath-v2.page-id-23001 .generic-page__content a:hover,
+body.ath-v2.page-id-23002 .generic-page__content a:hover {
+	color: #18635e;
+}
+
+/* ---------- Selection banner (URL contest/package) ---------- */
+body.ath-v2 .generic-page--kids-register #ath-reg-pick,
+body.ath-v2.page-id-23001 #ath-reg-pick,
+body.ath-v2.page-id-23002 #ath-reg-pick {
+	max-width: none;
+	margin: 0 0 1.15rem;
+	padding: 0.85rem 1.05rem;
+	background: #fff;
+	border: 1px solid var(--kr-teal-line, #cfe7df);
+	border-left: 3px solid var(--kr-teal, #2fa39c);
+	border-radius: 12px;
+	box-shadow: none;
+	color: var(--kr-teal-deep, #1f7a74);
+	font-family: "Montserrat", Arial, sans-serif;
+	font-size: 0.92rem;
+	font-weight: 600;
+	line-height: 1.5;
+	text-align: left;
+}
+
+body.ath-v2 .generic-page--kids-register #ath-reg-pick[hidden],
+body.ath-v2.page-id-23001 #ath-reg-pick[hidden],
+body.ath-v2.page-id-23002 #ath-reg-pick[hidden] {
+	display: none !important;
+}
+
+/* ---------- Form shell card ---------- */
+body.ath-v2 .generic-page--kids-register .fluentform_wrapper_42,
+body.ath-v2 .generic-page--kids-register .fluentform.fluentform_wrapper_42,
+body.ath-v2.page-id-23001 .fluentform_wrapper_42,
+body.ath-v2.page-id-23002 .fluentform_wrapper_42 {
+	background: #fff;
+	border: 1px solid var(--kr-line, #e4e0d8);
+	border-radius: 18px;
+	box-shadow: var(--kr-shadow, 0 10px 28px rgba(26, 58, 92, 0.06));
+	padding: 1.35rem 1.4rem 1.6rem;
+	margin: 0;
+}
+
+/* ---------- Fluent Form #42 chrome ---------- */
+body.ath-v2 .generic-page--kids-register .fluentform .ff-el-group,
+body.ath-v2.page-id-23001 .fluentform .ff-el-group,
+body.ath-v2.page-id-23002 .fluentform .ff-el-group {
+	margin-bottom: 1rem;
+}
+
+body.ath-v2 .generic-page--kids-register .fluentform .ff-el-input--label label,
+body.ath-v2.page-id-23001 .fluentform .ff-el-input--label label,
+body.ath-v2.page-id-23002 .fluentform .ff-el-input--label label {
+	font-family: "Montserrat", Arial, sans-serif;
+	font-size: 0.92rem;
+	font-weight: 600;
+	color: var(--kr-navy, #1a3a5c);
+	margin-bottom: 0.35rem;
+}
+
+body.ath-v2 .generic-page--kids-register .fluentform .ff-el-form-control,
+body.ath-v2 .generic-page--kids-register .fluentform select.ff-el-form-control,
+body.ath-v2 .generic-page--kids-register .fluentform textarea.ff-el-form-control,
+body.ath-v2.page-id-23001 .fluentform .ff-el-form-control,
+body.ath-v2.page-id-23001 .fluentform select.ff-el-form-control,
+body.ath-v2.page-id-23001 .fluentform textarea.ff-el-form-control,
+body.ath-v2.page-id-23002 .fluentform .ff-el-form-control,
+body.ath-v2.page-id-23002 .fluentform select.ff-el-form-control,
+body.ath-v2.page-id-23002 .fluentform textarea.ff-el-form-control {
+	border: 1px solid #d5d0c6;
+	border-radius: 10px;
+	padding: 0.7rem 0.9rem;
+	background: #fff;
+	font-family: "Montserrat", Arial, sans-serif;
+	font-size: 0.95rem;
+	color: var(--kr-navy, #1a3a5c);
+	min-height: 46px;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.ath-v2 .generic-page--kids-register .fluentform .ff-el-form-control:focus,
+body.ath-v2 .generic-page--kids-register .fluentform select.ff-el-form-control:focus,
+body.ath-v2 .generic-page--kids-register .fluentform textarea.ff-el-form-control:focus,
+body.ath-v2.page-id-23001 .fluentform .ff-el-form-control:focus,
+body.ath-v2.page-id-23001 .fluentform select.ff-el-form-control:focus,
+body.ath-v2.page-id-23001 .fluentform textarea.ff-el-form-control:focus,
+body.ath-v2.page-id-23002 .fluentform .ff-el-form-control:focus,
+body.ath-v2.page-id-23002 .fluentform select.ff-el-form-control:focus,
+body.ath-v2.page-id-23002 .fluentform textarea.ff-el-form-control:focus {
+	border-color: var(--kr-teal, #2fa39c);
+	box-shadow: 0 0 0 3px rgba(47, 163, 156, 0.16);
+	outline: 0;
+}
+
+body.ath-v2 .generic-page--kids-register .fluentform .ff-el-form-check,
+body.ath-v2.page-id-23001 .fluentform .ff-el-form-check,
+body.ath-v2.page-id-23002 .fluentform .ff-el-form-check {
+	margin: 0.35rem 0;
+	border: 1px solid var(--kr-line, #e4e0d8);
+	border-radius: 12px;
+	padding: 0.65rem 0.85rem;
+	background: var(--kr-paper, #fbfbfa);
+}
+
+body.ath-v2 .generic-page--kids-register .fluentform .ff-el-form-check:hover,
+body.ath-v2.page-id-23001 .fluentform .ff-el-form-check:hover,
+body.ath-v2.page-id-23002 .fluentform .ff-el-form-check:hover {
+	border-color: var(--kr-teal-line, #cfe7df);
+	background: var(--kr-teal-soft, #eef7f5);
+}
+
+body.ath-v2 .generic-page--kids-register .fluentform .ff-el-form-check:has(.ff-el-form-check-input:checked),
+body.ath-v2.page-id-23001 .fluentform .ff-el-form-check:has(.ff-el-form-check-input:checked),
+body.ath-v2.page-id-23002 .fluentform .ff-el-form-check:has(.ff-el-form-check-input:checked) {
+	border-color: var(--kr-teal, #2fa39c);
+	background: rgba(47, 163, 156, 0.1);
+}
+
+body.ath-v2 .generic-page--kids-register .fluentform .ff-el-form-check-label,
+body.ath-v2.page-id-23001 .fluentform .ff-el-form-check-label,
+body.ath-v2.page-id-23002 .fluentform .ff-el-form-check-label {
+	font-size: 0.93rem;
+	line-height: 1.45;
+	color: var(--kr-muted, #5c5c5c);
+}
+
+body.ath-v2 .generic-page--kids-register .fluentform input[type="radio"],
+body.ath-v2 .generic-page--kids-register .fluentform input[type="checkbox"],
+body.ath-v2.page-id-23001 .fluentform input[type="radio"],
+body.ath-v2.page-id-23001 .fluentform input[type="checkbox"],
+body.ath-v2.page-id-23002 .fluentform input[type="radio"],
+body.ath-v2.page-id-23002 .fluentform input[type="checkbox"] {
+	accent-color: var(--kr-teal-deep, #1f7a74);
+	width: 1.05em;
+	height: 1.05em;
+	margin-right: 0.4rem;
+	vertical-align: middle;
+}
+
+body.ath-v2 .generic-page--kids-register .fluentform .ff_upload_btn.ff-btn,
+body.ath-v2.page-id-23001 .fluentform .ff_upload_btn.ff-btn,
+body.ath-v2.page-id-23002 .fluentform .ff_upload_btn.ff-btn {
+	border-radius: 8px;
+	border: 1.5px solid var(--kr-teal-deep, #1f7a74);
+	background: #fff;
+	color: var(--kr-teal-deep, #1f7a74);
+	font-family: "Montserrat", Arial, sans-serif;
+	font-weight: 700;
+	padding: 0.55rem 1.2rem;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+body.ath-v2 .generic-page--kids-register .fluentform .ff_upload_btn.ff-btn:hover,
+body.ath-v2.page-id-23001 .fluentform .ff_upload_btn.ff-btn:hover,
+body.ath-v2.page-id-23002 .fluentform .ff_upload_btn.ff-btn:hover {
+	background: var(--kr-teal-soft, #eef7f5);
+}
+
+body.ath-v2 .generic-page--kids-register .fluentform .ff-btn-submit:not(.ff_btn_no_style),
+body.ath-v2 .generic-page--kids-register .fluentform button.ff-btn-submit,
+body.ath-v2.page-id-23001 .fluentform .ff-btn-submit:not(.ff_btn_no_style),
+body.ath-v2.page-id-23001 .fluentform button.ff-btn-submit,
+body.ath-v2.page-id-23002 .fluentform .ff-btn-submit:not(.ff_btn_no_style),
+body.ath-v2.page-id-23002 .fluentform button.ff-btn-submit {
+	background: var(--kr-teal-deep, #1f7a74) !important;
+	color: #fff !important;
+	border-radius: 8px;
+	padding: 0.85rem 2rem;
+	font-family: "Montserrat", Arial, sans-serif !important;
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	border: 0;
+	box-shadow: 0 8px 18px rgba(31, 122, 116, 0.2);
+	transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.ath-v2 .generic-page--kids-register .fluentform .ff-btn-submit:not(.ff_btn_no_style):hover,
+body.ath-v2 .generic-page--kids-register .fluentform button.ff-btn-submit:hover,
+body.ath-v2.page-id-23001 .fluentform .ff-btn-submit:not(.ff_btn_no_style):hover,
+body.ath-v2.page-id-23001 .fluentform button.ff-btn-submit:hover,
+body.ath-v2.page-id-23002 .fluentform .ff-btn-submit:not(.ff_btn_no_style):hover,
+body.ath-v2.page-id-23002 .fluentform button.ff-btn-submit:hover {
+	background: #18635e !important;
+	transform: translateY(-1px);
+}
+
+body.ath-v2 .generic-page--kids-register .fluentform .ff-t-container,
+body.ath-v2.page-id-23001 .fluentform .ff-t-container,
+body.ath-v2.page-id-23002 .fluentform .ff-t-container {
+	gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+	body.ath-v2 .generic-page--kids-register > .courses-hero,
+	body.ath-v2.page-id-23001 .courses-hero,
+	body.ath-v2.page-id-23002 .courses-hero {
+		padding: 40px 18px 28px;
+	}
+
+	body.ath-v2 .generic-page--kids-register .generic-page__body,
+	body.ath-v2.page-id-23001 .generic-page__body,
+	body.ath-v2.page-id-23002 .generic-page__body {
+		padding: 20px 16px 72px;
+	}
+
+	body.ath-v2 .generic-page--kids-register .fluentform_wrapper_42,
+	body.ath-v2.page-id-23001 .fluentform_wrapper_42,
+	body.ath-v2.page-id-23002 .fluentform_wrapper_42 {
+		padding: 1.1rem 1rem 1.25rem;
+		border-radius: 14px;
+	}
+}

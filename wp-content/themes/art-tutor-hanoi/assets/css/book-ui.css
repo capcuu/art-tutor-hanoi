@@ -1,0 +1,297 @@
+/*
+ * Book a Class page UI — quieter hero, tabs, shell, and form chrome.
+ * Loaded only on /book/ (ath_is_book_page). Matches free-art-feedback tokens.
+ * Does not change Fluent Forms field names or submit behavior.
+ */
+body.ath-v2 .book-page {
+	--bk-teal: #2fa39c;
+	--bk-teal-deep: #1f7a74;
+	--bk-teal-soft: #eef7f5;
+	--bk-teal-line: #cfe7df;
+	--bk-navy: #1a3a5c;
+	--bk-paper: #fbfbfa;
+	--bk-line: #e4e0d8;
+	--bk-muted: #5c5c5c;
+	--bk-radius: 14px;
+	--bk-shadow: 0 10px 28px rgba(26, 58, 92, 0.06);
+}
+
+/* ---------- Page atmosphere ---------- */
+body.ath-v2 .book-page__body {
+	padding: 28px 24px 88px;
+	background: linear-gradient(180deg, #f7faf9 0%, #fff 200px);
+}
+
+body.ath-v2 .book-page__inner {
+	max-width: 920px;
+	margin: 0 auto;
+}
+
+/* ---------- Quieter hero ---------- */
+body.ath-v2 .book-page__hero.courses-hero {
+	background: linear-gradient(160deg, #f3f7f6 0%, #eaf4f2 48%, #f7f5f0 100%);
+	border-bottom: 0;
+	padding: 52px 24px 36px;
+}
+
+body.ath-v2 .book-page__hero .courses-hero__inner {
+	max-width: 720px;
+}
+
+body.ath-v2 .book-page__hero .courses-hero__title {
+	font-family: "Playfair Display", Georgia, serif;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	text-transform: none;
+	font-size: clamp(2rem, 4.6vw, 2.75rem);
+	line-height: 1.12;
+	color: var(--bk-navy);
+	margin: 0 0 0.65rem;
+	text-wrap: balance;
+}
+
+body.ath-v2 .book-page__hero .courses-hero__subtitle {
+	margin: 0;
+	font-family: "Montserrat", Arial, sans-serif;
+	font-size: clamp(0.98rem, 1.8vw, 1.12rem);
+	font-weight: 500;
+	line-height: 1.55;
+	color: var(--bk-muted);
+}
+
+/* ---------- Closure notice ---------- */
+body.ath-v2 .book-page .book-closure-notice {
+	margin: 0 0 1.15rem;
+	padding: 0.85rem 1.05rem;
+	background: #fff;
+	border: 1px solid var(--bk-teal-line);
+	border-left: 3px solid var(--bk-teal);
+	border-radius: 12px;
+	box-shadow: none;
+}
+
+body.ath-v2 .book-page .book-closure-notice__text {
+	font-size: 0.875rem;
+	line-height: 1.55;
+	color: var(--bk-muted);
+}
+
+/* ---------- Staff panel stays polished; align tokens ---------- */
+body.ath-v2 .book-page .book-closed-dates {
+	margin: 0 0 1.25rem;
+}
+
+body.ath-v2 .book-page .book-closed-dates__inner {
+	background: #fff;
+	border: 1px solid var(--bk-line);
+	border-radius: 18px;
+	box-shadow: var(--bk-shadow);
+	padding: 1.35rem 1.4rem 1.4rem;
+}
+
+body.ath-v2 .book-page .book-closed-dates__title {
+	color: var(--bk-navy);
+}
+
+body.ath-v2 .book-page .book-closed-dates__badge {
+	color: var(--bk-teal-deep);
+	background: var(--bk-teal-soft);
+	border-color: var(--bk-teal-line);
+}
+
+body.ath-v2 .book-page .book-closed-dates__submit {
+	background: var(--bk-teal-deep);
+}
+
+body.ath-v2 .book-page .book-closed-dates__submit:hover {
+	background: #18635e;
+}
+
+/* ---------- Tabs + form shell card ---------- */
+body.ath-v2 .book-page__shell {
+	background: #fff;
+	border: 1px solid var(--bk-line);
+	border-radius: 18px;
+	box-shadow: var(--bk-shadow);
+	padding: 1.15rem 1.35rem 1.75rem;
+}
+
+body.ath-v2 .book-page .book-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin: 0 0 1.35rem;
+	padding: 0.3rem;
+	border: 1px solid var(--bk-line);
+	border-radius: 12px;
+	background: var(--bk-paper);
+}
+
+body.ath-v2 .book-page .book-tabs__tab {
+	flex: 1 1 auto;
+	justify-content: center;
+	min-width: 5.5rem;
+	padding: 0.7rem 1rem;
+	font-family: "Montserrat", Arial, sans-serif;
+	font-size: 0.875rem;
+	font-weight: 600;
+	letter-spacing: 0.01em;
+	color: var(--bk-navy);
+	text-decoration: none;
+	background: transparent;
+	border: 1px solid transparent;
+	border-radius: 9px;
+	transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.ath-v2 .book-page .book-tabs__tab:hover {
+	color: var(--bk-teal-deep);
+	background: rgba(47, 163, 156, 0.08);
+}
+
+body.ath-v2 .book-page .book-tabs__tab.is-active {
+	color: #fff;
+	background: var(--bk-teal-deep);
+	border-color: var(--bk-teal-deep);
+	box-shadow: 0 6px 14px rgba(31, 122, 116, 0.2);
+}
+
+body.ath-v2 .book-page .book-panel {
+	padding: 0.15rem 0.15rem 0;
+}
+
+body.ath-v2 .book-page .book-panel__intro {
+	margin: 0 0 1.25rem;
+	max-width: 46rem;
+	font-family: "Montserrat", Arial, sans-serif;
+	font-size: 0.98rem;
+	font-weight: 500;
+	line-height: 1.6;
+	color: var(--bk-muted);
+}
+
+/* ---------- Form chrome (Adult / Workshops / Kids) ---------- */
+body.ath-v2 .book-page .book-form {
+	--book-form-border: #d5d0c6;
+	--book-form-border-focus: var(--bk-teal);
+	--book-form-surface: #fff;
+	--book-form-muted: var(--bk-teal-soft);
+	--book-form-radius: 10px;
+	--book-form-control-h: 46px;
+	max-width: 100%;
+}
+
+body.ath-v2 .book-page .book-form .ff-el-input--label label {
+	font-family: "Montserrat", Arial, sans-serif;
+	font-size: 0.92rem;
+	font-weight: 600;
+	color: var(--bk-navy);
+}
+
+body.ath-v2 .book-page .book-form .ff-el-form-control,
+body.ath-v2 .book-page .book-form select.ff-el-form-control,
+body.ath-v2 .book-page .book-form textarea.ff-el-form-control {
+	border-color: #d5d0c6;
+	border-radius: 10px;
+	color: var(--bk-navy);
+}
+
+body.ath-v2 .book-page .book-form .ff-el-form-control:focus,
+body.ath-v2 .book-page .book-form select.ff-el-form-control:focus,
+body.ath-v2 .book-page .book-form textarea.ff-el-form-control:focus {
+	border-color: var(--bk-teal);
+	box-shadow: 0 0 0 3px rgba(47, 163, 156, 0.16);
+}
+
+body.ath-v2 .book-page .book-form .ff-el-form-check {
+	border-color: var(--bk-line);
+	border-radius: 12px;
+}
+
+body.ath-v2 .book-page .book-form .ff-el-form-check:hover {
+	border-color: var(--bk-teal-line);
+	background: var(--bk-teal-soft);
+}
+
+body.ath-v2 .book-page .book-form .ff-el-form-check:has(.ff-el-form-check-input:checked) {
+	border-color: var(--bk-teal);
+	background: rgba(47, 163, 156, 0.1);
+}
+
+body.ath-v2 .book-page .book-form .ff-el-form-check-input {
+	accent-color: var(--bk-teal-deep);
+}
+
+body.ath-v2 .book-page .book-form .ff_payment_summary,
+body.ath-v2 .book-page .book-form .ff_dynamic_payment_summary {
+	border-color: var(--bk-line);
+	border-radius: 12px;
+	box-shadow: none;
+}
+
+body.ath-v2 .book-page .book-form table.ffp_table thead,
+body.ath-v2 .book-page .book-form table.input_items_table thead {
+	background: var(--bk-paper);
+	color: var(--bk-navy);
+}
+
+body.ath-v2 .book-page .book-form table.ffp_table tfoot td,
+body.ath-v2 .book-page .book-form table.input_items_table tfoot td {
+	background: var(--bk-teal-soft);
+	color: var(--bk-navy);
+}
+
+body.ath-v2 .book-page .book-form .ath-vietqr {
+	background: var(--bk-teal-soft);
+	border-color: var(--bk-teal-line);
+	border-radius: 14px;
+}
+
+body.ath-v2 .book-page .book-form .ath-vietqr > p:first-child {
+	color: var(--bk-navy);
+}
+
+body.ath-v2 .book-page .book-form .ath-vietqr #qr_amount_text {
+	color: var(--bk-teal-deep);
+}
+
+body.ath-v2 .book-page .book-form .ff-btn-submit:not(.ff_btn_no_style),
+body.ath-v2 .book-page .book-form button.ff-btn-submit {
+	background: var(--bk-teal-deep) !important;
+	border-radius: 8px !important;
+	box-shadow: 0 8px 18px rgba(31, 122, 116, 0.22);
+	font-weight: 700;
+	letter-spacing: 0.02em;
+	transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.ath-v2 .book-page .book-form .ff-btn-submit:not(.ff_btn_no_style):hover,
+body.ath-v2 .book-page .book-form button.ff-btn-submit:hover {
+	background: #18635e !important;
+	transform: translateY(-1px);
+	box-shadow: 0 10px 22px rgba(31, 122, 116, 0.28);
+}
+
+@media (max-width: 640px) {
+	body.ath-v2 .book-page__body {
+		padding: 20px 16px 72px;
+	}
+
+	body.ath-v2 .book-page__hero.courses-hero {
+		padding: 40px 16px 28px;
+	}
+
+	body.ath-v2 .book-page__shell {
+		padding: 0.9rem 0.85rem 1.35rem;
+		border-radius: 14px;
+	}
+
+	body.ath-v2 .book-page .book-tabs__tab {
+		padding: 0.65rem 0.75rem;
+		font-size: 0.8125rem;
+	}
+
+	body.ath-v2 .book-page .book-form {
+		max-width: 100%;
+	}
+}
