@@ -64,7 +64,7 @@ function ath_c12_render_meta_box( $post ) {
 		</select>
 	</p>
 	<p class="description">
-		<?php esc_html_e( 'Active strip order/bank drag still uses this browser’s localStorage (mock) until AJAX save is wired. Enabled + Today + Standing are real post meta.', 'ath-course-12' ); ?>
+		<?php esc_html_e( 'This student’s Active order, assigned sessions, and today mark are stored on this post. Course names and session cards are shared by every student.', 'ath-course-12' ); ?>
 	</p>
 	<p class="description">
 		<?php

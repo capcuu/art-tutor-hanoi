@@ -41,9 +41,9 @@ $body_role_class = 'sample--' . $role;
 		<?php include ATH_C12_DIR . 'templates/after-class.php'; ?>
 	<?php endif; ?>
 
-	<p class="ath-course-12__mock-note" role="note">
-		<?php if ( ! empty( $config['mockAssignment'] ) ) : ?>
+	<?php if ( ! empty( $config['mockAssignment'] ) ) : ?>
+		<p class="ath-course-12__mock-note" role="note">
 			<?php esc_html_e( 'Active strip order and bank replace stay in this browser until an editor saves them. A logged-in editor’s After class save is stored on this student. The parent sees that note after the evaluation is complete. The photo is not uploaded.', 'ath-course-12' ); ?>
-		<?php endif; ?>
-	</p>
+		</p>
+	<?php endif; ?>
 </section>

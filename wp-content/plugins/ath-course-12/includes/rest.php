@@ -1,6 +1,6 @@
 <?php
 /**
- * REST endpoints to persist session guides / bank into student post meta.
+ * REST: per-student Active / today / reviews, and the shared course catalog.
  *
  * @package ATH_Course_12
  */
@@ -92,6 +92,37 @@ function ath_c12_register_rest() {
 			array(
 				'methods'             => WP_REST_Server::CREATABLE,
 				'callback'            => 'ath_c12_rest_save_reviews',
+				'permission_callback' => 'ath_c12_rest_can_edit_post',
+				'args'                => array(
+					'id' => array(
+						'type'              => 'integer',
+						'required'          => true,
+						'sanitize_callback' => 'absint',
+					),
+				),
+			),
+		)
+	);
+
+	register_rest_route(
+		'ath-course-12/v1',
+		'/posts/(?P<id>\d+)/active',
+		array(
+			array(
+				'methods'             => WP_REST_Server::READABLE,
+				'callback'            => 'ath_c12_rest_get_active',
+				'permission_callback' => 'ath_c12_rest_can_read_post',
+				'args'                => array(
+					'id' => array(
+						'type'              => 'integer',
+						'required'          => true,
+						'sanitize_callback' => 'absint',
+					),
+				),
+			),
+			array(
+				'methods'             => WP_REST_Server::CREATABLE,
+				'callback'            => 'ath_c12_rest_save_active',
 				'permission_callback' => 'ath_c12_rest_can_edit_post',
 				'args'                => array(
 					'id' => array(
@@ -205,6 +236,7 @@ function ath_c12_rest_get_guides( $request ) {
 	return rest_ensure_response(
 		array(
 			'postId' => $post_id,
+			'scope'  => 'catalog',
 			'guides' => ath_c12_get_guides( $post_id ),
 		)
 	);
@@ -226,9 +258,82 @@ function ath_c12_rest_save_guides( $request ) {
 		array(
 			'ok'     => true,
 			'postId' => $post_id,
+			'scope'  => 'catalog',
 			'guides' => $clean,
 		)
 	);
+}
+
+/**
+ * This student's Active strip (assigned sessions, in order).
+ *
+ * @param WP_REST_Request $request Request.
+ * @return WP_REST_Response
+ */
+function ath_c12_rest_get_active( $request ) {
+	$post_id = (int) $request['id'];
+	return rest_ensure_response( ath_c12_active_rest_payload( $post_id, false ) );
+}
+
+/**
+ * Save Active order and assigned sessions onto this student post.
+ *
+ * @param WP_REST_Request $request Request.
+ * @return WP_REST_Response|WP_Error
+ */
+function ath_c12_rest_save_active( $request ) {
+	$post_id = (int) $request['id'];
+	$body    = $request->get_json_params();
+	if ( ! is_array( $body ) ) {
+		$body = array();
+	}
+	$active = null;
+	if ( isset( $body['active'] ) ) {
+		$active = $body['active'];
+	} elseif ( isset( $body['slots'] ) ) {
+		$active = $body['slots'];
+	}
+	if ( ! is_array( $active ) ) {
+		return new WP_Error( 'ath_c12_bad_active', __( 'Active strip is missing.', 'ath-course-12' ), array( 'status' => 400 ) );
+	}
+	$clean = ath_c12_sanitize_active_slots( $active );
+	if ( ! $clean ) {
+		return new WP_Error( 'ath_c12_bad_active', __( 'Active strip is empty.', 'ath-course-12' ), array( 'status' => 400 ) );
+	}
+	ath_c12_save_student_state(
+		$post_id,
+		array(
+			'active' => $clean,
+		)
+	);
+	return rest_ensure_response( ath_c12_active_rest_payload( $post_id, true ) );
+}
+
+/**
+ * @param int  $post_id Post ID.
+ * @param bool $ok      Include ok on writes.
+ * @return array<string, mixed>
+ */
+function ath_c12_active_rest_payload( $post_id, $ok ) {
+	$slots = ath_c12_get_active_slots( $post_id );
+	$assigned = array();
+	if ( $slots ) {
+		foreach ( $slots as $slot ) {
+			$assigned[] = $slot['lessonId'];
+		}
+	}
+	$payload = array(
+		'postId'      => $post_id,
+		'studentName' => get_the_title( $post_id ),
+		'active'      => $slots ? $slots : array(),
+		'assigned'    => $assigned,
+		'today'       => ath_c12_has_today_meta( $post_id ) ? ath_c12_get_today( $post_id ) : null,
+		'mode'        => ath_c12_get_mode( $post_id ),
+	);
+	if ( $ok ) {
+		$payload['ok'] = true;
+	}
+	return $payload;
 }
 
 /**
@@ -290,8 +395,9 @@ function ath_c12_rest_get_bank( $request ) {
 	$post_id = (int) $request['id'];
 	return rest_ensure_response(
 		array(
-			'postId'     => $post_id,
-			'templates'  => ath_c12_get_bank( $post_id ),
+			'postId'    => $post_id,
+			'scope'     => 'catalog',
+			'templates' => ath_c12_get_bank( $post_id ),
 		)
 	);
 }
@@ -310,9 +416,10 @@ function ath_c12_rest_save_bank( $request ) {
 	$clean     = ath_c12_save_bank( $post_id, $templates );
 	return rest_ensure_response(
 		array(
-			'ok'         => true,
-			'postId'     => $post_id,
-			'templates'  => $clean,
+			'ok'        => true,
+			'postId'    => $post_id,
+			'scope'     => 'catalog',
+			'templates' => $clean,
 		)
 	);
 }

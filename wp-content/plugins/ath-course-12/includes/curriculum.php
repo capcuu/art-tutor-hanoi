@@ -16,6 +16,12 @@ defined( 'ABSPATH' ) || exit;
  * @return array<int, array{id: string, name: string}>
  */
 function ath_c12_courses() {
+	if ( function_exists( 'ath_c12_saved_courses' ) ) {
+		$saved = ath_c12_saved_courses();
+		if ( $saved ) {
+			return $saved;
+		}
+	}
 	return array(
 		array(
 			'id'   => 'kids',

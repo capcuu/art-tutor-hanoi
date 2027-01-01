@@ -49,11 +49,12 @@ do_action( 'ath_course_12_render', $post_id, $role );
 | Piece | Status |
 | --- | --- |
 | Plugin bootstrap, shortcode, auto-inject, role nav | **Real** |
-| Meta: `_ath_c12_enabled`, `_ath_c12_today`, `_ath_c12_mode` | **Real** (WP post meta) |
-| Meta `_ath_c12_active` JSON | **Ready** (reader/writer exist; Admin drag UI does not AJAX-save yet) |
-| Active strip reorder / bank replace / Add slot | **Mock** — `localStorage` keyed per post id |
-| Mark as Today in Admin UI | Updates in-page + localStorage; does **not** yet `update_post_meta` |
-| After class stars, note, photo | **Mock** — no comment write, no upload |
+| Meta: `_ath_c12_enabled`, `_ath_c12_today`, `_ath_c12_mode` | **Real** (this student post) |
+| Meta `_ath_c12_active` JSON | **Real** — Active order and assigned sessions, keyed by student post |
+| Meta `_ath_c12_reviews` | **Real** — After class stars and note for this student. Photo stays in the browser |
+| Option `ath_c12_catalog` | **Real** — shared course names, session cards, and guides |
+| Active strip reorder / insert / remove | **Real** — `POST .../posts/{id}/active` |
+| Mark as Today in Admin UI | **Real** — `POST .../posts/{id}/today` |
 | Teacher written plans for lessons 1–3 | Teacher role shows the same In class / Prepare accordion guide as Admin view (read-only). Standalone sample HTML plan pages remain under `/sample/` |
 | Google Sheet | **Not used** at runtime (optional import later only) |
 | Parent marks / reviews | Sample data in JS only |
@@ -69,18 +70,25 @@ ath-course-12/
   templates/  course-block.php, after-class.php
 ```
 
-## Session media persistence
+## Where course data is stored
 
-Admin Save writes In class / Prepare media into:
+Shared catalog (one row in `wp_options`, key `ath_c12_catalog`): course names (`kids`, `pencil basic 1`), session card definitions, and guides. Editing a card on any student page updates that catalog for every student.
 
-- browser `localStorage` (`ath-c12-{postId}-guides-v1` / bank key)
-- post meta `_ath_c12_guides` and `_ath_c12_bank` via REST `ath-course-12/v1/posts/{id}/guides|bank`
+Per student (post meta on the learner artwork post; the post title is the student name):
 
-Reload prefers post meta from `ATH_COURSE_12.guides` / `.bank`, then localStorage.
+| Meta key | What |
+| --- | --- |
+| `_ath_c12_active` | Active strip in order. Each item is `sid`, `lessonId` (assigned catalog card), `artworkId` (same id on neighbors = continue) |
+| `_ath_c12_today` | Today mark, 1-based index into that strip |
+| `_ath_c12_mode` | `new` or `continue` |
+| `_ath_c12_reviews` | After class stars and note, keyed by lesson id |
+| `_ath_c12_enabled` | Course block on/off |
+
+A logged-in editor’s save writes those keys. The next page view, on any browser, reads them from `ATH_COURSE_12`. Writes still need `edit_post` on that student.
 
 ## Iterating
 
-Keep lesson copy in `includes/curriculum.php` (PHP) and the richer guides/examples in `assets/js/course-roadmap.js` until a single curriculum source is chosen. Prefer writing Active order to `_ath_c12_active` next, then wire After class → WP comments.
+Keep lesson copy in `includes/curriculum.php` (PHP) and the richer guides/examples in `assets/js/course-roadmap.js` until a single curriculum source is chosen.
 
 
 ## Cloudinary unsigned upload
