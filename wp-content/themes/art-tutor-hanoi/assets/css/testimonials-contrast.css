@@ -1,0 +1,9 @@
+/**
+ * Testimonials title on the dark panel.
+ * Loaded after main.css so a partial main.css upload cannot turn the heading navy again.
+ */
+
+body .testimonials-section .testimonials-panel .testimonials-panel__heading,
+body .testimonials-section .testimonials-panel :is(h1, h2, h3, h4, h5, h6) {
+  color: #fff;
+}
